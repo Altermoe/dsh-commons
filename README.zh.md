@@ -223,12 +223,11 @@ dsh-commons/
 ├── apps/
 │   └── node-server/           # 可独立部署的 Commons Node
 ├── plugins/
-│   ├── dsh-client/            # 用户侧 DSH 插件
-│   └── dsh-admin/             # 节点运营与能力管理插件
+│   └── dsh-plugin/            # DSH 原生插件：工具 + 用户/管理员右侧面板（ADR-0005）
 ├── packages/
 │   ├── protocol/              # 节点、Manifest、授权、RPC 与事件 Schema
 │   ├── sdk/                   # 节点接入与远端能力调用 SDK
-│   ├── dsh-adapter/           # DSH 插件 API 适配
+│   ├── dsh-adapter/           # DSH 侧适配：命名、schema、渲染、出站网关
 │   └── im-adapter/            # IM 接口与具体实现
 ├── docs/
 │   ├── PRODUCT.md
@@ -244,8 +243,7 @@ dsh-commons/
     └── e2e/
 ```
 
-目录为规划建议。初期应避免为了架构完整而创建大量空包；只有模块职责和契约稳定后，才拆分独立
-Package。若 DSH 插件构建与发布机制要求独立仓库，可在验证 P0 后调整。
+目录为当前实现与后续规划的组合。`plugins/dsh-plugin` 是一个 bundle（Host + Client 两半），不再拆 `dsh-client` / `dsh-admin` 两个包；用户/管理员视图由配置与权限门控，见 [`docs/dsh-plugin.md`](docs/dsh-plugin.md)。只有模块职责和契约稳定后，才拆分独立 Package。若 DSH 插件构建与发布机制要求独立仓库，可在验证 P1 后调整。
 
 ## 开发原则
 
@@ -264,7 +262,7 @@ Done。AI
 
 ## 路线图
 
-实施计划见 [`docs/p0-plan.md`](docs/p0-plan.md)，关键选型记录在 [`docs/adr/`](docs/adr/)。
+实施计划见 [`docs/p0-plan.md`](docs/p0-plan.md)，DSH 插件使用说明见 [`docs/dsh-plugin.md`](docs/dsh-plugin.md)，关键选型记录在 [`docs/adr/`](docs/adr/)。
 
 ### P0-A：单节点能力闭环
 
@@ -305,7 +303,7 @@ Done。AI
 -   [ ] 能力版本发布、下架、兼容性声明与完整性校验。
 -   [ ] 完善 Peer 管理、密钥轮换、配额、限流和审计。
 -   [ ] 支持远端工具、频道 Agent 与知识服务的标准化 Provider。
--   [ ] 提供管理员侧 DSH 插件和用户侧能力发现体验。
+-   [x] 提供用户/管理员 DSH 原生插件：右侧面板、只读目录工具与按会话启用的能力工具（活体安装与视觉验证待补，见 [`docs/dsh-plugin.md`](docs/dsh-plugin.md)）。
 -   [ ] 支持多个可选公共目录，并保持无目录时的基本互操作性。
 -   [ ] 增加服务健康状态、可观测性、备份与恢复流程。
 
@@ -319,7 +317,8 @@ Done。AI
 
 ## 项目状态
 
--   **阶段**：Pre-alpha，P0 能力平面已实现（单节点、双节点、IM 发现）
+-   **阶段**：Pre-alpha，P0 能力平面已实现（单节点、双节点、IM 发现）；DSH 原生插件与右侧面板已落地
+-   **DSH 集成**：`plugins/dsh-plugin`（原生 bundle）+ `packages/dsh-adapter`；见 [`docs/dsh-plugin.md`](docs/dsh-plugin.md) 与 [`ADR-0005`](docs/adr/0005-dsh-native-plugin-bundle.md)
 -   **验证记录**：[`docs/verification.md`](docs/verification.md)
 -   **已知缺口**：真实 Synapse 与容器化验证待补，见
     [`docs/compatibility.md`](docs/compatibility.md)

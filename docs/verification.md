@@ -152,3 +152,99 @@ DSH_DB_DRIVER=pglite DSH_AUTO_MIGRATE=true DSH_ADMIN_TOKEN=dev-admin-token \
 ```bash
 pnpm build && pnpm seed:two-nodes
 ```
+
+## 7. DSH 插件（P1，2026-11-16）
+
+> 自动测试在无 DSH 宿主的条件下运行：真实节点 HTTP + fake DSH context。bundle 已安装到 web profile（§7.3）；配置追加、面板视觉与真实 bridge 尚未验证（§7.4）。
+
+### 7.1 门禁（实际执行）
+
+```text
+pnpm build           6 个 workspace 包全部成功
+pnpm test            23 files, 279 tests passed（新增 dsh-adapter 144）
+pnpm test:contract   4 files, 19 tests passed
+pnpm test:integration 5 files, 30 tests passed
+pnpm test:e2e        5 files, 89 tests passed（新增 dsh-gateway 19、dsh-plugin 32）
+pnpm test:coverage   37 files, 417 tests passed；全仓行覆盖 89.31%，全部阈值通过
+```
+
+适配器覆盖率（scoped include）：
+
+```text
+packages/dsh-adapter/src  lines 94.38%  statements 93.1%  branches 84.9%  functions 99.16%  (144 tests)
+```
+
+新增测试文件：
+
+| 文件 | 覆盖 |
+| --- | --- |
+| `packages/dsh-adapter/src/*.spec.ts` | 配置/命名/schema 投影/描述/渲染/错误/策略/网关/工具构建 |
+| `tests/e2e/dsh-gateway.spec.ts` | 真实双节点：目录验证与丢弃、签名调用、无 grant、管理往返 |
+| `tests/e2e/dsh-plugin.spec.ts` | fake DSH context + 真实节点：默认工具、启用/停用、生命周期、路由、管理、secrets、未配置启动 |
+| `plugins/dsh-plugin/src/client.contract.spec.ts` | bundle 加载格式、Tab/guide/header 注册、dispose |
+
+### 7.2 活体进程检查（不是 DSH 安装）
+
+两个真实 node 进程（A `127.0.0.1:18181`、B `127.0.0.1:18182`，A 的 key 在 `.data/live/a-key.json`）已运行。用 `.data/live/verify-adapter.mjs`（一次性脚本，未提交）直接调用适配器：
+
+```text
+status             A/B 均 online
+peer catalog       ["echo.echo@1.0.0"]，dropped 0
+invoke             200 succeeded，返回 echo 输入
+local invoke       被拒：COMMONS_PLUGIN_LOCAL_NOT_INVOCABLE
+tool name          commons__b__echo_echo_aff9317e554b
+catalog tool       "2 nodes, 1 capability matching \"echo\""
+admin grants/peers 通过（B 的 peer 记录含 publicKey，未进入模型输出）
+```
+
+用 `.data/live/verify-plugin.mjs`（一次性脚本）加载构建后的 `plugins/dsh-plugin/lib/index.js`，配 fake DSH ctx，走真实 `/api` 路由：
+
+```text
+global tools       ["commons_catalog"]
+routes             admin/catalog/invoke/secrets/status/tools
+status             configured=true, peer b, admin token from environment
+enable             200，注册 commons__b__echo_echo_aff9317e554b 到会话 agent
+tool execute       200 succeeded（真实 A→B 调用，subject=node:A）
+disable            200，agent 工具移除
+admin peers        200（trustLevel=invoke）
+secrets            200 configured=true, source=environment
+```
+
+该检查同时发现并修复了一个真实缺陷：节点 alias 正则要求至少 2 字符，导致常见的单字母 alias `b` 配置无效；现在允许 1–16 字符，并有单测覆盖。
+
+### 7.3 DSH profile 安装（已执行）
+
+```text
+plugin_manager install_bundle
+  target: /home/cyrene/codes/dsh-commons/plugins/dsh-plugin
+  result: stage=enable, enabled=true, changed=true, application=applied
+```
+
+`~/.dsh/profiles/web/package.json` 记录了 `"@dsh-commons/dsh-plugin": "link:/home/cyrene/codes/dsh-commons/plugins/dsh-plugin"`，bundle 选择已加入；`dsh --profile web --dump-config` 可看到：
+
+```yaml
+# == @dsh-commons/dsh-plugin
+- id: dsh-commons
+  name: '@dsh-commons/dsh-plugin'
+```
+
+运行中的 Host 上确认：
+
+```text
+plugin_manager list_plugins   include:dsh-commons  moduleName=@dsh-commons/dsh-plugin  enabled=true  fiberPhase=active
+index boot graph              包含 @dsh-commons/dsh-plugin/client.js，immediately=true，inject 四项
+GET /plugins/??@dsh-commons/dsh-plugin/client.js&rev=…   200，61,791 bytes，含 __ModuleLoader__.load
+GET  /api/dsh-commons/status                             200 {"configured":false,"error":{"code":"COMMONS_PLUGIN_KEY_UNAVAILABLE",…}}
+POST /api/dsh-commons/catalog                            500 同一错误信封（未配置时路由仍可达）
+```
+
+安装时未追加配置，因此插件以"未配置"状态运行：不注册工具，只注册面板状态路由；右侧面板应显示配置缺失提示。
+
+### 7.4 未执行（不声称通过）
+
+| 项 | 原因 |
+| --- | --- |
+| 追加配置后的完整工具/面板验证 | 需要把 §7.3 的 config 写入 profile patch 并刷新 DSH；本会话未改用户 profile 配置 |
+| 右侧面板视觉/交互 | 无浏览器自动化；需用户确认布局、主题、窄栏与浮动面板 |
+| 客户端经真实 `ctx.connection.fetch` 桥 | 自动测试用 fake context 记录路由；活体 bridge 未经过 |
+| Desktop profile | 未在 Desktop 中安装验证 |

@@ -65,6 +65,23 @@
 
 审计只保存 `request_hash` 与 provider 提供的结果摘要，不保存请求载荷和能力输出。
 
+### 2.2 DSH 插件本地错误码
+
+插件层（`packages/dsh-adapter`）在协议错误之外新增的错误码。协议错误码原样透出，不重新包装；调用方仍按 `code` 分支。
+
+| 错误码 | HTTP | 触发条件 | 建议 |
+| --- | --- | --- | --- |
+| `COMMONS_PLUGIN_CONFIG_INVALID` | 500 | 插件配置未通过 schema 校验 | 按 `details.issues` 修正配置 |
+| `COMMONS_PLUGIN_NOT_CONFIGURED` | 503 | 插件以未配置状态启动 | 配置 identity / node / peers 后重启 |
+| `COMMONS_PLUGIN_KEY_UNAVAILABLE` | 500 | key 文件不可读、格式错误或 nodeId 不一致 | 检查 `identity.keyFile` / `DSH_KEY_FILE` / `DSH_PRIVATE_KEY_JWK` |
+| `COMMONS_PLUGIN_ADMIN_DISABLED` | 403 | 未启用管理或未配置 token | 设置 `admin.enabled` 与凭证 |
+| `COMMONS_PLUGIN_CREDENTIALS_UNAVAILABLE` | 503 | 宿主没有 credentials 服务 | 用环境变量提供 token |
+| `COMMONS_PLUGIN_UNKNOWN_NODE` | 404 | 请求的节点 alias 不在配置中 | 检查 `node` / `peers` |
+| `COMMONS_PLUGIN_LOCAL_NOT_INVOCABLE` | 400 | 试图调用本地节点自己的能力 | 目标是 peer，不是本节点 |
+| `COMMONS_PLUGIN_SESSION_NOT_LIVE` | 409 | 启用工具时该会话没有 live agent | 打开该会话后重试 |
+| `COMMONS_PLUGIN_TOOL_UNKNOWN` | 404 | 关闭一个未启用的工具 | 刷新启用列表 |
+| `COMMONS_PLUGIN_PANEL_UNAVAILABLE` | 503 | 宿主没有 `connection` 服务（非 Web profile） | 只用工具，或改用 Web profile |
+
 ## 3. 时间与容量边界
 
 | 项 | 默认 | 配置 |
@@ -104,15 +121,36 @@
 ### 4.5 其他
 
 - P0 不含限流、配额、密钥轮换自动化、grant 委派、目录分页与缓存。
-- `dsh-admin` 插件、插件加载格式（P0-07）未落地；插件探针结论待补（见 §5）。
+- DSH 插件已落地为 `plugins/dsh-plugin` 原生 bundle（ADR-0005），替代 `.data/live` 下的一次性 MCP 桥；宿主版本与验证状态见 §5。
 - OpenAPI 只导出 JSON（`pnpm --filter @dsh-commons/node-server openapi`），不提供 UI。
 
-## 5. 待补项（P1）
+## 5. DSH 插件集成
+
+| 项 | 实际值 | 说明 |
+| --- | --- | --- |
+| 目标 DSH 版本 | `0.2.2-rc.2`（源码 checkout） | 插件 API 与槽位契约随该版本验证 |
+| 插件格式 | `dsh.bundle.patch` + `dsh.client` | Host 半 `lib/index.js`，Client 半 `client.js` |
+| Host 依赖 | 仅 `@dsh-commons/dsh-adapter` + Node 内置 + `zod` | 不 import `@deepseek-ai/*`；DSH API 用结构化类型声明 |
+| 面板数据通路 | `ctx.connection.fetch.register` → `/api/dsh-commons/*` | 仅 owner peer；浏览器不直连节点 |
+| 默认工具 | `commons_catalog` | 能力工具必须在面板显式启用（会话级，内存态） |
+| 安装方式 | 本地目录 / `link:` | 未发布 npm；见 `docs/dsh-plugin.md` §1 |
+
+已知限制：
+
+- 启用状态不持久化：DSH 重启后能力工具回到默认关闭。
+- 本地节点不能调用自己的 capability（协议要求 issuer 是已登记 peer）。
+- 无 admin token 时看不到 grants/audit 汇总；用户级节点 API 尚未实现。
+- 不做自动密钥生成；插件复用 node-server 的 key 文件或 `DSH_PRIVATE_KEY_JWK`。
+- bundle 已安装到 web profile（`link:`）且 Host 行 `fiberPhase=active`，状态路由在真实 `/api` bridge 上可达；配置追加后的工具链、面板视觉与 Desktop 仍未验证。自动测试使用真实节点 HTTP + fake DSH context，见 `docs/verification.md` §7。
+
+## 6. 待补项（P1）
 
 | 项 | 原因 |
 | --- | --- |
 | 真实 Synapse 端到端 | 本环境无 Docker，只有 stub 验证 |
 | testcontainers 多连接并发 | 同上 |
-| DSH 插件加载格式探针 | 需要 DSH 宿主环境，P0-07 未执行 |
+| DSH 面板视觉与完整工具链验证 | bundle 已安装到 web profile（verification §7.3），但配置与面板人工验证未执行 |
+| 非 DeepSeek 模型 route 的 mid-conversation 工具变更 | 仅在 DeepSeek Messages route 上验证过 |
+| 用户级节点 API（grant/audit 按 subject 查询） | 需要用户鉴权模型 |
 | 限流与配额 | P0 明确排除 |
 | 密钥轮换自动化 | P0 只支持显式替换密钥与 peer 撤销 |

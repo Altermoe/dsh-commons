@@ -1,0 +1,191 @@
+# DSH Commons 插件
+
+> 状态：随 `plugins/dsh-plugin` 实现更新 · 2026-11-16
+> 关联：[`ADR-0005`](adr/0005-dsh-native-plugin-bundle.md) · [`compatibility.md`](compatibility.md) · [`specs/001`](../specs/001-cross-node-invocation/spec.md)
+
+DSH Commons 插件把 Commons 能力平面接进 DSH：一个常驻的只读目录工具、按会话显式启用的能力工具，以及一个右侧栏面板（用户视图 + 管理视图）。
+
+插件由两部分组成：
+
+| 部分 | 文件 | 作用 |
+| --- | --- | --- |
+| Host 半 | `plugins/dsh-plugin/lib/index.js` | 工具注册、`/api/dsh-commons/*` 路由、密钥/凭证、出站调用 |
+| Client 半 | `plugins/dsh-plugin/client.js` | 右侧栏 Tab、会话头按钮、面板 UI |
+
+适配逻辑在 `packages/dsh-adapter`，不依赖任何 `@deepseek-ai/*` 包；DSH 只作为运行时宿主。
+
+## 1. 安装
+
+前置：
+
+- DSH 0.2.2-rc.2（当前验证版本，见 `docs/compatibility.md` §5）；
+- 本仓库已 `pnpm install && pnpm build`；
+- 一个 Commons 节点身份（`pnpm node:keygen` 生成，或复用已运行节点的 key 文件）。
+
+先构建本仓库（bundle 的 Host 半是 tsc 产物）：
+
+```bash
+pnpm build
+```
+
+在 DSH 中安装本地 bundle：
+
+- Web：**Plugins** → **Add plugin** → 选择 `plugins/dsh-plugin` 目录；
+- 或 CLI：`dsh plugin --profile <profile> add link:/path/to/dsh-commons/plugins/dsh-plugin`。
+
+若 profile 里还装着 P0 时期的验证桥 `@local/dsh-commons-mcp`，先停用或移除它，避免两套 Commons 工具同时出现在模型工具列表里。
+
+安装后 `cordis.patch.yml` 出现：
+
+```yaml
+- insert:
+    - id: dsh-commons
+      name: '@dsh-commons/dsh-plugin'
+```
+
+首次安装时插件处于"未配置"状态：**不会注册任何工具，但会注册状态路由**，右侧面板会显示缺少哪些配置。补全配置后重启 DSH（或依赖 HMR 重新加载该行）。
+
+本地 `link:` 安装直接引用仓库文件；改动 Host/Client 代码后需要重新 `pnpm build`，并重启 DSH 或重新加载该行。
+
+## 2. 配置
+
+在 profile 的 `cordis.patch.yml` 覆盖该行：
+
+```yaml
+- id: dsh-commons
+  name: '@dsh-commons/dsh-plugin'
+  config:
+    identity:
+      # 与 node-server 共用同一把 Ed25519 私钥；绝对路径推荐。
+      # 也可省略，改用环境变量 DSH_KEY_FILE 或 DSH_PRIVATE_KEY_JWK。
+      keyFile: /srv/dsh-commons/.data/node-key.json
+    node:
+      alias: local
+      endpoint: 'http://127.0.0.1:8080'
+    peers:
+      - alias: b
+        endpoint: 'http://127.0.0.1:18082'
+        nodeId: 'dsh:...'
+        publicKeyJwk:
+          kty: OKP
+          crv: Ed25519
+          x: '...'
+    subject: 'node:dsh:...' # 可选；默认 node:<identity nodeId>
+    admin:
+      enabled: false
+      tokenKey: DSH_COMMONS_ADMIN_TOKEN
+    tools:
+      autoEnable: [] # 例如 ['b/echo.echo@1.0.0']
+    limits:
+      timeoutMs: 15000
+      envelopeTtlSeconds: 60
+      maxOutputChars: 6000
+```
+
+字段说明：
+
+| 字段 | 必填 | 说明 |
+| --- | --- | --- |
+| `identity.keyFile` | 条件 | key 文件（node-server 的 `DSH_KEY_FILE` 格式）。省略时回退 `DSH_KEY_FILE`，再回退 `DSH_PRIVATE_KEY_JWK` 内联 JWK |
+| `node` | 否 | 本机节点：本地目录、管理接口、健康检查。`alias` 默认 `local` |
+| `peers` | 否 | 可直接浏览/调用的目标节点；必须同时给出 `nodeId` 与 `publicKeyJwk`，二者指纹必须一致 |
+| `subject` | 否 | 信封 subject；默认 `node:<identity nodeId>`。用户级授权需显式设置 `user:<id>` |
+| `admin.enabled` | 否 | 是否注册管理路由；默认 `false` |
+| `admin.tokenKey` | 否 | 管理 token 的凭证/环境变量名，**配置里从不出现 token 值** |
+| `tools.autoEnable` | 否 | 每个新会话自动启用的能力，格式 `<alias>/<capabilityId>@<version>` |
+| `limits` | 否 | 出站超时、信封 TTL、工具输出上限 |
+
+管理 token 的设置顺序：`ctx.credentials` 中 `tokenKey` 对应的值优先，其次 `process.env[tokenKey]`。面板的"管理"区可以写入 credentials，但永远不会读回 token 值。
+
+## 3. 工具暴露策略
+
+默认上下文成本固定为一个工具：
+
+| 工具 | 默认 | 说明 |
+| --- | --- | --- |
+| `commons_catalog` | 开启 | 只读列出节点与能力；不能调用 |
+| `commons__<alias>__<capability>` | 关闭 | 面板启用后注册到当前会话；关闭即移除 |
+
+- 能力工具注册在 `agent.ctx`，只影响该会话；DSH 重启或会话结束后自然消失。
+- 工具名由节点 alias + capability id 派生，净化到 `[A-Za-z0-9_-]` 且 ≤64 字符；有损净化时追加 12 位 hash，避免不同能力同名。
+- 参数来自 manifest `input.schema` 投影到 DSH 支持的 JSON Schema 子集；无法投影时退化为 `{ input: object }`，描述中会标注。
+- 调用时 subject 取配置、scopes 取 `manifest.requiredScopes`，**模型不能选择 subject/scope**；默认不带幂等键、不重试。
+- 输出上限由 `limits.maxOutputChars` 控制，截断会显式标注；失败结果带稳定错误码与下一步提示。
+- 不提供通用 `invoke` 工具，也不把管理操作做成工具；管理模式只在面板里。
+
+`tools.autoEnable` 只适合无头/自动化 profile。普通会话建议通过面板显式启用，以便确认来源、scope 和副作用。
+
+## 4. 右侧面板
+
+入口：
+
+- 右侧栏"+"→ 指南页中的 **Commons**（`sidebarRightTabs.guide`）；
+- 会话标题旁的 **Commons** 按钮（`conversation.session.header.actions`）。
+
+面板按会话工作：
+
+| 区域 | 内容 |
+| --- | --- |
+| 状态 | identity nodeId、subject、本地节点/peer 健康、admin 徽标、刷新 |
+| 目录 | 节点选择、搜索、能力列表、manifest 详情、丢弃条目提示 |
+| 启用工具 | 当前会话已启用能力；启用/关闭；自动生成工具名 |
+| 调用 | peer 能力的 JSON 输入 + 可选幂等键；展示 status/code/requestId/duration |
+| 管理（可选） | grants / peers / audit / 能力发布与下架 / IM 发布 |
+| 设置 | 配置摘要、管理 token 状态与写入 |
+
+所有数据都经 Host 的 `/api/dsh-commons/*` 路由；浏览器不直连 Commons 节点，也拿不到私钥或 token。远程 manifest 文本只按纯文本渲染，不执行 Markdown/HTML。
+
+## 5. Host 路由契约
+
+路径均在 `/api` 下，仅 owner peer 可达（`ctx.connection.fetch` 的桥接强制）。
+
+| 路由 | 请求 | 说明 |
+| --- | --- | --- |
+| `GET /api/dsh-commons/status` | — | 配置摘要、identity、subject、节点健康、admin/token 状态 |
+| `POST /api/dsh-commons/catalog` | `{action:'local'\|'peer'\|'manifest', node?, capabilityId?, version?}` | 已验证目录 / 单个 manifest |
+| `POST /api/dsh-commons/tools` | `{action:'list'\|'enable'\|'disable', sessionId, node?, capabilityId?, version?, toolName?}` | 会话级能力工具 |
+| `POST /api/dsh-commons/invoke` | `{node, capabilityId, version, input, idempotencyKey?}` | 签名调用；本地节点别名会被拒绝 |
+| `POST /api/dsh-commons/admin` | `{action:'grants.list'\|'grants.create'\|'grants.revoke'\|'peers.list'\|'peers.upsert'\|'peers.revoke'\|'audit.list'\|'catalog.publish'\|'catalog.retire'\|'im.publish', ...}` | 仅在 `admin.enabled` 时注册 |
+| `GET\|POST /api/dsh-commons/secrets` | — / `{key,value}` | 管理 token 状态 / 写入或清除 |
+
+错误统一：
+
+```json
+{ "error": { "code": "NO_GRANT", "message": "…", "details": {} } }
+```
+
+协议错误码原样透出；插件本地错误码见 `docs/compatibility.md` §2.3。
+
+## 6. 安全边界
+
+- **私钥不出 Host**：只在内存中使用，不写日志、不进面板、不进路由响应。
+- **管理 token 不出 Host**：配置只写凭证名；面板只能写和查询状态。
+- **启用即同意**：能力工具必须由用户在面板显式启用；目录发现不会自动注册工具。
+- **远程内容不可信**：manifest 描述、schema、目录文本按纯文本/有界文本处理；目录条目必须通过签名与来源校验，校验失败的条目只计入 `dropped`，不渲染。
+- **subject/scope 不可由模型控制**：模型只能提供 capability 的输入。
+- **本地节点不自调用**：协议要求 issuer 是已登记 peer；面板对本地节点禁用调用。
+- **失败安全**：节点不可达、token 错误、配置缺失都返回稳定错误码；审计以目标节点为准。
+
+## 7. 已知限制
+
+- 启用状态是进程内内存态；DSH 重启后回到"只注册 `commons_catalog`"。
+- 用户态（无 admin token）看不到 grants 汇总与 audit 列表；需要节点运营者提供，或等待 P1 的用户级 API。
+- 本地节点不能调用自己的 capability（可让目标节点把本节点登记为 peer 作为临时绕法，但不推荐）。
+- 配置 `node.endpoint` 时，`identity.keyFile` 应当就是该节点自己的密钥：本地目录用该节点公钥验证，密钥不一致会把本地目录条目判为 `signer_mismatch`。
+- 不做自动密钥生成；`identity` 必须指向已有 key 或内联 JWK。
+- 配置里的节点 alias 为 1–16 个小写字母/数字/连字符，单字母（如 `b`）合法。
+- 能力 id 含 `.` 时，工具名会做有损净化并追加 12 位 hash（例如 `commons__b__echo_echo_aff9317e554b`）；这是稳定且可预期的。
+- manifest 未提供 `input.schema` 时，工具参数退化为一个 `input` 对象属性，模型调用形如 `{ "input": { … } }`。
+- 不修改 node-server 协议与 API；不兼容的 manifest schema 会降级为 `input` 对象参数。
+
+## 8. 验证状态
+
+自动测试、活体进程检查与 DSH 安装已执行，结果见 `docs/verification.md` §7：
+
+- 适配器单测 144 个、适配器 e2e 19 个、插件 Host e2e 32 个、Client bundle 契约测试 7 个，全部通过；
+- 适配器对真实双节点进程的目录/调用/管理链路通过；
+- 插件 Host 半在 fake DSH context + 真实双节点进程下走通 `/api/dsh-commons/*` 全链路；
+- bundle 已安装进 web profile 并处于 active；boot graph 包含 Client 半，真实 `/api/dsh-commons/status` 与 `catalog` 路由可达（未配置状态）。
+
+**尚未执行**：追加配置后的完整工具链、右侧面板视觉与交互、Desktop profile。这些由用户在实际 DSH 中确认；未确认前不声称通过。
+

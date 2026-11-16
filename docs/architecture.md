@@ -89,7 +89,29 @@
 - `InMemoryImAdapter` 用于本地与 e2e；`MatrixImAdapter` 直接调用 Matrix Client-Server API，不引入 SDK。
 - `ChannelCatalogService` 只做一件事：拉取并验证 peer 目录 → 渲染成一条消息 → 发到房间。调用授权与调用路径完全不经过 IM。
 
-## 8. 已知边界
+## 8. DSH 插件层
+
+`plugins/dsh-plugin` 是仓库里的 Agent 层适配器，由 `packages/dsh-adapter` 支撑：
+
+```text
+DSH Web Client (right panel Tab)
+        │ fetch api/dsh-commons/*
+        ▼
+DSH Host plugin (ctx.connection.fetch 路由, owner-only)
+        │
+        ├── CommonsGateway ──► 节点 HTTP（catalog / admin）
+        │                   └► DshClient（Ed25519 签名 invoke）──► peer 节点
+        ├── ctx.tools.register('commons_catalog')             （全局，只读）
+        └── agent.ctx.tools.register('commons__…')            （按会话，显式启用）
+```
+
+- 适配层不 import 任何 `@deepseek-ai/*` 包，DSH API 以结构化类型声明；兼容性由活体验证与 `docs/compatibility.md` §5 记录。
+- 默认只注册一个只读目录工具；能力工具必须由用户在面板中按会话启用，关闭即释放。
+- 面板数据只走 Host 路由，私钥与管理 token 不进入浏览器。
+- 管理操作有独立开关（`admin.enabled` + credentials），不以模型工具形式暴露。
+
+## 9. 已知边界
+
 
 - 单节点限流、配额、密钥轮换自动化、目录分页未实现。
 - PGlite 是单连接，集成测试的"并发"是串行化竞争；多连接并发需 Docker + testcontainers。

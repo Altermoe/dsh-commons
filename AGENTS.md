@@ -46,6 +46,7 @@ pnpm seed:two-nodes        # 起两个进程内节点并打印可达地址（Ctr
 5. 注入类只写值导入，禁止 `import type`（会破坏 `emitDecoratorMetadata`）。
 6. 服务端不 bundle；`nest-cli.json` 不配 webpack/rspack。
 7. `packages/*` 的 `exports.types` 必须排在 `default` 之前。
+8. `packages/dsh-adapter` 与 `plugins/dsh-plugin` **不 import 任何 `@deepseek-ai/*`**：DSH API 用结构化类型声明，运行时兼容性靠活体验证（ADR-0005）；插件 Client 半是手写 bundle JS，`client.js` 不参与 tsc 构建。
 
 ## 4. 目录职责
 
@@ -54,6 +55,8 @@ pnpm seed:two-nodes        # 起两个进程内节点并打印可达地址（Ctr
 | `packages/protocol` | Manifest / Envelope / 错误码 / 规范化 / 签名。无 Nest 依赖 |
 | `packages/sdk` | 出站客户端：签名、超时、仅幂等重试、目录校验 |
 | `packages/im-adapter` | IM 端口 + 内存实现 + Matrix CS API 适配器 |
+| `packages/dsh-adapter` | DSH 侧适配：工具命名、schema 投影、描述/渲染、出站网关、启用状态 |
+| `plugins/dsh-plugin` | DSH 原生 bundle：Host 半工具与 `/api` 路由，Client 半右侧面板 |
 | `apps/node-server/src/identity` | Ed25519 密钥、nodeId、`/.well-known` |
 | `apps/node-server/src/catalog` | 能力发布、查询、下架、签名目录 |
 | `apps/node-server/src/grants` | 纯函数授权决策 + 仓储 |

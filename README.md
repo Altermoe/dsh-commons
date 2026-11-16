@@ -158,7 +158,9 @@ Implementation plan: [`docs/p0-plan.md`](docs/p0-plan.md) (in Chinese). Architec
     and key rotation.
 -   Standard providers for remote tools, channel agents, and knowledge
     services.
--   User and administrator DSH plugins.
+-   Native user and administrator DSH plugin with a right-side panel and
+    opt-in, session-scoped capability tools (see
+    [`docs/dsh-plugin.md`](docs/dsh-plugin.md)).
 -   Optional directories without mandatory central dependencies.
 -   Observability, backup, and recovery.
 
@@ -183,7 +185,11 @@ Implementation plan: [`docs/p0-plan.md`](docs/p0-plan.md) (in Chinese). Architec
 ## Project status
 
 -   **Stage:** Pre-alpha — P0 capability plane implemented
-    (single node, two nodes, IM discovery)
+    (single node, two nodes, IM discovery); native DSH plugin and
+    right-side panel landed
+-   **DSH integration:** `plugins/dsh-plugin` (native bundle) and
+    `packages/dsh-adapter`; see [`docs/dsh-plugin.md`](docs/dsh-plugin.md)
+    and [`ADR-0005`](docs/adr/0005-dsh-native-plugin-bundle.md)
 -   **Verification:** [`docs/verification.md`](docs/verification.md)
 -   **Known gaps:** real Synapse and container validation pending
     (see [`docs/compatibility.md`](docs/compatibility.md))

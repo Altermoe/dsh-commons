@@ -91,7 +91,7 @@ dsh-commons/
 └── specs/001-cross-node-invocation/spec.md
 ```
 
-`plugins/` 在 P0 不落地为包，只做加载格式探针（见 P0-07）。
+`plugins/` 在 P0 不落地为包，只做加载格式探针（见 P0-07）。P1 已落地为 `plugins/dsh-plugin` 原生 bundle（ADR-0005）。
 
 ## 4. 里程碑与任务
 
