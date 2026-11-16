@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "dsh.manifest/1",
+  "id": "echo.echo",
+  "version": "1.0.0",
+  "title": "Echo",
+  "description": "Returns the input payload to the caller.",
+  "provider": { "id": "echo", "kind": "local" },
+  "requiredScopes": ["echo.read"],
+  "input": {
+    "mediaType": "application/json",
+    "schema": { "type": "object", "additionalProperties": true }
+  },
+  "output": {
+    "mediaType": "application/json",
+    "schema": { "type": "object", "additionalProperties": true }
+  },
+  "tags": ["reference", "smoke"],
+  "publishedAt": "2026-11-16T00:00:00.000Z"
+}

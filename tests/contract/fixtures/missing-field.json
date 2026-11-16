@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "dsh.manifest/1",
+  "id": "broken.manifest",
+  "version": "1.0.0",
+  "title": "Broken",
+  "description": "Missing the provider block on purpose.",
+  "requiredScopes": [],
+  "input": { "mediaType": "application/json" },
+  "output": { "mediaType": "application/json" },
+  "tags": [],
+  "publishedAt": "2026-11-16T00:00:00.000Z"
+}

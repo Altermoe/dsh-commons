@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "dsh.manifest/1",
+  "id": "future.capability",
+  "version": "2.0.0",
+  "title": "Future capability",
+  "description": "Requires a protocol version this node does not implement.",
+  "provider": { "id": "echo", "kind": "local" },
+  "requiredScopes": ["future.read"],
+  "input": { "mediaType": "application/json" },
+  "output": { "mediaType": "application/json" },
+  "compatibility": {
+    "minProtocol": "dsh.envelope/9",
+    "maxProtocol": "dsh.envelope/10"
+  },
+  "tags": [],
+  "publishedAt": "2026-11-16T00:00:00.000Z"
+}
