@@ -91,6 +91,17 @@ probe   A -> B invocation succeeded
 
 并对 B 的 `/v1/audit/invocations` 验证到 `issuer=node-a`、`audience=node-b`、`decision=allowed` 的审计行。
 
+### 3.5 干净克隆演练（P0-35 替代）
+
+```bash
+git clone <repo> dsh-commons-verify
+cd dsh-commons-verify
+pnpm install --frozen-lockfile   # 25.7s，无任何本地缓存产物
+pnpm verify                      # fmt + lint + build + 四层测试，全部通过（1m44s）
+```
+
+克隆目录不含 `node_modules`、`dist`、`.data`、`.workbuddy`，验证了仓库内文件本身足以从零构建并跑通全部测试。
+
 ## 4. 安全矩阵覆盖位置
 
 | # | 场景 | 测试 |
@@ -115,7 +126,7 @@ probe   A -> B invocation succeeded
 | 真实 Synapse 部署与端到端 | 同上；只用了 stub HTTP | ADR-0003、§4.3 |
 | GitHub Actions CI 实跑 | 无远端仓库与 runner；workflow 文件已就绪 | `.github/workflows/ci.yml` |
 | DSH 插件加载格式探针（P0-07） | 需要 DSH 宿主环境 | `docs/compatibility.md` §5 |
-| 全新机器从零演练（P0-35） | 无第二台机器；在本机以"清空 dist/.data 后重建"替代 | 本文件 §2、§3 |
+| 全新机器从零演练（P0-35） | 没有第二台机器；已用干净克隆（无 node_modules/dist/.data）完成 install + verify，见 §3.5 | 本文件 §3.5 |
 
 ## 6. 复现步骤
 
