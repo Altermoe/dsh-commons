@@ -1,0 +1,92 @@
+# AGENTS.md
+
+面向在本仓库工作的工程师与 AI 代理。规则优先于个人偏好；改动协议前先读 `specs/001-cross-node-invocation/spec.md`。
+
+## 1. 项目概况
+
+DSH Commons 是一个联邦能力平面：独立部署的节点各自持有密钥、数据库和策略，节点之间直接签名调用，不依赖中心服务。P0 交付三类能力：单节点受控调用（P0-A）、双节点互操作（P0-B）、IM 单向发现（P0-C）。
+
+技术基线（见 `docs/p0-plan.md` §2）：Node.js 26、TypeScript 6.0.x、NestJS 12.5.x（全 ESM）、Zod 4、Drizzle ORM、PostgreSQL 18（生产）/ PGlite（测试）、Vitest 4、oxlint + oxfmt、pnpm 10。
+
+## 2. 真实命令
+
+```bash
+corepack enable && corepack prepare pnpm@10.34.9 --activate
+pnpm install
+
+pnpm build                 # 全部包与应用（tsc / nest build）
+pnpm dev                   # packages 的 tsc --watch 与 apps 的 nest start --watch
+
+pnpm test                  # 单元测试
+pnpm test:contract         # 协议契约测试
+pnpm test:integration      # 真库语义（PGlite）集成测试
+pnpm test:e2e              # 单节点 + 双节点 + IM 独立性
+pnpm test:coverage         # 覆盖率与阈值
+
+pnpm fmt                   # oxfmt 全量格式化
+pnpm fmt:check             # CI 门禁
+pnpm lint                  # oxlint --type-aware
+
+pnpm db:up                 # docker compose 起 postgres（需要 Docker）
+pnpm build                 # 迁移/密钥/种子 CLI 走 dist，先构建
+pnpm db:migrate            # 应用迁移（读 DSH_* 环境变量）
+pnpm db:rollback           # 回滚最后一个迁移
+pnpm node:keygen           # 生成节点密钥（0600）
+pnpm seed:two-nodes        # 起两个进程内节点并打印可达地址（Ctrl+C 停止）
+```
+
+`pnpm verify` 串联全部门禁。
+
+## 3. 模块格式硬约束
+
+1. 所有包 `"type": "module"`，只发 ESM。
+2. 相对导入必须带 `.js` 后缀（`import { x } from './x.js'`）；测试文件可导入 `.ts` 源码，因为它们不参与 `tsc` 构建。
+3. `__dirname` → `import.meta.dirname`；`require` → `createRequire(import.meta.url)`。
+4. 跨包只用 workspace 包名 + `exports` map，**禁止 `tsconfig` `paths` 跨包**。Vitest 的 alias 只服务测试运行，不改变 `tsc` 解析。
+5. 注入类只写值导入，禁止 `import type`（会破坏 `emitDecoratorMetadata`）。
+6. 服务端不 bundle；`nest-cli.json` 不配 webpack/rspack。
+7. `packages/*` 的 `exports.types` 必须排在 `default` 之前。
+
+## 4. 目录职责
+
+| 路径 | 职责 |
+| --- | --- |
+| `packages/protocol` | Manifest / Envelope / 错误码 / 规范化 / 签名。无 Nest 依赖 |
+| `packages/sdk` | 出站客户端：签名、超时、仅幂等重试、目录校验 |
+| `packages/im-adapter` | IM 端口 + 内存实现 + Matrix CS API 适配器 |
+| `apps/node-server/src/identity` | Ed25519 密钥、nodeId、`/.well-known` |
+| `apps/node-server/src/catalog` | 能力发布、查询、下架、签名目录 |
+| `apps/node-server/src/grants` | 纯函数授权决策 + 仓储 |
+| `apps/node-server/src/invocations` | 信封认证、防重放、路由、审计 |
+| `apps/node-server/src/peers` | peer 信任与远端目录验证 |
+| `tests/*` | 契约 / 集成 / e2e；不得 mock 掉被测边界 |
+
+## 5. 测试与门禁
+
+- CI 门禁：`fmt:check` → `lint` → `build` → `test` → `test:contract` → `test:integration` → `test:e2e`。
+- 覆盖率硬门槛：全局行覆盖 ≥ 75%；`packages/protocol/src/**` 与 `apps/node-server/src/grants/decision.ts` ≥ 90%。
+- **不得削弱测试**：不能通过放宽断言、跳过用例、mock 掉待验证行为来让实现通过。做不到就如实报告失败。
+- 未实际执行的测试不得声称通过。环境缺失（Docker / Synapse / DSH 宿主）必须登记到 `docs/compatibility.md` 的"待补项"。
+- 新增错误路径必须：有稳定 `ErrorCode`、进 `docs/compatibility.md` 错误码表、有对应测试。
+
+## 6. Definition of Done
+
+- 有对应测试，且在无网络、无手工准备的条件下可重复通过；
+- 错误码稳定且已登记；
+- 协议语义变化同步更新 `specs/001-cross-node-invocation/spec.md`；
+- `pnpm fmt:check && pnpm lint && pnpm build` 与相关测试全部通过；
+- 文档只写已实现的部分。
+
+## 7. 本地环境差异（重要）
+
+- 本机 Node 22.22.2 不满足 `engines`。项目使用本地安装的 Node 26.13.1；CI 使用 Node 26。
+- 本机没有 Docker，因此集成测试使用 PGlite（真实 PostgreSQL 引擎的 WASM 版本），`deploy/docker-compose.yml` 未被实际执行。
+- Synapse 未部署；Matrix 适配器用本地 stub HTTP 服务验证。
+- Windows 不强制 POSIX 权限位，密钥文件 0600 只在 POSIX 上断言。
+- 以上差异的完整清单见 `docs/compatibility.md` §4。
+
+## 8. 提交约定
+
+- 一个提交只做一类事：工具链 / 协议 / 业务 / 文档分开。
+- 提交信息用祈使句，说明"为什么"，不写"update files"。
+- 不提交 `.data/`、`dist/`、`coverage/`、真实密钥。
