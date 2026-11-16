@@ -3,8 +3,10 @@ import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { generateNodeKeyPair, nodeIdFromPublicKey } from '@dsh-commons/protocol';
 import { loadConfig } from '../config/env.js';
+import { loadDotEnvFile } from '../config/load-env.js';
 
 async function main(): Promise<void> {
+  loadDotEnvFile();
   const config = loadConfig();
   const file = resolve(config.keyFile);
 

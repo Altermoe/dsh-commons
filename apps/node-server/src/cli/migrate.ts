@@ -1,10 +1,12 @@
 import 'reflect-metadata';
 import { loadConfig } from '../config/env.js';
+import { loadDotEnvFile } from '../config/load-env.js';
 import { createPgHandle, createPgliteHandle, type DbHandle } from '../db/db.service.js';
 import { migrateDown, migrateUp, migrationStatus } from '../db/migrator.js';
 
 async function main(): Promise<void> {
   const command = process.argv[2] ?? 'up';
+  loadDotEnvFile();
   const config = loadConfig();
   const handle: DbHandle =
     config.db.driver === 'pg'
