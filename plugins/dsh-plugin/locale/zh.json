@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DSH Commons",
+    "description": "把 DSH 接入联邦能力平面：浏览并校验节点目录，按会话显式启用 peer 能力为工具，用签名请求调用 peer 能力；配置管理 token 后可管理授权、节点、审计与发布。模型默认只看到一个只读的 commons_catalog 工具，能力工具需要用户按会话手动启用。入口在右侧栏指南页的 Commons，以及会话标题旁的 Commons 按钮。浏览器只访问 Host 的 /api/dsh-commons/* 路由，节点私钥不出 Host，管理 token 不会返回页面。已知限制：启用状态保存在进程内存，重启后重置；节点不能调用自己的能力；授权与审计视图需要节点管理 token。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

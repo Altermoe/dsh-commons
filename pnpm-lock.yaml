@@ -100,6 +100,18 @@ importers:
         specifier: 6.0.3
         version: 6.0.3
 
+  packages/dsh-adapter:
+    dependencies:
+      '@dsh-commons/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+      '@dsh-commons/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
   packages/im-adapter: {}
 
   packages/protocol:
@@ -119,6 +131,15 @@ importers:
       '@dsh-commons/protocol':
         specifier: workspace:*
         version: link:../protocol
+
+  plugins/dsh-plugin:
+    dependencies:
+      '@dsh-commons/dsh-adapter':
+        specifier: workspace:*
+        version: link:../../packages/dsh-adapter
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
 packages:
 

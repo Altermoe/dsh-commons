@@ -6,6 +6,7 @@ node_modules/
 dist/
 *.tsbuildinfo
 coverage/
+plugins/*/lib/
 
 # local runtime state (keys, pglite data, logs)
 .data/

@@ -1,0 +1,24 @@
+# DSH Commons bundle patch.
+#
+# Installs the native adapter and the right-side "Commons" panel. The plugin
+# starts in an unconfigured state until a node identity and at least one node
+# or peer are configured; the panel then explains what is missing.
+#
+# Configure identity/keyFile (absolute path recommended) or export DSH_KEY_FILE
+# before launching dsh, then add the optional node/peers/admin blocks. Example:
+#
+#   - id: dsh-commons
+#     name: '@dsh-commons/dsh-plugin'
+#     config:
+#       identity: { keyFile: /srv/dsh-commons/.data/node-key.json }
+#       node: { alias: local, endpoint: 'http://127.0.0.1:8080' }
+#       peers:
+#         - alias: b
+#           endpoint: 'http://127.0.0.1:18082'
+#           nodeId: 'dsh:...'
+#           publicKeyJwk: { kty: OKP, crv: Ed25519, x: '...' }
+#       admin: { enabled: true, tokenKey: DSH_COMMONS_ADMIN_TOKEN }
+#
+- insert:
+    - id: dsh-commons
+      name: '@dsh-commons/dsh-plugin'

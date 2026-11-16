@@ -14,6 +14,8 @@ const workspaceAliases = {
   '@dsh-commons/protocol': resolveLocal('./packages/protocol/src/index.ts'),
   '@dsh-commons/sdk': resolveLocal('./packages/sdk/src/index.ts'),
   '@dsh-commons/im-adapter': resolveLocal('./packages/im-adapter/src/index.ts'),
+  '@dsh-commons/dsh-adapter': resolveLocal('./packages/dsh-adapter/src/index.ts'),
+  '@dsh-commons/dsh-plugin': resolveLocal('./plugins/dsh-plugin/src/index.ts'),
 };
 
 /**
@@ -37,7 +39,11 @@ export default defineConfig({
         resolve: { alias: workspaceAliases },
         test: {
           name: 'unit',
-          include: ['packages/*/src/**/*.spec.ts', 'apps/*/src/**/*.spec.ts'],
+          include: [
+            'packages/*/src/**/*.spec.ts',
+            'apps/*/src/**/*.spec.ts',
+            'plugins/*/src/**/*.spec.ts',
+          ],
           globals: true,
           environment: 'node',
           testTimeout: 20_000,
@@ -85,7 +91,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],
-      include: ['packages/*/src/**', 'apps/node-server/src/**'],
+      include: ['packages/*/src/**', 'apps/node-server/src/**', 'plugins/*/src/**'],
       exclude: ['**/*.spec.ts', '**/index.ts', '**/cli/**', '**/db/migrations/**'],
       thresholds: {
         lines: 75,
