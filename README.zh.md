@@ -319,7 +319,10 @@ Done。AI
 
 ## 项目状态
 
--   **阶段**：规划 / Pre-alpha
+-   **阶段**：Pre-alpha，P0 能力平面已实现（单节点、双节点、IM 发现）
+-   **验证记录**：[`docs/verification.md`](docs/verification.md)
+-   **已知缺口**：真实 Synapse 与容器化验证待补，见
+    [`docs/compatibility.md`](docs/compatibility.md)
 -   **目标用户**：DSH 用户、独立服务主、频道 Agent 与能力 Provider
     开发者
 -   **核心产物**：开放协议、可自托管 Commons Node、DSH 插件、SDK

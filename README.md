@@ -182,7 +182,11 @@ Implementation plan: [`docs/p0-plan.md`](docs/p0-plan.md) (in Chinese). Architec
 
 ## Project status
 
--   **Stage:** Planning / Pre-alpha
+-   **Stage:** Pre-alpha — P0 capability plane implemented
+    (single node, two nodes, IM discovery)
+-   **Verification:** [`docs/verification.md`](docs/verification.md)
+-   **Known gaps:** real Synapse and container validation pending
+    (see [`docs/compatibility.md`](docs/compatibility.md))
 -   **Audience:** DSH users, independent operators, channel agents, and
     capability providers
 -   **Core deliverables:** open protocol, self-hostable Commons Node,
