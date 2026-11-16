@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# build output
+dist/
+*.tsbuildinfo
+coverage/
+
+# local runtime state (keys, pglite data, logs)
+.data/
+deploy/matrix/data/
+*.log
+
+# env
+.env
+.env.local
+!.env.example
+
+# editor / os
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# workbuddy project data (memory, scratch)
+.workbuddy/

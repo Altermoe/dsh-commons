@@ -1,0 +1,44 @@
+{
+  "name": "dsh-commons",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r run build",
+    "dev": "pnpm -r --parallel run dev",
+    "lint": "oxlint --type-aware .",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "test": "vitest run --project unit",
+    "test:contract": "vitest run --project contract",
+    "test:integration": "vitest run --project integration",
+    "test:e2e": "vitest run --project e2e",
+    "test:all": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "db:up": "docker compose -f deploy/docker-compose.yml up -d postgres",
+    "db:down": "docker compose -f deploy/docker-compose.yml down",
+    "db:migrate": "node apps/node-server/dist/cli/migrate.js up",
+    "db:rollback": "node apps/node-server/dist/cli/migrate.js down",
+    "node:keygen": "node apps/node-server/dist/cli/keygen.js",
+    "seed:two-nodes": "node scripts/seed-two-nodes.mjs",
+    "verify": "pnpm fmt:check && pnpm lint && pnpm build && pnpm test && pnpm test:contract && pnpm test:integration && pnpm test:e2e"
+  },
+  "devDependencies": {
+    "@dsh-commons/im-adapter": "workspace:*",
+    "@dsh-commons/protocol": "workspace:*",
+    "@dsh-commons/sdk": "workspace:*",
+    "@swc/core": "1.16.22",
+    "@types/node": "26.6.6",
+    "@vitest/coverage-v8": "4.1.12",
+    "oxfmt": "0.78.0",
+    "oxlint": "1.93.0",
+    "oxlint-tsgolint": "7.0.2007",
+    "typescript": "6.0.3",
+    "unplugin-swc": "2.0.0",
+    "vitest": "4.1.12"
+  },
+  "engines": {
+    "node": ">=26.0.0",
+    "pnpm": ">=10"
+  },
+  "packageManager": "pnpm@10.34.9"
+}
