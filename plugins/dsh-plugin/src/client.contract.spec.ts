@@ -1,12 +1,13 @@
 /**
- * Contract test for the hand-written DSH Commons client bundle.
+ * Contract test for the built DSH Commons client bundle.
  *
- * `client.js` is loaded by the Web page through `window.__ModuleLoader__`; it is
- * not a TypeScript build output and no browser exists in the unit project. This
- * test executes the real file inside `node:vm` with a fake loader, a fake React
- * whose `createElement` returns a plain object, and a fake Cordis context. It
- * asserts the loader id, the returned plugin shape, the tab type, the body slot
- * key, the header action, the dictionaries and the disposal contract.
+ * `client.js` is produced from `src/client/` by `scripts/build-client.mjs` and
+ * loaded by the Web page through `window.__ModuleLoader__`; it is not a
+ * TypeScript build output and no browser exists in the unit project. This test
+ * executes the real artifact inside `node:vm` with a fake loader, a fake React
+ * and JSX runtime, and a fake Cordis context. It asserts the loader id, the
+ * returned plugin shape, the tab type, the body slot key, the header action, the
+ * dictionaries and the disposal contract.
  *
  * No React rendering and no DOM: the panel component is never invoked; only the
  * registrations and their injected faces are inspected.
@@ -93,6 +94,12 @@ function fakeReact() {
     useCallback: (callback: unknown) => callback,
     useEffect: () => undefined,
   };
+}
+
+/** Fake automatic JSX runtime: records the element instead of rendering it. */
+function fakeJsxRuntime() {
+  const element = (type: unknown, props: unknown, key?: unknown) => ({ type, props, key });
+  return { jsx: element, jsxs: element, Fragment: Symbol.for('react.fragment') };
 }
 
 /** Remove one value from an array, reporting whether it was present. */
@@ -232,8 +239,10 @@ async function loadWorld(): Promise<{
   const plugin = loaded[0];
   if (plugin === undefined) throw new Error('client.js did not register a bundle');
   const react = fakeReact();
+  const jsxRuntime = fakeJsxRuntime();
   const module = plugin.factory((id: string) => {
     if (id === 'react') return react;
+    if (id === 'react/jsx-runtime') return jsxRuntime;
     throw new Error(`unexpected require("${id}")`);
   });
   const log = createFakeContext();
@@ -242,6 +251,15 @@ async function loadWorld(): Promise<{
 }
 
 describe('DSH Commons client bundle contract', () => {
+  it('ships a classic script that registers exactly one factory', async () => {
+    const source = await readFile(CLIENT_PATH, 'utf8');
+    // A classic script cannot carry module syntax: the page injects it with <script src>.
+    expect(source).not.toMatch(/^\s*(import|export)\s/m);
+    expect(source.match(/__ModuleLoader__\.load\(/g)).toHaveLength(1);
+    expect(source).toContain('factory(require)');
+    expect(source).toContain('return module.exports;');
+  });
+
   it('registers one bundle under the package id and declares the slots injection', async () => {
     const { loaded, plugin } = await loadWorld();
     expect(loaded.id).toBe(PLUGIN_ID);

@@ -92,7 +92,16 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'lcov'],
       include: ['packages/*/src/**', 'apps/node-server/src/**', 'plugins/*/src/**'],
-      exclude: ['**/*.spec.ts', '**/index.ts', '**/cli/**', '**/db/migrations/**'],
+      exclude: [
+        '**/*.spec.ts',
+        '**/index.ts',
+        '**/cli/**',
+        '**/db/migrations/**',
+        // Browser half: TSX rendered by DSH in a real page. The node unit project has no
+        // DOM or React runtime, so its guarantees come from the client contract test
+        // (artifact shape, registrations, disposal) plus live DSH verification.
+        'plugins/dsh-plugin/src/client/**',
+      ],
       thresholds: {
         lines: 75,
         'packages/protocol/src/**': { lines: 90 },

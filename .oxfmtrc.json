@@ -10,6 +10,7 @@
     "pnpm-lock.yaml",
     "**/*.md",
     "**/*.sql",
-    ".workbuddy/**"
+    ".workbuddy/**",
+    "plugins/dsh-plugin/client.js"
   ]
 }

@@ -6,5 +6,5 @@
     "tsBuildInfoFile": "./lib/.tsbuildinfo"
   },
   "include": ["src/**/*"],
-  "exclude": ["lib", "src/testing", "**/*.spec.ts"]
+  "exclude": ["lib", "src/testing", "src/client", "**/*.spec.ts"]
 }

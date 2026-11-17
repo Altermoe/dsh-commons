@@ -4,7 +4,13 @@
     "node": true,
     "es2024": true
   },
-  "ignorePatterns": ["dist/**", "coverage/**", ".workbuddy/**", "node_modules/**"],
+  "ignorePatterns": [
+    "dist/**",
+    "coverage/**",
+    ".workbuddy/**",
+    "node_modules/**",
+    "plugins/dsh-plugin/client.js"
+  ],
   "rules": {
     "typescript/no-explicit-any": "off",
     "typescript/no-floating-promises": "error",
