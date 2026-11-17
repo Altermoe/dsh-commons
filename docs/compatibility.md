@@ -129,7 +129,7 @@
 | 项 | 实际值 | 说明 |
 | --- | --- | --- |
 | 目标 DSH 版本 | `0.2.2-rc.2`（源码 checkout） | 插件 API 与槽位契约随该版本验证 |
-| 插件格式 | `dsh.bundle.patch` + `dsh.client` | Host 半 `lib/index.js`，Client 半 `client.js` |
+| 插件格式 | `dsh.bundle.patch` + `dsh.client` | Host 半 `lib/index.js`；Client 半由 `src/client/` 的 TSX 构建为 `client.js`（rolldown） |
 | Host 依赖 | 仅 `@dsh-commons/dsh-adapter` + Node 内置 + `zod` | 不 import `@deepseek-ai/*`；DSH API 用结构化类型声明 |
 | 面板数据通路 | `ctx.connection.fetch.register` → `/api/dsh-commons/*` | 仅 owner peer；浏览器不直连节点 |
 | 默认工具 | `commons_catalog` | 能力工具必须在面板显式启用（会话级，内存态） |

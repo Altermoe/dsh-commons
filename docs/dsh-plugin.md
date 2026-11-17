@@ -10,7 +10,9 @@ DSH Commons 插件把 Commons 能力平面接进 DSH：一个常驻的只读目�
 | 部分 | 文件 | 作用 |
 | --- | --- | --- |
 | Host 半 | `plugins/dsh-plugin/lib/index.js` | 工具注册、`/api/dsh-commons/*` 路由、密钥/凭证、出站调用 |
-| Client 半 | `plugins/dsh-plugin/client.js` | 右侧栏 Tab、会话头按钮、面板 UI |
+| Client 半 | `plugins/dsh-plugin/src/client/` → `client.js` | 右侧栏 Tab、会话头按钮、面板 UI |
+
+Client 半用 React 18 + TSX 编写，由 `plugins/dsh-plugin/scripts/build-client.mjs`（rolldown，oxc 基建）打成 `client.js`：它是 `window.__ModuleLoader__.load` 工厂产物，**不要手改**；React 与 `react/jsx-runtime` 从宿主模块表读取，其余依赖内联。
 
 适配逻辑在 `packages/dsh-adapter`，不依赖任何 `@deepseek-ai/*` 包；DSH 只作为运行时宿主。
 
@@ -22,7 +24,7 @@ DSH Commons 插件把 Commons 能力平面接进 DSH：一个常驻的只读目�
 - 本仓库已 `pnpm install && pnpm build`；
 - 一个 Commons 节点身份（`pnpm node:keygen` 生成，或复用已运行节点的 key 文件）。
 
-先构建本仓库（bundle 的 Host 半是 tsc 产物）：
+先构建本仓库（Host 半走 tsc，Client 半走 rolldown）：
 
 ```bash
 pnpm build
@@ -45,7 +47,7 @@ pnpm build
 
 首次安装时插件处于"未配置"状态：**不会注册任何工具，但会注册状态路由**，右侧面板会显示缺少哪些配置。补全配置后重启 DSH（或依赖 HMR 重新加载该行）。
 
-本地 `link:` 安装直接引用仓库文件；改动 Host/Client 代码后需要重新 `pnpm build`，并重启 DSH 或重新加载该行。
+本地 `link:` 安装直接引用仓库文件；改动 Host/Client 代码后需要重新 `pnpm build`，并重启 DSH 或重新加载该行。只改面板时可以跑 `pnpm --filter @dsh-commons/dsh-plugin build:client`（类型检查 + 打包），比全量构建快。
 
 ## 2. 配置
 
@@ -188,4 +190,6 @@ pnpm build
 - bundle 已安装进 web profile 并处于 active；boot graph 包含 Client 半，真实 `/api/dsh-commons/status` 与 `catalog` 路由可达（未配置状态）。
 
 **尚未执行**：追加配置后的完整工具链、右侧面板视觉与交互、Desktop profile。这些由用户在实际 DSH 中确认；未确认前不声称通过。
+
+Client 半在 2026-11-17 改写为 TSX + rolldown 构建（判定逻辑与注册面保持不变，契约测试增至 8 个并全部通过）。这次改动之后还没有在运行中的 DSH 里重新安装验证，面板交互与视觉仍沿用上面的"尚未执行"结论。
 

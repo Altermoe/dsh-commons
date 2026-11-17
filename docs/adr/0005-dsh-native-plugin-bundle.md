@@ -30,7 +30,7 @@ P0 收口时，为了验证"DSH 能否调用远端 Commons 能力"，在 `.data/
 
 ## 决策
 
-1. **交付一个原生 bundle**：`plugins/dsh-plugin`，包含 Host 半（`lib/index.js`）和 Client 半（`client.js`），通过 `cordis.patch.yml` 插入一行 `dsh-commons`。
+1. **交付一个原生 bundle**：`plugins/dsh-plugin`，包含 Host 半（`lib/index.js`）和 Client 半（`src/client/` 的 TSX 构建成 `client.js`），通过 `cordis.patch.yml` 插入一行 `dsh-commons`。
 2. **适配逻辑独立成包**：`packages/dsh-adapter` 只做 Commons ↔ DSH 的映射（命名、schema 投影、描述、渲染、启用状态、出站网关），不 import 任何 `@deepseek-ai/*`；DSH API 用本地结构化类型声明，运行时兼容性靠活体验证。
 3. **工具暴露策略**：
    - 默认只注册一个只读工具 `commons_catalog`；

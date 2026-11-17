@@ -14,7 +14,7 @@ DSH Commons 是一个联邦能力平面：独立部署的节点各自持有密�
 corepack enable && corepack prepare pnpm@10.34.9 --activate
 pnpm install
 
-pnpm build                 # 全部包与应用（tsc / nest build）
+pnpm build                 # 全部包与应用（tsc / nest build / rolldown 客户端 bundle）
 pnpm dev                   # packages 的 tsc --watch 与 apps 的 nest start --watch
 
 pnpm test                  # 单元测试
@@ -46,7 +46,7 @@ pnpm seed:two-nodes        # 起两个进程内节点并打印可达地址（Ctr
 5. 注入类只写值导入，禁止 `import type`（会破坏 `emitDecoratorMetadata`）。
 6. 服务端不 bundle；`nest-cli.json` 不配 webpack/rspack。
 7. `packages/*` 的 `exports.types` 必须排在 `default` 之前。
-8. `packages/dsh-adapter` 与 `plugins/dsh-plugin` **不 import 任何 `@deepseek-ai/*`**：DSH API 用结构化类型声明，运行时兼容性靠活体验证（ADR-0005）；插件 Client 半是手写 bundle JS，`client.js` 不参与 tsc 构建。
+8. `packages/dsh-adapter` 与 `plugins/dsh-plugin` **不 import 任何 `@deepseek-ai/*`**：DSH API 用结构化类型声明，运行时兼容性靠活体验证（ADR-0005）。插件 Client 半是 `plugins/dsh-plugin/src/client/` 下的 TSX 源码，由 `scripts/build-client.mjs`（rolldown，oxc 基建）打成 `client.js`：这是构建产物，不参与 `tsc`，`lib/` 里也没有它。产物必须是经典脚本（`window.__ModuleLoader__.load` + CJS 工厂），React、`react/jsx-runtime` 保持 external，其余依赖内联。
 
 ## 4. 目录职责
 
@@ -56,7 +56,7 @@ pnpm seed:two-nodes        # 起两个进程内节点并打印可达地址（Ctr
 | `packages/sdk` | 出站客户端：签名、超时、仅幂等重试、目录校验 |
 | `packages/im-adapter` | IM 端口 + 内存实现 + Matrix CS API 适配器 |
 | `packages/dsh-adapter` | DSH 侧适配：工具命名、schema 投影、描述/渲染、出站网关、启用状态 |
-| `plugins/dsh-plugin` | DSH 原生 bundle：Host 半工具与 `/api` 路由，Client 半右侧面板 |
+| `plugins/dsh-plugin` | DSH 原生 bundle：Host 半工具与 `/api` 路由，Client 半右侧面板（`src/client/` TSX → `client.js`） |
 | `apps/node-server/src/identity` | Ed25519 密钥、nodeId、`/.well-known` |
 | `apps/node-server/src/catalog` | 能力发布、查询、下架、签名目录 |
 | `apps/node-server/src/grants` | 纯函数授权决策 + 仓储 |
@@ -68,6 +68,7 @@ pnpm seed:two-nodes        # 起两个进程内节点并打印可达地址（Ctr
 
 - CI 门禁：`fmt:check` → `lint` → `build` → `test` → `test:contract` → `test:integration` → `test:e2e`。
 - 覆盖率硬门槛：全局行覆盖 ≥ 75%；`packages/protocol/src/**` 与 `apps/node-server/src/grants/decision.ts` ≥ 90%。
+- 浏览器半 `plugins/dsh-plugin/src/client/**` 不计入 node 覆盖率（render 需要 DOM 与真实 React，本仓库的 unit 项目没有）。它的门禁是客户端契约测试——产物形态、注册面、释放——加 DSH 活体验证；不要为了覆盖率把 UI 断言写进 node 测试。
 - **不得削弱测试**：不能通过放宽断言、跳过用例、mock 掉待验证行为来让实现通过。做不到就如实报告失败。
 - 未实际执行的测试不得声称通过。环境缺失（Docker / Synapse / DSH 宿主）必须登记到 `docs/compatibility.md` 的"待补项"。
 - 新增错误路径必须：有稳定 `ErrorCode`、进 `docs/compatibility.md` 错误码表、有对应测试。
