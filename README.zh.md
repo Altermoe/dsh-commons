@@ -262,7 +262,7 @@ Done。AI
 
 ## 路线图
 
-实施计划见 [`docs/p0-plan.md`](docs/p0-plan.md)，DSH 插件使用说明见 [`docs/dsh-plugin.md`](docs/dsh-plugin.md)，关键选型记录在 [`docs/adr/`](docs/adr/)。
+实施计划见 [`docs/p0-plan.md`](docs/p0-plan.md) 与 [`docs/p1-plan.md`](docs/p1-plan.md)（P1 产品化 UI 与 MVP），DSH 插件使用说明见 [`docs/dsh-plugin.md`](docs/dsh-plugin.md)，关键选型记录在 [`docs/adr/`](docs/adr/)。
 
 ### P0-A：单节点能力闭环
 
@@ -300,6 +300,11 @@ Done。AI
 
 ### P1：可运营的能力网络
 
+> MVP 实施计划见 [`docs/p1-plan.md`](docs/p1-plan.md)：体验先行，先以 mock 数据验证客户端用户侧体验，不新增后端。
+
+-   [x] 产品化 UI 底座：Radix primitive + UnoCSS（wind4），样式映射宿主 `--dsw-*` token。
+-   [x] 面板重构为 Telegram 式移动端信息结构（app bar、搜索胶囊、密集列表、底部图标导航与列表到详情下钻），皮肤沿用宿主 token。
+-   [x] 独立预览页：无 DSH 宿主 / 无后端 / 无网络即可操作完整闭环。
 -   [ ] 能力版本发布、下架、兼容性声明与完整性校验。
 -   [ ] 完善 Peer 管理、密钥轮换、配额、限流和审计。
 -   [ ] 支持远端工具、频道 Agent 与知识服务的标准化 Provider。

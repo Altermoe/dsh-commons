@@ -126,7 +126,7 @@ its own authorization decision.
 
 ## Roadmap
 
-Implementation plan: [`docs/p0-plan.md`](docs/p0-plan.md) (in Chinese). Architecture decisions are recorded in [`docs/adr/`](docs/adr/).
+Implementation plans: [`docs/p0-plan.md`](docs/p0-plan.md) and [`docs/p1-plan.md`](docs/p1-plan.md) (in Chinese). Architecture decisions are recorded in [`docs/adr/`](docs/adr/).
 
 **P0-A --- Single-node capability flow**
 

@@ -47,6 +47,8 @@ pnpm seed:two-nodes        # 起两个进程内节点并打印可达地址（Ctr
 6. 服务端不 bundle；`nest-cli.json` 不配 webpack/rspack。
 7. `packages/*` 的 `exports.types` 必须排在 `default` 之前。
 8. `packages/dsh-adapter` 与 `plugins/dsh-plugin` **不 import 任何 `@deepseek-ai/*`**：DSH API 用结构化类型声明，运行时兼容性靠活体验证（ADR-0005）。插件 Client 半是 `plugins/dsh-plugin/src/client/` 下的 TSX 源码，由 `scripts/build-client.mjs`（rolldown，oxc 基建）打成 `client.js`：这是构建产物，不参与 `tsc`，`lib/` 里也没有它。产物必须是经典脚本（`window.__ModuleLoader__.load` + CJS 工厂），React、`react/jsx-runtime` 保持 external，其余依赖内联。
+9. **UI 构建链**：`scripts/build-css.mjs` 用 UnoCSS wind4 生成 `src/client/uno.generated.ts`（需提交，`tsc` 依赖它），组件只用 `dshc-u-*` 前缀语义类；脚本会断言所有选择器限定在 `.dshc-root` 且每个 shortcut 可解析。样式一律映射宿主 `--dsw-*` token，禁止自绘主题色、全局 reset 或 `:root` 变量。Radix 按包引入，`react-dom` 必须走 `src/client/shims/react-dom.ts` 精确 alias（宿主模块表没有它），产物不得出现 `require("react-dom")`。
+10. **体验先行预览**：`pnpm --filter @dsh-commons/dsh-plugin preview` 起独立 UI 开发者预览页（左侧状态面板选场景，右侧真实面板；无后端、无 DSH 宿主、mock 数据）。`src/client/mock/`、`src/client/preview.tsx` 与 `src/client/preview/` 不得出现在 `index.tsx` 的依赖图上；`client.js` 里不能含 mock 数据。改样式或组件后需重跑 `build:preview` 再验证。
 
 ## 4. 目录职责
 

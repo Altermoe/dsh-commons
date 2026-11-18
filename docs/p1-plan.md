@@ -1,0 +1,187 @@
+# P1 实施计划：产品化 UI 与 MVP
+
+> 状态：草案 v0.1 · 2026-11-18
+> 范围：P1 的 **MVP 阶段**（体验先行）。其余 P1 条目见 [README 路线图](../README.zh.md#p1可运营的能力网络)。
+> 关联：[`docs/p0-plan.md`](p0-plan.md)、[`docs/dsh-plugin.md`](dsh-plugin.md)、[`docs/adr/0005-dsh-native-plugin-bundle.md`](adr/0005-dsh-native-plugin-bundle.md)、[`docs/compatibility.md`](compatibility.md)
+> 前置：P0 能力平面与 DSH 原生插件已落地；协议语义不变。
+
+## 1. 目标与验收
+
+P1 的方向是「可运营的能力网络」，但 MVP 阶段只回答一个问题：
+
+> **用户能否在不理解协议的前提下，看懂并操作这个能力平面？**
+
+因此 MVP 采用**体验先行（experience-first）**：先做能真实点、能走完整闭环的客户端 UI，数据全部由内存 mock 提供，**不新增任何后端能力**，不改动 `api/dsh-commons/*` 的 Host 路由语义。
+
+| 阶段 | 可执行的验收标准 |
+| --- | --- |
+| **M1 UI 底座** | Radix primitive 与 UnoCSS（wind4）落地；构建产物仍是 `window.__ModuleLoader__.load` 经典脚本，外部依赖仍只有宿主提供的 `react` / `react/jsx-runtime`；生成的 CSS 不污染宿主页面 |
+| **M2 结构重构** | 面板从「纵向堆叠 section」改为移动端信息结构：固定 app bar + 搜索胶囊 + 密集列表 + 底部图标导航（首项「频道」）+ 列表到详情下钻；皮肤继续完全由宿主 `--dsw-*` token 决定 |
+| **M3 体验验证** | 独立预览页可在无 DSH 宿主、无 Commons 节点、无网络的条件下打开；目录浏览、详情下钻、启用/停用、调用、管理、明暗主题、中英切换均可操作且无控制台错误 |
+| **M4 门禁** | 客户端契约测试扩充到覆盖新约束；`fmt:check` / `lint` / `build` / 相关测试全绿 |
+
+**不在 MVP 范围**：新增或修改 Host 路由、新增后端接口、独立 Web 控制台（`dsh-admin`）、能力市场、用户级节点 API、真实 DSH 宿主体内视觉验收、持久化启用状态、限流与配额、密钥轮换自动化。
+
+> 与 P0 计划的边界：P0 明确排除「能力市场 UI」；本计划做的是**已存在的 DSH 右侧面板的产品化重构**，不是新建能力市场。
+
+## 2. 关键决策与理由
+
+### 2.1 采用 Telegram 的结构，皮肤仍由宿主 token 决定
+
+借鉴的是信息架构与导航层级，不是一套硬编码的视觉：
+
+| 借用的结构 | 落地形式 |
+| --- | --- |
+| 会话列表 | `dshc-u-chatrow`：48px 头像位 + 标题 + 一行摘要 + 时间戳 + 尾部胶囊 |
+| 列表到对话的下钻 | 点击能力行进入详情，带返回；详情不复用于列表 |
+| 底部导航 | Radix `Tabs` 移到底部：频道 / 已启用 / 调用 / 管理；图标在上、文字在下，激活项浮起圆盘 |
+| 搜索与筛选 | 固定的搜索胶囊 + 单行节点 chip 轨道，列表在其下滚动 |
+| 高信息密度 | 行尾 scope 计数胶囊、相对时间（`3h` / `2d`）、启用对勾 |
+
+**仍不借用**：硬编码的主色、字体、圆角与阴影。底部胶囊取宿主 `--dsw-alias-interactive-bg-active`，激活圆盘取 `--dsw-alias-bg-base`，文字与图标取 `--dsw-alias-*` 语义 token，因此宿主切暗色时整条导航一起跟随。面板是 DSH 页面里的**访客**，不拥有页面主题。
+
+### 2.2 技术选型
+
+| 组件 | 选型 | 理由 |
+| --- | --- | --- |
+| 交互原语 | `@radix-ui/react-tabs`、`@radix-ui/react-collapsible`（按包引入） | headless，只提供键盘导航 / ARIA / 焦点管理，不自带视觉；不引入全量组件包 |
+| 样式引擎 | UnoCSS 66 + `@unocss/preset-wind4` | 构建期按需生成原子 CSS；与 oxc / rolldown 技术栈一致 |
+| 样式交付 | `scripts/build-css.mjs` 生成 `src/client/uno.generated.ts` 字符串常量 | DSH 页面只加载一个经典脚本，没有 CSS 入口；样式随 `PANEL_CSS` 注入单个 `<style>` |
+| 客户端打包 | rolldown（保持 CJS 工厂产物） | 不改变 `__ModuleLoader__` 契约 |
+| 预览打包 | rolldown IIFE，内联 React / ReactDOM | 独立 HTML 无宿主模块表，需自带运行时 |
+
+### 2.3 三条硬约束
+
+1. **样式隔离**：关闭 wind4 的 reset 与全局 preflight；wind4 的 `--spacing` / `--radius-*` / `--un-*` 变量只声明在 `.dshc-root` 上，绝不落在 `:root`；所有类以 `dshc-u-` 为前缀。`build-css.mjs` 对每个选择器做硬断言，出现未限定选择器即构建失败。
+2. **模块表约束**：宿主只提供 `react` 与 `react/jsx-runtime`。Radix 的 `@radix-ui/react-primitive` 会为 `flushSync` 引入 `react-dom`，由 `scripts/build-client.mjs` 的**精确 alias** 指向 `src/client/shims/react-dom.ts`（同步执行回调，Radix 此处无批处理语义要求）。产物中不得出现 `require("react-dom")`，由契约测试断言。
+3. **mock 不进产物**：`src/client/mock/` 与 `src/client/preview.tsx` 不在 `index.tsx` 的依赖图上。`api.ts` 只暴露一个 `setTransport()` 注入点，预览页在挂载前注入内存 transport；真实 DSH 面板不调用它，继续走 Host 路由。契约测试断言 mock 数据未进入 `client.js`。
+
+## 3. 目录与职责
+
+```text
+plugins/dsh-plugin/
+├── uno.config.mjs                  # wind4 + 宿主 token 映射 + dshc-u-* shortcuts
+├── scripts/
+│   ├── build-css.mjs               # 生成 CSS，含作用域与 shortcut 自检
+│   ├── build-client.mjs            # 经典脚本产物（含 react-dom shim alias）
+│   ├── build-preview.mjs           # 独立预览 IIFE
+│   ├── serve-preview.mjs           # 127.0.0.1 静态服务
+│   └── rolldown-log.mjs            # 精确过滤 RSC "use client" 告警
+├── src/client/
+│   ├── uno.generated.ts            # 生成物（需提交，tsc 依赖）
+│   ├── styles.ts                   # 结构性规则 + 合并生成 CSS
+│   ├── api.ts                      # setTransport 注入点
+│   ├── components/
+│   │   ├── chat-row.tsx            # 密集列表行、状态标记、相对时间
+│   │   ├── skeleton.tsx            # 骨架屏：列表行 / 卡片 / 目录头
+│   │   ├── state-glyphs.tsx        # 形状区分的状态图形
+│   │   ├── nav-icons.tsx           # app bar / 底部导航图标
+│   │   ├── panel.tsx               # app bar + Tabs 主壳（底部导航）
+│   │   ├── catalog.tsx             # 频道列表 / 详情下钻
+│   │   └── status.tsx              # app bar 状态 / 节点切换 rail
+│   ├── mock/fixtures.ts            # 有状态的内存 Host 路由 + 场景开关
+│   ├── preview/
+│   │   ├── shell.tsx               # 预览页外壳：状态面板 + 画幅
+│   │   └── scenarios.ts            # 场景清单与画幅宽度
+│   └── preview.tsx                 # 独立挂载入口（不进 client.js）
+└── preview/index.html              # 页面布局、宿主主题垫片、预览页配色
+```
+
+`preview/index.html` 中的 `--dsw-*` 定义是**宿主主题垫片**，只用于脱离 DSH 时模拟宿主环境，不是产品皮肤。
+
+## 4. 里程碑与任务
+
+| # | 任务 | 交付 | 状态 |
+| --- | --- | --- | --- |
+| P1-01 | 落地 UnoCSS 生成管线与 token 映射 | `uno.config.mjs`、`build-css.mjs`、作用域断言 | 已完成 |
+| P1-02 | 接入 Radix primitive 并保持产物形态 | `build-client.mjs` alias、shim、契约断言 | 已完成 |
+| P1-03 | 建立可注入 transport 与有状态 mock | `api.ts`、`mock/fixtures.ts` | 已完成 |
+| P1-04 | 面板重构为 Telegram 信息结构 | `panel.tsx` / `chat-row.tsx` / `catalog.tsx` / `status.tsx` | 已完成 |
+| P1-05 | 独立预览页与体验验证 | `preview/index.html`、真实浏览器验证 | 已完成 |
+| P1-06 | 无障碍与反模式修复 | 状态形状+文字、焦点态、reduced-motion、弹性文本 | 已完成 |
+| P1-07 | 扩充客户端契约测试 | 12 项断言，覆盖新约束 | 已完成 |
+| P1-08 | 真实 DSH 宿主体内视觉与工具链验收 | 需在装好 DSH 的环境人工执行 | **待补** |
+| P1-09 | 以真实 Host 路由替换 mock 完成端到端验收 | 复用 `docs/verification.md` §7 | **待补** |
+| P1-10 | UI 开发者预览页：独立状态面板 + 骨架屏 | `preview/shell.tsx`、`preview/scenarios.ts`、`components/skeleton.tsx` | 已完成 |
+
+## 5. 体验验证方式
+
+```bash
+pnpm --filter @dsh-commons/dsh-plugin preview
+# 打开 http://127.0.0.1:4173/
+```
+
+预览页特性：
+
+- 数据在内存中，无 Commons 节点、无 DSH 宿主、无后端、无网络请求。
+- mock 是**有状态**的：启用/停用工具、发起调用写入审计、创建/撤销 grant 都会改变后续响应，可走完整闭环。
+- 错误路径可复现：`archive` 节点离线返回 `PEER_UNREACHABLE`，`echo.secret` 返回 `NO_GRANT`，目录含一条签名校验失败被丢弃的条目。
+- 顶部状态栏已取消，改为**左侧独立状态面板**：场景、会话开关、面板语言、主题、画幅宽度（320 / 390 / 430）、重置 mock 数据。
+- 场景覆盖骨架屏（所有路由挂起）、慢网络（2.4s 后返回）、空数据、`status` 路由错误、peer 全离线、未配置；开关 `session` 可看无 `sessionId` 时的禁用形态。
+- 骨架屏覆盖 app bar 副标题、搜索胶囊、节点 chip 与列表行，形状对齐真实行高；`role="status"` 只朗读 `Loading…`，形状对辅助技术隐藏。
+- 状态同步进 URL，可交付复现链接：`?scene=skeleton&theme=dark&lang=en&frame=320&session=off`。
+- 画幅默认 390px（贴近参考图，也覆盖 DSH 右侧栏的窄宽约束），可在面板内切到 320 / 430 检查弹性文本。
+
+已执行的验证（2026-11-18）：
+
+1. Windows Chrome 157 + CDP：面板挂载、生成 CSS 生效、宿主 token 解析、mock 状态加载、密集列表渲染、详情下钻与返回、底部四项导航（含首项「频道」）的真实鼠标切换、明暗主题切换；除 favicon 缺失外无控制台错误。
+2. Playwright / Chromium（WSL，`file://` 打开）：七个场景逐一截图核对；详情下钻与返回、底部导航切换、画幅 320 / 390 / 430、明暗主题、中英切换、URL 状态同步；控制台无错误。
+
+**注意**：这是**预览页**验证，不是 DSH 宿主体内验证。后者仍是待补项（P1-08），见 `docs/compatibility.md` §6。
+
+## 6. 测试与门禁
+
+客户端契约测试（`plugins/dsh-plugin/src/client.contract.spec.ts`）保持原有 8 项注册面 / 产物形态 / 释放断言，新增 4 项：
+
+- 产物只依赖宿主模块表已有的 `react` / `react/jsx-runtime`，不含 `react-dom`；
+- 生成 CSS 已注入、作用域为 `.dshc-root`、无 `:root` 与全局 reset；
+- 骨架屏与其动效优化随面板一起发布（`dshc-u-skelrow`、`dshc-skeleton-pulse`、`prefers-reduced-motion`）；
+- mock 数据、预览页外壳未进入 `client.js`（`createMockTransport`、`pv-app`）。
+
+`plugins/dsh-plugin/src/client/api.spec.ts` 另有 3 项响应分类断言：2xx 且 body 带 `error` 视为数据（未配置横幅依赖它）、非 2xx 抛 Host 错误信封、无信封时回退 `HTTP_<status>`。
+
+fake React 补齐了 Radix 在模块求值期使用的 `forwardRef` / `createContext` 等入口：这是让测试替身贴合宿主真实 React，**未放宽任何断言、未跳过用例**。
+
+```bash
+pnpm fmt:check
+pnpm lint
+pnpm build
+pnpm test              # 含客户端契约测试
+pnpm test:contract
+pnpm test:integration
+pnpm test:e2e
+```
+
+浏览器半 `src/client/**` 仍不计入 node 覆盖率（`vitest.config.ts` 保持排除），其门禁是客户端契约测试 + `api.spec.ts` 的响应分类断言 + 预览页验证 + DSH 活体验证。
+
+## 7. 无障碍与交付前检查表
+
+| 检查项 | 落地方式 |
+| --- | --- |
+| 不以 emoji 当图标 | 状态用 SVG 几何图形（圆 / 方 / 菱形） |
+| 状态不只靠颜色 | 形状 + 文字标签 + `title` 三重表达 |
+| 焦点态可见 | `.dshc-root :is(button,input,select,textarea,[role=tab]):focus-visible` 统一描边 |
+| 动效可取消 | `prefers-reduced-motion` 下禁用动画与过渡；骨架屏脉冲一并冻结 |
+| 骨架屏语义 | 形状 `aria-hidden`；容器 `role="status"` + `sr-only` 文案，进度只朗读一次 |
+| 必要文本不截断 | 能力标题 `wrap-anywhere`；摘要截断时 `title` 保留全文；nodeId 的 `title` 保留完整值 |
+| Chip 不溢出 | 超过 3 个以 `+n` 披露，完整列表放 `title` |
+| 语义化与 ARIA | 行为按钮用 `<button>`，Radix Tabs 提供 `role=tab` / `tabpanel`，列表行有无障碍标签 |
+| 反模式 | 无自绘主题、无 `:root` 污染、无硬编码主色、无全局 reset |
+
+对比度依赖宿主主题 token；宿主主题需满足 ≥ 4.5:1。预览页的垫片值仅用于视觉核对，不作为产品对比度承诺。
+
+## 8. 风险与未决问题
+
+| 风险 | 影响 | 处置 |
+| --- | --- | --- |
+| DSH 宿主 React 版本非 18 | Radix 行为可能不同 | `compatibility.md` §5 记录目标版本；P1-08 活体验证时确认 |
+| wind4 preset 升级改变主题 key 或生成规则 | 样式漂移 | `build-css.mjs` 对每个 shortcut 做解析自检，失败即构建失败 |
+| `client.js` 体积从约 77KB 增至约 165KB | 加载变慢 | 只按包引入 2 个 Radix primitive；后续可评估按需加载 |
+| 预览页主题垫片与真实宿主 token 不完全一致 | 预览与实机观感差异 | 明确标注垫片性质；P1-08 以真实宿主为准 |
+| mock 与真实 Host 路由形状漂移 | 体验验证失真 | mock 以 `tests/e2e/dsh-plugin.spec.ts` 的响应形状为准；P1-09 用真实路由复验 |
+
+**未决**：P1 后续是否分裂出独立 Web 控制台（`dsh-admin`）。`README.zh.md` 的既有结论是「模块职责和契约稳定后再拆独立 Package」，MVP 阶段维持该结论，不新建应用。
+
+## 9. 后续（非 MVP）
+
+P1 其余条目沿用 README 路线图：版本发布与兼容性声明、Peer 管理与密钥轮换、标准化 Provider、可选公共目录、可观测性与备份恢复。这些均涉及后端与协议，不在本次「体验先行」范围内。

@@ -16,6 +16,40 @@ Client 半用 React 18 + TSX 编写，由 `plugins/dsh-plugin/scripts/build-clie
 
 适配逻辑在 `packages/dsh-adapter`，不依赖任何 `@deepseek-ai/*` 包；DSH 只作为运行时宿主。
 
+## 0. 不装 DSH 也能看 UI（UI 开发者预览页）
+
+P1 的 MVP 提供一个独立的 UI 开发者预览页，**不需要 DSH 宿主、Commons 节点、密钥或后端**，数据全部来自内存 mock：
+
+```bash
+pnpm --filter @dsh-commons/dsh-plugin preview
+# 打开 http://127.0.0.1:4173/
+# 或直接双击 plugins/dsh-plugin/preview/index.html（需先跑 build:preview）
+```
+
+页面分左右两块：
+
+- **左侧状态面板**（预览页 chrome，不属于产品 UI）：场景、会话、面板语言、主题、画幅宽度、重置 mock 数据。
+- **右侧画幅**：就是真实的 `CommonsPanel` 组件树；只在挂载前把网络边界换成内存 transport（`api.ts` 的 `setTransport`），`client.js` 不含任何 mock 数据。
+
+场景（`scene`）覆盖各种 UI 状态：
+
+| 场景 | 复现的状态 |
+| --- | --- |
+| `ready` | 完整数据：本地 + peer 目录、已启用工具、可调用 |
+| `skeleton` | 所有路由挂起，骨架屏（app bar、搜索胶囊、节点 chip、列表行）常驻 |
+| `slow` | 2.4 秒后才返回，先看到骨架再看到数据 |
+| `empty` | 没有能力、没有已启用工具 |
+| `error` | `status` 返回 500，全局错误块 + 重试 |
+| `offline` | peer 全部离线，调用返回 `PEER_UNREACHABLE` |
+| `unconfigured` | `configured:false` + 配置引导横幅 |
+
+- `session` 开关控制是否传入 `sessionId`，用于验证会话级操作被禁用的形态。
+- 状态同步进 URL，可直接交付复现链接：`?scene=skeleton&theme=dark&lang=en&frame=320&session=off`。
+- mock 有状态：启用/停用工具、发起调用写入审计、创建/撤销 grant 都会影响后续响应；错误路径也可复现（离线节点 `PEER_UNREACHABLE`、无授权 `NO_GRANT`、签名校验丢弃条目）。
+- 页面里的 `--dsw-*` 变量是**宿主主题垫片**，不是产品皮肤；真实主题由 DSH 宿主题包提供。
+
+实施范围、验收与未补项见 [`docs/p1-plan.md`](p1-plan.md)。
+
 ## 1. 安装
 
 前置：
