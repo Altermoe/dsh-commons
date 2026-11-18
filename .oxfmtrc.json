@@ -11,6 +11,8 @@
     "**/*.md",
     "**/*.sql",
     ".workbuddy/**",
-    "plugins/dsh-plugin/client.js"
+    "plugins/dsh-plugin/client.js",
+    "plugins/dsh-plugin/preview/preview.js",
+    "plugins/dsh-plugin/src/client/uno.generated.ts"
   ]
 }

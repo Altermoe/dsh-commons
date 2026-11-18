@@ -12,6 +12,7 @@
  */
 import { fileURLToPath } from 'node:url';
 import { rolldown } from 'rolldown';
+import { ignoreRscDirective } from './rolldown-log.mjs';
 
 /** Package name; the loader rejects a factory registered under another id. */
 const PLUGIN_ID = '@dsh-commons/dsh-plugin';
@@ -20,15 +21,27 @@ const PLUGIN_ID = '@dsh-commons/dsh-plugin';
 const packageDir = fileURLToPath(new URL('..', import.meta.url));
 
 /** Specifiers answered by the host module table; everything else is inlined. */
-const EXTERNAL = [/^react(\/|$)/, /^react-dom(\/|$)/];
+const EXTERNAL = [/^react(\/|$)/];
+
+/**
+ * Radix primitives import `react-dom` for `flushSync` only, but the host module
+ * table has no such entry. The exact alias sends that one bare specifier to a
+ * local stand-in; `react-dom/client` (used only by the standalone preview) is
+ * resolved by a different build and never reaches this script.
+ */
+const REACT_DOM_SHIM = fileURLToPath(new URL('../src/client/shims/react-dom.ts', import.meta.url));
 
 const bundle = await rolldown({
   input: fileURLToPath(new URL('../src/client/index.tsx', import.meta.url)),
   platform: 'browser',
   transform: { jsx: 'react-jsx' },
   external: EXTERNAL,
-  resolve: { extensions: ['.tsx', '.ts', '.mjs', '.js', '.json'] },
+  resolve: {
+    alias: { 'react-dom': REACT_DOM_SHIM },
+    extensions: ['.tsx', '.ts', '.mjs', '.js', '.json'],
+  },
   logLevel: 'warn',
+  onLog: ignoreRscDirective(),
 });
 
 try {

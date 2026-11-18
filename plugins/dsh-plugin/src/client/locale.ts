@@ -34,6 +34,9 @@ export const ZH: Record<string, string> = {
   'This panel needs a conversation session for session-scoped actions.':
     '会话级操作需要从对话中打开此面板。',
   Catalog: '目录',
+  Channels: '频道',
+  '{count} channels': '{count} 个频道',
+  'Search channels': '搜索频道',
   'Search capabilities by title, id, provider or tag': '按标题、id、提供方或标签搜索能力',
   'Loading…': '加载中…',
   'No capabilities match this search.': '没有匹配该搜索的能力。',
@@ -120,4 +123,14 @@ export const ZH: Record<string, string> = {
   'Token cleared.': 'Token 已清除。',
   Retry: '重试',
   'Request failed: {message}': '请求失败：{message}',
+  // -- Experience-first MVP: segmented views, dense list, drill-in ------------
+  'Commons views': 'Commons 视图',
+  Tools: '工具',
+  Manage: '管理',
+  now: '刚刚',
+  '{count}m': '{count} 分钟前',
+  '{count}h': '{count} 小时前',
+  '{count}d': '{count} 天前',
+  'Open {name}': '打开 {name}',
+  'Select {name}, {state}': '选择 {name}，{state}',
 };

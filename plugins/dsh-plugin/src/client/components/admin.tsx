@@ -136,19 +136,19 @@ export function SecretsSection({ t }: { t: Translate }): ReactNode {
       state.error === null ? null : <ErrorBlock t={t} failure={state.error} onRetry={load} />;
   } else if (data !== null && data !== undefined) {
     statusLine = (
-      <div className="dshc-actions">
-        <span className="dshc-badge">
+      <div className="dshc-u-actions">
+        <span className="dshc-u-badge">
           {data.configured === true ? t('Token configured') : t('Token missing')}
         </span>
         {typeof data.key === 'string' ? (
-          <span className="dshc-muted dshc-code">{data.key}</span>
+          <span className="dshc-u-muted dshc-u-code">{data.key}</span>
         ) : null}
         {data.source === undefined ? null : (
-          <span className="dshc-muted">
+          <span className="dshc-u-muted">
             {t('source: {source}', { source: String(data.source) })}
           </span>
         )}
-        <span className="dshc-muted">
+        <span className="dshc-u-muted">
           {data.writable === true
             ? t('Credentials are writable in this profile.')
             : t('Credentials are read-only in this profile.')}
@@ -160,20 +160,20 @@ export function SecretsSection({ t }: { t: Translate }): ReactNode {
     void write(true);
   };
   return (
-    <div className="dshc-section">
-      <h3 className="dshc-title">{t('Admin token')}</h3>
+    <div className="dshc-u-section">
+      <h3 className="dshc-u-title">{t('Admin token')}</h3>
       {statusLine}
-      <p className="dshc-muted">{t('The token value is never read back or displayed.')}</p>
-      <form className="dshc-form" onSubmit={save}>
+      <p className="dshc-u-muted">{t('The token value is never read back or displayed.')}</p>
+      <form className="dshc-u-form" onSubmit={save}>
         <Field label={t('Token value')}>
           <PasswordInput value={value} onChange={setValue} />
         </Field>
-        <div className="dshc-actions">
+        <div className="dshc-u-actions">
           <Button type="submit" primary label={t('Save')} disabled={busy} />
           <Button small label={t('Clear token')} onClick={clear} disabled={busy} />
         </div>
       </form>
-      {notice === null ? null : <p className="dshc-muted">{notice}</p>}
+      {notice === null ? null : <p className="dshc-u-muted">{notice}</p>}
     </div>
   );
 }
@@ -209,8 +209,8 @@ function AdminForm({
     submit(action, body);
   };
   return (
-    <form className="dshc-form" onSubmit={onSubmit}>
-      <h4 className="dshc-subtitle">{t(spec.title)}</h4>
+    <form className="dshc-u-form" onSubmit={onSubmit}>
+      <h4 className="dshc-u-subtitle">{t(spec.title)}</h4>
       {spec.fields.map(([name, label, multiline]) => (
         <Field key={name} label={t(label)}>
           {multiline === true ? (
@@ -249,11 +249,11 @@ function AdminConsole({
     submit(action, parsed);
   };
   return (
-    <form className="dshc-form" onSubmit={onSubmit}>
-      <h4 className="dshc-subtitle">{t('Other admin action')}</h4>
+    <form className="dshc-u-form" onSubmit={onSubmit}>
+      <h4 className="dshc-u-subtitle">{t('Other admin action')}</h4>
       <Field label={t('Action')}>
         <select
-          className="dshc-select"
+          className="dshc-u-select"
           value={action}
           onChange={(event) => setAction(event.target.value)}
         >
@@ -292,7 +292,7 @@ function AdminList<T>({
       <ErrorBlock t={t} failure={state.error} onRetry={reload} />
     );
   }
-  return rows.length === 0 ? <Empty text={emptyText} /> : <div className="dshc-list">{rows}</div>;
+  return rows.length === 0 ? <Empty text={emptyText} /> : <div className="dshc-u-list">{rows}</div>;
 }
 
 /**
@@ -354,26 +354,26 @@ export function AdminSection({ t, admin }: { t: Translate; admin: AdminStatus })
   let body: ReactNode = null;
   if (tab === 'grants') {
     const rows = (grants.data?.grants ?? []).map((grant, index) => (
-      <div className="dshc-list-item" key={grant.grantId ?? `grant-${index}`}>
-        <div className="dshc-line">
-          <span className="dshc-code">{String(grant.grantId ?? `grant-${index}`)}</span>
-          <span className="dshc-spacer" />
+      <div className="dshc-u-listitem" key={grant.grantId ?? `grant-${index}`}>
+        <div className="dshc-u-row">
+          <span className="dshc-u-code">{String(grant.grantId ?? `grant-${index}`)}</span>
+          <span className="dshc-u-spacer" />
           <Button
             small
             label={t('Revoke')}
             onClick={() => void submit('grants.revoke', { grantId: grant.grantId })}
           />
         </div>
-        <span className="dshc-muted">
+        <span className="dshc-u-muted">
           {`${grant.subject ?? '?'} · ${grant.capabilityId ?? '?'} · ${Array.isArray(grant.scopes) ? grant.scopes.join(', ') : '?'}`}
         </span>
-        <span className="dshc-muted">
+        <span className="dshc-u-muted">
           {`issued ${grant.issuedAt ?? '?'} · expires ${grant.expiresAt ?? 'never'}${grant.revokedAt ? ` · revoked ${grant.revokedAt}` : ''}`}
         </span>
       </div>
     ));
     body = (
-      <div className="dshc-section">
+      <div className="dshc-u-section">
         <AdminList
           t={t}
           state={grants}
@@ -386,26 +386,26 @@ export function AdminSection({ t, admin }: { t: Translate; admin: AdminStatus })
     );
   } else if (tab === 'peers') {
     const rows = (peers.data?.peers ?? []).map((peer, index) => (
-      <div className="dshc-list-item" key={peer.nodeId ?? `peer-${index}`}>
-        <div className="dshc-line">
-          <span className="dshc-code">{String(peer.nodeId ?? `peer-${index}`)}</span>
-          <span className="dshc-spacer" />
+      <div className="dshc-u-listitem" key={peer.nodeId ?? `peer-${index}`}>
+        <div className="dshc-u-row">
+          <span className="dshc-u-code">{String(peer.nodeId ?? `peer-${index}`)}</span>
+          <span className="dshc-u-spacer" />
           <Button
             small
             label={t('Revoke')}
             onClick={() => void submit('peers.revoke', { nodeId: peer.nodeId })}
           />
         </div>
-        <span className="dshc-muted">
+        <span className="dshc-u-muted">
           {`${peer.name ?? '?'} · ${peer.endpoint ?? '?'} · ${peer.trustLevel ?? '?'}`}
         </span>
-        <span className="dshc-muted">
+        <span className="dshc-u-muted">
           {`${peer.createdAt ?? '?'}${peer.revokedAt ? ` · revoked ${peer.revokedAt}` : ''}`}
         </span>
       </div>
     ));
     body = (
-      <div className="dshc-section">
+      <div className="dshc-u-section">
         <AdminList
           t={t}
           state={peers}
@@ -418,11 +418,11 @@ export function AdminSection({ t, admin }: { t: Translate; admin: AdminStatus })
     );
   } else if (tab === 'audit') {
     const rows = (audit.data?.invocations ?? []).map((record, index) => (
-      <div className="dshc-list-item" key={record.requestId ?? `audit-${index}`}>
-        <span className="dshc-code">
+      <div className="dshc-u-listitem" key={record.requestId ?? `audit-${index}`}>
+        <span className="dshc-u-code">
           {`${record.requestId ?? '?'} · ${record.capabilityId ?? '?'}@${record.capabilityVersion ?? '?'}`}
         </span>
-        <span className="dshc-muted">
+        <span className="dshc-u-muted">
           {`${record.outcome ?? '?'} · ${record.decision ?? '?'} · ${record.durationMs ?? '?'} ms · ${record.createdAt ?? '?'}`}
         </span>
       </div>
@@ -444,19 +444,19 @@ export function AdminSection({ t, admin }: { t: Translate; admin: AdminStatus })
   if (response !== null) {
     if (data.peer) {
       responseLine = (
-        <p className="dshc-muted">
+        <p className="dshc-u-muted">
           {t('Peer saved: {nodeId}', { nodeId: String(data.peer.nodeId ?? '?') })}
         </p>
       );
     } else if (data.grant) {
       responseLine = (
-        <p className="dshc-muted">
+        <p className="dshc-u-muted">
           {t('Grant saved: {grantId}', { grantId: String(data.grant.grantId ?? '?') })}
         </p>
       );
     } else if (data.capability) {
       responseLine = (
-        <p className="dshc-muted">
+        <p className="dshc-u-muted">
           {t('Capability {id}@{version}: {status}', {
             id: String(data.capability.id ?? '?'),
             version: String(data.capability.version ?? '?'),
@@ -465,16 +465,16 @@ export function AdminSection({ t, admin }: { t: Translate; admin: AdminStatus })
         </p>
       );
     } else {
-      responseLine = <p className="dshc-muted">{t('Request completed.')}</p>;
+      responseLine = <p className="dshc-u-muted">{t('Request completed.')}</p>;
     }
   }
   return (
-    <div className="dshc-section">
+    <div className="dshc-u-section">
       <SectionHead title={t('Administration')} />
       {admin.tokenConfigured !== true ? (
-        <p className="dshc-warn">{t('Write the admin token below.')}</p>
+        <p className="dshc-u-warn">{t('Write the admin token below.')}</p>
       ) : null}
-      <div className="dshc-tabs">
+      <div className="dshc-u-tabs">
         {Object.entries(labels).map(([id, label]) => (
           <Button key={id} small primary={tab === id} label={t(label)} onClick={() => setTab(id)} />
         ))}

@@ -8,6 +8,10 @@ dist/
 coverage/
 plugins/*/lib/
 
+# generated preview bundle and screenshots (index.html is source)
+plugins/dsh-plugin/preview/preview.js
+plugins/dsh-plugin/preview/*.png
+
 # local runtime state (keys, pglite data, logs)
 .data/
 deploy/matrix/data/

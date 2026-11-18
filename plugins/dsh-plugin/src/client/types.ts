@@ -21,6 +21,24 @@ export interface Failure {
   status?: number;
 }
 
+/**
+ * Minimal response shape shared by `fetch` and the in-memory preview transport.
+ * Structural (rather than `Response`) so the browser half can be exercised
+ * without a DOM, and so mock data never needs to enter the shipped bundle.
+ */
+export interface TransportResponse {
+  ok: boolean;
+  status: number;
+  statusText: string;
+  json(): Promise<unknown>;
+}
+
+/** One Host route call, possibly answered in memory by the preview. */
+export type Transport = (
+  path: string,
+  init?: { method?: string; body?: string },
+) => Promise<TransportResponse>;
+
 /** Loading phase of one Host route call. */
 export type Phase = 'idle' | 'loading' | 'ready' | 'error';
 

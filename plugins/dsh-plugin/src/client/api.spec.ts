@@ -1,0 +1,57 @@
+/**
+ * Response classification for the Host route boundary.
+ *
+ * No DOM and no React rendering: `request` is plain async logic. These cases pin
+ * the difference between "a body that mentions an error" and "a failed call",
+ * which decides whether the panel shows data or an error block.
+ */
+import { afterEach, describe, expect, it } from 'vitest';
+import { request, setTransport } from './api.ts';
+import type { TransportResponse } from './types.ts';
+
+/** Structural response, matching what both `fetch` and the mock transport return. */
+function respond(body: unknown, status = 200): TransportResponse {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    statusText: status === 200 ? 'OK' : 'Error',
+    json: async () => body,
+  };
+}
+
+afterEach(() => {
+  setTransport(null);
+});
+
+describe('request', () => {
+  it('treats a 2xx body that carries an error block as data', async () => {
+    // `GET status` answers 200 with `configured: false` plus the reason. That is
+    // the setup banner, not a transport failure.
+    setTransport(async () =>
+      respond({
+        configured: false,
+        error: { code: 'COMMONS_PLUGIN_NOT_CONFIGURED', message: 'identity is required' },
+      }),
+    );
+    await expect(request('status')).resolves.toMatchObject({ configured: false });
+  });
+
+  it('throws the Host envelope for a non-2xx response', async () => {
+    setTransport(async () =>
+      respond(
+        { error: { code: 'PEER_UNREACHABLE', message: 'offline', details: { alias: 'b' } } },
+        502,
+      ),
+    );
+    await expect(request('catalog')).rejects.toMatchObject({
+      code: 'PEER_UNREACHABLE',
+      status: 502,
+      details: { alias: 'b' },
+    });
+  });
+
+  it('falls back to the HTTP status when the body has no envelope', async () => {
+    setTransport(async () => respond(null, 500));
+    await expect(request('status')).rejects.toMatchObject({ code: 'HTTP_500', status: 500 });
+  });
+});

@@ -8,61 +8,82 @@ window.__ModuleLoader__.load({
 		var module = { exports: {} };
 		var exports = module.exports;
 		Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
+		// \0rolldown/runtime.js
+		var __create = Object.create;
+		var __defProp$15 = Object.defineProperty;
+		var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+		var __getOwnPropNames = Object.getOwnPropertyNames;
+		var __getProtoOf = Object.getPrototypeOf;
+		var __hasOwnProp = Object.prototype.hasOwnProperty;
+		var __copyProps = (to, from, except, desc) => {
+			if (from && typeof from === "object" || typeof from === "function") for (var keys = __getOwnPropNames(from), i = 0, n = keys.length, key; i < n; i++) {
+				key = keys[i];
+				if (!__hasOwnProp.call(to, key) && key !== except) __defProp$15(to, key, {
+					get: ((k) => from[k]).bind(null, key),
+					enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
+				});
+			}
+			return to;
+		};
+		var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule || !__hasOwnProp.call(mod, "default") ? __defProp$15(target, "default", {
+			value: mod,
+			enumerable: true
+		}) : target, mod));
 		let react_jsx_runtime = require("react/jsx-runtime");
 		let react = require("react");
-		// plugins/dsh-plugin/src/client/styles.ts
-		/** Panel stylesheet, injected once by the panel root. */
+		react = __toESM(react, 1);
+		/** Full stylesheet injected once by the panel root. */
 		const PANEL_CSS = `
 .dshc-root{display:flex;flex-direction:column;box-sizing:border-box;height:100%;min-height:0;color:var(--dsw-alias-label-primary);font:var(--dsw-font-s-14);background:var(--dsw-alias-bg-base)}
-.dshc-status{display:flex;flex:none;flex-direction:column;gap:4px;padding:10px 12px;background:var(--dsw-alias-bg-layer-1);border-bottom:0.5px solid var(--dsw-alias-border-l3)}
-.dshc-line{display:flex;align-items:center;gap:6px;min-width:0}
-.dshc-spacer{margin-left:auto}
-.dshc-scroll{display:flex;flex:1 1 auto;flex-direction:column;gap:14px;box-sizing:border-box;min-height:0;padding:12px;overflow-y:auto}
-.dshc-section{display:flex;flex-direction:column;gap:8px;min-width:0}
-.dshc-head{display:flex;align-items:center;gap:8px}
-.dshc-title{margin:0;font:var(--dsw-font-xs-strong-13)}
-.dshc-subtitle{margin:0;font:var(--dsw-font-s-strong-14)}
-.dshc-muted{color:var(--dsw-alias-label-tertiary);font:var(--dsw-font-xxs-12)}
-.dshc-warn{color:var(--dsw-alias-state-warn-label);font:var(--dsw-font-xxs-12)}
-.dshc-code{font-size:var(--dsw-font-xxs-12-font-size);overflow-wrap:anywhere}
-.dshc-json{box-sizing:border-box;max-height:220px;margin:0;padding:8px;overflow:auto;color:var(--dsw-alias-label-secondary);font-family:var(--dsw-font-family);font-size:var(--dsw-font-xxs-12-font-size);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--dsw-alias-markdown-code-block);border-radius:var(--dsw-radius-sm)}
-.dshc-banner{display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--dsw-alias-bg-layer-1);border:0.5px solid var(--dsw-alias-state-warn-primary);border-radius:var(--dsw-radius-md)}
-.dshc-error{display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:var(--dsw-alias-state-error-secondary);border-radius:var(--dsw-radius-sm)}
-.dshc-error-code{color:var(--dsw-alias-state-error-primary);font:var(--dsw-font-xxs-strong-12)}
-.dshc-state{margin:0;padding:8px 0;color:var(--dsw-alias-label-tertiary);font:var(--dsw-font-xxs-12)}
-.dshc-rows,.dshc-list{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
-.dshc-row,.dshc-list-item{display:flex;flex-direction:column;gap:3px;box-sizing:border-box;width:100%;padding:7px 8px;text-align:left;color:var(--dsw-alias-label-primary);font:inherit;background:transparent;border:0.5px solid transparent;border-radius:var(--dsw-radius-sm)}
-.dshc-row{cursor:pointer}
-.dshc-list-item{background:var(--dsw-alias-bg-layer-1)}
-@media (hover:hover){.dshc-row:hover{background:var(--dsw-alias-interactive-bg-hover)}}
-.dshc-row-active{background:var(--dsw-alias-interactive-bg-active);border-color:var(--dsw-alias-border-selected)}
-.dshc-row-title{font:var(--dsw-font-xs-13);overflow-wrap:anywhere}
-.dshc-node-name{font:var(--dsw-font-xs-strong-13)}
-.dshc-badge{flex:none;padding:0 5px;color:var(--dsw-alias-label-secondary);font:var(--dsw-font-xxxs-11);background:var(--dsw-alias-bg-layer-2);border-radius:var(--dsw-radius-xs)}
-.dshc-dot{flex:none;width:7px;height:7px;border-radius:50%;corner-shape:round}
-.dshc-dot-on{background:var(--dsw-alias-state-success-primary)}
-.dshc-dot-off{background:var(--dsw-alias-state-error-primary)}
-.dshc-dot-unknown{background:var(--dsw-alias-state-idle-primary)}
-.dshc-btn{flex:none;padding:3px 9px;color:var(--dsw-alias-label-primary);font:var(--dsw-font-xxs-12);background:var(--dsw-alias-button-ghost-active-fill);border:0.5px solid var(--dsw-alias-border-l3);border-radius:var(--dsw-radius-sm);cursor:pointer}
-@media (hover:hover){.dshc-btn:hover{background:var(--dsw-alias-button-ghost-active-hover)}}
-.dshc-btn:disabled{opacity:0.55;cursor:default}
-.dshc-btn-primary{color:var(--dsw-alias-label-primary-foreground);background:var(--dsw-alias-button-primary-fill);border-color:transparent}
-.dshc-btn-small{padding:2px 7px}
-.dshc-input,.dshc-select,.dshc-textarea{box-sizing:border-box;width:100%;padding:5px 7px;color:var(--dsw-alias-label-primary);font:var(--dsw-font-xxs-12);background:var(--dsw-alias-bg-layer-1);border:0.5px solid var(--dsw-alias-border-l3);border-radius:var(--dsw-radius-sm)}
-.dshc-textarea{min-height:64px;resize:vertical;font-family:var(--dsw-font-family)}
-.dshc-input:focus-visible,.dshc-select:focus-visible,.dshc-textarea:focus-visible{outline:none;border-color:var(--dsw-alias-border-selected)}
-.dshc-field{display:flex;flex-direction:column;gap:3px;min-width:0}
-.dshc-field-label{color:var(--dsw-alias-label-tertiary);font:var(--dsw-font-xxs-12)}
-.dshc-form{display:flex;flex-direction:column;gap:8px;padding:8px;background:var(--dsw-alias-bg-layer-1);border-radius:var(--dsw-radius-md)}
-.dshc-kv{display:flex;gap:8px;min-width:0}
-.dshc-kv-label{flex:none;width:74px;color:var(--dsw-alias-label-tertiary);font:var(--dsw-font-xxs-12)}
-.dshc-kv-value{min-width:0;overflow-wrap:anywhere;font:var(--dsw-font-xxs-12)}
-.dshc-detail{display:flex;flex-direction:column;gap:8px}
-.dshc-detail-title{margin:0;font:var(--dsw-font-s-strong-14);overflow-wrap:anywhere}
-.dshc-detail-description{margin:0;color:var(--dsw-alias-label-secondary);font:var(--dsw-font-xxs-12);white-space:pre-wrap;overflow-wrap:anywhere}
-.dshc-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
-.dshc-tabs{display:flex;gap:4px;flex-wrap:wrap}
-`;
+/* Radix marks inactive Tabs.Content with [hidden]. Our generated utilities set
+   display:flex with class specificity, which would otherwise beat the UA
+   [hidden]{display:none} rule and make all four panels share the flex space. */
+.dshc-root [hidden]{display:none}
+/* A tab panel scrolls as one column; its sections must keep their natural
+   height instead of being squeezed by the flex container's min-height:0. */
+.dshc-u-tabpanel>*{flex-shrink:0}
+/* Flat list rows are separated by a hairline that starts after the avatar rail,
+   the way a messenger list reads. The last row owns the bottom edge. */
+.dshc-u-list>.dshc-u-chatrow:not(:last-child)::after{content:"";position:absolute;left:72px;right:12px;bottom:0;height:1px;background:var(--dsw-alias-border-l3);pointer-events:none}
+/* The active navigation item lifts onto a filled disc. The capsule itself is
+   the tinted bar; the disc is the page background, so it reads as a cut-out. */
+.dshc-u-tab[data-state=active] .dshc-u-tabicon{background:var(--dsw-alias-bg-base)}
+/* The search field is borderless inside its pill, so the placeholder is the
+   only visible hint and must keep the host's tertiary label colour. */
+.dshc-u-searchinput::placeholder{color:var(--dsw-alias-label-tertiary);opacity:1}
+/* Skeleton shapes keep their geometry and breathe on a slow opacity pulse.
+   Only opacity animates: no layout, no paint-heavy gradients, and the
+   reduced-motion rule below freezes it to a static placeholder. */
+@keyframes dshc-skeleton-pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.dshc-u-skel,.dshc-u-skelpill,.dshc-u-skelavatar{animation:dshc-skeleton-pulse 1.6s ease-in-out infinite}
+.dshc-root :is(button,input,select,textarea,[role=tab]):focus-visible{outline:2px solid var(--dsw-alias-border-selected);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){.dshc-root *,.dshc-root *::before,.dshc-root *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}}
+\n.dshc-root {
+  --un-bg-opacity: 100%;
+  --un-border-opacity: 100%;
+  --un-inset-ring-shadow: 0 0 #0000;
+  --un-inset-shadow: 0 0 #0000;
+  --un-numeric-figure: initial;
+  --un-numeric-fraction: initial;
+  --un-numeric-spacing: 0px;
+  --un-ordinal: initial;
+  --un-ring-color: currentColor;
+  --un-ring-inset: initial;
+  --un-ring-offset-shadow: 0 0 #0000;
+  --un-ring-offset-width: 0px;
+  --un-ring-opacity: 100%;
+  --un-ring-shadow: 0 0 #0000;
+  --un-shadow: 0 0 #0000;
+  --un-slashed-zero: initial;
+  --un-text-opacity: 100%;
+  --spacing: 4px;
+  --radius-xs: 3px;
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 12px
+}
+.dshc-u-appname{font-size:18px;color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-text-opacity), transparent);--un-leading:1.15;line-height:1.15;--un-font-weight:600;font-weight:600;}.dshc-u-appsub{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-avatar{font-size:15px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 12);height:calc(var(--spacing) * 12);align-items:center;justify-content:center;}.dshc-u-badge{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 1.5);padding-block:calc(var(--spacing) * 0.5);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:inline-flex;flex:none;gap:calc(var(--spacing) * 1);align-items:center;}.dshc-u-badge-strong{color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;}.dshc-u-brand{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9);align-items:center;justify-content:center;}.dshc-u-btn{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 2.5);padding-block:calc(var(--spacing) * 1);border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-border-l3) var(--un-border-opacity), transparent);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:inline-flex;flex:none;cursor:pointer;align-items:center;justify-content:center;}.dshc-u-btn-primary{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);border-color:transparent;background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);}.dshc-u-btn-small{font-size:11px;padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 0.5);}.dshc-u-chatcheck{color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-text-opacity), transparent);display:inline-flex;flex:none;}.dshc-u-chatexcerpt{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-chattime{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);--un-numeric-spacing:tabular-nums;font-variant-numeric:var(--un-ordinal,) var(--un-slashed-zero,) var(--un-numeric-figure,) var(--un-numeric-spacing,) var(--un-numeric-fraction,);}.dshc-u-chattitle{font-size:15px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;overflow-wrap:anywhere;}.dshc-u-code{font-size:11px;font-family:var(--font-mono);overflow-wrap:anywhere;}.dshc-u-count{font-size:10px;color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;padding-inline:calc(var(--spacing) * 1);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);display:inline-flex;min-width:18px;height:18px;align-items:center;justify-content:center;--un-numeric-spacing:tabular-nums;font-variant-numeric:var(--un-ordinal,) var(--un-slashed-zero,) var(--un-numeric-figure,) var(--un-numeric-spacing,) var(--un-numeric-fraction,);}.dshc-u-detaildesc{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);margin:calc(var(--spacing) * 0);white-space:pre-wrap;overflow-wrap:anywhere;}.dshc-u-detailtitle{font-size:14px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;margin:calc(var(--spacing) * 0);overflow-wrap:anywhere;}.dshc-u-errorcode{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-state-error-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;}.dshc-u-fieldlabel,.dshc-u-muted{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);}.dshc-u-iconbtn{color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);border-width:0px;border-radius:calc(infinity * 1px);background-color:transparent;display:flex;flex:none;width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8);cursor:pointer;align-items:center;justify-content:center;}.dshc-u-input,.dshc-u-select{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 1.5);--un-outline-style:none;outline-style:none;border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-border-l3) var(--un-border-opacity), transparent);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);width:100%;}.dshc-u-json{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);margin:calc(var(--spacing) * 0);padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-markdown-code-block) var(--un-bg-opacity), transparent);max-height:calc(var(--spacing) * 55);white-space:pre-wrap;overflow-wrap:break-word;overflow:auto;}.dshc-u-kvlabel{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);flex:none;width:calc(var(--spacing) * 19);}.dshc-u-kvvalue{font-size:12px;min-width:calc(var(--spacing) * 0);overflow-wrap:anywhere;}.dshc-u-search{color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 3);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;gap:calc(var(--spacing) * 2);height:calc(var(--spacing) * 9);align-items:center;}.dshc-u-searchinput{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-outline-style:none;outline-style:none;border-width:0px;background-color:transparent;flex:1 1 0%;min-width:calc(var(--spacing) * 0);}.dshc-u-state{font-size:11px;display:inline-flex;flex:none;gap:calc(var(--spacing) * 1);align-items:center;}.dshc-u-state-text{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);margin:calc(var(--spacing) * 0);padding-block:calc(var(--spacing) * 2);}.dshc-u-subtitle{font-size:14px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;margin:calc(var(--spacing) * 0);}.dshc-u-tab{color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 1);padding-top:calc(var(--spacing) * 1.5);padding-bottom:calc(var(--spacing) * 1);border-width:0px;border-radius:16px;background-color:transparent;display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 1);min-width:calc(var(--spacing) * 0);cursor:pointer;align-items:center;}.dshc-u-tab[data-state=active]{color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;}.dshc-u-tabcount{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);font-size:10px;--un-font-weight:600;font-weight:600;padding-inline:calc(var(--spacing) * 1);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);display:inline-flex;min-width:18px;height:18px;align-items:center;top:calc(var(--spacing) * -1);right:calc(var(--spacing) * -2);justify-content:center;position:absolute;--un-numeric-spacing:tabular-nums;font-variant-numeric:var(--un-ordinal,) var(--un-slashed-zero,) var(--un-numeric-figure,) var(--un-numeric-spacing,) var(--un-numeric-fraction,);}.dshc-u-tablabel{font-size:11px;--un-leading:var(--leading-none);line-height:var(--leading-none);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-target{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 2.5);padding-block:calc(var(--spacing) * 1);border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-border-l3) var(--un-border-opacity), transparent);border-radius:calc(infinity * 1px);background-color:transparent;display:inline-flex;flex:none;gap:calc(var(--spacing) * 1);max-width:100%;cursor:pointer;align-items:center;}.dshc-u-target-on{color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;border-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-border-opacity), transparent);background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-active) var(--un-bg-opacity), transparent);}.dshc-u-textarea{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);font-family:var(--font-mono);padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 1.5);--un-outline-style:none;outline-style:none;border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-border-l3) var(--un-border-opacity), transparent);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);width:100%;min-height:calc(var(--spacing) * 16);resize:vertical;}.dshc-u-title{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;margin:calc(var(--spacing) * 0);}.dshc-u-warn{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-state-warn-primary) var(--un-text-opacity), transparent);}.dshc-u-tabbar{margin-inline:calc(var(--spacing) * 2.5);margin-top:calc(var(--spacing) * 1);margin-bottom:calc(var(--spacing) * 2.5);padding:calc(var(--spacing) * 1.5);border-radius:22px;background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-active) var(--un-bg-opacity), transparent);display:flex;flex:none;gap:calc(var(--spacing) * 1);align-items:stretch;}.dshc-u-spacer{margin-left:auto;}.dshc-u-banner{padding:calc(var(--spacing) * 2.5);border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-state-warn-primary) var(--un-border-opacity), transparent);border-radius:var(--radius-md);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 1.5);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-detail{padding:calc(var(--spacing) * 3);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-error{padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 1.5);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-form{padding:calc(var(--spacing) * 2);border-radius:var(--radius-md);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-listitem{padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 1);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-skelcard{padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-tabpanel{padding:calc(var(--spacing) * 3);--un-outline-style:none;outline-style:none;display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 3);min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-tabpanel-flush{padding:calc(var(--spacing) * 3);padding:calc(var(--spacing) * 0);--un-outline-style:none;outline-style:none;display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 3);gap:calc(var(--spacing) * 0);min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-appbar{padding-inline:calc(var(--spacing) * 3.5);padding-top:calc(var(--spacing) * 2);padding-bottom:calc(var(--spacing) * 2);background-color:color-mix(in srgb, var(--dsw-alias-bg-base) var(--un-bg-opacity), transparent);display:flex;flex:none;gap:calc(var(--spacing) * 2.5);align-items:center;}.dshc-u-chatrow{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2.5);text-align:left;border-width:0px;background-color:transparent;display:flex;gap:calc(var(--spacing) * 3);width:100%;cursor:pointer;align-items:center;position:relative;}.dshc-u-global{padding-inline:calc(var(--spacing) * 3);padding-top:calc(var(--spacing) * 2);display:flex;flex:none;flex-direction:column;gap:calc(var(--spacing) * 2);}.dshc-u-liststate{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 3);min-width:calc(var(--spacing) * 0);}.dshc-u-searchwrap{padding-inline:calc(var(--spacing) * 3);padding-bottom:calc(var(--spacing) * 2);flex:none;}.dshc-u-skelrow{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2.5);display:flex;gap:calc(var(--spacing) * 3);width:100%;align-items:center;position:relative;}.dshc-u-targetbar{padding-inline:calc(var(--spacing) * 3);padding-bottom:calc(var(--spacing) * 2);display:flex;flex:none;gap:calc(var(--spacing) * 1.5);align-items:center;overflow-x:auto;}.dshc-u-catalog{padding-bottom:calc(var(--spacing) * 2);display:flex;flex-direction:column;min-width:calc(var(--spacing) * 0);}.dshc-u-chatmeta{padding-top:calc(var(--spacing) * 0.5);display:flex;flex:none;flex-direction:column;gap:calc(var(--spacing) * 1);align-items:flex-end;align-self:flex-start;}.dshc-u-input:focus-visible{border-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-border-opacity), transparent);--un-ring-shadow:var(--un-ring-inset,) 0 0 0 calc(1px + var(--un-ring-offset-width)) var(--un-ring-color, currentColor);box-shadow:var(--un-inset-shadow), var(--un-inset-ring-shadow), var(--un-ring-offset-shadow), var(--un-ring-shadow), var(--un-shadow);--un-ring-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-ring-opacity), transparent);}.dshc-u-select:focus-visible{border-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-border-opacity), transparent);--un-ring-shadow:var(--un-ring-inset,) 0 0 0 calc(1px + var(--un-ring-offset-width)) var(--un-ring-color, currentColor);box-shadow:var(--un-inset-shadow), var(--un-inset-ring-shadow), var(--un-ring-offset-shadow), var(--un-ring-shadow), var(--un-shadow);--un-ring-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-ring-opacity), transparent);}.dshc-u-textarea:focus-visible{border-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-border-opacity), transparent);--un-ring-shadow:var(--un-ring-inset,) 0 0 0 calc(1px + var(--un-ring-offset-width)) var(--un-ring-color, currentColor);box-shadow:var(--un-inset-shadow), var(--un-inset-ring-shadow), var(--un-ring-offset-shadow), var(--un-ring-shadow), var(--un-shadow);--un-ring-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-ring-opacity), transparent);}.dshc-u-skel{border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);flex:none;display:block;}.dshc-u-skelavatar{border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);flex:none;width:calc(var(--spacing) * 12);height:calc(var(--spacing) * 12);}.dshc-u-skelpill{border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);flex:none;display:block;}.dshc-u-tabicon{border-radius:calc(infinity * 1px);display:flex;width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8);align-items:center;justify-content:center;position:relative;}.dshc-u-cataloghead{background-color:color-mix(in srgb, var(--dsw-alias-bg-base) var(--un-bg-opacity), transparent);display:flex;flex:none;flex-direction:column;top:calc(var(--spacing) * 0);position:sticky;z-index:10;}.dshc-u-chatrow-on{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-active) var(--un-bg-opacity), transparent);}.dshc-u-btn:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-chatrow:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-iconbtn:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-tab:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-tab:hover[data-state=active]{background-color:transparent;}.dshc-u-target:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-btn:disabled{opacity:55%;cursor:default;}.dshc-u-actions{display:flex;flex-wrap:wrap;gap:calc(var(--spacing) * 1.5);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-apptitles{display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 0.5);min-width:calc(var(--spacing) * 0);}.dshc-u-between,.dshc-u-sectionhead{display:flex;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);align-items:center;justify-content:space-between;}.dshc-u-chatbody{display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 0.5);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-chattitlerow{display:flex;gap:calc(var(--spacing) * 1);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-col{display:flex;flex-direction:column;min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-detailhead{display:flex;gap:calc(var(--spacing) * 3);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-field{display:flex;flex-direction:column;gap:calc(var(--spacing) * 1);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-kv{display:flex;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);}.dshc-u-list{display:flex;flex-direction:column;min-width:calc(var(--spacing) * 0);}.dshc-u-row{display:flex;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-section,.dshc-u-skelstatus{display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-skelbody{display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-tabs{display:flex;flex-wrap:wrap;gap:calc(var(--spacing) * 1);}.dshc-u-tabsroot{display:flex;flex:1 1 0%;flex-direction:column;min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-searchglyph{display:inline-flex;flex:none;}.dshc-u-targetglyph{display:inline-flex;flex:none;width:calc(var(--spacing) * 4);height:calc(var(--spacing) * 4);align-items:center;justify-content:center;}.dshc-u-truncate{min-width:calc(var(--spacing) * 0);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0;}
+\n`;
 		/** Header button styling; the panel stylesheet only exists while the tab is open. */
 		const HEADER_BUTTON_STYLE = {
 			display: "inline-flex",
@@ -77,7 +98,7 @@ window.__ModuleLoader__.load({
 			borderRadius: "var(--dsw-radius-sm)",
 			cursor: "pointer"
 		};
-		// plugins/dsh-plugin/src/client/components/header-action.tsx
+		// src/client/components/header-action.tsx
 		/** Session-header button that opens the Commons tab. */
 		function CommonsHeaderAction({ t: translate, openCommons }) {
 			const t = typeof translate === "function" ? translate : (key) => key;
@@ -132,7 +153,1653 @@ window.__ModuleLoader__.load({
 				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Commons") })]
 			});
 		}
-		// plugins/dsh-plugin/src/client/constants.ts
+		// ../../node_modules/.pnpm/@radix-ui+primitive@1.2.0/node_modules/@radix-ui/primitive/dist/index.mjs
+		var __defProp$14 = Object.defineProperty;
+		var __name$14 = (target, value) => __defProp$14(target, "name", {
+			value,
+			configurable: true
+		});
+		var canUseDOM = !!(typeof window !== "undefined" && window.document && window.document.createElement);
+		function composeEventHandlers(originalEventHandler, ourEventHandler, { checkForDefaultPrevented = true } = {}) {
+			return /* @__PURE__ */ __name$14(function handleEvent(event) {
+				originalEventHandler?.(event);
+				if (checkForDefaultPrevented === false || !event || !event.defaultPrevented) return ourEventHandler?.(event);
+			}, "handleEvent");
+		}
+		__name$14(composeEventHandlers, "composeEventHandlers");
+		function getOwnerWindow(element) {
+			if (!canUseDOM) throw new Error("Cannot access window outside of the DOM");
+			return element?.ownerDocument?.defaultView ?? window;
+		}
+		__name$14(getOwnerWindow, "getOwnerWindow");
+		function getOwnerDocument(element) {
+			if (!canUseDOM) throw new Error("Cannot access document outside of the DOM");
+			return element?.ownerDocument ?? document;
+		}
+		__name$14(getOwnerDocument, "getOwnerDocument");
+		function getActiveElement(node, activeDescendant = false) {
+			const { activeElement } = getOwnerDocument(node);
+			if (!activeElement?.nodeName) return null;
+			if (isFrame(activeElement) && activeElement.contentDocument) return getActiveElement(activeElement.contentDocument.body, activeDescendant);
+			if (activeDescendant) {
+				const id = activeElement.getAttribute("aria-activedescendant");
+				if (id) {
+					const element = getOwnerDocument(activeElement).getElementById(id);
+					if (element) return element;
+				}
+			}
+			return activeElement;
+		}
+		__name$14(getActiveElement, "getActiveElement");
+		function isFrame(element) {
+			return element.tagName === "IFRAME";
+		}
+		__name$14(isFrame, "isFrame");
+		// ../../node_modules/.pnpm/@radix-ui+react-context@1.3.0_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-context/dist/index.mjs
+		var __defProp$13 = Object.defineProperty;
+		var __name$13 = (target, value) => __defProp$13(target, "name", {
+			value,
+			configurable: true
+		});
+		// @__NO_SIDE_EFFECTS__
+		function createContext2(rootComponentName, defaultContext) {
+			const Context = react.createContext(defaultContext);
+			Context.displayName = rootComponentName + "Context";
+			const Provider = /* @__PURE__ */ __name$13((props) => {
+				const { children, ...context } = props;
+				const value = react.useMemo(() => context, Object.values(context));
+				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Context.Provider, {
+					value,
+					children
+				});
+			}, "Provider");
+			Provider.displayName = rootComponentName + "Provider";
+			function useContext2(consumerName, options = {}) {
+				const { optional = false } = options;
+				const context = react.useContext(Context);
+				if (context) return context;
+				if (defaultContext !== void 0) return defaultContext;
+				if (optional) return void 0;
+				throw new Error(`\`${consumerName}\` must be used within \`${rootComponentName}\``);
+			}
+			__name$13(useContext2, "useContext");
+			return [Provider, useContext2];
+		}
+		__name$13(createContext2, "createContext");
+		// @__NO_SIDE_EFFECTS__
+		function createContextScope(scopeName, createContextScopeDeps = []) {
+			let defaultContexts = [];
+			function createContext3(rootComponentName, defaultContext) {
+				const BaseContext = react.createContext(defaultContext);
+				BaseContext.displayName = rootComponentName + "Context";
+				const index = defaultContexts.length;
+				defaultContexts = [...defaultContexts, defaultContext];
+				const Provider = /* @__PURE__ */ __name$13((props) => {
+					const { scope, children, ...context } = props;
+					const Context = scope?.[scopeName]?.[index] || BaseContext;
+					const value = react.useMemo(() => context, Object.values(context));
+					return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Context.Provider, {
+						value,
+						children
+					});
+				}, "Provider");
+				Provider.displayName = rootComponentName + "Provider";
+				function useContext2(consumerName, scope, options = {}) {
+					const { optional = false } = options;
+					const Context = scope?.[scopeName]?.[index] || BaseContext;
+					const context = react.useContext(Context);
+					if (context) return context;
+					if (defaultContext !== void 0) return defaultContext;
+					if (optional) return void 0;
+					throw new Error(`\`${consumerName}\` must be used within \`${rootComponentName}\``);
+				}
+				__name$13(useContext2, "useContext");
+				return [Provider, useContext2];
+			}
+			__name$13(createContext3, "createContext");
+			const createScope = /* @__PURE__ */ __name$13(() => {
+				const scopeContexts = defaultContexts.map((defaultContext) => {
+					return react.createContext(defaultContext);
+				});
+				return /* @__PURE__ */ __name$13(function useScope(scope) {
+					const contexts = scope?.[scopeName] || scopeContexts;
+					return react.useMemo(() => ({ [`__scope${scopeName}`]: {
+						...scope,
+						[scopeName]: contexts
+					} }), [scope, contexts]);
+				}, "useScope");
+			}, "createScope");
+			createScope.scopeName = scopeName;
+			return [createContext3, composeContextScopes(createScope, ...createContextScopeDeps)];
+		}
+		__name$13(createContextScope, "createContextScope");
+		function composeContextScopes(...scopes) {
+			const baseScope = scopes[0];
+			if (scopes.length === 1) return baseScope;
+			const createScope = /* @__PURE__ */ __name$13(() => {
+				const scopeHooks = scopes.map((createScope2) => ({
+					useScope: createScope2(),
+					scopeName: createScope2.scopeName
+				}));
+				return /* @__PURE__ */ __name$13(function useComposedScopes(overrideScopes) {
+					const nextScopes = scopeHooks.reduce((nextScopes2, { useScope, scopeName }) => {
+						const currentScope = useScope(overrideScopes)[`__scope${scopeName}`];
+						return {
+							...nextScopes2,
+							...currentScope
+						};
+					}, {});
+					return react.useMemo(() => ({ [`__scope${baseScope.scopeName}`]: nextScopes }), [nextScopes]);
+				}, "useComposedScopes");
+			}, "createScope");
+			createScope.scopeName = baseScope.scopeName;
+			return createScope;
+		}
+		__name$13(composeContextScopes, "composeContextScopes");
+		// ../../node_modules/.pnpm/@radix-ui+react-compose-refs@1.1.5_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-compose-refs/dist/index.mjs
+		var __defProp$12 = Object.defineProperty;
+		var __name$12 = (target, value) => __defProp$12(target, "name", {
+			value,
+			configurable: true
+		});
+		function setRef$1(ref, value) {
+			if (typeof ref === "function") return ref(value);
+			else if (ref !== null && ref !== void 0) ref.current = value;
+		}
+		__name$12(setRef$1, "setRef");
+		function composeRefs(...refs) {
+			return (node) => {
+				let hasCleanup = false;
+				const cleanups = refs.map((ref) => {
+					const cleanup = setRef$1(ref, node);
+					if (!hasCleanup && typeof cleanup == "function") hasCleanup = true;
+					return cleanup;
+				});
+				if (hasCleanup) return () => {
+					for (let i = 0; i < cleanups.length; i++) {
+						const cleanup = cleanups[i];
+						if (typeof cleanup == "function") cleanup();
+						else setRef$1(refs[i], null);
+					}
+				};
+			};
+		}
+		__name$12(composeRefs, "composeRefs");
+		function useComposedRefs(...refs) {
+			return react.useCallback(composeRefs(...refs), refs);
+		}
+		__name$12(useComposedRefs, "useComposedRefs");
+		// ../../node_modules/.pnpm/@radix-ui+react-slot@1.5.0_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-slot/dist/index.mjs
+		var __defProp$11 = Object.defineProperty;
+		var __name$11 = (target, value) => __defProp$11(target, "name", {
+			value,
+			configurable: true
+		});
+		// @__NO_SIDE_EFFECTS__
+		function createSlot(ownerName) {
+			const Slot2 = react.forwardRef((props, forwardedRef) => {
+				let { children, ...slotProps } = props;
+				let slottableElement = null;
+				let hasSlottable = false;
+				const newChildren = [];
+				children = useUnwrappedLazy(children);
+				react.Children.forEach(children, (maybeSlottable) => {
+					if (isSlottable(maybeSlottable)) {
+						hasSlottable = true;
+						const slottable = maybeSlottable;
+						let child = "child" in slottable.props ? slottable.props.child : slottable.props.children;
+						while (isLazyComponent(child) && typeof use === "function") child = use(child._payload);
+						slottableElement = getSlottableElementFromSlottable(slottable, child);
+						newChildren.push(slottableElement?.props?.children);
+					} else newChildren.push(maybeSlottable);
+				});
+				if (slottableElement) slottableElement = react.cloneElement(slottableElement, void 0, newChildren);
+				else if (!hasSlottable && react.Children.count(children) === 1 && react.isValidElement(children)) slottableElement = children;
+				const slottableElementRef = slottableElement ? getElementRef$1(slottableElement) : void 0;
+				const composedRef = useComposedRefs(forwardedRef, slottableElementRef);
+				if (!slottableElement) {
+					if (children || children === 0) throw new Error(hasSlottable ? createSlottableError(ownerName) : createSlotError(ownerName));
+					return children;
+				}
+				const mergedProps = mergeProps(slotProps, slottableElement.props ?? {});
+				if (slottableElement.type !== react.Fragment) mergedProps.ref = forwardedRef ? composedRef : slottableElementRef;
+				return react.cloneElement(slottableElement, mergedProps);
+			});
+			Slot2.displayName = `${ownerName}.Slot`;
+			return Slot2;
+		}
+		__name$11(createSlot, "createSlot");
+		var SLOTTABLE_IDENTIFIER = Symbol.for("radix.slottable");
+		// @__NO_SIDE_EFFECTS__
+		function createSlottable(ownerName) {
+			const Slottable2 = /* @__PURE__ */ __name$11((props) => "child" in props ? props.children(props.child) : props.children, "Slottable");
+			Slottable2.displayName = `${ownerName}.Slottable`;
+			Slottable2.__radixId = SLOTTABLE_IDENTIFIER;
+			return Slottable2;
+		}
+		__name$11(createSlottable, "createSlottable");
+		var getSlottableElementFromSlottable = /* @__PURE__ */ __name$11((slottable, child) => {
+			if ("child" in slottable.props) {
+				if (!react.isValidElement(child)) return null;
+				return react.cloneElement(child, void 0, slottable.props.children(child.props.children));
+			}
+			return react.isValidElement(child) ? child : null;
+		}, "getSlottableElementFromSlottable");
+		function mergeProps(slotProps, childProps) {
+			const overrideProps = { ...childProps };
+			for (const propName in childProps) {
+				const slotPropValue = slotProps[propName];
+				const childPropValue = childProps[propName];
+				if (/^on[A-Z]/.test(propName)) {
+					if (slotPropValue && childPropValue) overrideProps[propName] = (...args) => {
+						const result = childPropValue(...args);
+						slotPropValue(...args);
+						return result;
+					};
+					else if (slotPropValue) overrideProps[propName] = slotPropValue;
+				} else if (propName === "style") overrideProps[propName] = {
+					...slotPropValue,
+					...childPropValue
+				};
+				else if (propName === "className") overrideProps[propName] = [slotPropValue, childPropValue].filter(Boolean).join(" ");
+				else if (propName === "aria-describedby") overrideProps[propName] = concatAriaDescribedby(childPropValue, slotPropValue);
+			}
+			return {
+				...slotProps,
+				...overrideProps
+			};
+		}
+		__name$11(mergeProps, "mergeProps");
+		function getElementRef$1(element) {
+			let getter = Object.getOwnPropertyDescriptor(element.props, "ref")?.get;
+			let mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
+			if (mayWarn) return element.ref;
+			getter = Object.getOwnPropertyDescriptor(element, "ref")?.get;
+			mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
+			if (mayWarn) return element.props.ref;
+			return element.props.ref || element.ref;
+		}
+		__name$11(getElementRef$1, "getElementRef");
+		function isSlottable(child) {
+			return react.isValidElement(child) && typeof child.type === "function" && "__radixId" in child.type && child.type.__radixId === SLOTTABLE_IDENTIFIER;
+		}
+		__name$11(isSlottable, "isSlottable");
+		var REACT_LAZY_TYPE = Symbol.for("react.lazy");
+		function isLazyComponent(element) {
+			return element != null && typeof element === "object" && "$$typeof" in element && element.$$typeof === REACT_LAZY_TYPE && "_payload" in element && isPromiseLike(element._payload);
+		}
+		__name$11(isLazyComponent, "isLazyComponent");
+		function isPromiseLike(value) {
+			return typeof value === "object" && value !== null && "then" in value;
+		}
+		__name$11(isPromiseLike, "isPromiseLike");
+		function useUnwrappedLazy(value) {
+			let unwrapped = value;
+			while (isLazyComponent(unwrapped) && typeof use === "function") unwrapped = use(unwrapped._payload);
+			return unwrapped;
+		}
+		__name$11(useUnwrappedLazy, "useUnwrappedLazy");
+		function concatAriaDescribedby(...values) {
+			const ids = /* @__PURE__ */ new Set();
+			for (const value of values) {
+				if (typeof value !== "string") continue;
+				for (const id of String(value).trim().split(/\s+/)) if (id) ids.add(id);
+			}
+			return ids.size > 0 ? Array.from(ids).join(" ") : void 0;
+		}
+		__name$11(concatAriaDescribedby, "concatAriaDescribedby");
+		var createSlotError = /* @__PURE__ */ __name$11((ownerName) => {
+			return `${ownerName} failed to slot onto its children. Expected a single React element child or \`Slottable\`.`;
+		}, "createSlotError");
+		var createSlottableError = /* @__PURE__ */ __name$11((ownerName) => {
+			return `${ownerName} failed to slot onto its \`Slottable\`. Expected \`Slottable\` to receive a single React element child.`;
+		}, "createSlottableError");
+		var use = react[" use ".trim().toString()];
+		// ../../node_modules/.pnpm/@radix-ui+react-use-layout-effect@1.1.4_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-layout-effect/dist/index.mjs
+		var useLayoutEffect2 = globalThis?.document ? react.useLayoutEffect : () => {};
+		// ../../node_modules/.pnpm/@radix-ui+react-collection@1.2.0_@types+react-dom@18.3.7_@types+react@18.3.31__@types+r_29ff9f1d1dc2d646c02cf72aa2caa6cf/node_modules/@radix-ui/react-collection/dist/index.mjs
+		var __defProp$10 = Object.defineProperty;
+		var __name$10 = (target, value) => __defProp$10(target, "name", {
+			value,
+			configurable: true
+		});
+		// @__NO_SIDE_EFFECTS__
+		function createCollection(name) {
+			const PROVIDER_NAME = name + "CollectionProvider";
+			const [createCollectionContext, createCollectionScope] = /* @__PURE__ */ createContextScope(PROVIDER_NAME);
+			const [CollectionProviderImpl, useCollectionContext] = createCollectionContext(PROVIDER_NAME, {
+				collectionRef: { current: null },
+				itemMap: /* @__PURE__ */ new Map()
+			});
+			const CollectionProvider = /* @__PURE__ */ __name$10((props) => {
+				const { scope, children } = props;
+				const ref = react.useRef(null);
+				const itemMap = react.useRef(/* @__PURE__ */ new Map()).current;
+				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionProviderImpl, {
+					scope,
+					itemMap,
+					collectionRef: ref,
+					children
+				});
+			}, "CollectionProvider");
+			CollectionProvider.displayName = PROVIDER_NAME;
+			const COLLECTION_SLOT_NAME = name + "CollectionSlot";
+			const CollectionSlotImpl = /* @__PURE__ */ createSlot(COLLECTION_SLOT_NAME);
+			const CollectionSlot = react.forwardRef((props, forwardedRef) => {
+				const { scope, children } = props;
+				const composedRefs = useComposedRefs(forwardedRef, useCollectionContext(COLLECTION_SLOT_NAME, scope).collectionRef);
+				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionSlotImpl, {
+					ref: composedRefs,
+					children
+				});
+			});
+			CollectionSlot.displayName = COLLECTION_SLOT_NAME;
+			const ITEM_SLOT_NAME = name + "CollectionItemSlot";
+			const ITEM_DATA_ATTR = "data-radix-collection-item";
+			const CollectionItemSlotImpl = /* @__PURE__ */ createSlot(ITEM_SLOT_NAME);
+			const CollectionItemSlot = react.forwardRef((props, forwardedRef) => {
+				const { scope, children, ...itemData } = props;
+				const ref = react.useRef(null);
+				const composedRefs = useComposedRefs(forwardedRef, ref);
+				const context = useCollectionContext(ITEM_SLOT_NAME, scope);
+				react.useEffect(() => {
+					context.itemMap.set(ref, {
+						ref,
+						...itemData
+					});
+					return () => void context.itemMap.delete(ref);
+				});
+				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionItemSlotImpl, {
+					[ITEM_DATA_ATTR]: "",
+					ref: composedRefs,
+					children
+				});
+			});
+			CollectionItemSlot.displayName = ITEM_SLOT_NAME;
+			function useCollection(scope) {
+				const context = useCollectionContext(name + "CollectionConsumer", scope);
+				return react.useCallback(() => {
+					const collectionNode = context.collectionRef.current;
+					if (!collectionNode) return [];
+					const orderedNodes = Array.from(collectionNode.querySelectorAll(`[${ITEM_DATA_ATTR}]`));
+					return Array.from(context.itemMap.values()).sort((a, b) => orderedNodes.indexOf(a.ref.current) - orderedNodes.indexOf(b.ref.current));
+				}, [context.collectionRef, context.itemMap]);
+			}
+			__name$10(useCollection, "useCollection");
+			return [
+				{
+					Provider: CollectionProvider,
+					Slot: CollectionSlot,
+					ItemSlot: CollectionItemSlot
+				},
+				useCollection,
+				createCollectionScope
+			];
+		}
+		__name$10(createCollection, "createCollection");
+		var __instanciated = /* @__PURE__ */ new WeakMap();
+		var OrderedDict = class _OrderedDict extends Map {
+			static {
+				__name$10(this, "OrderedDict");
+			}
+			#keys;
+			constructor(entries) {
+				super(entries);
+				this.#keys = [...super.keys()];
+				__instanciated.set(this, true);
+			}
+			set(key, value) {
+				if (__instanciated.get(this) && !this.has(key)) this.#keys.push(key);
+				super.set(key, value);
+				return this;
+			}
+			/**
+			* Sets a key-value pair so that it ends up at the given index.
+			* - Existing keys are moved
+			* - Negative indices count from the end of the resulting dictionary, so
+			*   inserting at -1 makes the item the last one, -2 the second to last, etc.
+			* - Out-of-range indices are clamped
+			*/
+			insert(index, key, value) {
+				const has = this.has(key);
+				const finalSize = has ? this.size : this.size + 1;
+				const relativeIndex = toSafeInteger(index);
+				const targetIndex = relativeIndex >= 0 ? Math.min(relativeIndex, finalSize - 1) : Math.max(finalSize + relativeIndex, 0);
+				if (has ? this.#keys.indexOf(key) === targetIndex : targetIndex === this.size) {
+					this.set(key, value);
+					return this;
+				}
+				const keys = this.#keys.filter((existingKey) => existingKey !== key);
+				keys.splice(targetIndex, 0, key);
+				const entries = keys.map((entryKey) => [entryKey, entryKey === key ? value : this.get(entryKey)]);
+				this.clear();
+				for (const [entryKey, entryValue] of entries) this.set(entryKey, entryValue);
+				return this;
+			}
+			with(index, key, value) {
+				const copy = new _OrderedDict(this);
+				copy.insert(index, key, value);
+				return copy;
+			}
+			before(key) {
+				const index = this.#keys.indexOf(key) - 1;
+				if (index < 0) return;
+				return this.entryAt(index);
+			}
+			/**
+			* Sets a new key-value pair at the position before the given key.
+			*/
+			setBefore(key, newKey, value) {
+				const index = this.#keys.indexOf(key);
+				if (index === -1) return this;
+				const currentIndex = this.#keys.indexOf(newKey);
+				const targetIndex = currentIndex !== -1 && currentIndex < index ? index - 1 : index;
+				return this.insert(targetIndex, newKey, value);
+			}
+			after(key) {
+				let index = this.#keys.indexOf(key);
+				index = index === -1 || index === this.size - 1 ? -1 : index + 1;
+				if (index === -1) return;
+				return this.entryAt(index);
+			}
+			/**
+			* Sets a new key-value pair at the position after the given key.
+			*/
+			setAfter(key, newKey, value) {
+				const index = this.#keys.indexOf(key);
+				if (index === -1) return this;
+				const currentIndex = this.#keys.indexOf(newKey);
+				const targetIndex = currentIndex !== -1 && currentIndex <= index ? index : index + 1;
+				return this.insert(targetIndex, newKey, value);
+			}
+			first() {
+				return this.entryAt(0);
+			}
+			last() {
+				return this.entryAt(-1);
+			}
+			clear() {
+				this.#keys = [];
+				return super.clear();
+			}
+			delete(key) {
+				const deleted = super.delete(key);
+				if (deleted) this.#keys.splice(this.#keys.indexOf(key), 1);
+				return deleted;
+			}
+			deleteAt(index) {
+				const key = this.keyAt(index);
+				if (key !== void 0) return this.delete(key);
+				return false;
+			}
+			at(index) {
+				const key = at(this.#keys, index);
+				if (key !== void 0) return this.get(key);
+			}
+			entryAt(index) {
+				const key = at(this.#keys, index);
+				if (key !== void 0) return [key, this.get(key)];
+			}
+			indexOf(key) {
+				return this.#keys.indexOf(key);
+			}
+			keyAt(index) {
+				return at(this.#keys, index);
+			}
+			from(key, offset) {
+				const index = this.indexOf(key);
+				if (index === -1) return;
+				let dest = index + offset;
+				if (dest < 0) dest = 0;
+				if (dest >= this.size) dest = this.size - 1;
+				return this.at(dest);
+			}
+			keyFrom(key, offset) {
+				const index = this.indexOf(key);
+				if (index === -1) return;
+				let dest = index + offset;
+				if (dest < 0) dest = 0;
+				if (dest >= this.size) dest = this.size - 1;
+				return this.keyAt(dest);
+			}
+			find(predicate, thisArg) {
+				let index = 0;
+				for (const entry of this) {
+					if (Reflect.apply(predicate, thisArg, [
+						entry,
+						index,
+						this
+					])) return entry;
+					index++;
+				}
+			}
+			findIndex(predicate, thisArg) {
+				let index = 0;
+				for (const entry of this) {
+					if (Reflect.apply(predicate, thisArg, [
+						entry,
+						index,
+						this
+					])) return index;
+					index++;
+				}
+				return -1;
+			}
+			filter(predicate, thisArg) {
+				const entries = [];
+				let index = 0;
+				for (const entry of this) {
+					if (Reflect.apply(predicate, thisArg, [
+						entry,
+						index,
+						this
+					])) entries.push(entry);
+					index++;
+				}
+				return new _OrderedDict(entries);
+			}
+			map(callbackfn, thisArg) {
+				const entries = [];
+				let index = 0;
+				for (const entry of this) {
+					entries.push([entry[0], Reflect.apply(callbackfn, thisArg, [
+						entry,
+						index,
+						this
+					])]);
+					index++;
+				}
+				return new _OrderedDict(entries);
+			}
+			reduce(...args) {
+				const [callbackfn, initialValue] = args;
+				const hasInitialValue = args.length > 1;
+				if (!hasInitialValue && this.size === 0) throw new TypeError("Reduce of empty OrderedDict with no initial value");
+				let index = 0;
+				let accumulator = initialValue;
+				for (const entry of this) {
+					if (index === 0 && !hasInitialValue) accumulator = entry;
+					else accumulator = Reflect.apply(callbackfn, this, [
+						accumulator,
+						entry,
+						index,
+						this
+					]);
+					index++;
+				}
+				return accumulator;
+			}
+			reduceRight(...args) {
+				const [callbackfn, initialValue] = args;
+				const hasInitialValue = args.length > 1;
+				if (!hasInitialValue && this.size === 0) throw new TypeError("Reduce of empty OrderedDict with no initial value");
+				let accumulator = initialValue;
+				for (let index = this.size - 1; index >= 0; index--) {
+					const entry = this.entryAt(index);
+					if (index === this.size - 1 && !hasInitialValue) accumulator = entry;
+					else accumulator = Reflect.apply(callbackfn, this, [
+						accumulator,
+						entry,
+						index,
+						this
+					]);
+				}
+				return accumulator;
+			}
+			/**
+			* Sorts the dictionary in place. This method mutates the dictionary and
+			* returns a reference to the same object
+			*
+			* @param compareFn Function used to determine the order of the elements. It
+			* is expected to return a negative value if the first argument is less than
+			* the second argument, zero if they're equal, and a positive value otherwise.
+			*/
+			sort(compareFn) {
+				if (typeof compareFn !== "function") throw new TypeError(`OrderedDict.sort requires a compare function`);
+				const entries = [...this.entries()].sort(compareFn);
+				this.clear();
+				for (const [key, value] of entries) this.set(key, value);
+				return this;
+			}
+			/**
+			* Returns a copy of the dictionary with its elements sorted.
+			*
+			* @param compareFn Function used to determine the order of the elements. It
+			* is expected to return a negative value if the first argument is less than
+			* the second argument, zero if they're equal, and a positive value otherwise.
+			*/
+			toSorted(compareFn) {
+				if (typeof compareFn !== "function") throw new TypeError(`OrderedDict.toSorted requires a compare function`);
+				const entries = [...this.entries()].sort(compareFn);
+				return new _OrderedDict(entries);
+			}
+			toReversed() {
+				const reversed = new _OrderedDict();
+				for (let index = this.size - 1; index >= 0; index--) {
+					const key = this.keyAt(index);
+					const element = this.get(key);
+					reversed.set(key, element);
+				}
+				return reversed;
+			}
+			toSpliced(...args) {
+				const entries = [...this.entries()];
+				entries.splice(...args);
+				return new _OrderedDict(entries);
+			}
+			slice(start, end) {
+				const result = new _OrderedDict();
+				for (const key of this.#keys.slice(start, end)) result.set(key, this.get(key));
+				return result;
+			}
+			every(predicate, thisArg) {
+				let index = 0;
+				for (const entry of this) {
+					if (!Reflect.apply(predicate, thisArg, [
+						entry,
+						index,
+						this
+					])) return false;
+					index++;
+				}
+				return true;
+			}
+			some(predicate, thisArg) {
+				let index = 0;
+				for (const entry of this) {
+					if (Reflect.apply(predicate, thisArg, [
+						entry,
+						index,
+						this
+					])) return true;
+					index++;
+				}
+				return false;
+			}
+		};
+		function at(array, index) {
+			if ("at" in Array.prototype) return Array.prototype.at.call(array, index);
+			const actualIndex = toSafeIndex(array, index);
+			return actualIndex === -1 ? void 0 : array[actualIndex];
+		}
+		__name$10(at, "at");
+		function toSafeIndex(array, index) {
+			const length = array.length;
+			const relativeIndex = toSafeInteger(index);
+			const actualIndex = relativeIndex >= 0 ? relativeIndex : length + relativeIndex;
+			return actualIndex < 0 || actualIndex >= length ? -1 : actualIndex;
+		}
+		__name$10(toSafeIndex, "toSafeIndex");
+		function toSafeInteger(number) {
+			return number !== number || number === 0 ? 0 : Math.trunc(number);
+		}
+		__name$10(toSafeInteger, "toSafeInteger");
+		// @__NO_SIDE_EFFECTS__
+		function createCollection2(name) {
+			const PROVIDER_NAME = name + "CollectionProvider";
+			const [createCollectionContext, createCollectionScope] = /* @__PURE__ */ createContextScope(PROVIDER_NAME);
+			const [CollectionStableContextProvider, useStableCollectionContext] = createCollectionContext(PROVIDER_NAME);
+			CollectionStableContextProvider.displayName = name + "CollectionStableContextProvider";
+			const [CollectionStatefulContextProvider, useStatefulCollectionContext] = createCollectionContext(PROVIDER_NAME);
+			CollectionStatefulContextProvider.displayName = name + "CollectionStatefulContextProvider";
+			const CollectionProvider = /* @__PURE__ */ __name$10(({ state, ...props }) => {
+				return state ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionProviderImpl, {
+					...props,
+					state
+				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionInit, { ...props });
+			}, "CollectionProvider");
+			CollectionProvider.displayName = PROVIDER_NAME;
+			const CollectionInit = /* @__PURE__ */ __name$10((props) => {
+				const state = useInitCollection();
+				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionProviderImpl, {
+					...props,
+					state
+				});
+			}, "CollectionInit");
+			CollectionInit.displayName = name + "CollectionInit";
+			const CollectionProviderImpl = /* @__PURE__ */ __name$10((props) => {
+				const { scope, children, state } = props;
+				const ref = react.useRef(null);
+				const [collectionElement, setCollectionElement] = react.useState(null);
+				const composeRefs = useComposedRefs(ref, setCollectionElement);
+				const [collection, setCollection] = state;
+				const registryRef = react.useRef(new OrderedDict());
+				const getCollection = react.useCallback(() => {
+					const registry = registryRef.current;
+					if (!isInDocumentOrder(registry)) registry.sort(sortByDocumentPosition);
+					return registry;
+				}, []);
+				react.useEffect(() => {
+					if (!collectionElement) return;
+					const observer = getChildListObserver(() => {
+						setCollection((map) => {
+							const sorted = map.toSorted(sortByDocumentPosition);
+							return sorted.some(([key], index) => map.keyAt(index) !== key) ? sorted : map;
+						});
+					});
+					observer.observe(collectionElement, {
+						childList: true,
+						subtree: true
+					});
+					return () => {
+						observer.disconnect();
+					};
+				}, [collectionElement, setCollection]);
+				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionStableContextProvider, {
+					scope,
+					collectionElementRef: composeRefs,
+					collectionElementRefObject: ref,
+					getCollection,
+					setCollection,
+					registryRef,
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionStatefulContextProvider, {
+						scope,
+						collectionElement,
+						collection,
+						children
+					})
+				});
+			}, "CollectionProviderImpl");
+			CollectionProviderImpl.displayName = name + "CollectionProviderImpl";
+			const COLLECTION_SLOT_NAME = name + "CollectionSlot";
+			const CollectionSlotImpl = /* @__PURE__ */ createSlot(COLLECTION_SLOT_NAME);
+			const CollectionSlot = react.forwardRef((props, forwardedRef) => {
+				const { scope, children } = props;
+				const composedRefs = useComposedRefs(forwardedRef, useStableCollectionContext(COLLECTION_SLOT_NAME, scope).collectionElementRef);
+				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionSlotImpl, {
+					ref: composedRefs,
+					children
+				});
+			});
+			CollectionSlot.displayName = COLLECTION_SLOT_NAME;
+			const ITEM_SLOT_NAME = name + "CollectionItemSlot";
+			const ITEM_DATA_ATTR = "data-radix-collection-item";
+			const CollectionItemSlotImpl = /* @__PURE__ */ createSlot(ITEM_SLOT_NAME);
+			const CollectionItemSlot = react.forwardRef((props, forwardedRef) => {
+				const { scope, children, ...itemData } = props;
+				const ref = react.useRef(null);
+				const { setCollection, registryRef } = useStableCollectionContext(ITEM_SLOT_NAME, scope);
+				const itemDataRef = react.useRef(itemData);
+				if (!shallowEqual(itemDataRef.current, itemData)) itemDataRef.current = itemData;
+				const memoizedItemData = itemDataRef.current;
+				const composedRefs = useComposedRefs(forwardedRef, react.useCallback((node) => {
+					const registry = registryRef.current;
+					if (node) registry.set(node, {
+						...itemDataRef.current,
+						element: node
+					});
+					else if (ref.current) registry.delete(ref.current);
+				}, [registryRef]), ref);
+				useLayoutEffect2(() => {
+					const node = ref.current;
+					const registry = registryRef.current;
+					if (node && registry.has(node)) registry.set(node, {
+						...memoizedItemData,
+						element: node
+					});
+				}, [memoizedItemData, registryRef]);
+				const registeredRef = react.useRef(null);
+				react.useEffect(() => {
+					const element = ref.current;
+					const registered = registeredRef.current;
+					if ((registered?.element ?? null) === element && (!element || registered?.itemData === memoizedItemData)) return;
+					registeredRef.current = element ? {
+						element,
+						itemData: memoizedItemData
+					} : null;
+					setCollection((map) => {
+						const next = new OrderedDict(map);
+						if (registered && registered.element !== element) next.delete(registered.element);
+						if (element) next.set(element, {
+							...memoizedItemData,
+							element
+						});
+						return next.sort(sortByDocumentPosition);
+					});
+				});
+				react.useEffect(() => {
+					return () => {
+						const registered = registeredRef.current;
+						registeredRef.current = null;
+						if (!registered) return;
+						setCollection((map) => {
+							if (!map.has(registered.element)) return map;
+							const next = new OrderedDict(map);
+							next.delete(registered.element);
+							return next;
+						});
+					};
+				}, [setCollection]);
+				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionItemSlotImpl, {
+					[ITEM_DATA_ATTR]: "",
+					ref: composedRefs,
+					children
+				});
+			});
+			CollectionItemSlot.displayName = ITEM_SLOT_NAME;
+			function useInitCollection() {
+				return react.useState(new OrderedDict());
+			}
+			__name$10(useInitCollection, "useInitCollection");
+			function useCollection(scope) {
+				const { collection } = useStatefulCollectionContext(name + "CollectionConsumer", scope);
+				return collection;
+			}
+			__name$10(useCollection, "useCollection");
+			function useGetCollection(scope) {
+				const { getCollection } = useStableCollectionContext(name + "CollectionConsumer", scope);
+				return getCollection;
+			}
+			__name$10(useGetCollection, "useGetCollection");
+			return [{
+				Provider: CollectionProvider,
+				Slot: CollectionSlot,
+				ItemSlot: CollectionItemSlot
+			}, {
+				createCollectionScope,
+				useCollection,
+				useGetCollection,
+				useInitCollection
+			}];
+		}
+		__name$10(createCollection2, "createCollection");
+		function shallowEqual(a, b) {
+			if (a === b) return true;
+			if (typeof a !== "object" || typeof b !== "object") return false;
+			if (a == null || b == null) return false;
+			const keysA = Object.keys(a);
+			const keysB = Object.keys(b);
+			if (keysA.length !== keysB.length) return false;
+			for (const key of keysA) {
+				if (!Object.prototype.hasOwnProperty.call(b, key)) return false;
+				if (a[key] !== b[key]) return false;
+			}
+			return true;
+		}
+		__name$10(shallowEqual, "shallowEqual");
+		function isElementPreceding(a, b) {
+			return !!(b.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_PRECEDING);
+		}
+		__name$10(isElementPreceding, "isElementPreceding");
+		function isInDocumentOrder(dict) {
+			let previous;
+			for (const element of dict.keys()) {
+				if (previous) {
+					const position = previous.compareDocumentPosition(element);
+					if (!(position & Node.DOCUMENT_POSITION_DISCONNECTED) && position & Node.DOCUMENT_POSITION_PRECEDING) return false;
+				}
+				previous = element;
+			}
+			return true;
+		}
+		__name$10(isInDocumentOrder, "isInDocumentOrder");
+		function sortByDocumentPosition(a, b) {
+			return !a[1].element || !b[1].element ? 0 : isElementPreceding(a[1].element, b[1].element) ? -1 : 1;
+		}
+		__name$10(sortByDocumentPosition, "sortByDocumentPosition");
+		function getChildListObserver(callback) {
+			return new MutationObserver((mutationsList) => {
+				for (const mutation of mutationsList) if (mutation.type === "childList") {
+					callback();
+					return;
+				}
+			});
+		}
+		__name$10(getChildListObserver, "getChildListObserver");
+		// ../../node_modules/.pnpm/@radix-ui+react-id@1.1.4_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-id/dist/index.mjs
+		var __defProp$9 = Object.defineProperty;
+		var __name$9 = (target, value) => __defProp$9(target, "name", {
+			value,
+			configurable: true
+		});
+		var useReactId = react[" useId ".trim().toString()] || (() => void 0);
+		var count = 0;
+		function useId(deterministicId) {
+			const [id, setId] = react.useState(useReactId());
+			useLayoutEffect2(() => {
+				if (!deterministicId) setId((reactId) => reactId ?? String(count++));
+			}, [deterministicId]);
+			return deterministicId || (id ? `radix-${id}` : "");
+		}
+		__name$9(useId, "useId");
+		// src/client/shims/react-dom.ts
+		/**
+		* Narrow stand-in for `react-dom` inside the DSH client bundle.
+		*
+		* `@radix-ui/react-primitive` imports `react-dom` solely for `flushSync` when it
+		* dispatches a discrete custom event. The DSH host module table provides `react`
+		* and `react/jsx-runtime` but not `react-dom` (ADR-0005), and pulling the real
+		* DOM renderer into a classic script would both break the loader contract and
+		* need a document at module-evaluation time.
+		*
+		* Radix does not require React's batching semantics here: `flushSync` wraps a
+		* synchronous `dispatchEvent`, so invoking the callback directly is equivalent.
+		* This shim is wired into `build-client.mjs` by exact alias; `react-dom/client`
+		* used by the standalone preview is resolved normally and never reaches it.
+		* @module
+		*/
+		/** Run a synchronous callback immediately. */
+		function flushSync(callback) {
+			callback();
+		}
+		// ../../node_modules/.pnpm/@radix-ui+react-primitive@2.2.0_@types+react-dom@18.3.7_@types+react@18.3.31__@types+re_287b08646cf222d74794c4d70561c54c/node_modules/@radix-ui/react-primitive/dist/index.mjs
+		var __defProp$8 = Object.defineProperty;
+		var __name$8 = (target, value) => __defProp$8(target, "name", {
+			value,
+			configurable: true
+		});
+		var Primitive = [
+			"a",
+			"button",
+			"div",
+			"form",
+			"h2",
+			"h3",
+			"img",
+			"input",
+			"label",
+			"li",
+			"nav",
+			"ol",
+			"p",
+			"select",
+			"span",
+			"svg",
+			"ul"
+		].reduce((primitive, node) => {
+			const Slot = /* @__PURE__ */ createSlot(`Primitive.${node}`);
+			const Node = react.forwardRef((props, forwardedRef) => {
+				const { asChild, ...primitiveProps } = props;
+				const Comp = asChild ? Slot : node;
+				if (typeof window !== "undefined") window[Symbol.for("radix-ui")] = true;
+				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Comp, {
+					...primitiveProps,
+					ref: forwardedRef
+				});
+			});
+			Node.displayName = `Primitive.${node}`;
+			return {
+				...primitive,
+				[node]: Node
+			};
+		}, {});
+		function dispatchDiscreteCustomEvent(target, event) {
+			if (target) flushSync(() => target.dispatchEvent(event));
+		}
+		__name$8(dispatchDiscreteCustomEvent, "dispatchDiscreteCustomEvent");
+		// ../../node_modules/.pnpm/@radix-ui+react-use-callback-ref@1.1.5_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-callback-ref/dist/index.mjs
+		var __defProp$7 = Object.defineProperty;
+		var __name$7 = (target, value) => __defProp$7(target, "name", {
+			value,
+			configurable: true
+		});
+		var useReactInsertionEffect$1 = react[" useInsertionEffect ".trim().toString()];
+		function useCallbackRef(callback) {
+			const callbackRef = react.useRef(callback);
+			if (typeof useReactInsertionEffect$1 === "function") useReactInsertionEffect$1(() => {
+				callbackRef.current = callback;
+			});
+			else useLayoutEffect2(() => {
+				callbackRef.current = callback;
+			});
+			return react.useMemo(() => ((...args) => callbackRef.current?.(...args)), []);
+		}
+		__name$7(useCallbackRef, "useCallbackRef");
+		// ../../node_modules/.pnpm/@radix-ui+react-use-effect-event@0.0.5_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-effect-event/dist/index.mjs
+		var __defProp$6 = Object.defineProperty;
+		var __name$6 = (target, value) => __defProp$6(target, "name", {
+			value,
+			configurable: true
+		});
+		var useReactEffectEvent = react[" useEffectEvent ".trim().toString()];
+		var useReactInsertionEffect = react[" useInsertionEffect ".trim().toString()];
+		function useEffectEvent(callback) {
+			if (typeof useReactEffectEvent === "function") return useReactEffectEvent(callback);
+			const ref = react.useRef(() => {
+				throw new Error("Cannot call an event handler while rendering.");
+			});
+			if (typeof useReactInsertionEffect === "function") useReactInsertionEffect(() => {
+				ref.current = callback;
+			});
+			else useLayoutEffect2(() => {
+				ref.current = callback;
+			});
+			return react.useMemo(() => ((...args) => ref.current?.(...args)), []);
+		}
+		__name$6(useEffectEvent, "useEffectEvent");
+		// ../../node_modules/.pnpm/@radix-ui+react-use-controllable-state@1.3.0_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-controllable-state/dist/index.mjs
+		var __defProp$5 = Object.defineProperty;
+		var __name$5 = (target, value) => __defProp$5(target, "name", {
+			value,
+			configurable: true
+		});
+		var useInsertionEffect = react[" useInsertionEffect ".trim().toString()] || useLayoutEffect2;
+		function useControllableState({ prop, defaultProp, onChange = /* @__PURE__ */ __name$5(() => {}, "onChange"), caller }) {
+			const [uncontrolledProp, setUncontrolledProp, onChangeRef] = useUncontrolledState({
+				defaultProp,
+				onChange
+			});
+			const isControlled = prop !== void 0;
+			return [isControlled ? prop : uncontrolledProp, react.useCallback((nextValue) => {
+				if (isControlled) {
+					const value2 = isFunction(nextValue) ? nextValue(prop) : nextValue;
+					if (value2 !== prop) onChangeRef.current?.(value2);
+				} else setUncontrolledProp(nextValue);
+			}, [
+				isControlled,
+				prop,
+				setUncontrolledProp,
+				onChangeRef
+			])];
+		}
+		__name$5(useControllableState, "useControllableState");
+		function useUncontrolledState({ defaultProp, onChange }) {
+			const [value, setValue] = react.useState(defaultProp);
+			const prevValueRef = react.useRef(value);
+			const onChangeRef = react.useRef(onChange);
+			useInsertionEffect(() => {
+				onChangeRef.current = onChange;
+			}, [onChange]);
+			react.useEffect(() => {
+				if (prevValueRef.current !== value) {
+					onChangeRef.current?.(value);
+					prevValueRef.current = value;
+				}
+			}, [value, prevValueRef]);
+			return [
+				value,
+				setValue,
+				onChangeRef
+			];
+		}
+		__name$5(useUncontrolledState, "useUncontrolledState");
+		function isFunction(value) {
+			return typeof value === "function";
+		}
+		__name$5(isFunction, "isFunction");
+		var SYNC_STATE = Symbol("RADIX:SYNC_STATE");
+		function useControllableStateReducer(reducer, userArgs, initialArg, init) {
+			const { prop: controlledState, defaultProp, onChange: onChangeProp, caller } = userArgs;
+			const isControlled = controlledState !== void 0;
+			const onChange = useEffectEvent(onChangeProp);
+			const args = [{
+				...initialArg,
+				state: defaultProp
+			}];
+			if (init) args.push(init);
+			const [internalState, dispatch] = react.useReducer((state2, action) => {
+				if (action.type === SYNC_STATE) return {
+					...state2,
+					state: action.state
+				};
+				const next = reducer(state2, action);
+				if (isControlled && !Object.is(next.state, state2.state)) onChange(next.state);
+				return next;
+			}, ...args);
+			const uncontrolledState = internalState.state;
+			const prevValueRef = react.useRef(uncontrolledState);
+			react.useEffect(() => {
+				if (prevValueRef.current !== uncontrolledState) {
+					prevValueRef.current = uncontrolledState;
+					if (!isControlled) onChange(uncontrolledState);
+				}
+			}, [
+				uncontrolledState,
+				prevValueRef,
+				isControlled
+			]);
+			const state = react.useMemo(() => {
+				if (controlledState !== void 0) return {
+					...internalState,
+					state: controlledState
+				};
+				return internalState;
+			}, [internalState, controlledState]);
+			react.useEffect(() => {
+				if (isControlled && !Object.is(controlledState, internalState.state)) dispatch({
+					type: SYNC_STATE,
+					state: controlledState
+				});
+			}, [
+				controlledState,
+				internalState.state,
+				isControlled
+			]);
+			return [state, dispatch];
+		}
+		__name$5(useControllableStateReducer, "useControllableStateReducer");
+		// ../../node_modules/.pnpm/@radix-ui+react-direction@1.2.0_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-direction/dist/index.mjs
+		var __defProp$4 = Object.defineProperty;
+		var __name$4 = (target, value) => __defProp$4(target, "name", {
+			value,
+			configurable: true
+		});
+		var Direction$1 = {
+			LTR: "ltr",
+			RTL: "rtl"
+		};
+		var DirectionContext = react.createContext(void 0);
+		function useDirection(localDir) {
+			const globalDir = react.useContext(DirectionContext);
+			return localDir || globalDir || Direction$1.LTR;
+		}
+		__name$4(useDirection, "useDirection");
+		// ../../node_modules/.pnpm/@radix-ui+react-use-is-hydrated@0.1.3_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-is-hydrated/dist/index.mjs
+		var __defProp$3 = Object.defineProperty;
+		var __name$3 = (target, value) => __defProp$3(target, "name", {
+			value,
+			configurable: true
+		});
+		var _isHydrated = false;
+		function useIsHydrated() {
+			const [isHydrated, setIsHydrated] = react.useState(_isHydrated);
+			react.useEffect(() => {
+				if (!_isHydrated) {
+					_isHydrated = true;
+					setIsHydrated(true);
+				}
+			}, []);
+			return isHydrated;
+		}
+		__name$3(useIsHydrated, "useIsHydrated");
+		var useReactSyncExternalStore = react[" useSyncExternalStore ".trim().toString()];
+		function subscribe() {
+			return () => {};
+		}
+		__name$3(subscribe, "subscribe");
+		function useIsHydratedModern() {
+			return useReactSyncExternalStore(subscribe, () => true, () => false);
+		}
+		__name$3(useIsHydratedModern, "useIsHydratedModern");
+		var useIsHydrated2 = typeof useReactSyncExternalStore === "function" ? useIsHydratedModern : useIsHydrated;
+		// ../../node_modules/.pnpm/@radix-ui+react-roving-focus@1.2.1_@types+react-dom@18.3.7_@types+react@18.3.31__@types_92b11a6196ada4ce7bdd3831b1470c07/node_modules/@radix-ui/react-roving-focus/dist/index.mjs
+		var __defProp$2 = Object.defineProperty;
+		var __name$2 = (target, value) => __defProp$2(target, "name", {
+			value,
+			configurable: true
+		});
+		var ENTRY_FOCUS = "rovingFocusGroup.onEntryFocus";
+		var EVENT_OPTIONS = {
+			bubbles: false,
+			cancelable: true
+		};
+		var GROUP_NAME = "RovingFocusGroup";
+		var [Collection, useCollection, createCollectionScope] = /* @__PURE__ */ createCollection(GROUP_NAME);
+		var [createRovingFocusGroupContext, createRovingFocusGroupScope] = /* @__PURE__ */ createContextScope(GROUP_NAME, [createCollectionScope]);
+		var Orientation = {
+			Vertical: "vertical",
+			Horizontal: "horizontal"
+		};
+		var Direction = {
+			LTR: "ltr",
+			RTL: "rtl"
+		};
+		var [RovingFocusProvider, useRovingFocusContext] = createRovingFocusGroupContext(GROUP_NAME);
+		var RovingFocusGroup = /* @__PURE__ */ react.forwardRef(/* @__PURE__ */ __name$2(function RovingFocusGroup2(props, forwardedRef) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Collection.Provider, {
+				scope: props.__scopeRovingFocusGroup,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Collection.Slot, {
+					scope: props.__scopeRovingFocusGroup,
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RovingFocusGroupImpl, {
+						...props,
+						ref: forwardedRef
+					})
+				})
+			});
+		}, "RovingFocusGroup"));
+		var RovingFocusGroupImpl = /* @__PURE__ */ react.forwardRef(/* @__PURE__ */ __name$2(function RovingFocusGroupImpl2(props, forwardedRef) {
+			const { __scopeRovingFocusGroup, orientation, loop = false, dir, currentTabStopId: currentTabStopIdProp, defaultCurrentTabStopId, onCurrentTabStopIdChange, onEntryFocus, preventScrollOnEntryFocus = false, ...groupProps } = props;
+			const ref = react.useRef(null);
+			const composedRefs = useComposedRefs(forwardedRef, ref);
+			const direction = useDirection(dir);
+			const [currentTabStopId, setCurrentTabStopId] = useControllableState({
+				prop: currentTabStopIdProp,
+				defaultProp: defaultCurrentTabStopId ?? null,
+				onChange: onCurrentTabStopIdChange,
+				caller: GROUP_NAME
+			});
+			const [isTabbingBackOut, setIsTabbingBackOut] = react.useState(false);
+			const handleEntryFocus = useCallbackRef(onEntryFocus);
+			const getItems = useCollection(__scopeRovingFocusGroup);
+			const isClickFocusRef = react.useRef(false);
+			const [focusableItemsCount, setFocusableItemsCount] = react.useState(0);
+			react.useEffect(() => {
+				const node = ref.current;
+				if (node) {
+					node.addEventListener(ENTRY_FOCUS, handleEntryFocus);
+					return () => node.removeEventListener(ENTRY_FOCUS, handleEntryFocus);
+				}
+			}, [handleEntryFocus]);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RovingFocusProvider, {
+				scope: __scopeRovingFocusGroup,
+				orientation,
+				dir: direction,
+				loop,
+				currentTabStopId,
+				onItemFocus: react.useCallback((tabStopId) => setCurrentTabStopId(tabStopId), [setCurrentTabStopId]),
+				onItemShiftTab: react.useCallback(() => setIsTabbingBackOut(true), []),
+				onFocusableItemAdd: react.useCallback(() => setFocusableItemsCount((prevCount) => prevCount + 1), []),
+				onFocusableItemRemove: react.useCallback(() => setFocusableItemsCount((prevCount) => prevCount - 1), []),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Primitive.div, {
+					tabIndex: isTabbingBackOut || focusableItemsCount === 0 ? -1 : 0,
+					"data-orientation": orientation,
+					...groupProps,
+					ref: composedRefs,
+					style: {
+						outline: "none",
+						...props.style
+					},
+					onMouseDown: composeEventHandlers(props.onMouseDown, () => {
+						isClickFocusRef.current = true;
+					}),
+					onFocus: composeEventHandlers(props.onFocus, (event) => {
+						const isKeyboardFocus = !isClickFocusRef.current;
+						if (event.target === event.currentTarget && isKeyboardFocus && !isTabbingBackOut) {
+							const entryFocusEvent = new CustomEvent(ENTRY_FOCUS, EVENT_OPTIONS);
+							event.currentTarget.dispatchEvent(entryFocusEvent);
+							if (!entryFocusEvent.defaultPrevented) {
+								const items = getItems().filter((item) => item.focusable);
+								focusFirst([
+									items.find((item) => item.active),
+									items.find((item) => item.id === currentTabStopId),
+									...items
+								].filter(Boolean).map((item) => item.ref.current), preventScrollOnEntryFocus);
+							}
+						}
+						isClickFocusRef.current = false;
+					}),
+					onBlur: composeEventHandlers(props.onBlur, () => setIsTabbingBackOut(false))
+				})
+			});
+		}, "RovingFocusGroupImpl"));
+		var ITEM_NAME = "RovingFocusGroupItem";
+		var RovingFocusGroupItem = /* @__PURE__ */ react.forwardRef(/* @__PURE__ */ __name$2(function RovingFocusGroupItem2(props, forwardedRef) {
+			const { __scopeRovingFocusGroup, focusable = true, active = false, tabStopId, children, ...itemProps } = props;
+			const autoId = useId();
+			const id = tabStopId || autoId;
+			const context = useRovingFocusContext(ITEM_NAME, __scopeRovingFocusGroup);
+			const isCurrentTabStop = context.currentTabStopId === id;
+			const getItems = useCollection(__scopeRovingFocusGroup);
+			const { onFocusableItemAdd, onFocusableItemRemove, currentTabStopId } = context;
+			const isHydrated = useIsHydrated2();
+			useLayoutEffect2(() => {
+				if (!isHydrated || !focusable) return;
+				onFocusableItemAdd();
+				return () => onFocusableItemRemove();
+			}, [
+				isHydrated,
+				focusable,
+				onFocusableItemAdd,
+				onFocusableItemRemove
+			]);
+			react.useEffect(() => {
+				if (isHydrated || !focusable) return;
+				onFocusableItemAdd();
+				return () => onFocusableItemRemove();
+			}, [
+				isHydrated,
+				focusable,
+				onFocusableItemAdd,
+				onFocusableItemRemove
+			]);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Collection.ItemSlot, {
+				scope: __scopeRovingFocusGroup,
+				id,
+				focusable,
+				active,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Primitive.span, {
+					tabIndex: isCurrentTabStop ? 0 : -1,
+					"data-orientation": context.orientation,
+					...itemProps,
+					ref: forwardedRef,
+					onMouseDown: composeEventHandlers(props.onMouseDown, (event) => {
+						if (!focusable) event.preventDefault();
+						else context.onItemFocus(id);
+					}),
+					onFocus: composeEventHandlers(props.onFocus, () => context.onItemFocus(id)),
+					onKeyDown: composeEventHandlers(props.onKeyDown, (event) => {
+						if (event.key === "Tab" && event.shiftKey) {
+							context.onItemShiftTab();
+							return;
+						}
+						if (event.target !== event.currentTarget) return;
+						const focusIntent = getFocusIntent(event, context.orientation, context.dir);
+						if (focusIntent !== void 0) {
+							if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+							event.preventDefault();
+							let candidateNodes = getItems().filter((item) => item.focusable).map((item) => item.ref.current);
+							if (focusIntent === "last") candidateNodes.reverse();
+							else if (focusIntent === "prev" || focusIntent === "next") {
+								if (focusIntent === "prev") candidateNodes.reverse();
+								const currentIndex = candidateNodes.indexOf(event.currentTarget);
+								candidateNodes = context.loop ? wrapArray(candidateNodes, currentIndex + 1) : candidateNodes.slice(currentIndex + 1);
+							}
+							setTimeout(() => focusFirst(candidateNodes));
+						}
+					}),
+					children: typeof children === "function" ? children({
+						isCurrentTabStop,
+						hasTabStop: currentTabStopId != null
+					}) : children
+				})
+			});
+		}, "RovingFocusGroupItem"));
+		var MAP_KEY_TO_FOCUS_INTENT = {
+			ArrowLeft: "prev",
+			ArrowUp: "prev",
+			ArrowRight: "next",
+			ArrowDown: "next",
+			PageUp: "first",
+			Home: "first",
+			PageDown: "last",
+			End: "last"
+		};
+		function getDirectionAwareKey(key, dir) {
+			if (dir !== Direction.RTL) return key;
+			return key === "ArrowLeft" ? "ArrowRight" : key === "ArrowRight" ? "ArrowLeft" : key;
+		}
+		__name$2(getDirectionAwareKey, "getDirectionAwareKey");
+		function getFocusIntent(event, orientation, dir) {
+			const key = getDirectionAwareKey(event.key, dir);
+			if (orientation === Orientation.Vertical && ["ArrowLeft", "ArrowRight"].includes(key)) return;
+			if (orientation === Orientation.Horizontal && ["ArrowUp", "ArrowDown"].includes(key)) return;
+			return MAP_KEY_TO_FOCUS_INTENT[key];
+		}
+		__name$2(getFocusIntent, "getFocusIntent");
+		function focusFirst(candidates, preventScroll = false) {
+			const PREVIOUSLY_FOCUSED_ELEMENT = document.activeElement;
+			for (const candidate of candidates) {
+				if (candidate === PREVIOUSLY_FOCUSED_ELEMENT) return;
+				candidate.focus({ preventScroll });
+				if (document.activeElement !== PREVIOUSLY_FOCUSED_ELEMENT) return;
+			}
+		}
+		__name$2(focusFirst, "focusFirst");
+		function wrapArray(array, startIndex) {
+			return array.map((_, index) => array[(startIndex + index) % array.length]);
+		}
+		__name$2(wrapArray, "wrapArray");
+		// ../../node_modules/.pnpm/@radix-ui+react-presence@1.1.11_@types+react-dom@18.3.7_@types+react@18.3.31__@types+re_fae32a37301141d15ee78232699c545a/node_modules/@radix-ui/react-presence/dist/index.mjs
+		var __defProp$1 = Object.defineProperty;
+		var __name$1 = (target, value) => __defProp$1(target, "name", {
+			value,
+			configurable: true
+		});
+		function useStateMachine(initialState, machine) {
+			return react.useReducer((state, event) => {
+				return machine[state][event] ?? state;
+			}, initialState);
+		}
+		__name$1(useStateMachine, "useStateMachine");
+		var Presence = /* @__PURE__ */ __name$1((props) => {
+			const { present, children } = props;
+			const presence = usePresence(present);
+			const child = typeof children === "function" ? children({ present: presence.isPresent }) : react.Children.only(children);
+			const ref = useStableComposedRefs(presence.ref, getElementRef(child));
+			return typeof children === "function" || presence.isPresent ? react.cloneElement(child, { ref }) : null;
+		}, "Presence");
+		function usePresence(present) {
+			const [node, setNode] = react.useState();
+			const stylesRef = react.useRef(null);
+			const prevPresentRef = react.useRef(present);
+			const prevAnimationNameRef = react.useRef("none");
+			const mountAnimationNameRef = react.useRef(void 0);
+			const [state, send] = useStateMachine(present ? "mounted" : "unmounted", {
+				mounted: {
+					UNMOUNT: "unmounted",
+					ANIMATION_OUT: "unmountSuspended"
+				},
+				unmountSuspended: {
+					MOUNT: "mounted",
+					ANIMATION_END: "unmounted"
+				},
+				unmounted: { MOUNT: "mounted" }
+			});
+			react.useEffect(() => {
+				if (state === "mounted") {
+					prevAnimationNameRef.current = mountAnimationNameRef.current ?? getAnimationName(stylesRef.current);
+					mountAnimationNameRef.current = void 0;
+				} else prevAnimationNameRef.current = "none";
+			}, [state]);
+			useLayoutEffect2(() => {
+				const styles = stylesRef.current;
+				const wasPresent = prevPresentRef.current;
+				if (wasPresent !== present) {
+					const prevAnimationName = prevAnimationNameRef.current;
+					const currentAnimationName = getAnimationName(styles);
+					if (present) {
+						mountAnimationNameRef.current = currentAnimationName;
+						send("MOUNT");
+					} else if (currentAnimationName === "none" || styles?.display === "none") send("UNMOUNT");
+					else if (wasPresent && prevAnimationName !== currentAnimationName) send("ANIMATION_OUT");
+					else send("UNMOUNT");
+					prevPresentRef.current = present;
+				}
+			}, [present, send]);
+			useLayoutEffect2(() => {
+				if (node) {
+					let timeoutId;
+					const ownerWindow = node.ownerDocument.defaultView ?? window;
+					const handleAnimationEnd = /* @__PURE__ */ __name$1((event) => {
+						const isCurrentAnimation = getAnimationName(stylesRef.current).includes(CSS.escape(event.animationName));
+						if (event.target === node && isCurrentAnimation) {
+							send("ANIMATION_END");
+							if (!prevPresentRef.current) {
+								const currentFillMode = node.style.animationFillMode;
+								node.style.animationFillMode = "forwards";
+								timeoutId = ownerWindow.setTimeout(() => {
+									if (node.style.animationFillMode === "forwards") node.style.animationFillMode = currentFillMode;
+								});
+							}
+						}
+					}, "handleAnimationEnd");
+					const handleAnimationStart = /* @__PURE__ */ __name$1((event) => {
+						if (event.target === node) prevAnimationNameRef.current = getAnimationName(stylesRef.current);
+					}, "handleAnimationStart");
+					node.addEventListener("animationstart", handleAnimationStart);
+					node.addEventListener("animationcancel", handleAnimationEnd);
+					node.addEventListener("animationend", handleAnimationEnd);
+					return () => {
+						ownerWindow.clearTimeout(timeoutId);
+						node.removeEventListener("animationstart", handleAnimationStart);
+						node.removeEventListener("animationcancel", handleAnimationEnd);
+						node.removeEventListener("animationend", handleAnimationEnd);
+					};
+				} else send("ANIMATION_END");
+			}, [node, send]);
+			return {
+				isPresent: ["mounted", "unmountSuspended"].includes(state),
+				ref: react.useCallback((node2) => {
+					if (node2) {
+						const styles = getComputedStyle(node2);
+						stylesRef.current = styles;
+						mountAnimationNameRef.current = getAnimationName(styles);
+					} else stylesRef.current = null;
+					setNode(node2);
+				}, [])
+			};
+		}
+		__name$1(usePresence, "usePresence");
+		function setRef(ref, value) {
+			if (typeof ref === "function") return ref(value);
+			else if (ref !== null && ref !== void 0) ref.current = value;
+		}
+		__name$1(setRef, "setRef");
+		function useStableComposedRefs(...refs) {
+			const refsRef = react.useRef(refs);
+			refsRef.current = refs;
+			return react.useCallback((node) => {
+				const currentRefs = refsRef.current;
+				let hasCleanup = false;
+				const cleanups = currentRefs.map((ref) => {
+					const cleanup = setRef(ref, node);
+					if (!hasCleanup && typeof cleanup === "function") hasCleanup = true;
+					return cleanup;
+				});
+				if (hasCleanup) return () => {
+					for (let i = 0; i < cleanups.length; i++) {
+						const cleanup = cleanups[i];
+						if (typeof cleanup === "function") cleanup();
+						else setRef(currentRefs[i], null);
+					}
+				};
+			}, []);
+		}
+		__name$1(useStableComposedRefs, "useStableComposedRefs");
+		function getAnimationName(styles) {
+			return styles?.animationName || "none";
+		}
+		__name$1(getAnimationName, "getAnimationName");
+		function getElementRef(element) {
+			let getter = Object.getOwnPropertyDescriptor(element.props, "ref")?.get;
+			let mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
+			if (mayWarn) return element.ref;
+			getter = Object.getOwnPropertyDescriptor(element, "ref")?.get;
+			mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
+			if (mayWarn) return element.props.ref;
+			return element.props.ref || element.ref;
+		}
+		__name$1(getElementRef, "getElementRef");
+		// ../../node_modules/.pnpm/@radix-ui+react-tabs@1.2.1_@types+react-dom@18.3.7_@types+react@18.3.31__@types+react@1_e7076d5563f1bab17bddd1ae6d6afc8d/node_modules/@radix-ui/react-tabs/dist/index.mjs
+		var __defProp = Object.defineProperty;
+		var __name = (target, value) => __defProp(target, "name", {
+			value,
+			configurable: true
+		});
+		var ActivationMode = {
+			Automatic: "automatic",
+			Manual: "manual"
+		};
+		var TABS_NAME = "Tabs";
+		var [createTabsContext, createTabsScope] = /* @__PURE__ */ createContextScope(TABS_NAME, [createRovingFocusGroupScope]);
+		var useRovingFocusGroupScope = createRovingFocusGroupScope();
+		var [TabsProvider, useTabsContext] = createTabsContext(TABS_NAME);
+		var Tabs = /* @__PURE__ */ react.forwardRef(/* @__PURE__ */ __name(function Tabs2(props, forwardedRef) {
+			const { __scopeTabs, value: valueProp, onValueChange, defaultValue, orientation = "horizontal", dir, activationMode = ActivationMode.Automatic, ...tabsProps } = props;
+			const direction = useDirection(dir);
+			const [value, setValue] = useControllableState({
+				prop: valueProp,
+				onChange: onValueChange,
+				defaultProp: defaultValue ?? "",
+				caller: TABS_NAME
+			});
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsProvider, {
+				scope: __scopeTabs,
+				baseId: useId(),
+				value,
+				onValueChange: setValue,
+				orientation,
+				dir: direction,
+				activationMode,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Primitive.div, {
+					dir: direction,
+					"data-orientation": orientation,
+					...tabsProps,
+					ref: forwardedRef
+				})
+			});
+		}, "Tabs"));
+		var TAB_LIST_NAME = "TabsList";
+		var TabsList = /* @__PURE__ */ react.forwardRef(/* @__PURE__ */ __name(function TabsList2(props, forwardedRef) {
+			const { __scopeTabs, loop = true, ...listProps } = props;
+			const context = useTabsContext(TAB_LIST_NAME, __scopeTabs);
+			const rovingFocusGroupScope = useRovingFocusGroupScope(__scopeTabs);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RovingFocusGroup, {
+				asChild: true,
+				...rovingFocusGroupScope,
+				orientation: context.orientation,
+				dir: context.dir,
+				loop,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Primitive.div, {
+					role: "tablist",
+					"aria-orientation": context.orientation,
+					...listProps,
+					ref: forwardedRef
+				})
+			});
+		}, "TabsList"));
+		var TRIGGER_NAME = "TabsTrigger";
+		var TabsTrigger = /* @__PURE__ */ react.forwardRef(/* @__PURE__ */ __name(function TabsTrigger2(props, forwardedRef) {
+			const { __scopeTabs, value, disabled = false, ...triggerProps } = props;
+			const context = useTabsContext(TRIGGER_NAME, __scopeTabs);
+			const rovingFocusGroupScope = useRovingFocusGroupScope(__scopeTabs);
+			const triggerId = makeTriggerId(context.baseId, value);
+			const contentId = makeContentId(context.baseId, value);
+			const isSelected = value === context.value;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RovingFocusGroupItem, {
+				asChild: true,
+				...rovingFocusGroupScope,
+				focusable: !disabled,
+				active: isSelected,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Primitive.button, {
+					type: "button",
+					role: "tab",
+					"aria-selected": isSelected,
+					"aria-controls": contentId,
+					"data-state": isSelected ? "active" : "inactive",
+					"data-disabled": disabled ? "" : void 0,
+					disabled,
+					id: triggerId,
+					...triggerProps,
+					ref: forwardedRef,
+					onMouseDown: composeEventHandlers(props.onMouseDown, (event) => {
+						if (!disabled && event.button === 0 && event.ctrlKey === false) {
+							event.currentTarget.focus();
+							context.onValueChange(value);
+						} else event.preventDefault();
+					}),
+					onKeyDown: composeEventHandlers(props.onKeyDown, (event) => {
+						if (disabled || event.target !== event.currentTarget) return;
+						if ([" ", "Enter"].includes(event.key)) context.onValueChange(value);
+					}),
+					onFocus: composeEventHandlers(props.onFocus, () => {
+						const isAutomaticActivation = context.activationMode !== ActivationMode.Manual;
+						if (!isSelected && !disabled && isAutomaticActivation) context.onValueChange(value);
+					})
+				})
+			});
+		}, "TabsTrigger"));
+		var CONTENT_NAME = "TabsContent";
+		var TabsContent = /* @__PURE__ */ react.forwardRef(/* @__PURE__ */ __name(function TabsContent2(props, forwardedRef) {
+			const { __scopeTabs, value, forceMount, children, ...contentProps } = props;
+			const context = useTabsContext(CONTENT_NAME, __scopeTabs);
+			const triggerId = makeTriggerId(context.baseId, value);
+			const contentId = makeContentId(context.baseId, value);
+			const isSelected = value === context.value;
+			const isMountAnimationPreventedRef = react.useRef(isSelected);
+			react.useEffect(() => {
+				const rAF = requestAnimationFrame(() => isMountAnimationPreventedRef.current = false);
+				return () => cancelAnimationFrame(rAF);
+			}, []);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Presence, {
+				present: forceMount || isSelected,
+				children: ({ present }) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Primitive.div, {
+					"data-state": isSelected ? "active" : "inactive",
+					"data-orientation": context.orientation,
+					role: "tabpanel",
+					"aria-labelledby": triggerId,
+					hidden: !present,
+					id: contentId,
+					tabIndex: 0,
+					...contentProps,
+					ref: forwardedRef,
+					style: {
+						...props.style,
+						animationDuration: isMountAnimationPreventedRef.current ? "0s" : void 0
+					},
+					children: present && children
+				})
+			});
+		}, "TabsContent"));
+		function makeTriggerId(baseId, value) {
+			return `${baseId}-trigger-${value}`;
+		}
+		__name(makeTriggerId, "makeTriggerId");
+		function makeContentId(baseId, value) {
+			return `${baseId}-content-${value}`;
+		}
+		__name(makeContentId, "makeContentId");
+		// src/client/constants.ts
 		/**
 		* Identity strings the browser half shares with the Host half and the DSH page.
 		* @module
@@ -159,7 +1826,7 @@ window.__ModuleLoader__.load({
         nodeId: 'dsh:...'
         publicKeyJwk: { kty: OKP, crv: Ed25519, x: '...' }
     admin: { enabled: false, tokenKey: DSH_COMMONS_ADMIN_TOKEN }`;
-		// plugins/dsh-plugin/src/client/api.ts
+		// src/client/api.ts
 		/**
 		* Host route access for the panel. Every call is relative to the page origin,
 		* so the browser never learns a Commons node address and never holds a key.
@@ -222,30 +1889,37 @@ window.__ModuleLoader__.load({
 		async function request(path, init) {
 			const options = init === void 0 ? {} : init;
 			const body = options.body;
-			const headers = {
-				accept: "application/json",
-				...body === void 0 ? {} : { "content-type": "application/json" }
-			};
-			const response = await fetch(API + path, {
+			const requestInit = {
 				method: options.method ?? "GET",
-				headers,
-				...body === void 0 ? {} : { body }
-			});
-			let payload = null;
-			try {
-				payload = await response.json();
-			} catch {
-				payload = null;
+				body
+			};
+			let response;
+			{
+				const headers = {
+					accept: "application/json",
+					...body === void 0 ? {} : { "content-type": "application/json" }
+				};
+				response = await fetch(API + path, {
+					method: requestInit.method,
+					headers,
+					...body === void 0 ? {} : { body }
+				});
 			}
-			const envelope = payload !== null && typeof payload === "object" ? payload.error : void 0;
-			if (!response.ok || envelope !== void 0) {
+			let parsed = null;
+			try {
+				parsed = await response.json();
+			} catch {
+				parsed = null;
+			}
+			const envelope = (parsed !== null && typeof parsed === "object" ? parsed : null)?.error;
+			if (!response.ok) {
 				const failure = new Error(envelope?.message ?? response.statusText ?? "request failed");
 				failure.code = envelope?.code ?? `HTTP_${response.status}`;
 				failure.details = envelope?.details;
 				failure.status = response.status;
 				throw failure;
 			}
-			return payload;
+			return parsed;
 		}
 		/** Read one Host route. */
 		function getJson(path) {
@@ -296,30 +1970,299 @@ window.__ModuleLoader__.load({
 				}
 			}, [])];
 		}
-		// plugins/dsh-plugin/src/client/components/primitives.tsx
-		/** Inline loading line for one section. */
+		// src/client/components/nav-icons.tsx
+		/** Shared stroke setup so every glyph keeps one visual weight. */
+		function Glyph$1({ children, size = 22 }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("svg", {
+				width: size,
+				height: size,
+				viewBox: "0 0 24 24",
+				fill: "none",
+				stroke: "currentColor",
+				strokeWidth: "1.7",
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+				"aria-hidden": "true",
+				focusable: "false",
+				children
+			});
+		}
+		/** Brand mark: a paper plane, drawn as a filled silhouette. */
+		function BrandGlyph() {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("svg", {
+				width: "20",
+				height: "20",
+				viewBox: "0 0 24 24",
+				fill: "currentColor",
+				"aria-hidden": "true",
+				focusable: "false",
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M21.7 3.3 2.6 10.5c-.9.35-.86 1.63.06 1.93l4.62 1.5 1.76 5.4c.26.8 1.28.98 1.8.32l2.42-3.08 4.3 3.14c.64.47 1.55.13 1.74-.64l3.24-14.1c.21-.92-.7-1.64-1.54-1.3Z" })
+			});
+		}
+		/** Channels: a broadcast speaker, the feed the first tab leads to. */
+		function ChannelsGlyph() {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Glyph$1, { children: [
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M4 9.4v5.2h3.1l3.9 3.4V6L7.1 9.4H4Z" }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M14.8 9.3a4 4 0 0 1 0 5.4" }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M17.6 6.8a7.6 7.6 0 0 1 0 10.4" })
+			] });
+		}
+		/** Enabled tools: a switch, the state this tab manages. */
+		function ToolsGlyph() {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Glyph$1, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("rect", {
+				x: "3.2",
+				y: "7",
+				width: "17.6",
+				height: "10",
+				rx: "5"
+			}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("circle", {
+				cx: "8.2",
+				cy: "12",
+				r: "2.2",
+				fill: "currentColor",
+				stroke: "none"
+			})] });
+		}
+		/** Invoke: a paper plane outline, matching the outbound request action. */
+		function InvokeGlyph() {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Glyph$1, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M20.4 3.6 3.6 10.2l6.2 2.1 2.1 6.1 8.5-14.8Z" }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "m9.8 12.3 4.8-4.8" })] });
+		}
+		/** Manage: sliders, the admin surfaces behind the last tab. */
+		function ManageGlyph() {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Glyph$1, { children: [
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M4 7h10" }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M18 7h2" }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M4 17h4" }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M12 17h8" }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("circle", {
+					cx: "16",
+					cy: "7",
+					r: "2"
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("circle", {
+					cx: "10",
+					cy: "17",
+					r: "2"
+				})
+			] });
+		}
+		/** Search: a magnifier for the list filter. */
+		function SearchGlyph() {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Glyph$1, {
+				size: 17,
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("circle", {
+					cx: "11",
+					cy: "11",
+					r: "6.4"
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "m15.8 15.8 4 4" })]
+			});
+		}
+		/** Refresh: a circular arrow in the app bar. */
+		function RefreshGlyph() {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Glyph$1, {
+				size: 18,
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M20 11a8 8 0 1 0-2.3 6.1" }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M20 4.5V11h-6.5" })]
+			});
+		}
+		/** Small check mark used for the "enabled in this session" state. */
+		function CheckGlyph() {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("svg", {
+				width: "14",
+				height: "14",
+				viewBox: "0 0 24 24",
+				fill: "none",
+				"aria-hidden": "true",
+				focusable: "false",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("circle", {
+					cx: "12",
+					cy: "12",
+					r: "9",
+					stroke: "currentColor",
+					strokeWidth: "1.7"
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", {
+					d: "m8.2 12.2 2.6 2.6 5.1-5.3",
+					stroke: "currentColor",
+					strokeWidth: "1.9",
+					strokeLinecap: "round",
+					strokeLinejoin: "round"
+				})]
+			});
+		}
+		// src/client/components/skeleton.tsx
+		/** One inert bar; width and height are layout, so they stay inline. */
+		function SkeletonBar({ width, height = 9, delay = 0, pill = false }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+				className: pill ? "dshc-u-skelpill" : "dshc-u-skel",
+				"aria-hidden": "true",
+				style: {
+					width,
+					height,
+					animationDelay: `${delay}ms`
+				}
+			});
+		}
+		/** Title-bar widths, cycled so the feed does not read as a repeated pattern. */
+		const TITLE_WIDTHS = [
+			"48%",
+			"38%",
+			"56%",
+			"42%",
+			"50%",
+			"36%"
+		];
+		/** Excerpt widths, paired with {@link TITLE_WIDTHS}. */
+		const LINE_WIDTHS = [
+			"82%",
+			"68%",
+			"90%",
+			"74%",
+			"86%",
+			"62%"
+		];
+		/**
+		* Feed skeleton: the dense-list row shape (avatar rail, two text bars, a
+		* trailing timestamp bar) repeated `count` times.
+		*/
+		function SkeletonFeed({ t, count = 6 }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-u-list",
+				role: "status",
+				"aria-live": "polite",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-u-sr",
+					children: t("Loading…")
+				}), Array.from({ length: count }, (_, index) => {
+					const delay = index * 80;
+					return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-u-skelrow",
+						"aria-hidden": "true",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-u-skelavatar",
+								style: { animationDelay: `${delay}ms` }
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+								className: "dshc-u-skelbody",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+									width: TITLE_WIDTHS[index % TITLE_WIDTHS.length] ?? "44%",
+									height: 10,
+									delay
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+									width: LINE_WIDTHS[index % LINE_WIDTHS.length] ?? "78%",
+									height: 8,
+									delay: delay + 40
+								})]
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+								width: 24,
+								height: 8,
+								delay
+							})
+						]
+					}, `skeleton-row-${index}`);
+				})]
+			});
+		}
+		/** Card skeleton: one inset block with two stacked bars, used by forms and tools. */
+		function SkeletonBlocks({ t, count = 2 }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-u-skelstatus",
+				role: "status",
+				"aria-live": "polite",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-u-sr",
+					children: t("Loading…")
+				}), Array.from({ length: count }, (_, index) => {
+					const delay = index * 100;
+					return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-u-skelcard",
+						"aria-hidden": "true",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+							width: "38%",
+							height: 10,
+							delay
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+							width: "76%",
+							height: 8,
+							delay: delay + 40
+						})]
+					}, `skeleton-block-${index}`);
+				})]
+			});
+		}
+		/**
+		* Catalog skeleton used before `configured` is known: the search pill, the node
+		* rail and the feed keep their final geometry, so the first status response does
+		* not shove the list down.
+		*/
+		function SkeletonCatalog({ t, count = 6 }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-u-catalog",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-u-cataloghead",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-u-searchwrap",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-u-search",
+							"aria-hidden": "true",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+								width: "46%",
+								height: 9
+							})
+						})
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-u-targetbar",
+						"aria-hidden": "true",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+								width: 86,
+								height: 22,
+								pill: true
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+								width: 78,
+								height: 22,
+								delay: 40,
+								pill: true
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+								width: 92,
+								height: 22,
+								delay: 80,
+								pill: true
+							})
+						]
+					})]
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, {
+					t,
+					count
+				})]
+			});
+		}
+		// src/client/components/primitives.tsx
+		/** Inline loading placeholder for one section. */
 		function Loading({ t }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-				className: "dshc-state",
-				children: t("Loading…")
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
+				t,
+				count: 2
 			});
 		}
 		/** Muted empty-state paragraph. */
 		function Empty({ text }) {
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-				className: "dshc-state",
+				className: "dshc-u-state-text",
 				children: text
 			});
 		}
 		/** Label/value row used by manifest and invoke details. */
 		function KV({ label, value }) {
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-kv",
+				className: "dshc-u-kv",
 				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-					className: "dshc-kv-label",
+					className: "dshc-u-kvlabel",
 					children: label
 				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-					className: "dshc-kv-value",
+					className: "dshc-u-kvvalue",
 					children: value
 				})]
 			});
@@ -327,19 +2270,29 @@ window.__ModuleLoader__.load({
 		/** Labelled form control. */
 		function Field({ label, children }) {
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("label", {
-				className: "dshc-field",
+				className: "dshc-u-field",
 				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-					className: "dshc-field-label",
+					className: "dshc-u-fieldlabel",
 					children: label
 				}), children]
+			});
+		}
+		/** Section whose only content is an empty-state line. */
+		function ListEmptySection({ title, text }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-u-section",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h3", {
+					className: "dshc-u-title",
+					children: title
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Empty, { text })]
 			});
 		}
 		/** Section with an `h3` title. */
 		function Section({ title, children }) {
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-section",
+				className: "dshc-u-section",
 				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h3", {
-					className: "dshc-title",
+					className: "dshc-u-title",
 					children: title
 				}), children]
 			});
@@ -347,22 +2300,22 @@ window.__ModuleLoader__.load({
 		/** Section header with a trailing slot pushed to the right. */
 		function SectionHead({ title, children }) {
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-head",
+				className: "dshc-u-sectionhead",
 				children: [
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h3", {
-						className: "dshc-title",
+						className: "dshc-u-title",
 						children: title
 					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: "dshc-spacer" }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: "dshc-u-spacer" }),
 					children
 				]
 			});
 		}
 		/** One clickable button; `primary` selects the filled style. */
 		function Button({ label, onClick, primary = false, small = false, disabled = false, title, type = "button" }) {
-			const classes = ["dshc-btn"];
-			if (primary) classes.push("dshc-btn-primary");
-			if (small) classes.push("dshc-btn-small");
+			const classes = ["dshc-u-btn"];
+			if (primary) classes.push("dshc-u-btn-primary");
+			if (small) classes.push("dshc-u-btn-small");
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
 				type,
 				className: classes.join(" "),
@@ -375,18 +2328,18 @@ window.__ModuleLoader__.load({
 		/** Stable error panel: code, message, optional details, optional retry. */
 		function ErrorBlock({ t, failure, onRetry }) {
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-error",
+				className: "dshc-u-error",
 				children: [
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-error-code",
+						className: "dshc-u-errorcode",
 						children: failure.code
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-						className: "dshc-muted",
+						className: "dshc-u-muted",
 						children: failure.message
 					}),
 					failure.details === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("pre", {
-						className: "dshc-json",
+						className: "dshc-u-json",
 						children: jsonText(failure.details)
 					}),
 					onRetry === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
@@ -401,7 +2354,7 @@ window.__ModuleLoader__.load({
 		function TextInput({ value, onChange, placeholder }) {
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
 				type: "text",
-				className: "dshc-input",
+				className: "dshc-u-input",
 				value,
 				placeholder,
 				spellCheck: false,
@@ -411,7 +2364,7 @@ window.__ModuleLoader__.load({
 		/** Multi-line text input bound to a string value. */
 		function TextArea({ value, onChange, placeholder }) {
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("textarea", {
-				className: "dshc-textarea",
+				className: "dshc-u-textarea",
 				value,
 				placeholder,
 				spellCheck: false,
@@ -420,27 +2373,35 @@ window.__ModuleLoader__.load({
 		}
 		/** Search input; the placeholder doubles as its accessibility label. */
 		function SearchInput({ value, onChange, placeholder }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
-				type: "search",
-				className: "dshc-input",
-				value,
-				placeholder,
-				"aria-label": placeholder,
-				onChange: (event) => onChange(event.target.value)
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+				className: "dshc-u-search",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-u-searchglyph",
+					"aria-hidden": "true",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SearchGlyph, {})
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+					type: "search",
+					className: "dshc-u-searchinput",
+					value,
+					placeholder,
+					"aria-label": placeholder,
+					spellCheck: false,
+					onChange: (event) => onChange(event.target.value)
+				})]
 			});
 		}
 		/** Secret input: the value is written once and never read back. */
 		function PasswordInput({ value, onChange }) {
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
 				type: "password",
-				className: "dshc-input",
+				className: "dshc-u-input",
 				value,
 				autoComplete: "off",
 				spellCheck: false,
 				onChange: (event) => onChange(event.target.value)
 			});
 		}
-		// plugins/dsh-plugin/src/client/components/admin.tsx
+		// src/client/components/admin.tsx
 		/**
 		* Administration and credential surfaces. Every request goes through the Host's
 		* admin route, which owns the token and the node link; the token value is written
@@ -540,22 +2501,22 @@ window.__ModuleLoader__.load({
 				onRetry: load
 			});
 			else if (data !== null && data !== void 0) statusLine = /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-actions",
+				className: "dshc-u-actions",
 				children: [
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-badge",
+						className: "dshc-u-badge",
 						children: data.configured === true ? t("Token configured") : t("Token missing")
 					}),
 					typeof data.key === "string" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-muted dshc-code",
+						className: "dshc-u-muted dshc-u-code",
 						children: data.key
 					}) : null,
 					data.source === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-muted",
+						className: "dshc-u-muted",
 						children: t("source: {source}", { source: String(data.source) })
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-muted",
+						className: "dshc-u-muted",
 						children: data.writable === true ? t("Credentials are writable in this profile.") : t("Credentials are read-only in this profile.")
 					})
 				]
@@ -564,19 +2525,19 @@ window.__ModuleLoader__.load({
 				write(true);
 			};
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-section",
+				className: "dshc-u-section",
 				children: [
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h3", {
-						className: "dshc-title",
+						className: "dshc-u-title",
 						children: t("Admin token")
 					}),
 					statusLine,
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-						className: "dshc-muted",
+						className: "dshc-u-muted",
 						children: t("The token value is never read back or displayed.")
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("form", {
-						className: "dshc-form",
+						className: "dshc-u-form",
 						onSubmit: save,
 						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Field, {
 							label: t("Token value"),
@@ -585,7 +2546,7 @@ window.__ModuleLoader__.load({
 								onChange: setValue
 							})
 						}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-							className: "dshc-actions",
+							className: "dshc-u-actions",
 							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
 								type: "submit",
 								primary: true,
@@ -600,7 +2561,7 @@ window.__ModuleLoader__.load({
 						})]
 					}),
 					notice === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-						className: "dshc-muted",
+						className: "dshc-u-muted",
 						children: notice
 					})
 				]
@@ -628,11 +2589,11 @@ window.__ModuleLoader__.load({
 				submit(action, body);
 			};
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("form", {
-				className: "dshc-form",
+				className: "dshc-u-form",
 				onSubmit,
 				children: [
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h4", {
-						className: "dshc-subtitle",
+						className: "dshc-u-subtitle",
 						children: t(spec.title)
 					}),
 					spec.fields.map(([name, label, multiline]) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Field, {
@@ -670,17 +2631,17 @@ window.__ModuleLoader__.load({
 				submit(action, parsed);
 			};
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("form", {
-				className: "dshc-form",
+				className: "dshc-u-form",
 				onSubmit,
 				children: [
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h4", {
-						className: "dshc-subtitle",
+						className: "dshc-u-subtitle",
 						children: t("Other admin action")
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Field, {
 						label: t("Action"),
 						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("select", {
-							className: "dshc-select",
+							className: "dshc-u-select",
 							value: action,
 							onChange: (event) => setAction(event.target.value),
 							children: ADMIN_ACTIONS.map((id) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("option", {
@@ -715,7 +2676,7 @@ window.__ModuleLoader__.load({
 				onRetry: reload
 			});
 			return rows.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Empty, { text: emptyText }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-				className: "dshc-list",
+				className: "dshc-u-list",
 				children: rows
 			});
 		}
@@ -780,16 +2741,16 @@ window.__ModuleLoader__.load({
 			let body = null;
 			if (tab === "grants") {
 				const rows = (grants.data?.grants ?? []).map((grant, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-					className: "dshc-list-item",
+					className: "dshc-u-listitem",
 					children: [
 						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-							className: "dshc-line",
+							className: "dshc-u-row",
 							children: [
 								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-									className: "dshc-code",
+									className: "dshc-u-code",
 									children: String(grant.grantId ?? `grant-${index}`)
 								}),
-								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: "dshc-spacer" }),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: "dshc-u-spacer" }),
 								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
 									small: true,
 									label: t("Revoke"),
@@ -798,17 +2759,17 @@ window.__ModuleLoader__.load({
 							]
 						}),
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-muted",
+							className: "dshc-u-muted",
 							children: `${grant.subject ?? "?"} · ${grant.capabilityId ?? "?"} · ${Array.isArray(grant.scopes) ? grant.scopes.join(", ") : "?"}`
 						}),
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-muted",
+							className: "dshc-u-muted",
 							children: `issued ${grant.issuedAt ?? "?"} · expires ${grant.expiresAt ?? "never"}${grant.revokedAt ? ` · revoked ${grant.revokedAt}` : ""}`
 						})
 					]
 				}, grant.grantId ?? `grant-${index}`));
 				body = /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-					className: "dshc-section",
+					className: "dshc-u-section",
 					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminList, {
 						t,
 						state: grants,
@@ -824,16 +2785,16 @@ window.__ModuleLoader__.load({
 				});
 			} else if (tab === "peers") {
 				const rows = (peers.data?.peers ?? []).map((peer, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-					className: "dshc-list-item",
+					className: "dshc-u-listitem",
 					children: [
 						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-							className: "dshc-line",
+							className: "dshc-u-row",
 							children: [
 								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-									className: "dshc-code",
+									className: "dshc-u-code",
 									children: String(peer.nodeId ?? `peer-${index}`)
 								}),
-								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: "dshc-spacer" }),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: "dshc-u-spacer" }),
 								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
 									small: true,
 									label: t("Revoke"),
@@ -842,17 +2803,17 @@ window.__ModuleLoader__.load({
 							]
 						}),
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-muted",
+							className: "dshc-u-muted",
 							children: `${peer.name ?? "?"} · ${peer.endpoint ?? "?"} · ${peer.trustLevel ?? "?"}`
 						}),
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-muted",
+							className: "dshc-u-muted",
 							children: `${peer.createdAt ?? "?"}${peer.revokedAt ? ` · revoked ${peer.revokedAt}` : ""}`
 						})
 					]
 				}, peer.nodeId ?? `peer-${index}`));
 				body = /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-					className: "dshc-section",
+					className: "dshc-u-section",
 					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminList, {
 						t,
 						state: peers,
@@ -868,12 +2829,12 @@ window.__ModuleLoader__.load({
 				});
 			} else if (tab === "audit") {
 				const rows = (audit.data?.invocations ?? []).map((record, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-					className: "dshc-list-item",
+					className: "dshc-u-listitem",
 					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-code",
+						className: "dshc-u-code",
 						children: `${record.requestId ?? "?"} · ${record.capabilityId ?? "?"}@${record.capabilityVersion ?? "?"}`
 					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-muted",
+						className: "dshc-u-muted",
 						children: `${record.outcome ?? "?"} · ${record.decision ?? "?"} · ${record.durationMs ?? "?"} ms · ${record.createdAt ?? "?"}`
 					})]
 				}, record.requestId ?? `audit-${index}`));
@@ -893,15 +2854,15 @@ window.__ModuleLoader__.load({
 			let responseLine = null;
 			if (response !== null) {
 				if (data.peer) responseLine = /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-					className: "dshc-muted",
+					className: "dshc-u-muted",
 					children: t("Peer saved: {nodeId}", { nodeId: String(data.peer.nodeId ?? "?") })
 				});
 				else if (data.grant) responseLine = /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-					className: "dshc-muted",
+					className: "dshc-u-muted",
 					children: t("Grant saved: {grantId}", { grantId: String(data.grant.grantId ?? "?") })
 				});
 				else if (data.capability) responseLine = /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-					className: "dshc-muted",
+					className: "dshc-u-muted",
 					children: t("Capability {id}@{version}: {status}", {
 						id: String(data.capability.id ?? "?"),
 						version: String(data.capability.version ?? "?"),
@@ -909,20 +2870,20 @@ window.__ModuleLoader__.load({
 					})
 				});
 				else responseLine = /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-					className: "dshc-muted",
+					className: "dshc-u-muted",
 					children: t("Request completed.")
 				});
 			}
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-section",
+				className: "dshc-u-section",
 				children: [
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SectionHead, { title: t("Administration") }),
 					admin.tokenConfigured !== true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-						className: "dshc-warn",
+						className: "dshc-u-warn",
 						children: t("Write the admin token below.")
 					}) : null,
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-tabs",
+						className: "dshc-u-tabs",
 						children: Object.entries(labels).map(([id, label]) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
 							small: true,
 							primary: tab === id,
@@ -940,7 +2901,126 @@ window.__ModuleLoader__.load({
 				]
 			});
 		}
-		// plugins/dsh-plugin/src/client/components/catalog.tsx
+		// src/client/components/chat-row.tsx
+		/** Shape + text rendering of one state. Shape is the primary signal. */
+		function StateMark({ tone, label }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+				className: "dshc-u-state",
+				title: label,
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					"aria-hidden": "true",
+					style: {
+						color: {
+							on: "var(--dsw-alias-state-success-primary)",
+							off: "var(--dsw-alias-state-error-primary)",
+							unknown: "var(--dsw-alias-state-idle-primary)",
+							warn: "var(--dsw-alias-state-warn-primary)"
+						}[tone],
+						fontSize: 10,
+						lineHeight: 1
+					},
+					children: {
+						on: "●",
+						off: "■",
+						unknown: "?",
+						warn: "▲"
+					}[tone]
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-u-muted",
+					children: label
+				})]
+			});
+		}
+		/** Compact chip. Text is mandatory; colour is decorative only. */
+		function Chip({ text, strong = false }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+				className: strong ? "dshc-u-badge dshc-u-badge-strong" : "dshc-u-badge",
+				children: text
+			});
+		}
+		/** Short human timestamp, Telegram-list style. Full value stays in the title. */
+		function shortTime(iso, t) {
+			if (iso === void 0 || iso === "") return "";
+			const parsed = Date.parse(iso);
+			if (Number.isNaN(parsed)) return iso;
+			const minutes = Math.round((Date.now() - parsed) / 6e4);
+			if (minutes < 1) return t("now");
+			if (minutes < 60) return t("{count}m", { count: minutes });
+			if (minutes < 1440) return t("{count}h", { count: Math.floor(minutes / 60) });
+			if (minutes < 10080) return t("{count}d", { count: Math.floor(minutes / 1440) });
+			return new Date(parsed).toLocaleDateString(void 0, {
+				month: "short",
+				day: "numeric"
+			});
+		}
+		/** One selectable list row. */
+		function ChatRow({ glyph, title, excerpt, time, badge, enabled = false, state, selected = false, onClick, t, ariaLabel }) {
+			const short = shortTime(time, t);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+				type: "button",
+				className: selected ? "dshc-u-chatrow dshc-u-chatrow-on" : "dshc-u-chatrow",
+				onClick,
+				"aria-label": ariaLabel ?? title,
+				title,
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-u-avatar",
+						"aria-hidden": "true",
+						children: glyph
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+						className: "dshc-u-chatbody",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+							className: "dshc-u-chattitlerow",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-u-chattitle",
+								children: title
+							}), enabled ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-u-chatcheck",
+								title: t("Enabled for this session"),
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CheckGlyph, {})
+							}) : null]
+						}), excerpt === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-u-chatexcerpt",
+							title: excerpt,
+							children: excerpt
+						})]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+						className: "dshc-u-chatmeta",
+						children: [
+							short === "" ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("time", {
+								className: "dshc-u-chattime",
+								dateTime: time,
+								title: time,
+								children: short
+							}),
+							badge === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-u-count",
+								title: badge.label,
+								children: badge.text
+							}),
+							state === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(StateMark, {
+								tone: state.tone,
+								label: state.label
+							})
+						]
+					})
+				]
+			});
+		}
+		/** Avatar-rail glyph from the first two letters of a name. */
+		function initials(value) {
+			return value.replace(/[^a-zA-Z0-9一-龥]/g, "").slice(0, 2).toUpperCase() || "?";
+		}
+		/** Empty state used by every list view. */
+		function ListEmpty({ text }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+				className: "dshc-u-state-text",
+				children: text
+			});
+		}
+		// src/client/components/catalog.tsx
 		/** Space-joined searchable text of one manifest. */
 		function manifestHaystack(manifest) {
 			return [
@@ -954,28 +3034,29 @@ window.__ModuleLoader__.load({
 		/** Verification failures are reported, never rendered as capabilities. */
 		function DroppedNotice({ t, dropped }) {
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-banner",
+				className: "dshc-u-banner",
 				children: [
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-warn",
+						className: "dshc-u-errorcode",
 						children: t("{count} entries dropped by verification", { count: dropped.length })
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-muted",
+						className: "dshc-u-muted",
 						children: t("Dropped entries have invalid signatures or manifests and are hidden.")
 					}),
 					dropped.slice(0, 5).map((item, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-muted dshc-code",
+						className: "dshc-u-muted dshc-u-code",
 						children: `${item.id ?? "?"}@${item.version ?? "?"} · ${item.signer ?? "?"} · ${item.reason ?? "?"}`
 					}, `dropped-${index}`))
 				]
 			});
 		}
-		/** Selectable manifest detail plus the session enable/disable control. */
+		/** Detail pane reached by drilling into one capability row. */
 		function ManifestDetail({ t, nodeIsLocal, entry, detail, back, enable, disable, busy, enabledTools, sessionId }) {
 			const manifest = detail.data?.manifest ?? entry?.manifest ?? null;
 			if (manifest === null) return null;
 			const scopes = Array.isArray(manifest.requiredScopes) ? manifest.requiredScopes : [];
+			const tags = Array.isArray(manifest.tags) ? manifest.tags.filter((tag) => typeof tag === "string") : [];
 			const schema = manifest.input?.schema === void 0 ? "" : jsonText(manifest.input.schema);
 			const toolName = typeof detail.data?.toolName === "string" ? detail.data.toolName : null;
 			const enabled = enabledTools.find((tool) => tool.node === entry?.nodeAlias && tool.capabilityId === manifest.id && tool.version === manifest.version) ?? null;
@@ -991,37 +3072,51 @@ window.__ModuleLoader__.load({
 				disabled: busy !== ""
 			});
 			const liveHint = sessionId === void 0 && !nodeIsLocal ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-				className: "dshc-muted",
+				className: "dshc-u-muted",
 				children: t("Enable needs a live session.")
 			}) : null;
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-detail",
+				className: "dshc-u-detail",
 				children: [
 					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: "dshc-head",
+						className: "dshc-u-between",
 						children: [
 							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
 								small: true,
 								label: t("Back"),
 								onClick: back
 							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: "dshc-spacer" }),
-							toolName === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-muted dshc-code",
-								children: toolName
-							})
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: "dshc-u-spacer" }),
+							toolName === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Chip, { text: toolName })
 						]
 					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h4", {
-						className: "dshc-detail-title",
-						children: String(manifest.title ?? manifest.id)
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-u-detailhead",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-u-avatar",
+							"aria-hidden": "true",
+							children: initials(String(manifest.title ?? manifest.id))
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-u-col",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h4", {
+								className: "dshc-u-detailtitle",
+								children: String(manifest.title ?? manifest.id)
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+								className: "dshc-u-muted dshc-u-code",
+								children: `${manifest.id}@${manifest.version}`
+							})]
+						})]
 					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-muted dshc-code",
-						children: `${manifest.id}@${manifest.version}`
+					scopes.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-u-actions",
+						children: scopes.map((scope) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Chip, { text: scope }, scope))
+					}),
+					tags.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-u-actions",
+						children: tags.map((tag) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Chip, { text: tag }, tag))
 					}),
 					manifest.description ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-						className: "dshc-detail-description",
+						className: "dshc-u-detaildesc",
 						children: manifest.description
 					}) : null,
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(KV, {
@@ -1043,42 +3138,33 @@ window.__ModuleLoader__.load({
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Field, {
 						label: t("Input schema"),
 						children: schema === "" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-							className: "dshc-muted",
+							className: "dshc-u-muted",
 							children: t("No input schema published.")
 						}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("pre", {
-							className: "dshc-json",
+							className: "dshc-u-json",
 							children: schema
 						})
 					}),
 					nodeIsLocal ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-						className: "dshc-muted",
+						className: "dshc-u-muted",
 						children: t("Local capabilities cannot be invoked by this node; browse only.")
 					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: "dshc-actions",
-						children: [enableButton, enabled === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-muted",
+						className: "dshc-u-actions",
+						children: [enableButton, enabled !== null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-u-badge",
 							children: t("Enabled for this session")
-						})]
+						}) : null]
 					}),
 					liveHint
 				]
 			});
 		}
-		/** Catalog search, verified list, dropped notice, and the selected manifest detail. */
+		/** Search, dense feed, dropped notice, and the selected manifest detail. */
 		function CatalogSection(props) {
 			const { t } = props;
-			const title = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SectionHead, {
-				title: t("Catalog"),
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
-					small: true,
-					label: t("Refresh"),
-					onClick: props.refresh,
-					disabled: props.catalog.phase === "loading"
-				})
-			});
-			if (props.selected !== null) return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-section",
-				children: [title, /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ManifestDetail, {
+			if (props.selected !== null) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-u-catalog",
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ManifestDetail, {
 					t,
 					nodeIsLocal: props.nodeIsLocal,
 					entry: props.selected,
@@ -1089,155 +3175,203 @@ window.__ModuleLoader__.load({
 					busy: props.busy,
 					enabledTools: props.enabledTools,
 					sessionId: props.sessionId
-				})]
+				})
 			});
 			const query = props.search.trim().toLowerCase();
 			const visible = query === "" ? props.entries : props.entries.filter((entry) => manifestHaystack(entry.manifest).includes(query));
 			let body;
-			if (props.catalog.phase === "loading") body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Loading, { t });
-			else if (props.catalog.phase === "error") body = props.catalog.error === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
-				t,
-				failure: props.catalog.error,
-				onRetry: props.refresh
+			if (props.catalog.phase === "loading") body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, { t });
+			else if (props.catalog.phase === "error") body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-u-liststate",
+				children: props.catalog.error === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+					t,
+					failure: props.catalog.error,
+					onRetry: props.refresh
+				})
 			});
-			else if (visible.length === 0) body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Empty, { text: query === "" ? t("This node published no capabilities.") : t("No capabilities match this search.") });
+			else if (visible.length === 0) body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-u-liststate",
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListEmpty, { text: query === "" ? t("This node published no capabilities.") : t("No capabilities match this search.") })
+			});
 			else body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-				className: "dshc-rows",
+				className: "dshc-u-list",
 				children: visible.map((entry, index) => {
 					const manifest = entry.manifest ?? {};
-					const scopes = Array.isArray(manifest.requiredScopes) ? manifest.requiredScopes.length : 0;
+					const scopeCount = Array.isArray(manifest.requiredScopes) ? manifest.requiredScopes.length : 0;
 					const key = `${manifest.id ?? "?"}@${manifest.version ?? "?"}-${index}`;
-					return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
-						type: "button",
-						className: "dshc-row",
+					const enabled = props.enabledTools.some((tool) => tool.capabilityId === manifest.id && tool.version === manifest.version);
+					return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatRow, {
+						t,
+						glyph: initials(String(manifest.title ?? manifest.id ?? "?")),
+						title: String(manifest.title ?? manifest.id ?? "?"),
+						excerpt: manifest.description === void 0 ? `${manifest.id ?? "?"}@${manifest.version ?? "?"}` : cut(manifest.description, 110),
+						time: manifest.publishedAt,
+						badge: scopeCount === 0 ? void 0 : {
+							text: String(scopeCount),
+							label: `${scopeCount} ${t("Scopes")}`
+						},
+						enabled,
 						onClick: () => props.view(entry),
-						children: [
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-row-title",
-								children: String(manifest.title ?? manifest.id ?? "?")
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-								className: "dshc-line",
-								children: [
-									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-										className: "dshc-muted dshc-code",
-										children: `${manifest.id ?? "?"}@${manifest.version ?? "?"}`
-									}),
-									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: "dshc-spacer" }),
-									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-										className: "dshc-badge",
-										children: `${scopes} ${t("Scopes")}`
-									})
-								]
-							}),
-							manifest.description ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-muted",
-								children: cut(manifest.description, 140)
-							}) : null
-						]
+						ariaLabel: t("Open {name}", { name: String(manifest.title ?? manifest.id ?? "?") })
 					}, key);
 				})
 			});
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-section",
+				className: "dshc-u-catalog",
 				children: [
-					title,
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SearchInput, {
-						value: props.search,
-						onChange: props.setSearch,
-						placeholder: t("Search capabilities by title, id, provider or tag")
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-u-cataloghead",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-u-searchwrap",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SearchInput, {
+								value: props.search,
+								onChange: props.setSearch,
+								placeholder: t("Search channels")
+							})
+						}), props.targets]
 					}),
 					body,
-					props.dropped.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DroppedNotice, {
-						t,
-						dropped: props.dropped
-					})
-				]
-			});
-		}
-		// plugins/dsh-plugin/src/client/components/status.tsx
-		/** Online/offline dot plus the node alias; the title carries endpoint and error. */
-		function Health({ t, node }) {
-			const online = node.online === true;
-			const dot = node.online === void 0 ? "dshc-dot-unknown" : online ? "dshc-dot-on" : "dshc-dot-off";
-			const state = online ? t("online") : node.online === false ? t("offline") : t("none");
-			const title = node.error === void 0 ? node.endpoint : `${node.endpoint} · ${node.error}`;
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-				className: "dshc-line",
-				title,
-				children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: `dshc-dot ${dot}` }),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-node-name",
-						children: node.alias
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-muted",
-						children: state
-					})
-				]
-			});
-		}
-		/** Header status: identity, subject, local node health, admin badge, refresh. */
-		function StatusBar({ t, status, onRefresh }) {
-			const data = status.data;
-			const on = data?.configured === true;
-			const admin = data?.admin ?? null;
-			const identity = t("identity: {value}", { value: cut(data?.identity?.nodeId ?? t("none"), 26) });
-			const subject = data?.subject ? t("subject: {value}", { value: cut(data.subject, 26) }) : null;
-			const peers = t("peers: {count}", { count: data?.peers?.length ?? 0 });
-			const adminText = t(admin?.enabled === true ? "admin: on" : "admin: off");
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-status",
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-					className: "dshc-line",
-					children: [
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-muted",
-							children: identity
-						}),
-						subject === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-muted",
-							children: subject
-						}),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: "dshc-spacer" }),
-						data?.version ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-muted",
-							children: `v${data.version}`
-						}) : null,
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
-							small: true,
-							label: t("Refresh"),
-							onClick: onRefresh,
-							disabled: status.phase === "loading"
-						})
-					]
-				}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-					className: "dshc-line",
-					children: [
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-muted",
-							children: on ? t("local") : t("not configured")
-						}),
-						on && data?.node ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Health, {
+					props.dropped.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-u-liststate",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DroppedNotice, {
 							t,
-							node: data.node
-						}) : null,
-						on ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-badge",
-							children: data?.tools?.catalog ?? "commons_catalog"
-						}) : null,
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: "dshc-spacer" }),
-						on ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-muted",
-							children: peers
-						}) : null,
-						on ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-muted",
-							children: adminText
-						}) : null
-					]
-				})]
+							dropped: props.dropped
+						})
+					})
+				]
+			});
+		}
+		// src/client/components/state-glyphs.tsx
+		/** Common SVG frame. */
+		function Glyph({ children }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("svg", {
+				viewBox: "0 0 24 24",
+				width: 18,
+				height: 18,
+				"aria-hidden": "true",
+				focusable: "false",
+				children
+			});
+		}
+		/** Online: filled circle. */
+		function OnlineGlyph() {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Glyph, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("circle", {
+				cx: "12",
+				cy: "12",
+				r: "7",
+				fill: "none",
+				stroke: "var(--dsw-alias-state-success-primary)",
+				strokeWidth: "1.6"
+			}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("circle", {
+				cx: "12",
+				cy: "12",
+				r: "3",
+				fill: "var(--dsw-alias-state-success-primary)"
+			})] });
+		}
+		/** Offline: square, deliberately different from the circle. */
+		function OfflineGlyph() {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Glyph, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("rect", {
+				x: "6",
+				y: "6",
+				width: "12",
+				height: "12",
+				rx: "1",
+				fill: "none",
+				stroke: "var(--dsw-alias-state-error-primary)",
+				strokeWidth: "1.6"
+			}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", {
+				d: "M8 8 L16 16",
+				stroke: "var(--dsw-alias-state-error-primary)",
+				strokeWidth: "1.6",
+				strokeLinecap: "round"
+			})] });
+		}
+		/** Unknown: diamond outline. */
+		function UnknownGlyph() {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Glyph, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", {
+				d: "M12 5 L19 12 L12 19 L5 12 Z",
+				fill: "none",
+				stroke: "var(--dsw-alias-state-idle-primary)",
+				strokeWidth: "1.6"
+			}) });
+		}
+		// src/client/components/status.tsx
+		/** Derive the shape + label used for one node's reachability. */
+		function healthState(node, t) {
+			if (node.online === true) return {
+				tone: "on",
+				label: t("online"),
+				glyph: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(OnlineGlyph, {})
+			};
+			if (node.online === false) return {
+				tone: "off",
+				label: t("offline"),
+				glyph: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(OfflineGlyph, {})
+			};
+			return {
+				tone: "unknown",
+				label: t("none"),
+				glyph: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(UnknownGlyph, {})
+			};
+		}
+		/**
+		* App bar: brand disc, product name, one status line and a refresh action.
+		*
+		* The status line is the compressed form of the old diagnostic strip - node
+		* alias, health, peers, version - because a mobile-style header has one line to
+		* spare. The full identity and endpoint stay reachable through the `title`.
+		*/
+		function AppBar({ t, status, onRefresh }) {
+			const data = status.data;
+			const loading = status.phase === "loading" || status.phase === "idle";
+			const on = data?.configured === true;
+			const alias = data?.node?.alias ?? "";
+			const health = data?.node?.online === true ? t("online") : data?.node?.online === false ? t("offline") : "";
+			const bits = [];
+			if (on && alias !== "") bits.push(alias);
+			if (on && health !== "") bits.push(health);
+			if (on) bits.push(t("peers: {count}", { count: data?.peers?.length ?? 0 }));
+			if (on && data?.admin?.enabled === true) bits.push(t("admin: on"));
+			if (typeof data?.version === "string" && data.version !== "") bits.push(`v${data.version}`);
+			const subtitle = bits.length > 0 ? bits.join(" · ") : t("not configured");
+			const tooltip = [
+				data?.identity?.nodeId ?? t("none"),
+				data?.subject,
+				data?.node?.endpoint
+			].filter((part) => typeof part === "string" && part !== "").join(" · ");
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("header", {
+				className: "dshc-u-appbar",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-u-brand",
+						"aria-hidden": "true",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(BrandGlyph, {})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+						className: "dshc-u-apptitles",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-u-appname",
+							children: "Commons"
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-u-appsub",
+							title: loading ? void 0 : tooltip,
+							children: loading ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+								width: 148,
+								height: 9
+							}) : subtitle
+						})]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "dshc-u-iconbtn",
+						onClick: onRefresh,
+						disabled: status.phase === "loading",
+						"aria-label": t("Refresh"),
+						title: t("Refresh"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RefreshGlyph, {})
+					})
+				]
 			});
 		}
 		/** Unconfigured startup: the Host explains what is missing, the rest stays usable. */
@@ -1245,34 +3379,34 @@ window.__ModuleLoader__.load({
 			const details = failure.details;
 			const issues = Array.isArray(details?.issues) ? details.issues : [];
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-banner",
+				className: "dshc-u-banner",
 				children: [
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-subtitle",
+						className: "dshc-u-subtitle",
 						children: t("Commons is not configured yet")
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-error-code",
+						className: "dshc-u-errorcode",
 						children: failure.code
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-						className: "dshc-muted",
+						className: "dshc-u-muted",
 						children: failure.message
 					}),
 					issues.map((issue, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-code",
+						className: "dshc-u-code",
 						children: String(issue)
 					}, `issue-${index}`)),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-						className: "dshc-muted",
+						className: "dshc-u-muted",
 						children: t("Add a config block to your profile cordis.patch.yml and reload DSH:")
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("pre", {
-						className: "dshc-json",
+						className: "dshc-u-json",
 						children: CONFIG_EXAMPLE
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-						className: "dshc-muted",
+						className: "dshc-u-muted",
 						children: t("The panel stays empty until the configuration is valid.")
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
@@ -1283,87 +3417,81 @@ window.__ModuleLoader__.load({
 				]
 			});
 		}
-		/** Node selector: the configured local node and every pinned peer. */
+		/**
+		* Node selector as a single compact rail. In Telegram's narrow-sidebar layout
+		* the conversation list is the primary content; a node switcher must not eat
+		* three full rows above it. One chip per node keeps the capability list visible.
+		*/
 		function TargetPicker({ t, nodes, selected, onSelect }) {
-			if (nodes.length === 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+			if (nodes.length === 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListEmptySection, {
 				title: t("Targets"),
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Empty, { text: t("No nodes configured.") })
+				text: t("No nodes configured.")
 			});
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
-				title: t("Targets"),
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-					className: "dshc-rows",
-					children: nodes.map((node) => {
-						const dot = node.online === true ? "dshc-dot-on" : node.online === false ? "dshc-dot-off" : "dshc-dot-unknown";
-						const state = node.online === true ? t("online") : node.online === false ? t("offline") : t("none");
-						return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
-							type: "button",
-							className: node.alias === selected ? "dshc-row dshc-row-active" : "dshc-row",
-							onClick: () => onSelect(node.alias),
-							title: node.endpoint,
-							children: [
-								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-									className: "dshc-row-title",
-									children: node.alias
-								}),
-								node.name === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-									className: "dshc-muted",
-									children: ` · ${node.name}`
-								}),
-								/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-									className: "dshc-actions",
-									children: [
-										/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-											className: "dshc-badge",
-											children: t(node.local === true ? "local" : "peer")
-										}),
-										/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: `dshc-dot ${dot}` }),
-										/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-											className: "dshc-muted",
-											children: state
-										}),
-										/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-											className: "dshc-muted",
-											children: node.endpoint
-										})
-									]
-								})
-							]
-						}, node.alias);
-					})
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-u-targetbar",
+				role: "group",
+				"aria-label": t("Targets"),
+				children: nodes.map((node) => {
+					const state = healthState(node, t);
+					const active = node.alias === selected;
+					return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+						type: "button",
+						className: active ? "dshc-u-target dshc-u-target-on" : "dshc-u-target",
+						onClick: () => onSelect(node.alias),
+						"aria-pressed": active,
+						title: `${node.alias} · ${state.label}${node.endpoint ? ` · ${node.endpoint}` : ""}`,
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								"aria-hidden": "true",
+								className: "dshc-u-targetglyph",
+								children: state.glyph
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-u-truncate",
+								children: node.alias
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-u-muted",
+								children: state.label
+							})
+						]
+					}, node.alias);
 				})
 			});
 		}
-		// plugins/dsh-plugin/src/client/components/tools.tsx
+		// src/client/components/tools.tsx
 		/** Tool list of the current session: the catalog tool plus enabled capability tools. */
 		function ToolsSection({ t, tools, disable, sessionActive }) {
 			if (!sessionActive) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
 				title: t("Enabled tools in this session"),
 				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-					className: "dshc-muted",
+					className: "dshc-u-muted",
 					children: t("Enable needs a live session.")
 				})
 			});
 			const list = Array.isArray(tools.data?.tools) ? tools.data.tools : [];
 			let body;
-			if (tools.phase === "loading") body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Loading, { t });
+			if (tools.phase === "loading") body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
+				t,
+				count: 2
+			});
 			else if (tools.phase === "error") body = tools.error === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
 				t,
 				failure: tools.error
 			});
 			else if (list.length === 0) body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Empty, { text: t("Enable a peer capability from the catalog to add a tool.") });
 			else body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-				className: "dshc-list",
+				className: "dshc-u-list",
 				children: list.map((tool) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-					className: "dshc-list-item",
+					className: "dshc-u-listitem",
 					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: "dshc-line",
+						className: "dshc-u-row",
 						children: [
 							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-code",
+								className: "dshc-u-code",
 								children: String(tool.toolName ?? "?")
 							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: "dshc-spacer" }),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: "dshc-u-spacer" }),
 							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
 								small: true,
 								label: t("Disable"),
@@ -1371,23 +3499,23 @@ window.__ModuleLoader__.load({
 							})
 						]
 					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-muted dshc-code",
+						className: "dshc-u-muted dshc-u-code",
 						children: `${tool.node ?? "?"} · ${tool.capabilityId ?? "?"}@${tool.version ?? "?"}${tool.title ? ` · ${tool.title}` : ""}`
 					})]
 				}, tool.toolName))
 			});
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-section",
+				className: "dshc-u-section",
 				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SectionHead, {
 					title: t("Enabled tools in this session"),
 					children: tools.data?.catalogTool ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-badge",
+						className: "dshc-u-badge",
 						children: tools.data.catalogTool
 					}) : null
 				}), body]
 			});
 		}
-		// plugins/dsh-plugin/src/client/components/invoke.tsx
+		// src/client/components/invoke.tsx
 		/**
 		* Invoke surface: one peer capability, an explicit JSON body, and an optional
 		* idempotency key. Results render the Host envelope as plain text.
@@ -1409,7 +3537,7 @@ window.__ModuleLoader__.load({
 			if (result.ok && result.response) {
 				const response = result.response;
 				return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-					className: "dshc-form",
+					className: "dshc-u-form",
 					children: [
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(KV, {
 							label: t("status: {status}", { status: response.status }),
@@ -1420,7 +3548,7 @@ window.__ModuleLoader__.load({
 							value: t("{duration} ms", { duration: response.durationMs ?? 0 })
 						}),
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("pre", {
-							className: "dshc-json",
+							className: "dshc-u-json",
 							children: jsonText(response.output)
 						})
 					]
@@ -1429,14 +3557,14 @@ window.__ModuleLoader__.load({
 			if (!result.ok && result.error) {
 				const retryable = t("retryable: {value}", { value: result.retryable === true ? "yes" : "no" });
 				return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-					className: "dshc-error",
+					className: "dshc-u-error",
 					children: [
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-error-code",
+							className: "dshc-u-errorcode",
 							children: String(result.error.code ?? "INVOKE_FAILED")
 						}),
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-							className: "dshc-muted",
+							className: "dshc-u-muted",
 							children: String(result.error.message ?? "")
 						}),
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(KV, {
@@ -1444,18 +3572,18 @@ window.__ModuleLoader__.load({
 							value: t("attempts: {count}", { count: result.attempts ?? 0 })
 						}),
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-muted",
+							className: "dshc-u-muted",
 							children: retryable
 						}),
 						result.error.details === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("pre", {
-							className: "dshc-json",
+							className: "dshc-u-json",
 							children: jsonText(result.error.details)
 						})
 					]
 				});
 			}
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("pre", {
-				className: "dshc-json",
+				className: "dshc-u-json",
 				children: jsonText(result)
 			});
 		}
@@ -1535,7 +3663,7 @@ window.__ModuleLoader__.load({
 			} else capabilityRow = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Field, {
 				label: t("Capability"),
 				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("select", {
-					className: "dshc-select",
+					className: "dshc-u-select",
 					value: capability,
 					onChange: (event) => setCapability(event.target.value),
 					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("option", {
@@ -1550,16 +3678,16 @@ window.__ModuleLoader__.load({
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
 				title: t("Invoke a peer capability"),
 				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("form", {
-					className: "dshc-form",
+					className: "dshc-u-form",
 					onSubmit: (event) => void submit(event),
 					children: [
 						peers.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-							className: "dshc-muted",
+							className: "dshc-u-muted",
 							children: t("No peer configured.")
 						}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Field, {
 							label: t("Peer"),
 							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-								className: "dshc-actions",
+								className: "dshc-u-actions",
 								children: peers.map((peer) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
 									small: true,
 									primary: peer.alias === peerAlias,
@@ -1586,7 +3714,7 @@ window.__ModuleLoader__.load({
 							})
 						}),
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-muted",
+							className: "dshc-u-muted",
 							children: t("An idempotency key lets the SDK retry safely; empty disables retries.")
 						}),
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
@@ -1602,14 +3730,17 @@ window.__ModuleLoader__.load({
 				})]
 			});
 		}
-		// plugins/dsh-plugin/src/client/components/panel.tsx
+		// src/client/components/panel.tsx
 		/**
-		* The Commons tab body: status, targets, catalog, invoke, tools, admin, and the
-		* admin-token form. Session-scoped actions are disabled when the tab was not
-		* opened from a conversation.
+		* The Commons tab body in Telegram's information architecture.
+		*
+		* A fixed status header, a segmented navigation (Radix Tabs), and per-view
+		* dense lists that drill into detail. Sections are no longer stacked into one
+		* endless scroll: each view owns one focused list, and the detail pane replaces
+		* the list when a row is selected. Skin stays entirely on host `--dsw-*` tokens.
 		* @module
 		*/
-		/** The right-sidebar panel: status, targets, catalog, invoke, tools, admin, token. */
+		/** The right-sidebar panel organised as a segmented, drill-in workspace. */
 		function CommonsPanel(props) {
 			const t = typeof props.t === "function" ? props.t : (key) => key;
 			const sessionId = typeof props.sessionId === "string" && props.sessionId !== "" ? props.sessionId : void 0;
@@ -1617,6 +3748,7 @@ window.__ModuleLoader__.load({
 			const [catalog, runCatalog] = useRequest();
 			const [detail, runDetail] = useRequest();
 			const [tools, runTools] = useRequest();
+			const [view, setView] = (0, react.useState)("catalog");
 			const [selectedNode, setSelectedNode] = (0, react.useState)("");
 			const [search, setSearch] = (0, react.useState)("");
 			const [selected, setSelected] = (0, react.useState)(null);
@@ -1628,6 +3760,7 @@ window.__ModuleLoader__.load({
 			}, [refreshStatus]);
 			const statusData = status.data;
 			const configured = statusData?.configured === true;
+			const statusLoading = status.phase === "loading" || status.phase === "idle";
 			const admin = statusData?.admin ?? null;
 			const nodes = (0, react.useMemo)(() => {
 				if (!configured) return [];
@@ -1673,10 +3806,19 @@ window.__ModuleLoader__.load({
 			(0, react.useEffect)(() => {
 				loadTools();
 			}, [loadTools]);
+			const refreshAll = (0, react.useCallback)(() => {
+				refreshStatus();
+				loadCatalog();
+				loadTools();
+			}, [
+				refreshStatus,
+				loadCatalog,
+				loadTools
+			]);
 			const entries = Array.isArray(catalog.data?.entries) ? catalog.data.entries : [];
 			const dropped = Array.isArray(catalog.data?.dropped) ? catalog.data.dropped : [];
 			const enabledTools = Array.isArray(tools.data?.tools) ? tools.data.tools : [];
-			const view = (0, react.useCallback)((entry) => {
+			const viewDetail = (0, react.useCallback)((entry) => {
 				setSelected(entry);
 				if (selectedInfo !== null) runDetail(() => postJson("catalog", {
 					action: "manifest",
@@ -1721,83 +3863,180 @@ window.__ModuleLoader__.load({
 					setBusy("");
 				}
 			};
+			const globalNotices = !(actionError !== null || configured === false && statusData !== null && statusData !== void 0 || status.phase === "error" && status.error !== null || sessionId === void 0) ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-u-global",
+				children: [
+					actionError === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+						t,
+						failure: actionError
+					}),
+					configured === false && statusData !== null && statusData !== void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SetupBanner, {
+						t,
+						failure: failureOf(statusData.error),
+						onRetry: refreshStatus
+					}) : null,
+					status.phase === "error" && status.error !== null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+						t,
+						failure: status.error,
+						onRetry: refreshStatus
+					}) : null,
+					sessionId === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-u-muted",
+						children: t("This panel needs a conversation session for session-scoped actions.")
+					}) : null
+				]
+			});
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 				className: "dshc-root",
 				children: [
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("style", { dangerouslySetInnerHTML: { __html: PANEL_CSS } }),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatusBar, {
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(AppBar, {
 						t,
 						status,
-						onRefresh: refreshStatus
+						onRefresh: refreshAll
 					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: "dshc-scroll",
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Tabs, {
+						className: "dshc-u-tabsroot",
+						value: view,
+						onValueChange: (next) => setView(next),
 						children: [
-							actionError === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
-								t,
-								failure: actionError
+							globalNotices,
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsContent, {
+								className: "dshc-u-tabpanel dshc-u-tabpanel-flush",
+								value: "catalog",
+								children: [configured ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CatalogSection, {
+									t,
+									catalog,
+									entries,
+									dropped,
+									search,
+									setSearch,
+									refresh: loadCatalog,
+									selected,
+									detail,
+									view: viewDetail,
+									back: () => setSelected(null),
+									enable: (manifest) => void enable(manifest),
+									disable: (toolName) => void disable(toolName),
+									busy,
+									enabledTools,
+									sessionId,
+									nodeIsLocal: selectedInfo?.local === true,
+									targets: statusData === null || statusData === void 0 ? void 0 : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TargetPicker, {
+										t,
+										nodes,
+										selected: selectedNode,
+										onSelect: setSelectedNode
+									})
+								}) : null, configured ? null : statusLoading ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonCatalog, { t }) : null]
 							}),
-							configured === false && statusData !== null && statusData !== void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SetupBanner, {
-								t,
-								failure: failureOf(statusData.error),
-								onRetry: refreshStatus
-							}) : null,
-							status.phase === "error" && status.error !== null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
-								t,
-								failure: status.error,
-								onRetry: refreshStatus
-							}) : null,
-							sessionId === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-								className: "dshc-muted",
-								children: t("This panel needs a conversation session for session-scoped actions.")
-							}) : null,
-							status.phase === "loading" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Loading, { t }) : null,
-							statusData === null || statusData === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TargetPicker, {
-								t,
-								nodes,
-								selected: selectedNode,
-								onSelect: setSelectedNode
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsContent, {
+								className: "dshc-u-tabpanel",
+								value: "tools",
+								children: [configured ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToolsSection, {
+									t,
+									tools,
+									disable: (toolName) => void disable(toolName),
+									sessionActive: sessionId !== void 0
+								}) : null, configured ? null : statusLoading ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
+									t,
+									count: 2
+								}) : null]
 							}),
-							configured ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CatalogSection, {
-								t,
-								catalog,
-								entries,
-								dropped,
-								search,
-								setSearch,
-								refresh: loadCatalog,
-								selected,
-								detail,
-								view,
-								back: () => setSelected(null),
-								enable: (manifest) => void enable(manifest),
-								disable: (toolName) => void disable(toolName),
-								busy,
-								enabledTools,
-								sessionId,
-								nodeIsLocal: selectedInfo?.local === true
-							}) : null,
-							configured ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToolsSection, {
-								t,
-								tools,
-								disable: (toolName) => void disable(toolName),
-								sessionActive: sessionId !== void 0
-							}) : null,
-							configured && peers.length > 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InvokeSection, {
-								t,
-								peers
-							}) : null,
-							configured ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SecretsSection, { t }) : null,
-							configured && admin?.enabled === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminSection, {
-								t,
-								admin
-							}) : null
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsContent, {
+								className: "dshc-u-tabpanel",
+								value: "invoke",
+								children: [
+									configured && peers.length > 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InvokeSection, {
+										t,
+										peers
+									}) : null,
+									configured && peers.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+										className: "dshc-u-muted",
+										children: t("No peer configured.")
+									}) : null,
+									configured ? null : statusLoading ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
+										t,
+										count: 2
+									}) : null
+								]
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsContent, {
+								className: "dshc-u-tabpanel",
+								value: "admin",
+								children: [
+									configured ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SecretsSection, { t }) : null,
+									configured && admin?.enabled === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminSection, {
+										t,
+										admin
+									}) : null,
+									configured ? null : statusLoading ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
+										t,
+										count: 2
+									}) : null
+								]
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsList, {
+								className: "dshc-u-tabbar",
+								"aria-label": t("Commons views"),
+								children: [
+									/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsTrigger, {
+										className: "dshc-u-tab",
+										value: "catalog",
+										children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+											className: "dshc-u-tabicon",
+											children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChannelsGlyph, {}), entries.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+												className: "dshc-u-tabcount",
+												title: t("{count} channels", { count: entries.length }),
+												children: entries.length
+											})]
+										}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+											className: "dshc-u-tablabel",
+											children: t("Channels")
+										})]
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsTrigger, {
+										className: "dshc-u-tab",
+										value: "tools",
+										children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+											className: "dshc-u-tabicon",
+											children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToolsGlyph, {})
+										}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+											className: "dshc-u-tablabel",
+											children: t("Tools")
+										})]
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsTrigger, {
+										className: "dshc-u-tab",
+										value: "invoke",
+										children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+											className: "dshc-u-tabicon",
+											children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InvokeGlyph, {})
+										}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+											className: "dshc-u-tablabel",
+											children: t("Invoke")
+										})]
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsTrigger, {
+										className: "dshc-u-tab",
+										value: "admin",
+										disabled: !configured,
+										children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+											className: "dshc-u-tabicon",
+											children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ManageGlyph, {})
+										}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+											className: "dshc-u-tablabel",
+											children: t("Manage")
+										})]
+									})
+								]
+							})
 						]
 					})
 				]
 			});
 		}
-		// plugins/dsh-plugin/src/client/locale.ts
+		// src/client/locale.ts
 		/**
 		* Chinese dictionary for the panel.
 		*
@@ -1830,6 +4069,9 @@ window.__ModuleLoader__.load({
 			"The panel stays empty until the configuration is valid.": "配置有效前，面板保持为空。",
 			"This panel needs a conversation session for session-scoped actions.": "会话级操作需要从对话中打开此面板。",
 			Catalog: "目录",
+			Channels: "频道",
+			"{count} channels": "{count} 个频道",
+			"Search channels": "搜索频道",
 			"Search capabilities by title, id, provider or tag": "按标题、id、提供方或标签搜索能力",
 			"Loading…": "加载中…",
 			"No capabilities match this search.": "没有匹配该搜索的能力。",
@@ -1912,9 +4154,18 @@ window.__ModuleLoader__.load({
 			"Token saved.": "Token 已保存。",
 			"Token cleared.": "Token 已清除。",
 			Retry: "重试",
-			"Request failed: {message}": "请求失败：{message}"
+			"Request failed: {message}": "请求失败：{message}",
+			"Commons views": "Commons 视图",
+			Tools: "工具",
+			Manage: "管理",
+			now: "刚刚",
+			"{count}m": "{count} 分钟前",
+			"{count}h": "{count} 小时前",
+			"{count}d": "{count} 天前",
+			"Open {name}": "打开 {name}",
+			"Select {name}, {state}": "选择 {name}，{state}"
 		};
-		// plugins/dsh-plugin/src/client/index.tsx
+		// src/client/index.tsx
 		/**
 		* DSH Commons browser half.
 		*

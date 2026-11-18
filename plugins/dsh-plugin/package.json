@@ -27,8 +27,10 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "node -e \"require('node:fs').rmSync('lib',{recursive:true,force:true})\" && tsc -p tsconfig.json && tsc -p tsconfig.client.json && node scripts/build-client.mjs",
-    "build:client": "tsc -p tsconfig.client.json && node scripts/build-client.mjs",
+    "build": "node scripts/build-css.mjs && node -e \"require('node:fs').rmSync('lib',{recursive:true,force:true})\" && tsc -p tsconfig.json && tsc -p tsconfig.client.json && node scripts/build-client.mjs",
+    "build:client": "node scripts/build-css.mjs && tsc -p tsconfig.client.json && node scripts/build-client.mjs",
+    "build:preview": "node scripts/build-css.mjs && tsc -p tsconfig.client.json && node scripts/build-preview.mjs",
+    "preview": "pnpm build:preview && node scripts/serve-preview.mjs",
     "dev": "tsc -p tsconfig.json --watch"
   },
   "dependencies": {
@@ -36,8 +38,18 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@radix-ui/react-collapsible": "^1.2.1",
+    "@radix-ui/react-separator": "^1.2.0",
+    "@radix-ui/react-slot": "^1.5.0",
+    "@radix-ui/react-tabs": "^1.2.1",
+    "@radix-ui/react-toggle": "^1.2.1",
     "@types/react": "^18.3.31",
-    "rolldown": "1.2.19"
+    "@types/react-dom": "18.3.7",
+    "@unocss/preset-wind4": "^66.13.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "rolldown": "1.2.19",
+    "unocss": "^66.13.0"
   },
   "dsh": {
     "bundle": {

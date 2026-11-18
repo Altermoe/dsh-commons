@@ -7,23 +7,25 @@
 import type { ChangeEvent, ReactNode } from 'react';
 import { jsonText } from '../api.js';
 import type { Failure, Translate } from '../types.js';
+import { SearchGlyph } from './nav-icons.js';
+import { SkeletonBlocks } from './skeleton.js';
 
-/** Inline loading line for one section. */
+/** Inline loading placeholder for one section. */
 export function Loading({ t }: { t: Translate }): ReactNode {
-  return <div className="dshc-state">{t('Loading…')}</div>;
+  return <SkeletonBlocks t={t} count={2} />;
 }
 
 /** Muted empty-state paragraph. */
 export function Empty({ text }: { text: string }): ReactNode {
-  return <p className="dshc-state">{text}</p>;
+  return <p className="dshc-u-state-text">{text}</p>;
 }
 
 /** Label/value row used by manifest and invoke details. */
 export function KV({ label, value }: { label: ReactNode; value: ReactNode }): ReactNode {
   return (
-    <div className="dshc-kv">
-      <span className="dshc-kv-label">{label}</span>
-      <span className="dshc-kv-value">{value}</span>
+    <div className="dshc-u-kv">
+      <span className="dshc-u-kvlabel">{label}</span>
+      <span className="dshc-u-kvvalue">{value}</span>
     </div>
   );
 }
@@ -31,10 +33,20 @@ export function KV({ label, value }: { label: ReactNode; value: ReactNode }): Re
 /** Labelled form control. */
 export function Field({ label, children }: { label: ReactNode; children: ReactNode }): ReactNode {
   return (
-    <label className="dshc-field">
-      <span className="dshc-field-label">{label}</span>
+    <label className="dshc-u-field">
+      <span className="dshc-u-fieldlabel">{label}</span>
       {children}
     </label>
+  );
+}
+
+/** Section whose only content is an empty-state line. */
+export function ListEmptySection({ title, text }: { title: ReactNode; text: string }): ReactNode {
+  return (
+    <div className="dshc-u-section">
+      <h3 className="dshc-u-title">{title}</h3>
+      <Empty text={text} />
+    </div>
   );
 }
 
@@ -47,8 +59,8 @@ export function Section({
   children?: ReactNode;
 }): ReactNode {
   return (
-    <div className="dshc-section">
-      <h3 className="dshc-title">{title}</h3>
+    <div className="dshc-u-section">
+      <h3 className="dshc-u-title">{title}</h3>
       {children}
     </div>
   );
@@ -63,9 +75,9 @@ export function SectionHead({
   children?: ReactNode;
 }): ReactNode {
   return (
-    <div className="dshc-head">
-      <h3 className="dshc-title">{title}</h3>
-      <span className="dshc-spacer" />
+    <div className="dshc-u-sectionhead">
+      <h3 className="dshc-u-title">{title}</h3>
+      <span className="dshc-u-spacer" />
       {children}
     </div>
   );
@@ -93,9 +105,9 @@ export function Button({
   title,
   type = 'button',
 }: ButtonProps): ReactNode {
-  const classes = ['dshc-btn'];
-  if (primary) classes.push('dshc-btn-primary');
-  if (small) classes.push('dshc-btn-small');
+  const classes = ['dshc-u-btn'];
+  if (primary) classes.push('dshc-u-btn-primary');
+  if (small) classes.push('dshc-u-btn-small');
   return (
     <button
       type={type}
@@ -120,11 +132,11 @@ export function ErrorBlock({
   onRetry?: () => void;
 }): ReactNode {
   return (
-    <div className="dshc-error">
-      <span className="dshc-error-code">{failure.code}</span>
-      <p className="dshc-muted">{failure.message}</p>
+    <div className="dshc-u-error">
+      <span className="dshc-u-errorcode">{failure.code}</span>
+      <p className="dshc-u-muted">{failure.message}</p>
       {failure.details === undefined ? null : (
-        <pre className="dshc-json">{jsonText(failure.details)}</pre>
+        <pre className="dshc-u-json">{jsonText(failure.details)}</pre>
       )}
       {onRetry === undefined ? null : <Button small label={t('Retry')} onClick={onRetry} />}
     </div>
@@ -144,7 +156,7 @@ export function TextInput({
   return (
     <input
       type="text"
-      className="dshc-input"
+      className="dshc-u-input"
       value={value}
       placeholder={placeholder}
       spellCheck={false}
@@ -165,7 +177,7 @@ export function TextArea({
 }): ReactNode {
   return (
     <textarea
-      className="dshc-textarea"
+      className="dshc-u-textarea"
       value={value}
       placeholder={placeholder}
       spellCheck={false}
@@ -185,14 +197,20 @@ export function SearchInput({
   placeholder: string;
 }): ReactNode {
   return (
-    <input
-      type="search"
-      className="dshc-input"
-      value={value}
-      placeholder={placeholder}
-      aria-label={placeholder}
-      onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(event.target.value)}
-    />
+    <span className="dshc-u-search">
+      <span className="dshc-u-searchglyph" aria-hidden="true">
+        <SearchGlyph />
+      </span>
+      <input
+        type="search"
+        className="dshc-u-searchinput"
+        value={value}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        spellCheck={false}
+        onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(event.target.value)}
+      />
+    </span>
   );
 }
 
@@ -207,7 +225,7 @@ export function PasswordInput({
   return (
     <input
       type="password"
-      className="dshc-input"
+      className="dshc-u-input"
       value={value}
       autoComplete="off"
       spellCheck={false}

@@ -41,7 +41,7 @@ function InvokeResult({ t, outcome }: { t: Translate; outcome: InvokeOutcome }):
   if (result.ok && result.response) {
     const response = result.response;
     return (
-      <div className="dshc-form">
+      <div className="dshc-u-form">
         <KV
           label={t('status: {status}', { status: response.status })}
           value={t('requestId: {requestId}', { requestId: response.requestId })}
@@ -50,7 +50,7 @@ function InvokeResult({ t, outcome }: { t: Translate; outcome: InvokeOutcome }):
           label={t('attempts: {count}', { count: result.attempts ?? 0 })}
           value={t('{duration} ms', { duration: response.durationMs ?? 0 })}
         />
-        <pre className="dshc-json">{jsonText(response.output)}</pre>
+        <pre className="dshc-u-json">{jsonText(response.output)}</pre>
       </div>
     );
   }
@@ -59,21 +59,21 @@ function InvokeResult({ t, outcome }: { t: Translate; outcome: InvokeOutcome }):
       value: result.retryable === true ? 'yes' : 'no',
     });
     return (
-      <div className="dshc-error">
-        <span className="dshc-error-code">{String(result.error.code ?? 'INVOKE_FAILED')}</span>
-        <p className="dshc-muted">{String(result.error.message ?? '')}</p>
+      <div className="dshc-u-error">
+        <span className="dshc-u-errorcode">{String(result.error.code ?? 'INVOKE_FAILED')}</span>
+        <p className="dshc-u-muted">{String(result.error.message ?? '')}</p>
         <KV
           label={t('status: {status}', { status: result.status })}
           value={t('attempts: {count}', { count: result.attempts ?? 0 })}
         />
-        <span className="dshc-muted">{retryable}</span>
+        <span className="dshc-u-muted">{retryable}</span>
         {result.error.details === undefined ? null : (
-          <pre className="dshc-json">{jsonText(result.error.details)}</pre>
+          <pre className="dshc-u-json">{jsonText(result.error.details)}</pre>
         )}
       </div>
     );
   }
-  return <pre className="dshc-json">{jsonText(result)}</pre>;
+  return <pre className="dshc-u-json">{jsonText(result)}</pre>;
 }
 
 /** Props of the invoke section. */
@@ -153,7 +153,7 @@ export function InvokeSection({ t, peers }: InvokeSectionProps): ReactNode {
     capabilityRow = (
       <Field label={t('Capability')}>
         <select
-          className="dshc-select"
+          className="dshc-u-select"
           value={capability}
           onChange={(event: ChangeEvent<HTMLSelectElement>) => setCapability(event.target.value)}
         >
@@ -169,12 +169,12 @@ export function InvokeSection({ t, peers }: InvokeSectionProps): ReactNode {
   }
   return (
     <Section title={t('Invoke a peer capability')}>
-      <form className="dshc-form" onSubmit={(event) => void submit(event)}>
+      <form className="dshc-u-form" onSubmit={(event) => void submit(event)}>
         {peers.length === 0 ? (
-          <p className="dshc-muted">{t('No peer configured.')}</p>
+          <p className="dshc-u-muted">{t('No peer configured.')}</p>
         ) : (
           <Field label={t('Peer')}>
-            <div className="dshc-actions">
+            <div className="dshc-u-actions">
               {peers.map((peer) => (
                 <Button
                   key={peer.alias}
@@ -194,7 +194,7 @@ export function InvokeSection({ t, peers }: InvokeSectionProps): ReactNode {
         <Field label={t('Idempotency key (optional)')}>
           <TextInput value={idempotencyKey} onChange={setIdempotencyKey} placeholder="" />
         </Field>
-        <span className="dshc-muted">
+        <span className="dshc-u-muted">
           {t('An idempotency key lets the SDK retry safely; empty disables retries.')}
         </span>
         <Button

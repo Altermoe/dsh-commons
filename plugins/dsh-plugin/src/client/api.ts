@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { API } from './constants.js';
-import type { Failure, RequestState, Translate } from './types.js';
+import type { Failure, RequestState, Translate, Transport, TransportResponse } from './types.js';
 
 /** Error thrown by {@link request}; carries the Host error code for branching. */
 interface RequestError extends Error {
@@ -74,6 +74,17 @@ export function jsonText(value: unknown): string {
   }
 }
 
+let transport: Transport | null = null;
+
+/**
+ * Replace the network boundary. The standalone preview installs an in-memory
+ * transport before rendering; the real DSH panel never calls this and keeps
+ * talking to the Host routes. Passing `null` restores `fetch`.
+ */
+export function setTransport(next: Transport | null): void {
+  transport = next;
+}
+
 /** One Host route call; a JSON error envelope becomes an Error carrying its code. */
 export async function request<T>(
   path: string,
@@ -81,23 +92,39 @@ export async function request<T>(
 ): Promise<T> {
   const options = init === undefined ? {} : init;
   const body = options.body;
-  const headers: Record<string, string> = {
-    accept: 'application/json',
-    ...(body === undefined ? {} : { 'content-type': 'application/json' }),
-  };
-  const response = await fetch(API + path, {
+  const requestInit = {
     method: options.method ?? 'GET',
-    headers,
-    ...(body === undefined ? {} : { body }),
-  });
-  let payload: { error?: { code?: string; message?: string; details?: unknown } } | null = null;
-  try {
-    payload = await response.json();
-  } catch {
-    payload = null;
+    body,
+  };
+  let response: TransportResponse;
+  if (transport !== null) {
+    response = await transport(path, requestInit);
+  } else {
+    const headers: Record<string, string> = {
+      accept: 'application/json',
+      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+    };
+    response = await fetch(API + path, {
+      method: requestInit.method,
+      headers,
+      ...(body === undefined ? {} : { body }),
+    });
   }
-  const envelope = payload !== null && typeof payload === 'object' ? payload.error : undefined;
-  if (!response.ok || envelope !== undefined) {
+  let parsed: unknown = null;
+  try {
+    parsed = await response.json();
+  } catch {
+    parsed = null;
+  }
+  const payload =
+    parsed !== null && typeof parsed === 'object'
+      ? (parsed as { error?: { code?: string; message?: string; details?: unknown } })
+      : null;
+  const envelope = payload?.error;
+  // Only a non-2xx response is a failure. `status` answers 200 with
+  // `configured: false` plus an `error` block, and that body is data: the panel
+  // renders it as the setup banner instead of a generic error.
+  if (!response.ok) {
     const failure = new Error(
       envelope?.message ?? response.statusText ?? 'request failed',
     ) as RequestError;
@@ -106,7 +133,7 @@ export async function request<T>(
     failure.status = response.status;
     throw failure;
   }
-  return payload as T;
+  return parsed as T;
 }
 
 /** Read one Host route. */

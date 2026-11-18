@@ -10,5 +10,6 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": []
   },
-  "include": ["src/client/**/*"]
+  "include": ["src/client/**/*"],
+  "exclude": ["**/*.spec.ts"]
 }

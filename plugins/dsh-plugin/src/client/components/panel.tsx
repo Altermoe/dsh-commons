@@ -1,9 +1,13 @@
 /**
- * The Commons tab body: status, targets, catalog, invoke, tools, admin, and the
- * admin-token form. Session-scoped actions are disabled when the tab was not
- * opened from a conversation.
+ * The Commons tab body in Telegram's information architecture.
+ *
+ * A fixed status header, a segmented navigation (Radix Tabs), and per-view
+ * dense lists that drill into detail. Sections are no longer stacked into one
+ * endless scroll: each view owns one focused list, and the detail pane replaces
+ * the list when a row is selected. Skin stays entirely on host `--dsw-*` tokens.
  * @module
  */
+import * as Tabs from '@radix-ui/react-tabs';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { failureOf, getJson, postJson, useRequest } from '../api.js';
@@ -21,8 +25,10 @@ import type {
 } from '../types.js';
 import { AdminSection, SecretsSection } from './admin.js';
 import { CatalogSection } from './catalog.js';
-import { ErrorBlock, Loading } from './primitives.js';
-import { SetupBanner, StatusBar, TargetPicker } from './status.js';
+import { ChannelsGlyph, InvokeGlyph, ManageGlyph, ToolsGlyph } from './nav-icons.js';
+import { ErrorBlock } from './primitives.js';
+import { SkeletonBlocks, SkeletonCatalog } from './skeleton.js';
+import { AppBar, SetupBanner, TargetPicker } from './status.js';
 import { ToolsSection } from './tools.js';
 import { InvokeSection } from './invoke.js';
 
@@ -32,7 +38,10 @@ export interface CommonsPanelProps {
   sessionId?: string;
 }
 
-/** The right-sidebar panel: status, targets, catalog, invoke, tools, admin, token. */
+/** Tab values; kept literal so the contract and locale stay stable. */
+type ViewId = 'catalog' | 'tools' | 'invoke' | 'admin';
+
+/** The right-sidebar panel organised as a segmented, drill-in workspace. */
 export function CommonsPanel(props: CommonsPanelProps): ReactNode {
   const t: Translate = typeof props.t === 'function' ? props.t : (key) => key;
   const sessionId =
@@ -41,6 +50,7 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
   const [catalog, runCatalog] = useRequest<CatalogPayload>();
   const [detail, runDetail] = useRequest<CatalogPayload>();
   const [tools, runTools] = useRequest<ToolsPayload>();
+  const [view, setView] = useState<ViewId>('catalog');
   const [selectedNode, setSelectedNode] = useState('');
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<CatalogEntry | null>(null);
@@ -52,6 +62,9 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
   }, [refreshStatus]);
   const statusData = status.data;
   const configured = statusData?.configured === true;
+  // The first status call is the panel's own skeleton: nothing else can render
+  // until `configured` is known, so the tab body holds the list geometry.
+  const statusLoading = status.phase === 'loading' || status.phase === 'idle';
   const admin: AdminStatus | null = statusData?.admin ?? null;
   const nodes = useMemo<NodeHealth[]>(() => {
     if (!configured) return [];
@@ -88,10 +101,15 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
   useEffect(() => {
     loadTools();
   }, [loadTools]);
+  const refreshAll = useCallback(() => {
+    refreshStatus();
+    loadCatalog();
+    loadTools();
+  }, [refreshStatus, loadCatalog, loadTools]);
   const entries: CatalogEntry[] = Array.isArray(catalog.data?.entries) ? catalog.data.entries : [];
   const dropped = Array.isArray(catalog.data?.dropped) ? catalog.data.dropped : [];
   const enabledTools = Array.isArray(tools.data?.tools) ? tools.data.tools : [];
-  const view = useCallback(
+  const viewDetail = useCallback(
     (entry: CatalogEntry) => {
       setSelected(entry);
       if (selectedInfo !== null) {
@@ -139,60 +157,129 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
       setBusy('');
     }
   };
+  const hasNotices =
+    actionError !== null ||
+    (configured === false && statusData !== null && statusData !== undefined) ||
+    (status.phase === 'error' && status.error !== null) ||
+    sessionId === undefined;
+  const globalNotices = !hasNotices ? null : (
+    <div className="dshc-u-global">
+      {actionError === null ? null : <ErrorBlock t={t} failure={actionError} />}
+      {configured === false && statusData !== null && statusData !== undefined ? (
+        <SetupBanner t={t} failure={failureOf(statusData.error)} onRetry={refreshStatus} />
+      ) : null}
+      {status.phase === 'error' && status.error !== null ? (
+        <ErrorBlock t={t} failure={status.error} onRetry={refreshStatus} />
+      ) : null}
+      {sessionId === undefined ? (
+        <p className="dshc-u-muted">
+          {t('This panel needs a conversation session for session-scoped actions.')}
+        </p>
+      ) : null}
+    </div>
+  );
   return (
     <div className="dshc-root">
       <style dangerouslySetInnerHTML={{ __html: PANEL_CSS }} />
-      <StatusBar t={t} status={status} onRefresh={refreshStatus} />
-      <div className="dshc-scroll">
-        {actionError === null ? null : <ErrorBlock t={t} failure={actionError} />}
-        {configured === false && statusData !== null && statusData !== undefined ? (
-          <SetupBanner t={t} failure={failureOf(statusData.error)} onRetry={refreshStatus} />
-        ) : null}
-        {status.phase === 'error' && status.error !== null ? (
-          <ErrorBlock t={t} failure={status.error} onRetry={refreshStatus} />
-        ) : null}
-        {sessionId === undefined ? (
-          <p className="dshc-muted">
-            {t('This panel needs a conversation session for session-scoped actions.')}
-          </p>
-        ) : null}
-        {status.phase === 'loading' ? <Loading t={t} /> : null}
-        {statusData === null || statusData === undefined ? null : (
-          <TargetPicker t={t} nodes={nodes} selected={selectedNode} onSelect={setSelectedNode} />
-        )}
-        {configured ? (
-          <CatalogSection
-            t={t}
-            catalog={catalog}
-            entries={entries}
-            dropped={dropped}
-            search={search}
-            setSearch={setSearch}
-            refresh={loadCatalog}
-            selected={selected}
-            detail={detail}
-            view={view}
-            back={() => setSelected(null)}
-            enable={(manifest) => void enable(manifest)}
-            disable={(toolName) => void disable(toolName)}
-            busy={busy}
-            enabledTools={enabledTools}
-            sessionId={sessionId}
-            nodeIsLocal={selectedInfo?.local === true}
-          />
-        ) : null}
-        {configured ? (
-          <ToolsSection
-            t={t}
-            tools={tools}
-            disable={(toolName) => void disable(toolName)}
-            sessionActive={sessionId !== undefined}
-          />
-        ) : null}
-        {configured && peers.length > 0 ? <InvokeSection t={t} peers={peers} /> : null}
-        {configured ? <SecretsSection t={t} /> : null}
-        {configured && admin?.enabled === true ? <AdminSection t={t} admin={admin} /> : null}
-      </div>
+      <AppBar t={t} status={status} onRefresh={refreshAll} />
+      <Tabs.Root
+        className="dshc-u-tabsroot"
+        value={view}
+        onValueChange={(next) => setView(next as ViewId)}
+      >
+        {globalNotices}
+        <Tabs.Content className="dshc-u-tabpanel dshc-u-tabpanel-flush" value="catalog">
+          {configured ? (
+            <CatalogSection
+              t={t}
+              catalog={catalog}
+              entries={entries}
+              dropped={dropped}
+              search={search}
+              setSearch={setSearch}
+              refresh={loadCatalog}
+              selected={selected}
+              detail={detail}
+              view={viewDetail}
+              back={() => setSelected(null)}
+              enable={(manifest) => void enable(manifest)}
+              disable={(toolName) => void disable(toolName)}
+              busy={busy}
+              enabledTools={enabledTools}
+              sessionId={sessionId}
+              nodeIsLocal={selectedInfo?.local === true}
+              targets={
+                statusData === null || statusData === undefined ? undefined : (
+                  <TargetPicker
+                    t={t}
+                    nodes={nodes}
+                    selected={selectedNode}
+                    onSelect={setSelectedNode}
+                  />
+                )
+              }
+            />
+          ) : null}
+          {configured ? null : statusLoading ? <SkeletonCatalog t={t} /> : null}
+        </Tabs.Content>
+        <Tabs.Content className="dshc-u-tabpanel" value="tools">
+          {configured ? (
+            <ToolsSection
+              t={t}
+              tools={tools}
+              disable={(toolName) => void disable(toolName)}
+              sessionActive={sessionId !== undefined}
+            />
+          ) : null}
+          {configured ? null : statusLoading ? <SkeletonBlocks t={t} count={2} /> : null}
+        </Tabs.Content>
+        <Tabs.Content className="dshc-u-tabpanel" value="invoke">
+          {configured && peers.length > 0 ? <InvokeSection t={t} peers={peers} /> : null}
+          {configured && peers.length === 0 ? (
+            <p className="dshc-u-muted">{t('No peer configured.')}</p>
+          ) : null}
+          {configured ? null : statusLoading ? <SkeletonBlocks t={t} count={2} /> : null}
+        </Tabs.Content>
+        <Tabs.Content className="dshc-u-tabpanel" value="admin">
+          {configured ? <SecretsSection t={t} /> : null}
+          {configured && admin?.enabled === true ? <AdminSection t={t} admin={admin} /> : null}
+          {configured ? null : statusLoading ? <SkeletonBlocks t={t} count={2} /> : null}
+        </Tabs.Content>
+        <Tabs.List className="dshc-u-tabbar" aria-label={t('Commons views')}>
+          <Tabs.Trigger className="dshc-u-tab" value="catalog">
+            <span className="dshc-u-tabicon">
+              <ChannelsGlyph />
+              {entries.length === 0 ? null : (
+                <span
+                  className="dshc-u-tabcount"
+                  title={t('{count} channels', { count: entries.length })}
+                >
+                  {entries.length}
+                </span>
+              )}
+            </span>
+            <span className="dshc-u-tablabel">{t('Channels')}</span>
+          </Tabs.Trigger>
+          <Tabs.Trigger className="dshc-u-tab" value="tools">
+            <span className="dshc-u-tabicon">
+              <ToolsGlyph />
+            </span>
+            <span className="dshc-u-tablabel">{t('Tools')}</span>
+          </Tabs.Trigger>
+          <Tabs.Trigger className="dshc-u-tab" value="invoke">
+            <span className="dshc-u-tabicon">
+              <InvokeGlyph />
+            </span>
+            <span className="dshc-u-tablabel">{t('Invoke')}</span>
+          </Tabs.Trigger>
+          <Tabs.Trigger className="dshc-u-tab" value="admin" disabled={!configured}>
+            <span className="dshc-u-tabicon">
+              <ManageGlyph />
+            </span>
+            <span className="dshc-u-tablabel">{t('Manage')}</span>
+          </Tabs.Trigger>
+        </Tabs.List>
+      </Tabs.Root>
     </div>
   );
 }

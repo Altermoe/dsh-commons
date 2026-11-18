@@ -5,7 +5,8 @@
  */
 import type { ReactNode } from 'react';
 import type { RequestState, ToolsPayload, Translate } from '../types.js';
-import { Button, Empty, ErrorBlock, Loading, Section, SectionHead } from './primitives.js';
+import { Button, Empty, ErrorBlock, Section, SectionHead } from './primitives.js';
+import { SkeletonBlocks } from './skeleton.js';
 
 /** Props of the enabled-tools section. */
 export interface ToolsSectionProps {
@@ -20,28 +21,28 @@ export function ToolsSection({ t, tools, disable, sessionActive }: ToolsSectionP
   if (!sessionActive) {
     return (
       <Section title={t('Enabled tools in this session')}>
-        <p className="dshc-muted">{t('Enable needs a live session.')}</p>
+        <p className="dshc-u-muted">{t('Enable needs a live session.')}</p>
       </Section>
     );
   }
   const list = Array.isArray(tools.data?.tools) ? tools.data.tools : [];
   let body: ReactNode;
-  if (tools.phase === 'loading') body = <Loading t={t} />;
+  if (tools.phase === 'loading') body = <SkeletonBlocks t={t} count={2} />;
   else if (tools.phase === 'error') {
     body = tools.error === null ? null : <ErrorBlock t={t} failure={tools.error} />;
   } else if (list.length === 0) {
     body = <Empty text={t('Enable a peer capability from the catalog to add a tool.')} />;
   } else {
     body = (
-      <div className="dshc-list">
+      <div className="dshc-u-list">
         {list.map((tool) => (
-          <div className="dshc-list-item" key={tool.toolName}>
-            <div className="dshc-line">
-              <span className="dshc-code">{String(tool.toolName ?? '?')}</span>
-              <span className="dshc-spacer" />
+          <div className="dshc-u-listitem" key={tool.toolName}>
+            <div className="dshc-u-row">
+              <span className="dshc-u-code">{String(tool.toolName ?? '?')}</span>
+              <span className="dshc-u-spacer" />
               <Button small label={t('Disable')} onClick={() => disable(tool.toolName)} />
             </div>
-            <span className="dshc-muted dshc-code">
+            <span className="dshc-u-muted dshc-u-code">
               {`${tool.node ?? '?'} · ${tool.capabilityId ?? '?'}@${tool.version ?? '?'}${tool.title ? ` · ${tool.title}` : ''}`}
             </span>
           </div>
@@ -50,10 +51,10 @@ export function ToolsSection({ t, tools, disable, sessionActive }: ToolsSectionP
     );
   }
   return (
-    <div className="dshc-section">
+    <div className="dshc-u-section">
       <SectionHead title={t('Enabled tools in this session')}>
         {tools.data?.catalogTool ? (
-          <span className="dshc-badge">{tools.data.catalogTool}</span>
+          <span className="dshc-u-badge">{tools.data.catalogTool}</span>
         ) : null}
       </SectionHead>
       {body}

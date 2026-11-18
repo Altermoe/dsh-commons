@@ -80,19 +80,53 @@ interface FakeLog {
   disposeAll: () => void;
 }
 
-/** Fake React: `createElement` only records its arguments because nothing renders. */
+/**
+ * Fake React: `createElement` only records its arguments because nothing renders.
+ *
+ * The bundle now inlines Radix primitives. They evaluate `forwardRef` and
+ * `createContext` at module load time, so the fake module table has to mirror
+ * those entry points of the host's real React. None of them render anything;
+ * this is a faithful stand-in, not a relaxation of any assertion below.
+ */
 function fakeReact() {
+  const element = (type: unknown, props: unknown, ...children: unknown[]) => ({
+    type,
+    props,
+    children,
+  });
+  const context = (defaultValue: unknown) => ({
+    _currentValue: defaultValue,
+    Provider: element('context-provider', null),
+    Consumer: element('context-consumer', null),
+  });
   return {
-    createElement: (type: unknown, props: unknown, ...children: unknown[]) => ({
-      type,
-      props,
-      children,
-    }),
+    createElement: element,
+    Fragment: Symbol.for('react.fragment'),
     useState: (initial: unknown) => [initial, () => undefined],
     useMemo: (compute: () => unknown) => compute(),
     useRef: (initial: unknown) => ({ current: initial }),
     useCallback: (callback: unknown) => callback,
     useEffect: () => undefined,
+    useLayoutEffect: () => undefined,
+    useInsertionEffect: () => undefined,
+    useId: () => ':dshc0:',
+    useContext: (value: { _currentValue?: unknown }) => value._currentValue,
+    useReducer: (_reducer: unknown, initial: unknown) => [initial, () => undefined],
+    useSyncExternalStore: (_subscribe: unknown, getSnapshot: () => unknown) => getSnapshot(),
+    useImperativeHandle: () => undefined,
+    forwardRef: (render: unknown) => ({ $$typeof: Symbol.for('react.forward_ref'), render }),
+    memo: (component: unknown) => component,
+    createContext: context,
+    cloneElement: (node: unknown) => node,
+    isValidElement: (value: unknown) =>
+      value !== null && typeof value === 'object' && 'type' in value,
+    Children: {
+      toArray: (value: unknown) => (Array.isArray(value) ? value : [value]),
+      count: (value: unknown) => (Array.isArray(value) ? value.length : value == null ? 0 : 1),
+      only: (value: unknown) => value,
+      forEach: () => undefined,
+      map: (value: unknown) => value,
+    },
   };
 }
 
@@ -258,6 +292,45 @@ describe('DSH Commons client bundle contract', () => {
     expect(source.match(/__ModuleLoader__\.load\(/g)).toHaveLength(1);
     expect(source).toContain('factory(require)');
     expect(source).toContain('return module.exports;');
+  });
+
+  it('keeps Radix self-contained: no react-dom dependency on the host module table', async () => {
+    const source = await readFile(CLIENT_PATH, 'utf8');
+    // The host module table supplies react and react/jsx-runtime only. Radix's
+    // flushSync import is answered by the local shim, not by a new host dep.
+    expect(source.match(/require\(["']([^"']+)["']\)/g) ?? []).toEqual(
+      expect.arrayContaining(['require("react")', 'require("react/jsx-runtime")']),
+    );
+    expect(source).not.toMatch(/require\(["']react-dom/);
+    expect(source).toContain('dispatchDiscreteCustomEvent');
+  });
+
+  it('ships the generated atomic CSS scoped to the panel, without a global reset', async () => {
+    const source = await readFile(CLIENT_PATH, 'utf8');
+    expect(source).toContain('.dshc-u-chatrow');
+    expect(source).toContain('.dshc-root{');
+    // A preflight or :root theme block would restyle the host page.
+    expect(source).not.toMatch(/:root\s*\{/);
+    expect(source).not.toMatch(/\*,::before,::after\s*\{/);
+  });
+
+  it('ships the loading skeleton and its motion opt-out with the panel', async () => {
+    const source = await readFile(CLIENT_PATH, 'utf8');
+    expect(source).toContain('dshc-u-skelrow');
+    expect(source).toContain('dshc-u-skelavatar');
+    expect(source).toContain('dshc-skeleton-pulse');
+    // The pulse must be cancelled by the existing reduced-motion rule.
+    expect(source).toContain('prefers-reduced-motion');
+  });
+
+  it('leaves mock fixtures and the preview shell out of the shipped bundle', async () => {
+    const source = await readFile(CLIENT_PATH, 'utf8');
+    expect(source).not.toContain('Research cluster');
+    expect(source).not.toContain('preview-session');
+    expect(source).not.toContain('createMockTransport');
+    // The developer preview shell is page chrome, never product code.
+    expect(source).not.toContain('pv-inspector');
+    expect(source).not.toContain('pv-app');
   });
 
   it('registers one bundle under the package id and declares the slots injection', async () => {
