@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Commons · UI preview</title>
+    <style>
+      /* Host theme shim. These --dsw-* variables stand in for the DSH theme
+         package so the real panel can render outside the DSH page. They are NOT
+         a product skin: the panel itself only ever reads host tokens. */
+      :root,
+      :root[data-theme='light'] {
+        --dsw-alias-label-primary: #1c1e21;
+        --dsw-alias-label-secondary: #4a4f57;
+        --dsw-alias-label-tertiary: #7b828c;
+        --dsw-alias-label-primary-foreground: #ffffff;
+        --dsw-alias-bg-base: #ffffff;
+        --dsw-alias-bg-layer-1: #f5f6f8;
+        --dsw-alias-bg-layer-2: #ebedf1;
+        --dsw-alias-border-l3: #dfe2e8;
+        --dsw-alias-border-selected: #9fb8d8;
+        --dsw-alias-button-primary-fill: #2f6fd0;
+        --dsw-alias-button-ghost-active-fill: #f5f6f8;
+        --dsw-alias-button-ghost-active-hover: #e8ebf0;
+        --dsw-alias-interactive-bg-hover: #f0f2f6;
+        --dsw-alias-interactive-bg-active: #e6eefb;
+        --dsw-alias-state-success-primary: #1f9254;
+        --dsw-alias-state-error-primary: #c53b3b;
+        --dsw-alias-state-error-secondary: #fdeeee;
+        --dsw-alias-state-warn-primary: #b57a12;
+        --dsw-alias-state-warn-label: #96650c;
+        --dsw-alias-state-idle-primary: #8b929c;
+        --dsw-alias-markdown-code-block: #f2f3f6;
+        --dsw-font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        --dsw-font-s-14: 400 14px/1.5 var(--dsw-font-family);
+        --dsw-radius-xs: 3px;
+        --dsw-radius-sm: 5px;
+        --dsw-radius-md: 8px;
+      }
+      :root[data-theme='dark'] {
+        --dsw-alias-label-primary: #e8eaed;
+        --dsw-alias-label-secondary: #b4bac3;
+        --dsw-alias-label-tertiary: #8b929c;
+        --dsw-alias-label-primary-foreground: #ffffff;
+        --dsw-alias-bg-base: #1c1f24;
+        --dsw-alias-bg-layer-1: #24282f;
+        --dsw-alias-bg-layer-2: #2e333b;
+        --dsw-alias-border-l3: #3a4049;
+        --dsw-alias-border-selected: #5b7fb5;
+        --dsw-alias-button-primary-fill: #4b86dc;
+        --dsw-alias-button-ghost-active-fill: #24282f;
+        --dsw-alias-button-ghost-active-hover: #31363f;
+        --dsw-alias-interactive-bg-hover: #2c313a;
+        --dsw-alias-interactive-bg-active: #2b3c56;
+        --dsw-alias-state-success-primary: #46b978;
+        --dsw-alias-state-error-primary: #e06a6a;
+        --dsw-alias-state-error-secondary: #3a2626;
+        --dsw-alias-state-warn-primary: #d2a04a;
+        --dsw-alias-state-warn-label: #d2a04a;
+        --dsw-alias-state-idle-primary: #8b929c;
+        --dsw-alias-markdown-code-block: #262b32;
+      }
+
+      /* The preview page is a developer tool, not the product. It owns its own
+         document, so it may carry a palette and a reset that the panel must not. */
+      :root,
+      :root[data-theme='light'] {
+        --pv-bg: #eef0f4;
+        --pv-panel: #ffffff;
+        --pv-surface: #f6f7f9;
+        --pv-surface-2: #eceef2;
+        --pv-border: #dcdfe5;
+        --pv-fg: #1b1e23;
+        --pv-muted: #6b7280;
+        --pv-accent: #2f6fd0;
+        --pv-accent-soft: #eaf1fc;
+        --pv-bezel: #ffffff;
+        --pv-dot: rgb(15 23 42 / 0.07);
+        --pv-shadow: 0 24px 60px rgb(15 23 42 / 0.16);
+        --pv-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --pv-font:
+          system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        --pv-bg: #0f1216;
+        --pv-panel: #171b21;
+        --pv-surface: #1d222a;
+        --pv-surface-2: #232932;
+        --pv-border: #2e353f;
+        --pv-fg: #e6e9ee;
+        --pv-muted: #98a1ad;
+        --pv-accent: #5b93e6;
+        --pv-accent-soft: #1b2a3d;
+        --pv-bezel: #1b2027;
+        --pv-dot: rgb(255 255 255 / 0.05);
+        --pv-shadow: 0 24px 60px rgb(0 0 0 / 0.5);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        background: var(--pv-bg);
+        color: var(--pv-fg);
+        font: 400 13px/1.5 var(--pv-font);
+        -webkit-font-smoothing: antialiased;
+      }
+      #root {
+        height: 100%;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+      }
+      button:focus-visible,
+      [role='switch']:focus-visible {
+        outline: 2px solid var(--pv-accent);
+        outline-offset: 1px;
+      }
+
+      /* -- Layout ---------------------------------------------------------- */
+      .pv-app {
+        display: grid;
+        grid-template-columns: 296px minmax(0, 1fr);
+        height: 100%;
+      }
+      .pv-inspector {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        min-height: 0;
+        padding: 18px 16px 20px;
+        overflow-y: auto;
+        background: var(--pv-panel);
+        border-right: 1px solid var(--pv-border);
+      }
+      .pv-stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        min-width: 0;
+        padding: 28px 24px;
+        overflow: auto;
+        background:
+          radial-gradient(circle at 1px 1px, var(--pv-dot) 1px, transparent 0) 0 0 / 18px 18px,
+          var(--pv-bg);
+      }
+
+      /* -- Inspector ------------------------------------------------------- */
+      .pv-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .pv-brandmark {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        background: var(--pv-accent);
+        color: #fff;
+        font: 600 15px/1 var(--pv-font);
+      }
+      .pv-brandtext {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        min-width: 0;
+      }
+      .pv-brandtext strong {
+        font-size: 13.5px;
+        font-weight: 600;
+      }
+      .pv-brandtext small {
+        color: var(--pv-muted);
+        font: 10.5px/1.3 var(--pv-mono);
+      }
+      .pv-section {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .pv-heading {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin: 0;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+      .pv-eyebrow {
+        color: var(--pv-muted);
+        font: 9.5px/1 var(--pv-mono);
+        letter-spacing: 0.09em;
+      }
+      .pv-scenes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .pv-scene {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        padding: 7px 8px;
+        text-align: left;
+        cursor: pointer;
+        background: var(--pv-surface);
+        border: 1px solid var(--pv-border);
+        border-radius: 8px;
+        transition:
+          background 0.12s ease,
+          border-color 0.12s ease;
+      }
+      .pv-scene:hover {
+        background: var(--pv-surface-2);
+      }
+      .pv-scene[aria-checked='true'] {
+        background: var(--pv-accent-soft);
+        border-color: var(--pv-accent);
+        box-shadow: inset 0 0 0 1px var(--pv-accent);
+      }
+      .pv-scenename {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .pv-scene[aria-checked='true'] .pv-scenename {
+        color: var(--pv-accent);
+      }
+      .pv-sceneid {
+        color: var(--pv-muted);
+        font: 9.5px/1.2 var(--pv-mono);
+        font-weight: 400;
+      }
+      .pv-sceneeffect {
+        color: var(--pv-muted);
+        font-size: 10.5px;
+        line-height: 1.35;
+      }
+      .pv-switch {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        width: 100%;
+        padding: 7px 9px;
+        text-align: left;
+        cursor: pointer;
+        background: var(--pv-surface);
+        border: 1px solid var(--pv-border);
+        border-radius: 8px;
+      }
+      .pv-switchtrack {
+        position: relative;
+        flex: none;
+        width: 30px;
+        height: 17px;
+        background: var(--pv-surface-2);
+        border: 1px solid var(--pv-border);
+        border-radius: 10px;
+        transition:
+          background 0.15s ease,
+          border-color 0.15s ease;
+      }
+      .pv-switchthumb {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: var(--pv-panel);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+        transition: transform 0.15s ease;
+      }
+      .pv-switch[aria-checked='true'] .pv-switchtrack {
+        background: var(--pv-accent);
+        border-color: var(--pv-accent);
+      }
+      .pv-switch[aria-checked='true'] .pv-switchthumb {
+        transform: translateX(13px);
+      }
+      .pv-switchtext {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        min-width: 0;
+      }
+      .pv-switchtext span {
+        font-size: 11.5px;
+      }
+      .pv-switchtext small {
+        color: var(--pv-muted);
+        font: 10px/1.3 var(--pv-mono);
+      }
+      .pv-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .pv-fieldlabel {
+        color: var(--pv-muted);
+        font-size: 10.5px;
+      }
+      .pv-seg {
+        display: flex;
+        gap: 2px;
+        padding: 2px;
+        background: var(--pv-surface-2);
+        border: 1px solid var(--pv-border);
+        border-radius: 8px;
+      }
+      .pv-segbtn {
+        flex: 1;
+        padding: 4px 6px;
+        font-size: 11px;
+        color: var(--pv-muted);
+        cursor: pointer;
+        background: transparent;
+        border: 0;
+        border-radius: 6px;
+      }
+      .pv-segbtn[aria-pressed='true'] {
+        color: var(--pv-fg);
+        background: var(--pv-panel);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+        font-weight: 600;
+      }
+      .pv-reset {
+        width: 100%;
+        padding: 7px 10px;
+        font-size: 11.5px;
+        cursor: pointer;
+        background: var(--pv-surface);
+        border: 1px solid var(--pv-border);
+        border-radius: 8px;
+      }
+      .pv-reset:hover {
+        background: var(--pv-surface-2);
+      }
+      .pv-note {
+        margin: 0;
+        color: var(--pv-muted);
+        font-size: 10.5px;
+        line-height: 1.5;
+      }
+      .pv-footer {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-top: auto;
+        padding-top: 14px;
+        color: var(--pv-muted);
+        border-top: 1px solid var(--pv-border);
+        font-size: 10px;
+      }
+      .pv-footer code {
+        font: 10px/1.4 var(--pv-mono);
+        overflow-wrap: anywhere;
+      }
+
+      /* -- Stage ----------------------------------------------------------- */
+      .pv-frame {
+        flex: none;
+        max-width: 100%;
+        height: min(844px, calc(100vh - 132px));
+        padding: 8px;
+        background: var(--pv-bezel);
+        border: 1px solid var(--pv-border);
+        border-radius: 32px;
+        box-shadow: var(--pv-shadow);
+      }
+      .pv-frame-screen {
+        height: 100%;
+        overflow: hidden;
+        background: var(--dsw-alias-bg-base);
+        border-radius: 24px;
+      }
+      .pv-frame-screen > div {
+        height: 100%;
+      }
+      .pv-caption {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin: 0;
+        color: var(--pv-muted);
+        font: 11px/1.4 var(--pv-mono);
+      }
+      .pv-captiondot {
+        width: 6px;
+        height: 6px;
+        background: var(--pv-accent);
+        border-radius: 50%;
+      }
+      .pv-captionsep {
+        opacity: 0.55;
+      }
+
+      @media (max-width: 900px) {
+        .pv-app {
+          grid-template-columns: 256px minmax(0, 1fr);
+        }
+        .pv-scenes {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 720px) {
+        .pv-app {
+          grid-template-columns: 1fr;
+          grid-template-rows: auto minmax(0, 1fr);
+        }
+        .pv-inspector {
+          max-height: 46vh;
+          border-right: 0;
+          border-bottom: 1px solid var(--pv-border);
+        }
+        .pv-scenes {
+          grid-template-columns: 1fr 1fr;
+        }
+        .pv-frame {
+          height: min(844px, calc(54vh - 60px));
+        }
+      }
+    </style>
+    <script>
+      /* Apply the requested theme before the first paint; the shell keeps it in
+         sync afterwards. */
+      (function () {
+        var theme = new URLSearchParams(location.search).get('theme');
+        document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>This preview needs JavaScript: it renders the real panel component tree.</noscript>
+    <script src="preview.js"></script>
+    <script>
+      DshcPreview.autoMount();
+    </script>
+  </body>
+</html>
