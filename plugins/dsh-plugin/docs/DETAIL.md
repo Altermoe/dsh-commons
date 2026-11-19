@@ -90,10 +90,12 @@ session-header **Commons** button. The panel is session-scoped.
 - **Status bar** — identity node id, subject, local node health, peer count,
   admin on/off badge, refresh.
 - **Targets** — the local node and every pinned peer with their online state.
-- **Catalog** — search the verified catalog of the selected node, open a
-  manifest (provider, scopes, input schema, generated tool name), drop notices
-  for entries that failed signature or manifest verification, and enable or
-  disable the capability tool for the current session.
+- **Channels** — search the verified catalog of the selected node; clicking a
+  row opens that channel's IM conversation. Tap the conversation header for the
+  channel detail page, whose **Function** tab carries the manifest (provider,
+  scopes, input schema, generated tool name) and the session enable/disable
+  controls. Drop notices report entries that failed signature or manifest
+  verification.
 - **Invoke a peer capability** — pick a peer and one of its capabilities, edit
   the JSON input, optionally add an idempotency key, and read the result status,
   request id, attempts, duration and output.
