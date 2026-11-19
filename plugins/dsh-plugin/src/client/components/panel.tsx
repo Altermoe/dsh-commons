@@ -25,6 +25,8 @@ import type {
 } from '../types.js';
 import { AdminSection, SecretsSection } from './admin.js';
 import { CatalogSection } from './catalog.js';
+import { ChatHeader, ChatView } from './chat.js';
+import { ChannelDetail, ChannelDetailHeader, type DetailTab } from './channel-detail.js';
 import { ChannelsGlyph, InvokeGlyph, ManageGlyph, ToolsGlyph } from './nav-icons.js';
 import { ErrorBlock } from './primitives.js';
 import { SkeletonBlocks, SkeletonCatalog } from './skeleton.js';
@@ -54,6 +56,8 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
   const [selectedNode, setSelectedNode] = useState('');
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<CatalogEntry | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [detailTab, setDetailTab] = useState<DetailTab>('members');
   const [busy, setBusy] = useState('');
   const [actionError, setActionError] = useState<Failure | null>(null);
   const refreshStatus = useCallback(() => void runStatus(() => getJson('status')), [runStatus]);
@@ -75,6 +79,7 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
     return [...local, ...peers];
   }, [configured, statusData]);
   const peers = nodes.filter((node) => node.local === false);
+  const memberCount = nodes.length + 1;
   const selectedInfo = nodes.find((node) => node.alias === selectedNode) ?? null;
   useEffect(() => {
     if (!configured || nodes.length === 0) return;
@@ -85,6 +90,7 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
   const loadCatalog = useCallback(() => {
     if (selectedInfo === null) return;
     setSelected(null);
+    setDetailOpen(false);
     const body =
       selectedInfo.local === true
         ? { action: 'local' }
@@ -109,10 +115,13 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
   const entries: CatalogEntry[] = Array.isArray(catalog.data?.entries) ? catalog.data.entries : [];
   const dropped = Array.isArray(catalog.data?.dropped) ? catalog.data.dropped : [];
   const enabledTools = Array.isArray(tools.data?.tools) ? tools.data.tools : [];
-  const viewDetail = useCallback(
+  const viewChat = useCallback(
     (entry: CatalogEntry) => {
       setSelected(entry);
+      setDetailOpen(false);
+      setDetailTab('members');
       if (selectedInfo !== null) {
+        // Load the manifest once; the detail page's 功能 tab consumes it.
         void runDetail(() =>
           postJson('catalog', {
             action: 'manifest',
@@ -125,6 +134,17 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
     },
     [runDetail, selectedInfo],
   );
+  const backToList = useCallback(() => {
+    setSelected(null);
+    setDetailOpen(false);
+  }, []);
+  const openDetail = useCallback(() => {
+    setDetailTab('members');
+    setDetailOpen(true);
+  }, []);
+  const closeDetail = useCallback(() => setDetailOpen(false), []);
+  const openChatFromDetail = useCallback(() => setDetailOpen(false), []);
+  const openFunctionTab = useCallback(() => setDetailTab('function'), []);
   const enable = async (manifest: Manifest): Promise<void> => {
     if (sessionId === undefined || selectedInfo === null) return;
     setBusy('enable');
@@ -181,15 +201,32 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
   return (
     <div className="dshc-root">
       <style dangerouslySetInnerHTML={{ __html: PANEL_CSS }} />
-      <AppBar t={t} status={status} onRefresh={refreshAll} />
+      {selected === null ? (
+        <AppBar t={t} status={status} onRefresh={refreshAll} />
+      ) : detailOpen ? (
+        <ChannelDetailHeader t={t} onBack={closeDetail} onFunction={openFunctionTab} />
+      ) : (
+        <ChatHeader
+          t={t}
+          entry={selected}
+          memberCount={memberCount}
+          onBack={backToList}
+          onOpenDetail={openDetail}
+        />
+      )}
       <Tabs.Root
         className="dshc-u-tabsroot"
         value={view}
         onValueChange={(next) => setView(next as ViewId)}
       >
         {globalNotices}
-        <Tabs.Content className="dshc-u-tabpanel dshc-u-tabpanel-flush" value="catalog">
-          {configured ? (
+        <Tabs.Content
+          className={
+            selected === null ? 'dshc-u-tabpanel dshc-u-tabpanel-flush' : 'dshc-u-chatpanel'
+          }
+          value="catalog"
+        >
+          {configured && selected === null ? (
             <CatalogSection
               t={t}
               catalog={catalog}
@@ -198,16 +235,8 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
               search={search}
               setSearch={setSearch}
               refresh={loadCatalog}
-              selected={selected}
-              detail={detail}
-              view={viewDetail}
-              back={() => setSelected(null)}
-              enable={(manifest) => void enable(manifest)}
-              disable={(toolName) => void disable(toolName)}
-              busy={busy}
+              view={viewChat}
               enabledTools={enabledTools}
-              sessionId={sessionId}
-              nodeIsLocal={selectedInfo?.local === true}
               targets={
                 statusData === null || statusData === undefined ? undefined : (
                   <TargetPicker
@@ -218,6 +247,30 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
                   />
                 )
               }
+            />
+          ) : null}
+          {configured && selected !== null && detailOpen ? (
+            <ChannelDetail
+              t={t}
+              entry={selected}
+              detail={detail}
+              nodes={nodes}
+              tab={detailTab}
+              onTabChange={setDetailTab}
+              onOpenChat={openChatFromDetail}
+              nodeIsLocal={selectedInfo?.local === true}
+              enable={(manifest) => void enable(manifest)}
+              disable={(toolName) => void disable(toolName)}
+              busy={busy}
+              enabledTools={enabledTools}
+              sessionId={sessionId}
+            />
+          ) : null}
+          {configured && selected !== null && !detailOpen ? (
+            <ChatView
+              key={`${selected.manifest.id}@${selected.manifest.version}`}
+              t={t}
+              entry={selected}
             />
           ) : null}
           {configured ? null : statusLoading ? <SkeletonCatalog t={t} /> : null}
@@ -245,40 +298,42 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
           {configured && admin?.enabled === true ? <AdminSection t={t} admin={admin} /> : null}
           {configured ? null : statusLoading ? <SkeletonBlocks t={t} count={2} /> : null}
         </Tabs.Content>
-        <Tabs.List className="dshc-u-tabbar" aria-label={t('Commons views')}>
-          <Tabs.Trigger className="dshc-u-tab" value="catalog">
-            <span className="dshc-u-tabicon">
-              <ChannelsGlyph />
-              {entries.length === 0 ? null : (
-                <span
-                  className="dshc-u-tabcount"
-                  title={t('{count} channels', { count: entries.length })}
-                >
-                  {entries.length}
-                </span>
-              )}
-            </span>
-            <span className="dshc-u-tablabel">{t('Channels')}</span>
-          </Tabs.Trigger>
-          <Tabs.Trigger className="dshc-u-tab" value="tools">
-            <span className="dshc-u-tabicon">
-              <ToolsGlyph />
-            </span>
-            <span className="dshc-u-tablabel">{t('Tools')}</span>
-          </Tabs.Trigger>
-          <Tabs.Trigger className="dshc-u-tab" value="invoke">
-            <span className="dshc-u-tabicon">
-              <InvokeGlyph />
-            </span>
-            <span className="dshc-u-tablabel">{t('Invoke')}</span>
-          </Tabs.Trigger>
-          <Tabs.Trigger className="dshc-u-tab" value="admin" disabled={!configured}>
-            <span className="dshc-u-tabicon">
-              <ManageGlyph />
-            </span>
-            <span className="dshc-u-tablabel">{t('Manage')}</span>
-          </Tabs.Trigger>
-        </Tabs.List>
+        {selected === null ? (
+          <Tabs.List className="dshc-u-tabbar" aria-label={t('Commons views')}>
+            <Tabs.Trigger className="dshc-u-tab" value="catalog">
+              <span className="dshc-u-tabicon">
+                <ChannelsGlyph />
+                {entries.length === 0 ? null : (
+                  <span
+                    className="dshc-u-tabcount"
+                    title={t('{count} channels', { count: entries.length })}
+                  >
+                    {entries.length}
+                  </span>
+                )}
+              </span>
+              <span className="dshc-u-tablabel">{t('Channels')}</span>
+            </Tabs.Trigger>
+            <Tabs.Trigger className="dshc-u-tab" value="tools">
+              <span className="dshc-u-tabicon">
+                <ToolsGlyph />
+              </span>
+              <span className="dshc-u-tablabel">{t('Tools')}</span>
+            </Tabs.Trigger>
+            <Tabs.Trigger className="dshc-u-tab" value="invoke">
+              <span className="dshc-u-tabicon">
+                <InvokeGlyph />
+              </span>
+              <span className="dshc-u-tablabel">{t('Invoke')}</span>
+            </Tabs.Trigger>
+            <Tabs.Trigger className="dshc-u-tab" value="admin" disabled={!configured}>
+              <span className="dshc-u-tabicon">
+                <ManageGlyph />
+              </span>
+              <span className="dshc-u-tablabel">{t('Manage')}</span>
+            </Tabs.Trigger>
+          </Tabs.List>
+        ) : null}
       </Tabs.Root>
     </div>
   );

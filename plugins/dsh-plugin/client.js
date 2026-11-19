@@ -82,7 +82,7 @@ window.__ModuleLoader__.load({
   --radius-md: 8px;
   --radius-lg: 12px
 }
-.dshc-u-appname{font-size:18px;color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-text-opacity), transparent);--un-leading:1.15;line-height:1.15;--un-font-weight:600;font-weight:600;}.dshc-u-appsub{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-avatar{font-size:15px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 12);height:calc(var(--spacing) * 12);align-items:center;justify-content:center;}.dshc-u-badge{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 1.5);padding-block:calc(var(--spacing) * 0.5);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:inline-flex;flex:none;gap:calc(var(--spacing) * 1);align-items:center;}.dshc-u-badge-strong{color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;}.dshc-u-brand{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9);align-items:center;justify-content:center;}.dshc-u-btn{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 2.5);padding-block:calc(var(--spacing) * 1);border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-border-l3) var(--un-border-opacity), transparent);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:inline-flex;flex:none;cursor:pointer;align-items:center;justify-content:center;}.dshc-u-btn-primary{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);border-color:transparent;background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);}.dshc-u-btn-small{font-size:11px;padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 0.5);}.dshc-u-chatcheck{color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-text-opacity), transparent);display:inline-flex;flex:none;}.dshc-u-chatexcerpt{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-chattime{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);--un-numeric-spacing:tabular-nums;font-variant-numeric:var(--un-ordinal,) var(--un-slashed-zero,) var(--un-numeric-figure,) var(--un-numeric-spacing,) var(--un-numeric-fraction,);}.dshc-u-chattitle{font-size:15px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;overflow-wrap:anywhere;}.dshc-u-code{font-size:11px;font-family:var(--font-mono);overflow-wrap:anywhere;}.dshc-u-count{font-size:10px;color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;padding-inline:calc(var(--spacing) * 1);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);display:inline-flex;min-width:18px;height:18px;align-items:center;justify-content:center;--un-numeric-spacing:tabular-nums;font-variant-numeric:var(--un-ordinal,) var(--un-slashed-zero,) var(--un-numeric-figure,) var(--un-numeric-spacing,) var(--un-numeric-fraction,);}.dshc-u-detaildesc{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);margin:calc(var(--spacing) * 0);white-space:pre-wrap;overflow-wrap:anywhere;}.dshc-u-detailtitle{font-size:14px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;margin:calc(var(--spacing) * 0);overflow-wrap:anywhere;}.dshc-u-errorcode{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-state-error-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;}.dshc-u-fieldlabel,.dshc-u-muted{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);}.dshc-u-iconbtn{color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);border-width:0px;border-radius:calc(infinity * 1px);background-color:transparent;display:flex;flex:none;width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8);cursor:pointer;align-items:center;justify-content:center;}.dshc-u-input,.dshc-u-select{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 1.5);--un-outline-style:none;outline-style:none;border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-border-l3) var(--un-border-opacity), transparent);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);width:100%;}.dshc-u-json{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);margin:calc(var(--spacing) * 0);padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-markdown-code-block) var(--un-bg-opacity), transparent);max-height:calc(var(--spacing) * 55);white-space:pre-wrap;overflow-wrap:break-word;overflow:auto;}.dshc-u-kvlabel{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);flex:none;width:calc(var(--spacing) * 19);}.dshc-u-kvvalue{font-size:12px;min-width:calc(var(--spacing) * 0);overflow-wrap:anywhere;}.dshc-u-search{color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 3);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;gap:calc(var(--spacing) * 2);height:calc(var(--spacing) * 9);align-items:center;}.dshc-u-searchinput{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-outline-style:none;outline-style:none;border-width:0px;background-color:transparent;flex:1 1 0%;min-width:calc(var(--spacing) * 0);}.dshc-u-state{font-size:11px;display:inline-flex;flex:none;gap:calc(var(--spacing) * 1);align-items:center;}.dshc-u-state-text{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);margin:calc(var(--spacing) * 0);padding-block:calc(var(--spacing) * 2);}.dshc-u-subtitle{font-size:14px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;margin:calc(var(--spacing) * 0);}.dshc-u-tab{color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 1);padding-top:calc(var(--spacing) * 1.5);padding-bottom:calc(var(--spacing) * 1);border-width:0px;border-radius:16px;background-color:transparent;display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 1);min-width:calc(var(--spacing) * 0);cursor:pointer;align-items:center;}.dshc-u-tab[data-state=active]{color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;}.dshc-u-tabcount{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);font-size:10px;--un-font-weight:600;font-weight:600;padding-inline:calc(var(--spacing) * 1);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);display:inline-flex;min-width:18px;height:18px;align-items:center;top:calc(var(--spacing) * -1);right:calc(var(--spacing) * -2);justify-content:center;position:absolute;--un-numeric-spacing:tabular-nums;font-variant-numeric:var(--un-ordinal,) var(--un-slashed-zero,) var(--un-numeric-figure,) var(--un-numeric-spacing,) var(--un-numeric-fraction,);}.dshc-u-tablabel{font-size:11px;--un-leading:var(--leading-none);line-height:var(--leading-none);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-target{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 2.5);padding-block:calc(var(--spacing) * 1);border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-border-l3) var(--un-border-opacity), transparent);border-radius:calc(infinity * 1px);background-color:transparent;display:inline-flex;flex:none;gap:calc(var(--spacing) * 1);max-width:100%;cursor:pointer;align-items:center;}.dshc-u-target-on{color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;border-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-border-opacity), transparent);background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-active) var(--un-bg-opacity), transparent);}.dshc-u-textarea{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);font-family:var(--font-mono);padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 1.5);--un-outline-style:none;outline-style:none;border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-border-l3) var(--un-border-opacity), transparent);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);width:100%;min-height:calc(var(--spacing) * 16);resize:vertical;}.dshc-u-title{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;margin:calc(var(--spacing) * 0);}.dshc-u-warn{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-state-warn-primary) var(--un-text-opacity), transparent);}.dshc-u-tabbar{margin-inline:calc(var(--spacing) * 2.5);margin-top:calc(var(--spacing) * 1);margin-bottom:calc(var(--spacing) * 2.5);padding:calc(var(--spacing) * 1.5);border-radius:22px;background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-active) var(--un-bg-opacity), transparent);display:flex;flex:none;gap:calc(var(--spacing) * 1);align-items:stretch;}.dshc-u-spacer{margin-left:auto;}.dshc-u-banner{padding:calc(var(--spacing) * 2.5);border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-state-warn-primary) var(--un-border-opacity), transparent);border-radius:var(--radius-md);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 1.5);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-detail{padding:calc(var(--spacing) * 3);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-error{padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 1.5);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-form{padding:calc(var(--spacing) * 2);border-radius:var(--radius-md);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-listitem{padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 1);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-skelcard{padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-tabpanel{padding:calc(var(--spacing) * 3);--un-outline-style:none;outline-style:none;display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 3);min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-tabpanel-flush{padding:calc(var(--spacing) * 3);padding:calc(var(--spacing) * 0);--un-outline-style:none;outline-style:none;display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 3);gap:calc(var(--spacing) * 0);min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-appbar{padding-inline:calc(var(--spacing) * 3.5);padding-top:calc(var(--spacing) * 2);padding-bottom:calc(var(--spacing) * 2);background-color:color-mix(in srgb, var(--dsw-alias-bg-base) var(--un-bg-opacity), transparent);display:flex;flex:none;gap:calc(var(--spacing) * 2.5);align-items:center;}.dshc-u-chatrow{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2.5);text-align:left;border-width:0px;background-color:transparent;display:flex;gap:calc(var(--spacing) * 3);width:100%;cursor:pointer;align-items:center;position:relative;}.dshc-u-global{padding-inline:calc(var(--spacing) * 3);padding-top:calc(var(--spacing) * 2);display:flex;flex:none;flex-direction:column;gap:calc(var(--spacing) * 2);}.dshc-u-liststate{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 3);min-width:calc(var(--spacing) * 0);}.dshc-u-searchwrap{padding-inline:calc(var(--spacing) * 3);padding-bottom:calc(var(--spacing) * 2);flex:none;}.dshc-u-skelrow{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2.5);display:flex;gap:calc(var(--spacing) * 3);width:100%;align-items:center;position:relative;}.dshc-u-targetbar{padding-inline:calc(var(--spacing) * 3);padding-bottom:calc(var(--spacing) * 2);display:flex;flex:none;gap:calc(var(--spacing) * 1.5);align-items:center;overflow-x:auto;}.dshc-u-catalog{padding-bottom:calc(var(--spacing) * 2);display:flex;flex-direction:column;min-width:calc(var(--spacing) * 0);}.dshc-u-chatmeta{padding-top:calc(var(--spacing) * 0.5);display:flex;flex:none;flex-direction:column;gap:calc(var(--spacing) * 1);align-items:flex-end;align-self:flex-start;}.dshc-u-input:focus-visible{border-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-border-opacity), transparent);--un-ring-shadow:var(--un-ring-inset,) 0 0 0 calc(1px + var(--un-ring-offset-width)) var(--un-ring-color, currentColor);box-shadow:var(--un-inset-shadow), var(--un-inset-ring-shadow), var(--un-ring-offset-shadow), var(--un-ring-shadow), var(--un-shadow);--un-ring-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-ring-opacity), transparent);}.dshc-u-select:focus-visible{border-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-border-opacity), transparent);--un-ring-shadow:var(--un-ring-inset,) 0 0 0 calc(1px + var(--un-ring-offset-width)) var(--un-ring-color, currentColor);box-shadow:var(--un-inset-shadow), var(--un-inset-ring-shadow), var(--un-ring-offset-shadow), var(--un-ring-shadow), var(--un-shadow);--un-ring-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-ring-opacity), transparent);}.dshc-u-textarea:focus-visible{border-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-border-opacity), transparent);--un-ring-shadow:var(--un-ring-inset,) 0 0 0 calc(1px + var(--un-ring-offset-width)) var(--un-ring-color, currentColor);box-shadow:var(--un-inset-shadow), var(--un-inset-ring-shadow), var(--un-ring-offset-shadow), var(--un-ring-shadow), var(--un-shadow);--un-ring-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-ring-opacity), transparent);}.dshc-u-skel{border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);flex:none;display:block;}.dshc-u-skelavatar{border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);flex:none;width:calc(var(--spacing) * 12);height:calc(var(--spacing) * 12);}.dshc-u-skelpill{border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);flex:none;display:block;}.dshc-u-tabicon{border-radius:calc(infinity * 1px);display:flex;width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8);align-items:center;justify-content:center;position:relative;}.dshc-u-cataloghead{background-color:color-mix(in srgb, var(--dsw-alias-bg-base) var(--un-bg-opacity), transparent);display:flex;flex:none;flex-direction:column;top:calc(var(--spacing) * 0);position:sticky;z-index:10;}.dshc-u-chatrow-on{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-active) var(--un-bg-opacity), transparent);}.dshc-u-btn:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-chatrow:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-iconbtn:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-tab:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-tab:hover[data-state=active]{background-color:transparent;}.dshc-u-target:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-btn:disabled{opacity:55%;cursor:default;}.dshc-u-actions{display:flex;flex-wrap:wrap;gap:calc(var(--spacing) * 1.5);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-apptitles{display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 0.5);min-width:calc(var(--spacing) * 0);}.dshc-u-between,.dshc-u-sectionhead{display:flex;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);align-items:center;justify-content:space-between;}.dshc-u-chatbody{display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 0.5);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-chattitlerow{display:flex;gap:calc(var(--spacing) * 1);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-col{display:flex;flex-direction:column;min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-detailhead{display:flex;gap:calc(var(--spacing) * 3);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-field{display:flex;flex-direction:column;gap:calc(var(--spacing) * 1);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-kv{display:flex;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);}.dshc-u-list{display:flex;flex-direction:column;min-width:calc(var(--spacing) * 0);}.dshc-u-row{display:flex;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-section,.dshc-u-skelstatus{display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-skelbody{display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-tabs{display:flex;flex-wrap:wrap;gap:calc(var(--spacing) * 1);}.dshc-u-tabsroot{display:flex;flex:1 1 0%;flex-direction:column;min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-searchglyph{display:inline-flex;flex:none;}.dshc-u-targetglyph{display:inline-flex;flex:none;width:calc(var(--spacing) * 4);height:calc(var(--spacing) * 4);align-items:center;justify-content:center;}.dshc-u-truncate{min-width:calc(var(--spacing) * 0);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0;}
+.dshc-u-appname{font-size:18px;color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-text-opacity), transparent);--un-leading:1.15;line-height:1.15;--un-font-weight:600;font-weight:600;}.dshc-u-appsub,.dshc-u-chatheadsub{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-avatar{font-size:15px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 12);height:calc(var(--spacing) * 12);align-items:center;justify-content:center;}.dshc-u-badge{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 1.5);padding-block:calc(var(--spacing) * 0.5);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:inline-flex;flex:none;gap:calc(var(--spacing) * 1);align-items:center;}.dshc-u-badge-strong{color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;}.dshc-u-brand{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9);align-items:center;justify-content:center;}.dshc-u-btn{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 2.5);padding-block:calc(var(--spacing) * 1);border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-border-l3) var(--un-border-opacity), transparent);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:inline-flex;flex:none;cursor:pointer;align-items:center;justify-content:center;}.dshc-u-btn-primary{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);border-color:transparent;background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);}.dshc-u-btn-small{font-size:11px;padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 0.5);}.dshc-u-channelaction{color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);font-size:11px;padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 2);border-width:0px;border-radius:var(--radius-md);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 1);min-width:calc(var(--spacing) * 0);cursor:pointer;align-items:center;}.dshc-u-channelaction-on,.dshc-u-tab[data-state=active]{color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;}.dshc-u-channelavatar{font-size:22px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 18);height:calc(var(--spacing) * 18);align-items:center;justify-content:center;}.dshc-u-channelcount,.dshc-u-fieldlabel,.dshc-u-muted{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);}.dshc-u-channelname{font-size:16px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;margin:calc(var(--spacing) * 0);overflow-wrap:anywhere;}.dshc-u-chatcheck{color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-text-opacity), transparent);display:inline-flex;flex:none;}.dshc-u-chatdate{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 2.5);padding-block:calc(var(--spacing) * 1);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);flex:none;align-self:center;}.dshc-u-chatexcerpt{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-chatheadavatar{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9);align-items:center;justify-content:center;}.dshc-u-chatheadicon{color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);border-width:0px;border-radius:calc(infinity * 1px);background-color:transparent;display:flex;flex:none;width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9);cursor:pointer;align-items:center;justify-content:center;}.dshc-u-chatheadname{font-size:14px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-chattime{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);--un-numeric-spacing:tabular-nums;font-variant-numeric:var(--un-ordinal,) var(--un-slashed-zero,) var(--un-numeric-figure,) var(--un-numeric-spacing,) var(--un-numeric-fraction,);}.dshc-u-chattitle{font-size:15px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;overflow-wrap:anywhere;}.dshc-u-code{font-size:11px;font-family:var(--font-mono);overflow-wrap:anywhere;}.dshc-u-composericon{color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);display:inline-flex;flex:none;}.dshc-u-composerinput,.dshc-u-searchinput{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-outline-style:none;outline-style:none;border-width:0px;background-color:transparent;flex:1 1 0%;min-width:calc(var(--spacing) * 0);}.dshc-u-composersend{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);border-width:0px;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9);cursor:pointer;align-items:center;justify-content:center;}.dshc-u-count{font-size:10px;color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;padding-inline:calc(var(--spacing) * 1);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);display:inline-flex;min-width:18px;height:18px;align-items:center;justify-content:center;--un-numeric-spacing:tabular-nums;font-variant-numeric:var(--un-ordinal,) var(--un-slashed-zero,) var(--un-numeric-figure,) var(--un-numeric-spacing,) var(--un-numeric-fraction,);}.dshc-u-detailappbar-title{font-size:14px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;flex:1 1 0%;}.dshc-u-detaildesc{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);margin:calc(var(--spacing) * 0);white-space:pre-wrap;overflow-wrap:anywhere;}.dshc-u-detailtab{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 1.5);border-width:0px;border-radius:calc(infinity * 1px);background-color:transparent;flex:none;cursor:pointer;}.dshc-u-detailtab[data-state=active]{color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-active) var(--un-bg-opacity), transparent);}.dshc-u-detailtitle{font-size:14px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;margin:calc(var(--spacing) * 0);overflow-wrap:anywhere;}.dshc-u-errorcode{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-state-error-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;}.dshc-u-iconbtn{color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);border-width:0px;border-radius:calc(infinity * 1px);background-color:transparent;display:flex;flex:none;width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8);cursor:pointer;align-items:center;justify-content:center;}.dshc-u-input,.dshc-u-select{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 1.5);--un-outline-style:none;outline-style:none;border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-border-l3) var(--un-border-opacity), transparent);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);width:100%;}.dshc-u-json{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);margin:calc(var(--spacing) * 0);padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-markdown-code-block) var(--un-bg-opacity), transparent);max-height:calc(var(--spacing) * 55);white-space:pre-wrap;overflow-wrap:break-word;overflow:auto;}.dshc-u-kvlabel{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);flex:none;width:calc(var(--spacing) * 19);}.dshc-u-kvvalue{font-size:12px;min-width:calc(var(--spacing) * 0);overflow-wrap:anywhere;}.dshc-u-memberavatar{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 10);height:calc(var(--spacing) * 10);align-items:center;justify-content:center;}.dshc-u-membername{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;}.dshc-u-memberstatus{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);}.dshc-u-msgavatar{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8);align-items:center;justify-content:center;}.dshc-u-msgbubble{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);border-radius:var(--radius-md);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);white-space:pre-wrap;overflow-wrap:anywhere;}.dshc-u-msgbubble-mine{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);}.dshc-u-msgtime{font-size:10px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);--un-numeric-spacing:tabular-nums;font-variant-numeric:var(--un-ordinal,) var(--un-slashed-zero,) var(--un-numeric-figure,) var(--un-numeric-spacing,) var(--un-numeric-fraction,);}.dshc-u-search{color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 3);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;gap:calc(var(--spacing) * 2);height:calc(var(--spacing) * 9);align-items:center;}.dshc-u-state{font-size:11px;display:inline-flex;flex:none;gap:calc(var(--spacing) * 1);align-items:center;}.dshc-u-state-text{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);margin:calc(var(--spacing) * 0);padding-block:calc(var(--spacing) * 2);}.dshc-u-subtitle{font-size:14px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;margin:calc(var(--spacing) * 0);}.dshc-u-tab{color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 1);padding-top:calc(var(--spacing) * 1.5);padding-bottom:calc(var(--spacing) * 1);border-width:0px;border-radius:16px;background-color:transparent;display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 1);min-width:calc(var(--spacing) * 0);cursor:pointer;align-items:center;}.dshc-u-tabcount{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);font-size:10px;--un-font-weight:600;font-weight:600;padding-inline:calc(var(--spacing) * 1);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);display:inline-flex;min-width:18px;height:18px;align-items:center;top:calc(var(--spacing) * -1);right:calc(var(--spacing) * -2);justify-content:center;position:absolute;--un-numeric-spacing:tabular-nums;font-variant-numeric:var(--un-ordinal,) var(--un-slashed-zero,) var(--un-numeric-figure,) var(--un-numeric-spacing,) var(--un-numeric-fraction,);}.dshc-u-tablabel{font-size:11px;--un-leading:var(--leading-none);line-height:var(--leading-none);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-target{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 2.5);padding-block:calc(var(--spacing) * 1);border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-border-l3) var(--un-border-opacity), transparent);border-radius:calc(infinity * 1px);background-color:transparent;display:inline-flex;flex:none;gap:calc(var(--spacing) * 1);max-width:100%;cursor:pointer;align-items:center;}.dshc-u-target-on{color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;border-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-border-opacity), transparent);background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-active) var(--un-bg-opacity), transparent);}.dshc-u-textarea{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);font-family:var(--font-mono);padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 1.5);--un-outline-style:none;outline-style:none;border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-border-l3) var(--un-border-opacity), transparent);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);width:100%;min-height:calc(var(--spacing) * 16);resize:vertical;}.dshc-u-title{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;margin:calc(var(--spacing) * 0);}.dshc-u-warn{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-state-warn-primary) var(--un-text-opacity), transparent);}.dshc-u-tabbar{margin-inline:calc(var(--spacing) * 2.5);margin-top:calc(var(--spacing) * 1);margin-bottom:calc(var(--spacing) * 2.5);padding:calc(var(--spacing) * 1.5);border-radius:22px;background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-active) var(--un-bg-opacity), transparent);display:flex;flex:none;gap:calc(var(--spacing) * 1);align-items:stretch;}.dshc-u-spacer{margin-left:auto;}.dshc-u-banner{padding:calc(var(--spacing) * 2.5);border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-state-warn-primary) var(--un-border-opacity), transparent);border-radius:var(--radius-md);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 1.5);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-detail{padding:calc(var(--spacing) * 3);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-error{padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 1.5);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-form{padding:calc(var(--spacing) * 2);border-radius:var(--radius-md);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-listitem{padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 1);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-skelcard{padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-tabpanel{padding:calc(var(--spacing) * 3);--un-outline-style:none;outline-style:none;display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 3);min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-tabpanel-flush{padding:calc(var(--spacing) * 3);padding:calc(var(--spacing) * 0);--un-outline-style:none;outline-style:none;display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 3);gap:calc(var(--spacing) * 0);min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-appbar{padding-inline:calc(var(--spacing) * 3.5);padding-top:calc(var(--spacing) * 2);padding-bottom:calc(var(--spacing) * 2);background-color:color-mix(in srgb, var(--dsw-alias-bg-base) var(--un-bg-opacity), transparent);display:flex;flex:none;gap:calc(var(--spacing) * 2.5);align-items:center;}.dshc-u-channelactions{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);display:flex;flex:none;gap:calc(var(--spacing) * 2);align-items:center;justify-content:center;}.dshc-u-channelprofile{padding-inline:calc(var(--spacing) * 4);padding-top:calc(var(--spacing) * 3);padding-bottom:calc(var(--spacing) * 2);display:flex;flex:none;flex-direction:column;gap:calc(var(--spacing) * 2);align-items:center;}.dshc-u-chatcomposer{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);background-color:color-mix(in srgb, var(--dsw-alias-bg-base) var(--un-bg-opacity), transparent);display:flex;flex:none;gap:calc(var(--spacing) * 2);align-items:center;}.dshc-u-chathead,.dshc-u-detailappbar{padding-inline:calc(var(--spacing) * 2.5);padding-block:calc(var(--spacing) * 2);background-color:color-mix(in srgb, var(--dsw-alias-bg-base) var(--un-bg-opacity), transparent);display:flex;flex:none;gap:calc(var(--spacing) * 2);align-items:center;}.dshc-u-chatheadtitle{padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 1);text-align:left;border-width:0px;border-radius:calc(infinity * 1px);background-color:transparent;display:flex;flex:1 1 0%;gap:calc(var(--spacing) * 2.5);min-width:calc(var(--spacing) * 0);cursor:pointer;align-items:center;}.dshc-u-chatrow{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2.5);text-align:left;border-width:0px;background-color:transparent;display:flex;gap:calc(var(--spacing) * 3);width:100%;cursor:pointer;align-items:center;position:relative;}.dshc-u-chatscroll{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 3);display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-composerfield{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex:1 1 0%;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-detailtabs{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);display:flex;flex:none;gap:calc(var(--spacing) * 1);overflow-x:auto;}.dshc-u-global{padding-inline:calc(var(--spacing) * 3);padding-top:calc(var(--spacing) * 2);display:flex;flex:none;flex-direction:column;gap:calc(var(--spacing) * 2);}.dshc-u-liststate{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 3);min-width:calc(var(--spacing) * 0);}.dshc-u-member{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);display:flex;gap:calc(var(--spacing) * 3);align-items:center;}.dshc-u-searchwrap{padding-inline:calc(var(--spacing) * 3);padding-bottom:calc(var(--spacing) * 2);flex:none;}.dshc-u-skelrow{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2.5);display:flex;gap:calc(var(--spacing) * 3);width:100%;align-items:center;position:relative;}.dshc-u-targetbar{padding-inline:calc(var(--spacing) * 3);padding-bottom:calc(var(--spacing) * 2);display:flex;flex:none;gap:calc(var(--spacing) * 1.5);align-items:center;overflow-x:auto;}.dshc-u-catalog{padding-bottom:calc(var(--spacing) * 2);display:flex;flex-direction:column;min-width:calc(var(--spacing) * 0);}.dshc-u-chatmeta{padding-top:calc(var(--spacing) * 0.5);display:flex;flex:none;flex-direction:column;gap:calc(var(--spacing) * 1);align-items:flex-end;align-self:flex-start;}.dshc-u-chatpanel{--un-outline-style:none;outline-style:none;display:flex;flex:1 1 0%;flex-direction:column;min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);overflow:hidden;}.dshc-u-input:focus-visible{border-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-border-opacity), transparent);--un-ring-shadow:var(--un-ring-inset,) 0 0 0 calc(1px + var(--un-ring-offset-width)) var(--un-ring-color, currentColor);box-shadow:var(--un-inset-shadow), var(--un-inset-ring-shadow), var(--un-ring-offset-shadow), var(--un-ring-shadow), var(--un-shadow);--un-ring-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-ring-opacity), transparent);}.dshc-u-select:focus-visible{border-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-border-opacity), transparent);--un-ring-shadow:var(--un-ring-inset,) 0 0 0 calc(1px + var(--un-ring-offset-width)) var(--un-ring-color, currentColor);box-shadow:var(--un-inset-shadow), var(--un-inset-ring-shadow), var(--un-ring-offset-shadow), var(--un-ring-shadow), var(--un-shadow);--un-ring-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-ring-opacity), transparent);}.dshc-u-textarea:focus-visible{border-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-border-opacity), transparent);--un-ring-shadow:var(--un-ring-inset,) 0 0 0 calc(1px + var(--un-ring-offset-width)) var(--un-ring-color, currentColor);box-shadow:var(--un-inset-shadow), var(--un-inset-ring-shadow), var(--un-ring-offset-shadow), var(--un-ring-shadow), var(--un-shadow);--un-ring-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-ring-opacity), transparent);}.dshc-u-skel{border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);flex:none;display:block;}.dshc-u-skelavatar{border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);flex:none;width:calc(var(--spacing) * 12);height:calc(var(--spacing) * 12);}.dshc-u-skelpill{border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);flex:none;display:block;}.dshc-u-tabicon{border-radius:calc(infinity * 1px);display:flex;width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8);align-items:center;justify-content:center;position:relative;}.dshc-u-cataloghead{background-color:color-mix(in srgb, var(--dsw-alias-bg-base) var(--un-bg-opacity), transparent);display:flex;flex:none;flex-direction:column;top:calc(var(--spacing) * 0);position:sticky;z-index:10;}.dshc-u-chatrow-on{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-active) var(--un-bg-opacity), transparent);}.dshc-u-msgavatar-empty{background-color:transparent;}.dshc-u-btn:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-channelaction:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-chatheadicon:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-chatheadtitle:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-chatrow:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-composersend:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-detailtab:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-detailtab:hover[data-state=active]{background-color:transparent;}.dshc-u-iconbtn:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-tab:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-tab:hover[data-state=active]{background-color:transparent;}.dshc-u-target:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-btn:disabled{opacity:55%;cursor:default;}.dshc-u-composersend:disabled{opacity:55%;cursor:default;}.dshc-u-actions{display:flex;flex-wrap:wrap;gap:calc(var(--spacing) * 1.5);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-apptitles,.dshc-u-chatheadnames,.dshc-u-memberbody{display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 0.5);min-width:calc(var(--spacing) * 0);}.dshc-u-chatbody{display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 0.5);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-chatpage,.dshc-u-tabsroot{display:flex;flex:1 1 0%;flex-direction:column;min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-chattitlerow{display:flex;gap:calc(var(--spacing) * 1);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-col{display:flex;flex-direction:column;min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-detailhead{display:flex;gap:calc(var(--spacing) * 3);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-field{display:flex;flex-direction:column;gap:calc(var(--spacing) * 1);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-kv{display:flex;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);}.dshc-u-list,.dshc-u-memberlist{display:flex;flex-direction:column;min-width:calc(var(--spacing) * 0);}.dshc-u-msgcol{display:flex;flex-direction:column;gap:calc(var(--spacing) * 0.5);min-width:calc(var(--spacing) * 0);max-width:78%;}.dshc-u-msgrow{display:flex;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);max-width:100%;align-items:flex-start;}.dshc-u-row{display:flex;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-scroll{display:flex;flex:1 1 0%;flex-direction:column;min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-section,.dshc-u-skelstatus{display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-sectionhead{display:flex;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);align-items:center;justify-content:space-between;}.dshc-u-skelbody{display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-tabs{display:flex;flex-wrap:wrap;gap:calc(var(--spacing) * 1);}.dshc-u-searchglyph{display:inline-flex;flex:none;}.dshc-u-targetglyph{display:inline-flex;flex:none;width:calc(var(--spacing) * 4);height:calc(var(--spacing) * 4);align-items:center;justify-content:center;}.dshc-u-msgrow-mine{flex-direction:row-reverse;align-self:flex-end;}.dshc-u-truncate{min-width:calc(var(--spacing) * 0);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-msgcol-mine{align-items:flex-end;}.dshc-u-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0;}
 \n`;
 		/** Header button styling; the panel stylesheet only exists while the tab is open. */
 		const HEADER_BUTTON_STYLE = {
@@ -195,7 +195,7 @@ window.__ModuleLoader__.load({
 			return element.tagName === "IFRAME";
 		}
 		__name$14(isFrame, "isFrame");
-		// ../../node_modules/.pnpm/@radix-ui+react-context@1.3.0_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-context/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-context@1.3_2211895c03e2add7548d8c0179a481cc/node_modules/@radix-ui/react-context/dist/index.mjs
 		var __defProp$13 = Object.defineProperty;
 		var __name$13 = (target, value) => __defProp$13(target, "name", {
 			value,
@@ -296,7 +296,7 @@ window.__ModuleLoader__.load({
 			return createScope;
 		}
 		__name$13(composeContextScopes, "composeContextScopes");
-		// ../../node_modules/.pnpm/@radix-ui+react-compose-refs@1.1.5_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-compose-refs/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-compose-ref_e97e486cb199e6c04488e16201cd16d0/node_modules/@radix-ui/react-compose-refs/dist/index.mjs
 		var __defProp$12 = Object.defineProperty;
 		var __name$12 = (target, value) => __defProp$12(target, "name", {
 			value,
@@ -455,9 +455,9 @@ window.__ModuleLoader__.load({
 			return `${ownerName} failed to slot onto its \`Slottable\`. Expected \`Slottable\` to receive a single React element child.`;
 		}, "createSlottableError");
 		var use = react[" use ".trim().toString()];
-		// ../../node_modules/.pnpm/@radix-ui+react-use-layout-effect@1.1.4_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-layout-effect/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-use-layout-_83f8d67cce53386f4fdd95a0254460e1/node_modules/@radix-ui/react-use-layout-effect/dist/index.mjs
 		var useLayoutEffect2 = globalThis?.document ? react.useLayoutEffect : () => {};
-		// ../../node_modules/.pnpm/@radix-ui+react-collection@1.2.0_@types+react-dom@18.3.7_@types+react@18.3.31__@types+r_29ff9f1d1dc2d646c02cf72aa2caa6cf/node_modules/@radix-ui/react-collection/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-collection@_29ff9f1d1dc2d646c02cf72aa2caa6cf/node_modules/@radix-ui/react-collection/dist/index.mjs
 		var __defProp$10 = Object.defineProperty;
 		var __name$10 = (target, value) => __defProp$10(target, "name", {
 			value,
@@ -1082,7 +1082,7 @@ window.__ModuleLoader__.load({
 		function flushSync(callback) {
 			callback();
 		}
-		// ../../node_modules/.pnpm/@radix-ui+react-primitive@2.2.0_@types+react-dom@18.3.7_@types+react@18.3.31__@types+re_287b08646cf222d74794c4d70561c54c/node_modules/@radix-ui/react-primitive/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-primitive@2_287b08646cf222d74794c4d70561c54c/node_modules/@radix-ui/react-primitive/dist/index.mjs
 		var __defProp$8 = Object.defineProperty;
 		var __name$8 = (target, value) => __defProp$8(target, "name", {
 			value,
@@ -1127,7 +1127,7 @@ window.__ModuleLoader__.load({
 			if (target) flushSync(() => target.dispatchEvent(event));
 		}
 		__name$8(dispatchDiscreteCustomEvent, "dispatchDiscreteCustomEvent");
-		// ../../node_modules/.pnpm/@radix-ui+react-use-callback-ref@1.1.5_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-callback-ref/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-use-callbac_24c4463968c5a65a23a6ff4bb9996d67/node_modules/@radix-ui/react-use-callback-ref/dist/index.mjs
 		var __defProp$7 = Object.defineProperty;
 		var __name$7 = (target, value) => __defProp$7(target, "name", {
 			value,
@@ -1145,7 +1145,7 @@ window.__ModuleLoader__.load({
 			return react.useMemo(() => ((...args) => callbackRef.current?.(...args)), []);
 		}
 		__name$7(useCallbackRef, "useCallbackRef");
-		// ../../node_modules/.pnpm/@radix-ui+react-use-effect-event@0.0.5_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-effect-event/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-use-effect-_987dc4decfe54dafa62408eb2094f451/node_modules/@radix-ui/react-use-effect-event/dist/index.mjs
 		var __defProp$6 = Object.defineProperty;
 		var __name$6 = (target, value) => __defProp$6(target, "name", {
 			value,
@@ -1167,7 +1167,7 @@ window.__ModuleLoader__.load({
 			return react.useMemo(() => ((...args) => ref.current?.(...args)), []);
 		}
 		__name$6(useEffectEvent, "useEffectEvent");
-		// ../../node_modules/.pnpm/@radix-ui+react-use-controllable-state@1.3.0_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-controllable-state/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-use-control_e93dd07605cb61f6a240135d675c66de/node_modules/@radix-ui/react-use-controllable-state/dist/index.mjs
 		var __defProp$5 = Object.defineProperty;
 		var __name$5 = (target, value) => __defProp$5(target, "name", {
 			value,
@@ -1268,7 +1268,7 @@ window.__ModuleLoader__.load({
 			return [state, dispatch];
 		}
 		__name$5(useControllableStateReducer, "useControllableStateReducer");
-		// ../../node_modules/.pnpm/@radix-ui+react-direction@1.2.0_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-direction/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-direction@1_3db843da7b635719151272e382ca609d/node_modules/@radix-ui/react-direction/dist/index.mjs
 		var __defProp$4 = Object.defineProperty;
 		var __name$4 = (target, value) => __defProp$4(target, "name", {
 			value,
@@ -1284,7 +1284,7 @@ window.__ModuleLoader__.load({
 			return localDir || globalDir || Direction$1.LTR;
 		}
 		__name$4(useDirection, "useDirection");
-		// ../../node_modules/.pnpm/@radix-ui+react-use-is-hydrated@0.1.3_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-is-hydrated/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-use-is-hydr_037b0b4199f8e5ce693b7d4752f58950/node_modules/@radix-ui/react-use-is-hydrated/dist/index.mjs
 		var __defProp$3 = Object.defineProperty;
 		var __name$3 = (target, value) => __defProp$3(target, "name", {
 			value,
@@ -1312,7 +1312,7 @@ window.__ModuleLoader__.load({
 		}
 		__name$3(useIsHydratedModern, "useIsHydratedModern");
 		var useIsHydrated2 = typeof useReactSyncExternalStore === "function" ? useIsHydratedModern : useIsHydrated;
-		// ../../node_modules/.pnpm/@radix-ui+react-roving-focus@1.2.1_@types+react-dom@18.3.7_@types+react@18.3.31__@types_92b11a6196ada4ce7bdd3831b1470c07/node_modules/@radix-ui/react-roving-focus/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-roving-focu_92b11a6196ada4ce7bdd3831b1470c07/node_modules/@radix-ui/react-roving-focus/dist/index.mjs
 		var __defProp$2 = Object.defineProperty;
 		var __name$2 = (target, value) => __defProp$2(target, "name", {
 			value,
@@ -1519,7 +1519,7 @@ window.__ModuleLoader__.load({
 			return array.map((_, index) => array[(startIndex + index) % array.length]);
 		}
 		__name$2(wrapArray, "wrapArray");
-		// ../../node_modules/.pnpm/@radix-ui+react-presence@1.1.11_@types+react-dom@18.3.7_@types+react@18.3.31__@types+re_fae32a37301141d15ee78232699c545a/node_modules/@radix-ui/react-presence/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-presence@1._fae32a37301141d15ee78232699c545a/node_modules/@radix-ui/react-presence/dist/index.mjs
 		var __defProp$1 = Object.defineProperty;
 		var __name$1 = (target, value) => __defProp$1(target, "name", {
 			value,
@@ -1660,7 +1660,7 @@ window.__ModuleLoader__.load({
 			return element.props.ref || element.ref;
 		}
 		__name$1(getElementRef, "getElementRef");
-		// ../../node_modules/.pnpm/@radix-ui+react-tabs@1.2.1_@types+react-dom@18.3.7_@types+react@18.3.31__@types+react@1_e7076d5563f1bab17bddd1ae6d6afc8d/node_modules/@radix-ui/react-tabs/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-tabs@1.2.1__e7076d5563f1bab17bddd1ae6d6afc8d/node_modules/@radix-ui/react-tabs/dist/index.mjs
 		var __defProp = Object.defineProperty;
 		var __name = (target, value) => __defProp(target, "name", {
 			value,
@@ -2086,6 +2086,78 @@ window.__ModuleLoader__.load({
 					strokeLinecap: "round",
 					strokeLinejoin: "round"
 				})]
+			});
+		}
+		/** Back arrow: returns from a chat or the channel detail to the previous view. */
+		function BackGlyph() {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Glyph$1, {
+				size: 20,
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M19 12H5" }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "m11 6-6 6 6 6" })]
+			});
+		}
+		/** More: three vertical dots, opening the channel detail from a chat header. */
+		function MoreGlyph() {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("svg", {
+				width: "20",
+				height: "20",
+				viewBox: "0 0 24 24",
+				fill: "currentColor",
+				"aria-hidden": "true",
+				focusable: "false",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("circle", {
+						cx: "12",
+						cy: "5",
+						r: "1.7"
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("circle", {
+						cx: "12",
+						cy: "12",
+						r: "1.7"
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("circle", {
+						cx: "12",
+						cy: "19",
+						r: "1.7"
+					})
+				]
+			});
+		}
+		/** Send: a filled paper plane for the message composer. */
+		function SendGlyph() {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("svg", {
+				width: "18",
+				height: "18",
+				viewBox: "0 0 24 24",
+				fill: "currentColor",
+				"aria-hidden": "true",
+				focusable: "false",
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M3.4 20.4 21 12 3.4 3.6l.02 6.6L15 12 3.42 13.8 3.4 20.4Z" })
+			});
+		}
+		/** Emoji: a smiley face in the composer. */
+		function EmojiGlyph() {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Glyph$1, {
+				size: 20,
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("circle", {
+						cx: "12",
+						cy: "12",
+						r: "9"
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M8.5 14.5a4.5 4.5 0 0 0 7 0" }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", {
+						d: "M9 9.5h.01M15 9.5h.01",
+						strokeWidth: "2.4"
+					})
+				]
+			});
+		}
+		/** Attach: a paperclip for the composer's attachment affordance. */
+		function AttachGlyph() {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Glyph$1, {
+				size: 20,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M20 11.5 12.2 19.3a5 5 0 0 1-7.1-7.1l8.2-8.2a3.4 3.4 0 0 1 4.8 4.8l-8.2 8.2a1.8 1.8 0 0 1-2.5-2.5l7.4-7.4" })
 			});
 		}
 		// src/client/components/skeleton.tsx
@@ -3051,8 +3123,8 @@ window.__ModuleLoader__.load({
 				]
 			});
 		}
-		/** Detail pane reached by drilling into one capability row. */
-		function ManifestDetail({ t, nodeIsLocal, entry, detail, back, enable, disable, busy, enabledTools, sessionId }) {
+		/** Capability manifest facts and the session-scoped enable/disable controls. */
+		function ManifestInfo({ t, nodeIsLocal, entry, detail, enable, disable, busy, enabledTools, sessionId }) {
 			const manifest = detail.data?.manifest ?? entry?.manifest ?? null;
 			if (manifest === null) return null;
 			const scopes = Array.isArray(manifest.requiredScopes) ? manifest.requiredScopes : [];
@@ -3079,18 +3151,6 @@ window.__ModuleLoader__.load({
 				className: "dshc-u-detail",
 				children: [
 					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: "dshc-u-between",
-						children: [
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
-								small: true,
-								label: t("Back"),
-								onClick: back
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: "dshc-u-spacer" }),
-							toolName === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Chip, { text: toolName })
-						]
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 						className: "dshc-u-detailhead",
 						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 							className: "dshc-u-avatar",
@@ -3106,6 +3166,10 @@ window.__ModuleLoader__.load({
 								children: `${manifest.id}@${manifest.version}`
 							})]
 						})]
+					}),
+					toolName === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-u-actions",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Chip, { text: toolName })
 					}),
 					scopes.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 						className: "dshc-u-actions",
@@ -3159,24 +3223,9 @@ window.__ModuleLoader__.load({
 				]
 			});
 		}
-		/** Search, dense feed, dropped notice, and the selected manifest detail. */
+		/** Search, dense feed and dropped notice; selection now opens the chat view. */
 		function CatalogSection(props) {
 			const { t } = props;
-			if (props.selected !== null) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-				className: "dshc-u-catalog",
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ManifestDetail, {
-					t,
-					nodeIsLocal: props.nodeIsLocal,
-					entry: props.selected,
-					detail: props.detail,
-					back: props.back,
-					enable: props.enable,
-					disable: props.disable,
-					busy: props.busy,
-					enabledTools: props.enabledTools,
-					sessionId: props.sessionId
-				})
-			});
 			const query = props.search.trim().toLowerCase();
 			const visible = query === "" ? props.entries : props.entries.filter((entry) => manifestHaystack(entry.manifest).includes(query));
 			let body;
@@ -3237,6 +3286,503 @@ window.__ModuleLoader__.load({
 							t,
 							dropped: props.dropped
 						})
+					})
+				]
+			});
+		}
+		// src/client/components/chat.tsx
+		/**
+		* IM conversation view for one capability channel.
+		*
+		* Clicking a row in the channel list opens this conversation instead of the
+		* manifest detail. The initial messages are derived from the catalog entry the
+		* Host already delivered, so nothing here depends on the preview mock and no
+		* new Host route is introduced. The composer echoes sent text locally: the MVP
+		* has no message backend, and the UI says so.
+		* @module
+		*/
+		/** Format an ISO string as HH:mm in the viewer's locale. */
+		function clock(iso) {
+			if (iso === void 0 || iso === "") return "";
+			const date = new Date(iso);
+			if (Number.isNaN(date.getTime())) return "";
+			return date.toLocaleTimeString(void 0, {
+				hour: "2-digit",
+				minute: "2-digit",
+				hour12: false
+			});
+		}
+		/** Format the capability's publish date as a date-separator label. */
+		function dayLabel(iso) {
+			if (iso === void 0 || iso === "") return "";
+			const date = new Date(iso);
+			if (Number.isNaN(date.getTime())) return "";
+			return date.toLocaleDateString(void 0, {
+				year: "numeric",
+				month: "long",
+				day: "numeric"
+			});
+		}
+		/** Build the seeded conversation from one verified catalog entry. */
+		function seedMessages(entry, t) {
+			const manifest = entry.manifest ?? {};
+			const title = String(manifest.title ?? manifest.id ?? "?");
+			const provider = String(manifest.provider?.id ?? entry.nodeAlias ?? "peer");
+			const version = String(manifest.version ?? "1.0.0");
+			const id = String(manifest.id ?? "?");
+			const description = String(manifest.description ?? "");
+			const scopes = Array.isArray(manifest.requiredScopes) ? manifest.requiredScopes.filter((scope) => typeof scope === "string") : [];
+			const published = clock(manifest.publishedAt);
+			const providerGlyph = initials(provider);
+			const messages = [{
+				id: "seed-date",
+				author: "",
+				glyph: "",
+				text: dayLabel(manifest.publishedAt) || t("Channel conversation"),
+				time: "",
+				mine: false,
+				system: true
+			}, {
+				id: "seed-intro",
+				author: provider,
+				glyph: providerGlyph,
+				text: t("{title} published a new capability channel.", { title }),
+				time: published,
+				mine: false,
+				system: false
+			}];
+			if (description !== "") messages.push({
+				id: "seed-description",
+				author: provider,
+				glyph: providerGlyph,
+				text: description,
+				time: published,
+				mine: false,
+				system: false
+			});
+			messages.push({
+				id: "seed-id",
+				author: provider,
+				glyph: providerGlyph,
+				text: `${id}@${version}`,
+				time: published,
+				mine: false,
+				system: false
+			});
+			messages.push({
+				id: "seed-ask",
+				author: "",
+				glyph: "",
+				text: scopes.length === 0 ? t("What can this capability do?") : t("Which scopes does it need?"),
+				time: published,
+				mine: true,
+				system: false
+			});
+			messages.push({
+				id: "seed-answer",
+				author: provider,
+				glyph: providerGlyph,
+				text: scopes.length === 0 ? t("No extra scopes are required for this capability.") : t("Required scopes: {scopes}. Enable it in this session to invoke it.", { scopes: scopes.join(", ") }),
+				time: published,
+				mine: false,
+				system: false
+			});
+			return messages;
+		}
+		/** Chat header: back, tappable channel identity, and the detail shortcut. */
+		function ChatHeader({ t, entry, memberCount, onBack, onOpenDetail }) {
+			const title = String(entry.manifest?.title ?? entry.manifest?.id ?? t("Channel"));
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("header", {
+				className: "dshc-u-chathead",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "dshc-u-chatheadicon",
+						onClick: onBack,
+						"aria-label": t("Back"),
+						title: t("Back"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(BackGlyph, {})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+						type: "button",
+						className: "dshc-u-chatheadtitle",
+						onClick: onOpenDetail,
+						"aria-label": t("Open channel details for {name}", { name: title }),
+						title,
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-u-chatheadavatar",
+							"aria-hidden": "true",
+							children: initials(title)
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+							className: "dshc-u-chatheadnames",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-u-chatheadname",
+								children: title
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-u-chatheadsub",
+								children: t("{count} members", { count: memberCount })
+							})]
+						})]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "dshc-u-chatheadicon",
+						onClick: onOpenDetail,
+						"aria-label": t("Channel details"),
+						title: t("Channel details"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MoreGlyph, {})
+					})
+				]
+			});
+		}
+		/**
+		* Message column plus a local-echo composer.
+		*
+		* Sent messages are appended to component state only; no route exists for
+		* channel messages in the MVP, and the composer's placeholder states that.
+		*/
+		function ChatView({ t, entry }) {
+			const seeded = (0, react.useMemo)(() => seedMessages(entry, t), [entry, t]);
+			const [messages, setMessages] = (0, react.useState)(seeded);
+			const [draft, setDraft] = (0, react.useState)("");
+			const scrollRef = (0, react.useRef)(null);
+			(0, react.useEffect)(() => {
+				const scroller = scrollRef.current;
+				if (scroller !== null) scroller.scrollTop = scroller.scrollHeight;
+			}, [messages]);
+			const send = () => {
+				const text = draft.trim();
+				if (text === "") return;
+				const now = /* @__PURE__ */ new Date();
+				setMessages((current) => [...current, {
+					id: `local-${now.getTime()}`,
+					author: "",
+					glyph: "",
+					text,
+					time: now.toLocaleTimeString(void 0, {
+						hour: "2-digit",
+						minute: "2-digit",
+						hour12: false
+					}),
+					mine: true,
+					system: false
+				}]);
+				setDraft("");
+			};
+			const onSubmit = (event) => {
+				event.preventDefault();
+				send();
+			};
+			const onDraftChange = (event) => {
+				setDraft(event.target.value);
+			};
+			const onKeyDown = (event) => {
+				if (event.key === "Enter" && !event.shiftKey) {
+					event.preventDefault();
+					send();
+				}
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-u-chatpage",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-u-chatscroll",
+					ref: scrollRef,
+					role: "log",
+					"aria-label": t("Messages"),
+					children: messages.map((message) => message.system ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-u-chatdate",
+						children: message.text
+					}, message.id) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: message.mine ? "dshc-u-msgrow dshc-u-msgrow-mine" : "dshc-u-msgrow",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: message.mine || message.glyph === "" ? "dshc-u-msgavatar dshc-u-msgavatar-empty" : "dshc-u-msgavatar",
+							"aria-hidden": "true",
+							children: message.glyph
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+							className: message.mine ? "dshc-u-msgcol dshc-u-msgcol-mine" : "dshc-u-msgcol",
+							children: [
+								message.author === "" || message.mine ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-u-muted",
+									children: message.author
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: message.mine ? "dshc-u-msgbubble dshc-u-msgbubble-mine" : "dshc-u-msgbubble",
+									children: message.text
+								}),
+								message.time === "" ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-u-msgtime",
+									children: message.time
+								})
+							]
+						})]
+					}, message.id))
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("form", {
+					className: "dshc-u-chatcomposer",
+					onSubmit,
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-u-composericon",
+							"aria-hidden": "true",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmojiGlyph, {})
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+							className: "dshc-u-composerfield",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+								type: "text",
+								className: "dshc-u-composerinput",
+								value: draft,
+								onChange: onDraftChange,
+								onKeyDown,
+								placeholder: t("Type a message"),
+								"aria-label": t("Type a message"),
+								spellCheck: false
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-u-composericon",
+								"aria-hidden": "true",
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AttachGlyph, {})
+							})]
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+							type: "submit",
+							className: "dshc-u-composersend",
+							disabled: draft.trim() === "",
+							"aria-label": t("Send message"),
+							title: t("Send message"),
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SendGlyph, {})
+						})
+					]
+				})]
+			});
+		}
+		// src/client/components/channel-detail.tsx
+		/**
+		* Channel detail page reached from the chat header.
+		*
+		* Telegram's group-info layout: identity, quick actions and a horizontal tab
+		* strip. The capability manifest - previously shown directly by the channel
+		* list - now lives in its own 功能 tab, so the list can lead to a conversation.
+		* Only host tokens and the shared `dshc-u-*` shortcuts are used.
+		* @module
+		*/
+		/** Header: back to the conversation, page title, jump to the function tab. */
+		function ChannelDetailHeader({ t, onBack, onFunction }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("header", {
+				className: "dshc-u-detailappbar",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "dshc-u-chatheadicon",
+						onClick: onBack,
+						"aria-label": t("Back"),
+						title: t("Back"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(BackGlyph, {})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-u-detailappbar-title",
+						children: t("Channel details")
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "dshc-u-chatheadicon",
+						onClick: onFunction,
+						"aria-label": t("Function"),
+						title: t("Function"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MoreGlyph, {})
+					})
+				]
+			});
+		}
+		/** Channel profile, quick actions, and the tabbed detail body. */
+		function ChannelDetail({ t, entry, detail, nodes, tab, onTabChange, onOpenChat, nodeIsLocal, enable, disable, busy, enabledTools, sessionId }) {
+			const [muted, setMuted] = (0, react.useState)(false);
+			const [leaveHint, setLeaveHint] = (0, react.useState)(false);
+			const manifest = detail.data?.manifest ?? entry.manifest;
+			const title = String(manifest.title ?? manifest.id ?? "?");
+			const provider = String(manifest.provider?.id ?? entry.nodeAlias ?? "peer");
+			const members = [{
+				key: "owner",
+				name: provider,
+				glyph: initials(provider),
+				status: t("Owner"),
+				badge: t("Provider"),
+				online: true
+			}, ...nodes.map((node) => {
+				const name = node.name ?? node.alias;
+				return {
+					key: node.alias,
+					name,
+					glyph: initials(name),
+					status: node.online === true ? t("online") : node.online === false ? t("offline") : t("none"),
+					badge: node.local === true ? t("local") : void 0,
+					online: node.online === true
+				};
+			})];
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-u-chatpage",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-u-channelprofile",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-u-channelavatar",
+								"aria-hidden": "true",
+								children: initials(title)
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h4", {
+								className: "dshc-u-channelname",
+								children: title
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-u-channelcount",
+								children: t("{count} members", { count: members.length })
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-u-channelactions",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+								type: "button",
+								className: "dshc-u-channelaction",
+								onClick: onOpenChat,
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									"aria-hidden": "true",
+									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(BackGlyph, {})
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Messages") })]
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+								type: "button",
+								className: muted ? "dshc-u-channelaction dshc-u-channelaction-on" : "dshc-u-channelaction",
+								onClick: () => setMuted((current) => !current),
+								"aria-pressed": muted,
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									"aria-hidden": "true",
+									children: muted ? "■" : "●"
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: muted ? t("Unmute") : t("Mute") })]
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+								type: "button",
+								className: "dshc-u-channelaction",
+								onClick: () => setLeaveHint(true),
+								"aria-expanded": leaveHint,
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									"aria-hidden": "true",
+									children: "↪"
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Leave") })]
+							})
+						]
+					}),
+					leaveHint ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-u-muted dshc-u-channelcount",
+						children: t("Leaving needs the host; preview only.")
+					}) : null,
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Tabs, {
+						className: "dshc-u-chatpage",
+						value: tab,
+						onValueChange: (next) => onTabChange(next),
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsList, {
+								className: "dshc-u-detailtabs",
+								"aria-label": t("Channel detail tabs"),
+								children: [
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsTrigger, {
+										className: "dshc-u-detailtab",
+										value: "members",
+										children: t("Members")
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsTrigger, {
+										className: "dshc-u-detailtab",
+										value: "function",
+										children: t("Function")
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsTrigger, {
+										className: "dshc-u-detailtab",
+										value: "media",
+										children: t("Media")
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsTrigger, {
+										className: "dshc-u-detailtab",
+										value: "files",
+										children: t("Files")
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsTrigger, {
+										className: "dshc-u-detailtab",
+										value: "links",
+										children: t("Links")
+									})
+								]
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsContent, {
+								className: "dshc-u-scroll",
+								value: "members",
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+									className: "dshc-u-memberlist",
+									children: [members.map((member) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+										className: "dshc-u-member",
+										children: [
+											/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+												className: "dshc-u-memberavatar",
+												"aria-hidden": "true",
+												children: member.glyph
+											}),
+											/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+												className: "dshc-u-memberbody",
+												children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+													className: "dshc-u-membername",
+													children: member.name
+												}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+													className: "dshc-u-memberstatus",
+													children: member.status
+												})]
+											}),
+											member.badge === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Chip, {
+												text: member.badge,
+												strong: true
+											})
+										]
+									}, member.key)), members.length === 1 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListEmpty, { text: t("No other members published for this channel.") }) : null]
+								})
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsContent, {
+								className: "dshc-u-scroll",
+								value: "function",
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ManifestInfo, {
+									t,
+									nodeIsLocal,
+									entry,
+									detail,
+									enable,
+									disable,
+									busy,
+									enabledTools,
+									sessionId
+								})
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsContent, {
+								className: "dshc-u-scroll",
+								value: "media",
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+									className: "dshc-u-liststate",
+									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListEmpty, { text: t("No media shared in this channel.") })
+								})
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsContent, {
+								className: "dshc-u-scroll",
+								value: "files",
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+									className: "dshc-u-liststate",
+									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListEmpty, { text: t("No files shared in this channel.") })
+								})
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsContent, {
+								className: "dshc-u-scroll",
+								value: "links",
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+									className: "dshc-u-liststate",
+									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListEmpty, { text: t("No links shared in this channel.") })
+								})
+							})
+						]
 					})
 				]
 			});
@@ -3752,6 +4298,8 @@ window.__ModuleLoader__.load({
 			const [selectedNode, setSelectedNode] = (0, react.useState)("");
 			const [search, setSearch] = (0, react.useState)("");
 			const [selected, setSelected] = (0, react.useState)(null);
+			const [detailOpen, setDetailOpen] = (0, react.useState)(false);
+			const [detailTab, setDetailTab] = (0, react.useState)("members");
 			const [busy, setBusy] = (0, react.useState)("");
 			const [actionError, setActionError] = (0, react.useState)(null);
 			const refreshStatus = (0, react.useCallback)(() => void runStatus(() => getJson("status")), [runStatus]);
@@ -3775,6 +4323,7 @@ window.__ModuleLoader__.load({
 				return [...local, ...peers];
 			}, [configured, statusData]);
 			const peers = nodes.filter((node) => node.local === false);
+			const memberCount = nodes.length + 1;
 			const selectedInfo = nodes.find((node) => node.alias === selectedNode) ?? null;
 			(0, react.useEffect)(() => {
 				if (!configured || nodes.length === 0) return;
@@ -3783,6 +4332,7 @@ window.__ModuleLoader__.load({
 			const loadCatalog = (0, react.useCallback)(() => {
 				if (selectedInfo === null) return;
 				setSelected(null);
+				setDetailOpen(false);
 				const body = selectedInfo.local === true ? { action: "local" } : {
 					action: "peer",
 					node: selectedInfo.alias
@@ -3818,8 +4368,10 @@ window.__ModuleLoader__.load({
 			const entries = Array.isArray(catalog.data?.entries) ? catalog.data.entries : [];
 			const dropped = Array.isArray(catalog.data?.dropped) ? catalog.data.dropped : [];
 			const enabledTools = Array.isArray(tools.data?.tools) ? tools.data.tools : [];
-			const viewDetail = (0, react.useCallback)((entry) => {
+			const viewChat = (0, react.useCallback)((entry) => {
 				setSelected(entry);
+				setDetailOpen(false);
+				setDetailTab("members");
 				if (selectedInfo !== null) runDetail(() => postJson("catalog", {
 					action: "manifest",
 					node: selectedInfo.alias,
@@ -3827,6 +4379,17 @@ window.__ModuleLoader__.load({
 					version: entry.manifest.version
 				}));
 			}, [runDetail, selectedInfo]);
+			const backToList = (0, react.useCallback)(() => {
+				setSelected(null);
+				setDetailOpen(false);
+			}, []);
+			const openDetail = (0, react.useCallback)(() => {
+				setDetailTab("members");
+				setDetailOpen(true);
+			}, []);
+			const closeDetail = (0, react.useCallback)(() => setDetailOpen(false), []);
+			const openChatFromDetail = (0, react.useCallback)(() => setDetailOpen(false), []);
+			const openFunctionTab = (0, react.useCallback)(() => setDetailTab("function"), []);
 			const enable = async (manifest) => {
 				if (sessionId === void 0 || selectedInfo === null) return;
 				setBusy("enable");
@@ -3890,10 +4453,20 @@ window.__ModuleLoader__.load({
 				className: "dshc-root",
 				children: [
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("style", { dangerouslySetInnerHTML: { __html: PANEL_CSS } }),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(AppBar, {
+					selected === null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AppBar, {
 						t,
 						status,
 						onRefresh: refreshAll
+					}) : detailOpen ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChannelDetailHeader, {
+						t,
+						onBack: closeDetail,
+						onFunction: openFunctionTab
+					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatHeader, {
+						t,
+						entry: selected,
+						memberCount,
+						onBack: backToList,
+						onOpenDetail: openDetail
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Tabs, {
 						className: "dshc-u-tabsroot",
@@ -3902,33 +4475,47 @@ window.__ModuleLoader__.load({
 						children: [
 							globalNotices,
 							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsContent, {
-								className: "dshc-u-tabpanel dshc-u-tabpanel-flush",
+								className: selected === null ? "dshc-u-tabpanel dshc-u-tabpanel-flush" : "dshc-u-chatpanel",
 								value: "catalog",
-								children: [configured ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CatalogSection, {
-									t,
-									catalog,
-									entries,
-									dropped,
-									search,
-									setSearch,
-									refresh: loadCatalog,
-									selected,
-									detail,
-									view: viewDetail,
-									back: () => setSelected(null),
-									enable: (manifest) => void enable(manifest),
-									disable: (toolName) => void disable(toolName),
-									busy,
-									enabledTools,
-									sessionId,
-									nodeIsLocal: selectedInfo?.local === true,
-									targets: statusData === null || statusData === void 0 ? void 0 : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TargetPicker, {
+								children: [
+									configured && selected === null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CatalogSection, {
 										t,
+										catalog,
+										entries,
+										dropped,
+										search,
+										setSearch,
+										refresh: loadCatalog,
+										view: viewChat,
+										enabledTools,
+										targets: statusData === null || statusData === void 0 ? void 0 : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TargetPicker, {
+											t,
+											nodes,
+											selected: selectedNode,
+											onSelect: setSelectedNode
+										})
+									}) : null,
+									configured && selected !== null && detailOpen ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChannelDetail, {
+										t,
+										entry: selected,
+										detail,
 										nodes,
-										selected: selectedNode,
-										onSelect: setSelectedNode
-									})
-								}) : null, configured ? null : statusLoading ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonCatalog, { t }) : null]
+										tab: detailTab,
+										onTabChange: setDetailTab,
+										onOpenChat: openChatFromDetail,
+										nodeIsLocal: selectedInfo?.local === true,
+										enable: (manifest) => void enable(manifest),
+										disable: (toolName) => void disable(toolName),
+										busy,
+										enabledTools,
+										sessionId
+									}) : null,
+									configured && selected !== null && !detailOpen ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatView, {
+										t,
+										entry: selected
+									}, `${selected.manifest.id}@${selected.manifest.version}`) : null,
+									configured ? null : statusLoading ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonCatalog, { t }) : null
+								]
 							}),
 							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsContent, {
 								className: "dshc-u-tabpanel",
@@ -3976,7 +4563,7 @@ window.__ModuleLoader__.load({
 									}) : null
 								]
 							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsList, {
+							selected === null ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsList, {
 								className: "dshc-u-tabbar",
 								"aria-label": t("Commons views"),
 								children: [
@@ -4030,7 +4617,7 @@ window.__ModuleLoader__.load({
 										})]
 									})
 								]
-							})
+							}) : null
 						]
 					})
 				]
@@ -4163,7 +4750,35 @@ window.__ModuleLoader__.load({
 			"{count}h": "{count} 小时前",
 			"{count}d": "{count} 天前",
 			"Open {name}": "打开 {name}",
-			"Select {name}, {state}": "选择 {name}，{state}"
+			"Select {name}, {state}": "选择 {name}，{state}",
+			Channel: "频道",
+			"Channel conversation": "频道会话",
+			"Channel details": "频道详情",
+			"Open channel details for {name}": "查看 {name} 的频道详情",
+			"{count} members": "{count} 位成员",
+			"{title} published a new capability channel.": "{title} 发布了新的能力频道。",
+			"What can this capability do?": "这个能力能做什么？",
+			"Which scopes does it need?": "需要哪些权限范围？",
+			"No extra scopes are required for this capability.": "这个能力不需要额外的权限范围。",
+			"Required scopes: {scopes}. Enable it in this session to invoke it.": "需要的权限范围：{scopes}。在本会话启用后即可调用。",
+			Messages: "消息",
+			"Type a message": "输入消息",
+			"Send message": "发送消息",
+			"Channel detail tabs": "频道详情标签页",
+			Members: "成员",
+			Function: "功能",
+			Media: "媒体",
+			Files: "文件",
+			Links: "链接",
+			Owner: "所有者",
+			Mute: "静音",
+			Unmute: "取消静音",
+			Leave: "退出",
+			"Leaving needs the host; preview only.": "退出频道需要宿主执行；预览中不会真正退出。",
+			"No other members published for this channel.": "该频道没有发布其他成员。",
+			"No media shared in this channel.": "该频道没有分享媒体。",
+			"No files shared in this channel.": "该频道没有分享文件。",
+			"No links shared in this channel.": "该频道没有分享链接。"
 		};
 		// src/client/index.tsx
 		/**

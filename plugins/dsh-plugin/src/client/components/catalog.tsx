@@ -1,10 +1,12 @@
 /**
- * Capability catalogue in Telegram's list-to-detail structure.
+ * Capability catalogue in Telegram's list-to-conversation structure.
  *
  * The list is a dense conversation-like feed (avatar rail, title, excerpt,
- * timestamp, status chips); selecting a row drills into a detail pane with a
- * back control. Verification-failure entries are reported but never rendered as
- * capabilities. All visuals come from host tokens via `dshc-u-*` shortcuts.
+ * timestamp, status chips); selecting a row now opens the IM conversation in
+ * `chat.tsx`. The manifest information moved to the 功能 tab of the channel
+ * detail page (`channel-detail.tsx`). Verification-failure entries are reported
+ * but never rendered as capabilities. All visuals come from host tokens via
+ * `dshc-u-*` shortcuts.
  * @module
  */
 import type { ReactNode } from 'react';
@@ -56,13 +58,12 @@ function DroppedNotice({ t, dropped }: { t: Translate; dropped: DroppedEntry[] }
   );
 }
 
-/** Props of the manifest detail view. */
-export interface ManifestDetailProps {
+/** Props of the manifest information block, hosted by the detail's 功能 tab. */
+export interface ManifestInfoProps {
   t: Translate;
   nodeIsLocal: boolean;
   entry: CatalogEntry | null;
   detail: RequestState<CatalogPayload>;
-  back: () => void;
   enable: (manifest: Manifest) => void;
   disable: (toolName: string) => void;
   busy: string;
@@ -70,19 +71,18 @@ export interface ManifestDetailProps {
   sessionId?: string;
 }
 
-/** Detail pane reached by drilling into one capability row. */
-export function ManifestDetail({
+/** Capability manifest facts and the session-scoped enable/disable controls. */
+export function ManifestInfo({
   t,
   nodeIsLocal,
   entry,
   detail,
-  back,
   enable,
   disable,
   busy,
   enabledTools,
   sessionId,
-}: ManifestDetailProps): ReactNode {
+}: ManifestInfoProps): ReactNode {
   const manifest = detail.data?.manifest ?? entry?.manifest ?? null;
   if (manifest === null) return null;
   const scopes = Array.isArray(manifest.requiredScopes) ? manifest.requiredScopes : [];
@@ -120,11 +120,6 @@ export function ManifestDetail({
     ) : null;
   return (
     <div className="dshc-u-detail">
-      <div className="dshc-u-between">
-        <Button small label={t('Back')} onClick={back} />
-        <span className="dshc-u-spacer" />
-        {toolName === null ? null : <Chip text={toolName} />}
-      </div>
       <div className="dshc-u-detailhead">
         <span className="dshc-u-avatar" aria-hidden="true">
           {initials(String(manifest.title ?? manifest.id))}
@@ -134,6 +129,11 @@ export function ManifestDetail({
           <div className="dshc-u-muted dshc-u-code">{`${manifest.id}@${manifest.version}`}</div>
         </div>
       </div>
+      {toolName === null ? null : (
+        <div className="dshc-u-actions">
+          <Chip text={toolName} />
+        </div>
+      )}
       {scopes.length === 0 ? null : (
         <div className="dshc-u-actions">
           {scopes.map((scope) => (
@@ -180,7 +180,7 @@ export function ManifestDetail({
   );
 }
 
-/** Props of the catalog section. */
+/** Props of the channel list view. */
 export interface CatalogSectionProps {
   t: Translate;
   catalog: RequestState<CatalogPayload>;
@@ -189,41 +189,15 @@ export interface CatalogSectionProps {
   search: string;
   setSearch: (value: string) => void;
   refresh: () => void;
-  selected: CatalogEntry | null;
-  detail: RequestState<CatalogPayload>;
   view: (entry: CatalogEntry) => void;
-  back: () => void;
-  enable: (manifest: Manifest) => void;
-  disable: (toolName: string) => void;
-  busy: string;
   enabledTools: ToolEntry[];
-  sessionId?: string;
-  nodeIsLocal: boolean;
   /** Node rail rendered between the search pill and the feed. */
   targets?: ReactNode;
 }
 
-/** Search, dense feed, dropped notice, and the selected manifest detail. */
+/** Search, dense feed and dropped notice; selection now opens the chat view. */
 export function CatalogSection(props: CatalogSectionProps): ReactNode {
   const { t } = props;
-  if (props.selected !== null) {
-    return (
-      <div className="dshc-u-catalog">
-        <ManifestDetail
-          t={t}
-          nodeIsLocal={props.nodeIsLocal}
-          entry={props.selected}
-          detail={props.detail}
-          back={props.back}
-          enable={props.enable}
-          disable={props.disable}
-          busy={props.busy}
-          enabledTools={props.enabledTools}
-          sessionId={props.sessionId}
-        />
-      </div>
-    );
-  }
   const query = props.search.trim().toLowerCase();
   const visible =
     query === ''
