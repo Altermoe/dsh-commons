@@ -10,8 +10,8 @@ applies_to: packages/im-adapter
 
 # ADR-0003：IM 适配器不引入 Matrix SDK
 
-> 状态：已接受（P0-C）· 2026-11-16
-> 关联：`packages/im-adapter`、`docs/plans/p0.md` P0-29 / Q2
+> 状态：已接受（P0-C）· 日期：2026-11-16
+> 关联：`packages/im-adapter`、[`plans/p0.md`](../plans/p0.md) P0-29 / Q2
 
 ## 背景
 

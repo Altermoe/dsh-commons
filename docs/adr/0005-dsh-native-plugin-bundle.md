@@ -10,8 +10,8 @@ applies_to: DSH 0.2.2-rc.2
 
 # ADR-0005：DSH 侧使用原生插件 bundle，而不是 MCP 桥
 
-> 状态：已接受 · 2026-11-16
-> 关联：`README.md` 路线图 P1、`docs/guides/dsh-plugin.md`、`docs/reference/compatibility.md` §5
+> 状态：已接受 · 日期：2026-11-16
+> 关联：[`README.md`](../../README.md) 路线图 P1、[`guides/dsh-plugin.md`](../guides/dsh-plugin.md)、[`reference/compatibility.md`](../reference/compatibility.md) §5
 
 ## 背景
 

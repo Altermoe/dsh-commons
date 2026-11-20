@@ -126,50 +126,18 @@ its own authorization decision.
 
 ## Roadmap
 
-Implementation plans: [`docs/plans/p0.md`](docs/plans/p0.md) and [`docs/plans/p1.md`](docs/plans/p1.md) (in Chinese). Architecture decisions are recorded in [`docs/adr/`](docs/adr/).
+-   **P0 — Capability plane (done):** single-node invocation, two-node
+    interoperability, and IM discovery; see
+    [`docs/plans/p0.md`](docs/plans/p0.md) and
+    [`docs/evidence/p0-verification.md`](docs/evidence/p0-verification.md).
+-   **P1 — Operable capability network (in progress):** product UI and the
+    native DSH plugin first, then versioning, quotas, and key rotation; see
+    [`docs/plans/p1.md`](docs/plans/p1.md).
+-   **P2 — Federated collaboration:** controlled delegation, optional
+    directories, and more IM adapters.
 
-**P0-A --- Single-node capability flow**
-
--   Establish the TypeScript project, CI, and local development
-    environment.
--   Verify the target DSH plugin API and lifecycle.
--   Define Node Identity and Capability Manifest.
--   Implement local provider registration, authorization, and
-    invocation.
--   Test success, denial, timeout, and revocation.
-
-**P0-B --- Two-node interoperability**
-
--   Run two independent nodes with separate databases and keys.
--   Define peer trust and remote directory retrieval.
--   Implement authenticated, authorized, replay-protected RPC.
--   Test revocation, denial, node outages, and timeouts.
-
-**P0-C --- Federated IM integration**
-
--   Define the IM adapter contract.
--   Evaluate Matrix as the first federated IM integration.
--   Expose capability discovery through channel interactions.
--   Document encrypted-room and bot-identity limitations.
-
-**P1 --- Operable capability network**
-
--   Versioned releases, compatibility, integrity checks, quotas, audit,
-    and key rotation.
--   Standard providers for remote tools, channel agents, and knowledge
-    services.
--   Native user and administrator DSH plugin with a right-side panel and
-    opt-in, session-scoped capability tools (see
-    [`docs/guides/dsh-plugin.md`](docs/guides/dsh-plugin.md)).
--   Optional directories without mandatory central dependencies.
--   Observability, backup, and recovery.
-
-**P2 --- Federated collaboration**
-
--   Controlled agent delegation and cross-node workflows.
--   Optional discovery and recommendation services.
--   Additional IM adapters and deployment modes.
--   More automated discovery without a mandatory central authority.
+Architecture decisions are recorded in [`docs/adr/`](docs/adr/); the full
+documentation map is [`docs/README.md`](docs/README.md).
 
 ## Non-goals
 
