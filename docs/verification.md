@@ -1,3 +1,13 @@
+---
+title: P0 验证记录
+type: evidence
+status: current
+audience: [contributor, agent]
+owner: cyrene
+verified: 2026-11-16
+applies_to: P0 + DSH 插件（P1）
+---
+
 # P0 验证记录
 
 > 2026-11-16 · 本文件只记录**实际执行过**的命令与结果。未执行的项单独列在 §5。

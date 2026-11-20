@@ -1,3 +1,13 @@
+---
+title: ADR-0004：集成测试使用 PGlite 而非 testcontainers
+type: adr
+status: current
+audience: [contributor, agent]
+owner: cyrene
+verified: 2026-11-16
+applies_to: tests/integration、tests/e2e
+---
+
 # ADR-0004：集成测试使用 PGlite 而非 testcontainers
 
 > 状态：已接受（P0 环境约束）· 2026-11-16

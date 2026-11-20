@@ -1,3 +1,13 @@
+---
+title: P1 实施计划：产品化 UI 与 MVP
+type: plan
+status: current
+audience: [contributor, agent]
+owner: cyrene
+verified: 2026-11-20
+applies_to: 当前 main
+---
+
 # P1 实施计划：产品化 UI 与 MVP
 
 > 状态：草案 v0.2 · 2026-11-20

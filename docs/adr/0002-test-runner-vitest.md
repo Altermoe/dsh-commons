@@ -1,3 +1,13 @@
+---
+title: ADR-0002：测试、构建与格式化工具链（Vitest / tsc / oxc）
+type: adr
+status: current
+audience: [contributor, agent]
+owner: cyrene
+verified: 2026-11-16
+applies_to: 当前 main
+---
+
 # ADR-0002：测试、构建与格式化工具链（Vitest / tsc / oxc）
 
 - **状态**：已接受

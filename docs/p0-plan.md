@@ -1,3 +1,13 @@
+---
+title: P0 实施计划
+type: plan
+status: archived
+audience: [contributor, agent]
+owner: cyrene
+verified: 2026-11-16
+applies_to: P0（已完成）
+---
+
 # P0 实施计划
 
 > 状态：草案 v0.1 · 2026-11-16

@@ -1,3 +1,13 @@
+---
+title: 架构（P0 已实现部分）
+type: explanation
+status: current
+audience: [contributor, agent]
+owner: cyrene
+verified: 2026-11-20
+applies_to: 当前 main
+---
+
 # 架构（P0 已实现部分）
 
 > 2026-11-16 · 只描述本仓库中可运行、可测试的实现；未实现的路线图内容见 `docs/p0-plan.md`。

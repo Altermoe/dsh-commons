@@ -1,3 +1,13 @@
+---
+title: 兼容性与限制
+type: reference
+status: current
+audience: [contributor, agent, operator]
+owner: cyrene
+verified: 2026-11-20
+applies_to: 当前 main
+---
+
 # 兼容性与限制
 
 > 更新：2026-11-16 · 对应 P0 实现

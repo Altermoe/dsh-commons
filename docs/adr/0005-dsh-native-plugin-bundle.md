@@ -1,3 +1,13 @@
+---
+title: ADR-0005：DSH 侧使用原生插件 bundle，而不是 MCP 桥
+type: adr
+status: current
+audience: [contributor, agent]
+owner: cyrene
+verified: 2026-11-20
+applies_to: DSH 0.2.2-rc.2
+---
+
 # ADR-0005：DSH 侧使用原生插件 bundle，而不是 MCP 桥
 
 > 状态：已接受 · 2026-11-16

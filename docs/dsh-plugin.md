@@ -1,3 +1,13 @@
+---
+title: DSH Commons 插件
+type: guide
+status: current
+audience: [user, operator, agent]
+owner: cyrene
+verified: 2026-11-20
+applies_to: DSH 0.2.2-rc.2
+---
+
 # DSH Commons 插件
 
 > 状态：随 `plugins/dsh-plugin` 实现更新 · 2026-11-20

@@ -1,3 +1,13 @@
+---
+title: ADR-0001：后端采用 NestJS 12（ESM 项目布局）
+type: adr
+status: current
+audience: [contributor, agent]
+owner: cyrene
+verified: 2026-11-16
+applies_to: 当前 main
+---
+
 # ADR-0001：后端采用 NestJS 12（ESM 项目布局）
 
 - **状态**：已接受

@@ -1,3 +1,13 @@
+---
+title: 场景规格 001 — 跨节点能力调用（v0，冻结）
+type: reference
+status: current
+audience: [contributor, agent]
+owner: cyrene
+verified: 2026-11-16
+applies_to: dsh.envelope/1
+---
+
 # 场景规格 001 — 跨节点能力调用（v0，冻结）
 
 > 状态：v0 冻结 · 2026-11-16

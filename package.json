@@ -8,6 +8,7 @@
     "lint": "oxlint --type-aware .",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
+    "docs:check": "node scripts/check-docs.mjs",
     "test": "vitest run --project unit",
     "test:contract": "vitest run --project contract",
     "test:integration": "vitest run --project integration",

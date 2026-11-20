@@ -1,3 +1,13 @@
+---
+title: 安全模型对照（P0-33）
+type: evidence
+status: current
+audience: [contributor, agent]
+owner: cyrene
+verified: 2026-11-16
+applies_to: P0
+---
+
 # 安全模型对照（P0-33）
 
 README 的每条安全声明必须能落到实现、测试或明确的待补项。下表是逐条映射；"证据"列指向真实文件与测试，不是意图描述。

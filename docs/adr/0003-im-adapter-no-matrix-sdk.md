@@ -1,3 +1,13 @@
+---
+title: ADR-0003：IM 适配器不引入 Matrix SDK
+type: adr
+status: current
+audience: [contributor, agent]
+owner: cyrene
+verified: 2026-11-16
+applies_to: packages/im-adapter
+---
+
 # ADR-0003：IM 适配器不引入 Matrix SDK
 
 > 状态：已接受（P0-C）· 2026-11-16
