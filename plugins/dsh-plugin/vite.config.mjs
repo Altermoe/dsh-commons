@@ -9,11 +9,25 @@
  * `preview/index.html` keeps the production `<script src="preview.js">` block.
  * In dev this config swaps it for the TSX entry, and React Refresh is what makes
  * component edits update in place without losing panel state.
+ *
+ * `vite-plugin-inspect` serves the transform pipeline at `/__inspect` (it prints
+ * that URL on startup): per module — component file included — which plugin
+ * produced which output, plus the resolved source path. It only runs under
+ * `serve`, so it cannot leak into `client.js` or `preview.js`.
+ *
+ * `code-inspector-plugin` adds click-to-source: hold Alt+Shift over the page to
+ * show the component's file:line:column, click to open it in the editor. It also
+ * gates itself to `serve`, and it must run before the React plugin because it
+ * rewrites JSX. Editor resolution belongs to its `launch-ide` dependency; under
+ * WSL the IDE runs on Windows and is invisible to `ps`, so `CODE_EDITOR` in
+ * `plugins/dsh-plugin/.env.local` (gitignored) names it instead.
  * @module
  */
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
+import { codeInspectorPlugin } from 'code-inspector-plugin';
 import { defineConfig } from 'vite';
+import Inspect from 'vite-plugin-inspect';
 import { watchUno } from './scripts/vite-watch-uno.mjs';
 
 const PACKAGE_DIR = fileURLToPath(new URL('.', import.meta.url));
@@ -65,7 +79,17 @@ function rootRedirect() {
 export default defineConfig({
   root: PACKAGE_DIR,
   appType: 'mpa',
-  plugins: [watchUno(), react(), devEntry(), rootRedirect()],
+  // Inspect first: it wraps every plugin hook and needs to see them in the
+  // order they run. It prints its own `/__inspect` URL on startup, next to ours.
+  plugins: [
+    Inspect({ embedded: true }),
+    // Before `react()`: code-inspector rewrites JSX to carry `data-insp-path`.
+    codeInspectorPlugin({ bundler: 'vite', lang: 'zh' }),
+    watchUno(),
+    react(),
+    devEntry(),
+    rootRedirect(),
+  ],
   server: {
     // 127.0.0.1, never localhost: on this machine localhost resolves to ::1
     // first and the Windows browser can stall before falling back to IPv4.
