@@ -21,9 +21,14 @@ Client 半用 React 18 + TSX 编写，由 `plugins/dsh-plugin/scripts/build-clie
 P1 的 MVP 提供一个独立的 UI 开发者预览页，**不需要 DSH 宿主、Commons 节点、密钥或后端**，数据全部来自内存 mock：
 
 ```bash
+pnpm --filter @dsh-commons/dsh-plugin dev:ui
+# Vite dev server，打开 http://127.0.0.1:4173/
+# 改 src/client/** 由 React Refresh 就地更新，面板状态保留；
+# 改 dshc-u-* 类或 uno.config.mjs 会自动重跑 build-css 并刷新样式。
+
 pnpm --filter @dsh-commons/dsh-plugin preview
-# 打开 http://127.0.0.1:4173/
-# 或直接双击 plugins/dsh-plugin/preview/index.html（需先跑 build:preview）
+# 生产形态：先 build:preview 产出单文件 IIFE，再起 127.0.0.1:4173 静态服务。
+# 也可直接双击 preview/index.html（需先跑 build:preview）。
 ```
 
 页面分左右两块：

@@ -266,7 +266,7 @@ export function PreviewShell(): ReactNode {
         </section>
 
         <footer className="pv-footer">
-          <code>pnpm --filter @dsh-commons/dsh-plugin preview</code>
+          <code>pnpm --filter @dsh-commons/dsh-plugin dev:ui</code>
           <span>无节点、无 DSH 宿主、无网络请求</span>
         </footer>
       </aside>

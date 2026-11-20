@@ -49,6 +49,7 @@ P1 的方向是「可运营的能力网络」，但 MVP 阶段只回答一个问
 | 样式交付 | `scripts/build-css.mjs` 生成 `src/client/uno.generated.ts` 字符串常量 | DSH 页面只加载一个经典脚本，没有 CSS 入口；样式随 `PANEL_CSS` 注入单个 `<style>` |
 | 客户端打包 | rolldown（保持 CJS 工厂产物） | 不改变 `__ModuleLoader__` 契约 |
 | 预览打包 | rolldown IIFE，内联 React / ReactDOM | 独立 HTML 无宿主模块表，需自带运行时 |
+| 预览开发服务器 | Vite 8 + `@vitejs/plugin-react` | React Refresh 保留面板状态；只在 dev 使用，交付物仍由 rolldown 产出 |
 
 ### 2.3 三条硬约束
 
@@ -61,11 +62,13 @@ P1 的方向是「可运营的能力网络」，但 MVP 阶段只回答一个问
 ```text
 plugins/dsh-plugin/
 ├── uno.config.mjs                  # wind4 + 宿主 token 映射 + dshc-u-* shortcuts
+├── vite.config.mjs                 # 预览页 dev server（React Refresh + 样式自动重建）
 ├── scripts/
 │   ├── build-css.mjs               # 生成 CSS，含作用域与 shortcut 自检
 │   ├── build-client.mjs            # 经典脚本产物（含 react-dom shim alias）
 │   ├── build-preview.mjs           # 独立预览 IIFE
 │   ├── serve-preview.mjs           # 127.0.0.1 静态服务
+│   ├── vite-watch-uno.mjs          # dev 下重跑 build-css 并失效样式模块
 │   └── rolldown-log.mjs            # 精确过滤 RSC "use client" 告警
 ├── src/client/
 │   ├── uno.generated.ts            # 生成物（需提交，tsc 依赖）
@@ -109,12 +112,13 @@ plugins/dsh-plugin/
 ## 5. 体验验证方式
 
 ```bash
-pnpm --filter @dsh-commons/dsh-plugin preview
-# 打开 http://127.0.0.1:4173/
+pnpm --filter @dsh-commons/dsh-plugin dev:ui
+# 打开 http://127.0.0.1:4173/（Vite dev server；组件与样式热更新，状态保留）
 ```
 
 预览页特性：
 
+- 热更新：改 `src/client/**` 由 React Refresh 就地替换组件并保留面板状态；改 `dshc-u-*` 类或 `uno.config.mjs` 会自动重跑 `build-css` 并刷新样式字符串。`build:preview` 仍产出可 `file://` 打开的单文件 IIFE，用于生产形态校验。
 - 数据在内存中，无 Commons 节点、无 DSH 宿主、无后端、无网络请求。
 - mock 是**有状态**的：启用/停用工具、发起调用写入审计、创建/撤销 grant 都会改变后续响应，可走完整闭环。
 - 错误路径可复现：`archive` 节点离线返回 `PEER_UNREACHABLE`，`echo.secret` 返回 `NO_GRANT`，目录含一条签名校验失败被丢弃的条目。

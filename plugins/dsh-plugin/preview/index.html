@@ -453,6 +453,9 @@
   <body>
     <div id="root"></div>
     <noscript>This preview needs JavaScript: it renders the real panel component tree.</noscript>
+    <!-- Production: one classic script, openable from the filesystem.
+         `vite.config.mjs` swaps this block for the TSX entry in dev so React
+         Refresh can hot-update the panel without losing its state. -->
     <script src="preview.js"></script>
     <script>
       DshcPreview.autoMount();
