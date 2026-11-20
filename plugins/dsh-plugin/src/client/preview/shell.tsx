@@ -3,9 +3,13 @@
  *
  * The page has two halves: a state inspector and a resizable stage. The stage
  * renders the real `CommonsPanel` component tree inside a bezel; the inspector
- * only chooses *which* state that tree is in and how wide the column is.
- * Nothing here ships: `preview.tsx` is the entry and `src/client/index.tsx`
- * never imports this directory.
+ * only chooses *which* state that tree is in, which node it shows, and how wide
+ * the column is. Nothing here ships: `preview.tsx` is the entry and
+ * `src/client/index.tsx` never imports this directory.
+ *
+ * The inspector owns every demo-only switch, including the target node. The
+ * stage must read like the product: no control there may exist only for the
+ * preview. A debug affordance added to the panel is a bug, not a shortcut.
  *
  * The stage is a stand-in for DSH's resizable right column, so its size is the
  * panel's own content box — the same box the container queries in `layout.ts`
@@ -40,14 +44,16 @@ import type { Translate, TranslateParams, Transport } from '../types.js';
 import {
   FRAME_LIMITS,
   FRAME_WIDTH_PRESETS,
+  PREVIEW_TARGETS,
   SCENARIOS,
   clampFrameHeight,
   clampFrameWidth,
   outerSizeForEdge,
   readFrameHeight,
   readFrameWidth,
+  readTarget,
 } from './scenarios.js';
-import type { ScenarioMeta } from './scenarios.js';
+import type { ScenarioMeta, PreviewTarget } from './scenarios.js';
 
 /** Panel language; the inspector stays Chinese either way. */
 type Locale = 'zh' | 'en';
@@ -114,6 +120,7 @@ const INITIAL_THEME: Theme = param('theme') === 'dark' ? 'dark' : 'light';
 const INITIAL_SCENARIO: PreviewScenario =
   SCENARIOS.find((entry) => entry.id === param('scene'))?.id ?? 'ready';
 const INITIAL_SESSION = param('session') !== 'off';
+const INITIAL_TARGET = readTarget(param('target'));
 const INITIAL_WIDTH = readFrameWidth(param('frame'));
 const INITIAL_HEIGHT = readFrameHeight(param('height'));
 
@@ -121,11 +128,13 @@ const INITIAL_HEIGHT = readFrameHeight(param('height'));
 const StablePanel = memo(function StablePanel({
   t,
   sessionId,
+  target,
 }: {
   t: Translate;
   sessionId: string | undefined;
+  target: PreviewTarget;
 }) {
-  return <CommonsPanel t={t} sessionId={sessionId} />;
+  return <CommonsPanel t={t} sessionId={sessionId} target={target} />;
 });
 
 /**
@@ -141,11 +150,13 @@ function PanelMount({
   runId,
   locale,
   session,
+  target,
 }: {
   scenario: PreviewScenario;
   runId: number;
   locale: Locale;
   session: boolean;
+  target: PreviewTarget;
 }): ReactNode {
   const installed = useRef<{ key: string; transport: Transport } | null>(null);
   const key = `${scenario}:${runId}`;
@@ -154,7 +165,7 @@ function PanelMount({
     setTransport(installed.current.transport);
   }
   const t = useMemo(() => translate(locale === 'zh'), [locale]);
-  return <StablePanel t={t} sessionId={session ? 'preview-session' : undefined} />;
+  return <StablePanel t={t} sessionId={session ? 'preview-session' : undefined} target={target} />;
 }
 
 /** Segmented radio group used by every small choice in the inspector. */
@@ -195,6 +206,7 @@ export function PreviewShell(): ReactNode {
   const [locale, setLocale] = useState<Locale>(INITIAL_LOCALE);
   const [theme, setTheme] = useState<Theme>(INITIAL_THEME);
   const [session, setSession] = useState(INITIAL_SESSION);
+  const [target, setTarget] = useState(INITIAL_TARGET);
   const [width, setWidth] = useState(INITIAL_WIDTH);
   const [height, setHeight] = useState(INITIAL_HEIGHT);
   const [resizing, setResizing] = useState<ResizeAxis | null>(null);
@@ -248,12 +260,13 @@ export function PreviewShell(): ReactNode {
     params.set('frame', String(width));
     params.set('height', String(height));
     params.set('session', session ? 'on' : 'off');
+    params.set('target', target);
     try {
       history.replaceState(null, '', `${location.pathname}?${params.toString()}`);
     } catch {
       // file:// pages refuse replaceState; the URL just stops tracking state.
     }
-  }, [scenario, theme, locale, width, height, session]);
+  }, [scenario, theme, locale, width, height, session, target]);
 
   const meta: ScenarioMeta =
     SCENARIOS.find((entry) => entry.id === scenario) ?? (SCENARIOS[0] as ScenarioMeta);
@@ -453,6 +466,23 @@ export function PreviewShell(): ReactNode {
 
         <section className="pv-section">
           <h2 className="pv-heading">
+            <span>目标节点</span>
+            <span className="pv-eyebrow">TARGET</span>
+          </h2>
+          <Segmented
+            label="右侧面板展示的节点目录"
+            value={target}
+            options={PREVIEW_TARGETS.map((entry) => ({ value: entry.alias, label: entry.name }))}
+            onChange={setTarget}
+          />
+          <p className="pv-note">
+            {PREVIEW_TARGETS.find((entry) => entry.alias === target)?.effect ?? ''}
+            。节点切换只是预览开关：面板内不再提供目标选择，右侧画幅只渲染业务控件。
+          </p>
+        </section>
+
+        <section className="pv-section">
+          <h2 className="pv-heading">
             <span>会话</span>
             <span className="pv-eyebrow">SESSION</span>
           </h2>
@@ -578,6 +608,7 @@ export function PreviewShell(): ReactNode {
                   runId={runId}
                   locale={locale}
                   session={session}
+                  target={target}
                 />
               </div>
               <div
@@ -621,7 +652,7 @@ export function PreviewShell(): ReactNode {
             <span className="pv-captionsep">·</span>
             <span>
               {locale === 'zh' ? '中文' : 'English'} · {theme} ·{' '}
-              {session ? 'session' : 'no session'}
+              {session ? 'session' : 'no session'} · {target}
             </span>
           </p>
         </div>

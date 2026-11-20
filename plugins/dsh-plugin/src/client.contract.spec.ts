@@ -23,6 +23,9 @@ const PLUGIN_ID = '@dsh-commons/dsh-plugin';
 const LOCALE_NS = 'commons';
 const TAB_KIND = 'commons';
 
+/** Product components that make up the shipped panel. */
+const COMPONENTS_DIR = fileURLToPath(new URL('../src/client/components/', import.meta.url));
+
 /** Preview-only sources: page chrome that must never reach the shipped bundle. */
 const PREVIEW_DIR = fileURLToPath(new URL('../src/client/preview/', import.meta.url));
 const PREVIEW_ENTRY = fileURLToPath(new URL('../src/client/preview.tsx', import.meta.url));
@@ -236,6 +239,13 @@ async function previewMarkers(): Promise<string[]> {
     }
   }
   return [...markers];
+}
+
+/** Every product component source; preview chrome must not reach any of them. */
+async function productComponentSources(): Promise<string[]> {
+  return (await readdir(COMPONENTS_DIR))
+    .filter((name) => name.endsWith('.tsx'))
+    .map((name) => join(COMPONENTS_DIR, name));
 }
 
 /** Build the fake Cordis context and its interaction log. */
@@ -581,5 +591,42 @@ describe('DSH Commons preview chrome contract', () => {
     }
     // Catch any pv-* marker this test has not learned about yet.
     expect(source).not.toMatch(/\bpv-[a-z0-9]/);
+  });
+});
+
+describe('DSH Commons panel surface contract', () => {
+  it('ships no node-target rail or target switch inside the panel', async () => {
+    const source = await readFile(CLIENT_PATH, 'utf8');
+    // Node selection is demo chrome, not business UI: the Host binds a target
+    // and the preview console drives it. The rail must not creep back in.
+    expect(source).not.toContain('dshc-u-targetbar');
+    expect(source).not.toContain('dshc-u-target-on');
+    expect(source).not.toContain('dshc-u-targetglyph');
+    expect(source).not.toContain('目标节点');
+  });
+
+  it('gives the panel only Host inputs, never a preview switch', async () => {
+    const source = await readFile(join(COMPONENTS_DIR, 'panel.tsx'), 'utf8');
+    const start = source.indexOf('export interface CommonsPanelProps {');
+    expect(start).toBeGreaterThan(-1);
+    const block = source.slice(start, source.indexOf('}', start));
+    // `t` / `sessionId` come from the Host; `target` is the Host's node binding.
+    // Anything else here would be a demo switch leaking into the product panel.
+    const props = [...block.matchAll(/^ {2}(\w+)\??:/gm)].map((match) => match[1]);
+    expect(props).toEqual(['t', 'sessionId', 'target']);
+  });
+
+  it('keeps product components independent of preview chrome and mock data', async () => {
+    const files = await productComponentSources();
+    expect(files.length).toBeGreaterThanOrEqual(10);
+    for (const file of files) {
+      const text = await readFile(file, 'utf8');
+      // Debug affordances belong to `src/client/preview/` and can only reach
+      // the panel through the Host, never by importing them into a component.
+      expect(text, `${file} imports preview chrome or mock data`).not.toMatch(
+        /from\s+['"]\.\.?\/(?:preview|mock)(?:\/|['"])/,
+      );
+      expect(text, `${file} carries preview-only pv-* chrome`).not.toMatch(/\bpv-[a-z0-9]/);
+    }
   });
 });

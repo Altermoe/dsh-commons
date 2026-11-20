@@ -49,16 +49,6 @@ export function Field({
   );
 }
 
-/** Section whose only content is an empty-state line. */
-export function ListEmptySection({ title, text }: { title: ReactNode; text: string }): ReactNode {
-  return (
-    <div className="dshc-u-section">
-      <h3 className="dshc-u-title">{title}</h3>
-      <Empty text={text} />
-    </div>
-  );
-}
-
 /** Section with an `h3` title. */
 export function Section({
   title,

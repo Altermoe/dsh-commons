@@ -37,8 +37,6 @@ const MINI = `
   .dshc-root .dshc-u-appsub{font-size:10px}
   .dshc-root .dshc-u-iconbtn{width:26px;height:26px}
   .dshc-root .dshc-u-searchwrap{padding-inline:8px}
-  .dshc-root .dshc-u-targetbar{padding-inline:8px;gap:4px}
-  .dshc-root .dshc-u-target{padding-inline:8px;gap:4px}
   .dshc-root .dshc-u-global{padding-inline:8px}
   .dshc-root .dshc-u-chatrow{padding-inline:8px;gap:8px}
   .dshc-root .dshc-u-avatar{width:36px;height:36px;font-size:12px}
@@ -100,7 +98,6 @@ const COMPACT = `
   .dshc-root .dshc-u-appname{font-size:16px}
   .dshc-root .dshc-u-iconbtn{width:30px;height:30px}
   .dshc-root .dshc-u-searchwrap{padding-inline:12px}
-  .dshc-root .dshc-u-targetbar{padding-inline:12px;gap:4px}
   .dshc-root .dshc-u-global{padding-inline:12px}
   .dshc-root .dshc-u-chatrow{padding-inline:12px;gap:10px}
   .dshc-root .dshc-u-avatar{width:40px;height:40px;font-size:13px}
@@ -142,7 +139,6 @@ const WIDE = `
   .dshc-root .dshc-u-avatar{width:52px;height:52px}
   .dshc-root .dshc-u-list>.dshc-u-chatrow:not(:last-child)::after{left:82px;right:16px}
   .dshc-root .dshc-u-searchwrap{padding-inline:16px}
-  .dshc-root .dshc-u-targetbar{padding-inline:16px;gap:6px}
   .dshc-root .dshc-u-tabbar{width:min(100% - 32px,440px);margin-inline:auto;margin-bottom:16px;padding:6px;gap:4px}
   .dshc-root .dshc-u-tabicon{width:34px;height:34px}
   .dshc-root .dshc-u-tabpanel:not(.dshc-u-tabpanel-flush){padding-block:16px;padding-inline:max(16px,calc((100% - 640px)/2));gap:16px}
@@ -177,7 +173,7 @@ const EXPANDED = `
   .dshc-root .dshc-u-chathead{padding-inline:max(14px,calc((100% - 760px)/2))}
   .dshc-root .dshc-u-tabbar{width:min(100% - 48px,480px);margin-bottom:20px}
   .dshc-root .dshc-u-tabpanel:not(.dshc-u-tabpanel-flush){padding-block:20px;padding-inline:max(20px,calc((100% - 720px)/2))}
-  .dshc-root .dshc-u-cataloghead>.dshc-u-searchwrap,.dshc-root .dshc-u-cataloghead>.dshc-u-targetbar,.dshc-root .dshc-u-catalog>.dshc-u-list,.dshc-root .dshc-u-catalog>.dshc-u-liststate{width:100%;max-width:860px;margin-inline:auto}
+  .dshc-root .dshc-u-cataloghead>.dshc-u-searchwrap,.dshc-root .dshc-u-catalog>.dshc-u-list,.dshc-root .dshc-u-catalog>.dshc-u-liststate{width:100%;max-width:860px;margin-inline:auto}
   .dshc-root .dshc-u-chatscroll{padding-inline:max(20px,calc((100% - 720px)/2));gap:12px}
   .dshc-root .dshc-u-chatcomposer{padding-inline:max(20px,calc((100% - 720px)/2))}
   .dshc-root .dshc-u-global{padding-inline:max(20px,calc((100% - 720px)/2))}

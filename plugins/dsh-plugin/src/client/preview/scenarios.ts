@@ -10,6 +10,7 @@
  * Preview only - nothing here reaches `client.js`.
  * @module
  */
+import { LOCAL_ALIAS, OFFLINE_ALIAS, PEER_ALIAS } from '../mock/fixtures.js';
 import type { PreviewScenario } from '../mock/fixtures.js';
 
 /** One selectable preview state. */
@@ -31,6 +32,47 @@ export const SCENARIOS: readonly ScenarioMeta[] = [
   { id: 'offline', name: '节点离线', effect: 'peer 全部离线，调用返回失败' },
   { id: 'unconfigured', name: '未配置', effect: '配置引导横幅 + 重试' },
 ];
+
+/** Every node alias the target control can hand to the panel. */
+export type PreviewTarget = typeof LOCAL_ALIAS | typeof PEER_ALIAS | typeof OFFLINE_ALIAS;
+
+/** One node the preview can point the panel at. */
+export interface TargetMeta {
+  alias: PreviewTarget;
+  /** Short name shown on the segmented button. */
+  name: string;
+  /** What the panel shows while this node is selected. */
+  effect: string;
+}
+
+/**
+ * Targets the left console can bind the panel to.
+ *
+ * This is preview chrome, not product UI: the shipped panel renders one Host
+ * target and has no node switch. Keeping the switch here is what lets the right
+ * frame show only controls a business user would ever see.
+ */
+export const PREVIEW_TARGETS: readonly TargetMeta[] = [
+  { alias: LOCAL_ALIAS, name: '本机', effect: 'local · 本机目录，仅可浏览' },
+  {
+    alias: PEER_ALIAS,
+    name: PEER_ALIAS,
+    effect: `${PEER_ALIAS} · peer 目录，可启用/调用`,
+  },
+  {
+    alias: OFFLINE_ALIAS,
+    name: OFFLINE_ALIAS,
+    effect: `${OFFLINE_ALIAS} · 离线 peer，目录返回 PEER_UNREACHABLE`,
+  },
+];
+
+/** Default target: the local node, matching the Host's default binding. */
+export const DEFAULT_TARGET: PreviewTarget = LOCAL_ALIAS;
+
+/** Read the `target` URL parameter; unknown aliases fall back to the default. */
+export function readTarget(raw: string | null): PreviewTarget {
+  return PREVIEW_TARGETS.find((entry) => entry.alias === raw)?.alias ?? DEFAULT_TARGET;
+}
 
 /**
  * Border constraints of the draggable stage frame, in CSS pixels.

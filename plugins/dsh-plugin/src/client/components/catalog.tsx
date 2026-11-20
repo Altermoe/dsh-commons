@@ -191,8 +191,6 @@ export interface CatalogSectionProps {
   refresh: () => void;
   view: (entry: CatalogEntry) => void;
   enabledTools: ToolEntry[];
-  /** Node rail rendered between the search pill and the feed. */
-  targets?: ReactNode;
 }
 
 /** Search, dense feed and dropped notice; selection now opens the chat view. */
@@ -276,7 +274,6 @@ export function CatalogSection(props: CatalogSectionProps): ReactNode {
             placeholder={t('Search channels')}
           />
         </div>
-        {props.targets}
       </div>
       {body}
       {props.dropped.length === 0 ? null : (

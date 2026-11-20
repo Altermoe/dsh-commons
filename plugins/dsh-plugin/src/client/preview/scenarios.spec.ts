@@ -11,7 +11,7 @@
  * regress silently.
  */
 import { describe, expect, it } from 'vitest';
-import { outerSizeForEdge } from './scenarios.js';
+import { DEFAULT_TARGET, PREVIEW_TARGETS, outerSizeForEdge, readTarget } from './scenarios.js';
 
 /**
  * Layout model the stage produces for one axis: the centred frame's grabbed
@@ -74,5 +74,25 @@ describe('preview frame drag layout inversion', () => {
       const outerSize = outerSizeForEdge(edge, available);
       expect(edgeOf(outerSize, available)).toBeCloseTo(edge, 6);
     }
+  });
+});
+
+describe('preview target selection', () => {
+  it('defaults to the local node and offers it first', () => {
+    expect(PREVIEW_TARGETS[0]?.alias).toBe(DEFAULT_TARGET);
+    expect(readTarget(null)).toBe(DEFAULT_TARGET);
+    expect(readTarget('')).toBe(DEFAULT_TARGET);
+  });
+
+  it('round-trips every alias the left console can offer', () => {
+    expect(PREVIEW_TARGETS.length).toBeGreaterThan(1);
+    for (const entry of PREVIEW_TARGETS) expect(readTarget(entry.alias)).toBe(entry.alias);
+  });
+
+  it('falls back for unknown or differently-cased aliases', () => {
+    expect(readTarget('nope')).toBe(DEFAULT_TARGET);
+    expect(readTarget('PEER-B')).toBe(DEFAULT_TARGET);
+    // No trimming or fuzzy matching: a padded alias is not the offered alias.
+    expect(readTarget(' peer-b ')).toBe(DEFAULT_TARGET);
   });
 });

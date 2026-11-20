@@ -22,11 +22,8 @@ export const ZH: Record<string, string> = {
   'not configured': '未配置',
   none: '无',
   local: '本机',
-  peer: '节点',
   online: '在线',
   offline: '离线',
-  Targets: '目标',
-  'No nodes configured.': '未配置节点。',
   'Commons is not configured yet': 'Commons 尚未配置',
   'Add a config block to your profile cordis.patch.yml and reload DSH:':
     '请在 profile 的 cordis.patch.yml 中添加配置块并重新加载 DSH：',

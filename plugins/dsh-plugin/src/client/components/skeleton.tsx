@@ -90,9 +90,9 @@ export function SkeletonBlocks({ t, count = 2 }: { t: Translate; count?: number 
 }
 
 /**
- * Catalog skeleton used before `configured` is known: the search pill, the node
- * rail and the feed keep their final geometry, so the first status response does
- * not shove the list down.
+ * Catalog skeleton used before `configured` is known: the search pill and the
+ * feed keep their final geometry, so the first status response does not shove
+ * the list down.
  */
 export function SkeletonCatalog({ t, count = 6 }: { t: Translate; count?: number }): ReactNode {
   return (
@@ -102,11 +102,6 @@ export function SkeletonCatalog({ t, count = 6 }: { t: Translate; count?: number
           <div className="dshc-u-search" aria-hidden="true">
             <SkeletonBar width="46%" height={9} />
           </div>
-        </div>
-        <div className="dshc-u-targetbar" aria-hidden="true">
-          <SkeletonBar width={86} height={22} pill />
-          <SkeletonBar width={78} height={22} delay={40} pill />
-          <SkeletonBar width={92} height={22} delay={80} pill />
         </div>
       </div>
       <SkeletonFeed t={t} count={count} />

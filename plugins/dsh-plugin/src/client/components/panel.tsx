@@ -30,7 +30,7 @@ import { ChannelDetail, ChannelDetailHeader, type DetailTab } from './channel-de
 import { ChannelsGlyph, InvokeGlyph, ManageGlyph, ToolsGlyph } from './nav-icons.js';
 import { ErrorBlock } from './primitives.js';
 import { SkeletonBlocks, SkeletonCatalog } from './skeleton.js';
-import { AppBar, SetupBanner, TargetPicker } from './status.js';
+import { AppBar, SetupBanner } from './status.js';
 import { ToolsSection } from './tools.js';
 import { InvokeSection } from './invoke.js';
 
@@ -38,6 +38,14 @@ import { InvokeSection } from './invoke.js';
 export interface CommonsPanelProps {
   t?: Translate;
   sessionId?: string;
+  /**
+   * Node alias whose catalogue the panel shows. The developer preview supplies
+   * it; the Host half does not wire it yet, so a shipped panel shows the local
+   * node. There is deliberately no in-panel target switch: selecting a node is
+   * demo chrome, not a business control, so it lives in the preview's own left
+   * console instead.
+   */
+  target?: string;
 }
 
 /** Tab values; kept literal so the contract and locale stay stable. */
@@ -53,7 +61,9 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
   const [detail, runDetail] = useRequest<CatalogPayload>();
   const [tools, runTools] = useRequest<ToolsPayload>();
   const [view, setView] = useState<ViewId>('catalog');
-  const [selectedNode, setSelectedNode] = useState('');
+  const requestedTarget =
+    typeof props.target === 'string' && props.target !== '' ? props.target : undefined;
+  const [selectedNode, setSelectedNode] = useState(requestedTarget ?? '');
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<CatalogEntry | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
@@ -83,10 +93,14 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
   const selectedInfo = nodes.find((node) => node.alias === selectedNode) ?? null;
   useEffect(() => {
     if (!configured || nodes.length === 0) return;
-    setSelectedNode((current) =>
-      nodes.some((node) => node.alias === current) ? current : (nodes[0]?.alias ?? ''),
-    );
-  }, [configured, nodes]);
+    // Follow a Host-bound target when it names a known node; otherwise keep the
+    // current choice and fall back to the local node (always first).
+    setSelectedNode((current) => {
+      const known = (alias: string): boolean => nodes.some((node) => node.alias === alias);
+      if (requestedTarget !== undefined && known(requestedTarget)) return requestedTarget;
+      return known(current) ? current : (nodes[0]?.alias ?? '');
+    });
+  }, [configured, nodes, requestedTarget]);
   const loadCatalog = useCallback(() => {
     if (selectedInfo === null) return;
     setSelected(null);
@@ -237,16 +251,6 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
               refresh={loadCatalog}
               view={viewChat}
               enabledTools={enabledTools}
-              targets={
-                statusData === null || statusData === undefined ? undefined : (
-                  <TargetPicker
-                    t={t}
-                    nodes={nodes}
-                    selected={selectedNode}
-                    onSelect={setSelectedNode}
-                  />
-                )
-              }
             />
           ) : null}
           {configured && selected !== null && detailOpen ? (

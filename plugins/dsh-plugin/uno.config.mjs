@@ -72,14 +72,6 @@ export default defineConfig({
       'flex-none flex w-8 h-8 items-center justify-center rounded-full border-0 bg-transparent text-dshc-secondary cursor-pointer hover:bg-dshc-hover',
     ],
     ['dshc-u-node-name', 'text-13px font-500 text-dshc-label'],
-    // Node rail: one compact row of chips under the search, like folder tabs.
-    ['dshc-u-targetbar', 'flex flex-none items-center gap-1.5 px-3 pb-2 overflow-x-auto'],
-    [
-      'dshc-u-target',
-      'inline-flex items-center gap-1 flex-none max-w-full px-2.5 py-1 rounded-full text-11px text-dshc-secondary bg-transparent border border-dshc-border cursor-pointer hover:bg-dshc-hover',
-    ],
-    ['dshc-u-target-on', 'bg-dshc-active border-dshc-selected text-dshc-label font-500'],
-    ['dshc-u-targetglyph', 'inline-flex flex-none w-4 h-4 items-center justify-center'],
     // Global notices (setup banner, route error, missing-session note) sit above
     // the tab content. They shrink and scroll on very short panels instead of
     // pushing the bottom navigation out of the panel root.
