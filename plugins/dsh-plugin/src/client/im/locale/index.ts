@@ -1,0 +1,26 @@
+/**
+ * Chinese dictionary fragments of the community-IM surface.
+ *
+ * English source text doubles as the translation key, exactly like the
+ * pre-existing panel dictionary: `t('English text')` is already correct before
+ * a dictionary loads, and this module only adds the Chinese rendering.
+ * @module
+ */
+import { IM_CALLS_ZH } from './calls.js';
+import { IM_CHAT_ZH } from './chat.js';
+import { IM_CHATS_ZH } from './chats.js';
+import { IM_COMPOSER_ZH } from './composer.js';
+import { IM_INFO_ZH } from './info.js';
+import { IM_SETTINGS_ZH } from './settings.js';
+import { IM_SHELL_ZH } from './shell.js';
+
+/** Merged Chinese dictionary of the IM surface. */
+export const IM_ZH: Record<string, string> = {
+  ...IM_SHELL_ZH,
+  ...IM_CHATS_ZH,
+  ...IM_CHAT_ZH,
+  ...IM_COMPOSER_ZH,
+  ...IM_INFO_ZH,
+  ...IM_CALLS_ZH,
+  ...IM_SETTINGS_ZH,
+};

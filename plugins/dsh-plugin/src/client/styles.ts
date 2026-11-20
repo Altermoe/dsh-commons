@@ -4,6 +4,7 @@
  * @module
  */
 import type { CSSProperties } from 'react';
+import { IM_CSS } from './im/styles/index.js';
 import { PANEL_CONTAINER_NAME, RESPONSIVE_CSS } from './responsive.js';
 import { UNO_CSS } from './uno.generated.js';
 
@@ -45,11 +46,12 @@ const STRUCTURAL_CSS = `
 /**
  * Full stylesheet injected once by the panel root.
  *
- * Order is the cascade contract: structural rules first, generated utilities
- * second, and the container-query layer last so a band can refine a shortcut
- * without raising specificity.
+ * Order is the cascade contract: structural rules first, the hand-authored IM
+ * layer second (its selectors are unique per block, so order does not fight the
+ * generated utilities), generated utilities third, and the container-query
+ * layer last so a band can refine any shortcut without raising specificity.
  */
-export const PANEL_CSS = `${STRUCTURAL_CSS}\n${UNO_CSS}\n${RESPONSIVE_CSS}`;
+export const PANEL_CSS = `${STRUCTURAL_CSS}\n${IM_CSS}\n${UNO_CSS}\n${RESPONSIVE_CSS}`;
 
 /** Header button styling; the panel stylesheet only exists while the tab is open. */
 export const HEADER_BUTTON_STYLE: CSSProperties = {

@@ -24,6 +24,7 @@ import type {
   Transport,
   TransportResponse,
 } from '../types.js';
+import { buildCommunity } from './community.js';
 
 /** Read one untrusted body field as text without Object's default stringification. */
 function field(body: Record<string, unknown>, key: string, fallback = ''): string {
@@ -48,6 +49,7 @@ export const OFFLINE_ALIAS = 'archive';
  */
 export type PreviewScenario =
   | 'ready'
+  | 'nocommunity'
   | 'skeleton'
   | 'slow'
   | 'empty'
@@ -394,6 +396,14 @@ export function createMockTransport(
           );
         }
         const nodes = scenario === 'offline' ? OFFLINE_PEERS : NODES;
+        // The community bootstrap is preview-only. `ready`, `slow` and
+        // `offline` carry it so the IM surface has a full dataset; the other
+        // data scenarios omit it exactly like a real Host, so the degraded
+        // capability-only shell can be reviewed.
+        const community =
+          scenario === 'ready' || scenario === 'slow' || scenario === 'offline'
+            ? { community: buildCommunity() }
+            : {};
         return reply({
           version: '0.1.0-preview',
           configured: true,
@@ -403,6 +413,7 @@ export function createMockTransport(
           peers: nodes.slice(1),
           admin: { enabled: true, tokenConfigured: state.secretConfigured },
           tools: { catalog: 'commons_catalog' },
+          ...community,
         } satisfies StatusPayload);
       }
       case 'catalog': {

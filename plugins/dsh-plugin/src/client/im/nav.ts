@@ -1,0 +1,186 @@
+/**
+ * Navigation and injection contracts for the community-IM surface.
+ *
+ * The app is a small stack navigator: the four bottom tabs are roots, and every
+ * drill-in screen (conversation, info, profile, community, settings, search…)
+ * is a route pushed on top. Sheets, media viewing, stories and calls are
+ * overlays owned by the shell, not routes.
+ *
+ * The Host only supplies the panel props (`t`, `sessionId`, `target`). The
+ * community dataset arrives inside the optional `StatusPayload.community`
+ * field; capability data arrives through the existing Host routes and is passed
+ * to the IM surface as `bridge`, so screens can render capability channels
+ * without importing any Host-route code themselves.
+ * @module
+ */
+
+import type { ReactNode } from 'react';
+import type {
+  CatalogEntry,
+  CatalogPayload,
+  DroppedEntry,
+  Failure,
+  Manifest,
+  NodeHealth,
+  RequestState,
+  StatusPayload,
+  ToolEntry,
+  ToolsPayload,
+  Translate,
+  AdminStatus,
+} from '../types.js';
+import type { ImAction } from './actions.js';
+import type { IconName } from './icons.js';
+import type { ImMedia, ImState } from './types.js';
+
+/** Root tabs, matching the latest Android Telegram structure. */
+export type ImTab = 'chats' | 'contacts' | 'calls' | 'profile';
+
+/** Detail tabs of a group/channel/community info page. */
+export type ImInfoTab = 'members' | 'media' | 'files' | 'links' | 'voice' | 'function';
+
+/** Global-search result filters. */
+export type ImSearchFilter = 'chats' | 'messages' | 'media' | 'files' | 'links' | 'music' | 'voice';
+
+/** Settings pages reachable from the profile tab. */
+export type ImSettingsPage =
+  | 'edit-profile'
+  | 'notifications'
+  | 'privacy'
+  | 'data'
+  | 'appearance'
+  | 'folders'
+  | 'devices'
+  | 'language'
+  | 'stickers'
+  | 'about'
+  | 'commons';
+
+/** Creation flows opened from the new-message sheet or contacts screen. */
+export type ImCreateKind = 'group' | 'channel' | 'community' | 'contact' | 'folder';
+
+/** One entry of the app's navigation stack. */
+export type ImRoute =
+  | { name: 'tabs'; tab: ImTab }
+  | { name: 'chat'; chatId: string; messageId?: string }
+  | { name: 'info'; chatId: string; tab?: ImInfoTab }
+  | { name: 'user'; userId: string }
+  | { name: 'community'; communityId: string }
+  | { name: 'archived' }
+  | { name: 'search'; mode: 'global' | 'chat'; chatId?: string; filter?: ImSearchFilter }
+  | { name: 'settings'; page?: ImSettingsPage }
+  | { name: 'create'; kind: ImCreateKind; folderId?: string }
+  | { name: 'tools' }
+  | { name: 'invoke' }
+  | { name: 'admin' }
+  | { name: 'secrets' };
+
+/** One selectable row of a bottom action sheet. */
+export interface ImSheetItem {
+  id?: string;
+  label: string;
+  hint?: string;
+  icon?: IconName;
+  emoji?: string;
+  danger?: boolean;
+  /** Renders a leading checkbox; only meaningful for toggle rows. */
+  checked?: boolean;
+  disabled?: boolean;
+  onSelect?: () => void;
+}
+
+/** Description of the sheet currently shown by the shell. */
+export interface ImSheetConfig {
+  title?: string;
+  subtitle?: string;
+  items: ImSheetItem[];
+  cancelLabel?: string;
+}
+
+/** Request to open the full-screen media viewer. */
+export interface ImMediaRequest {
+  items: ImMedia[];
+  index: number;
+  title?: string;
+  caption?: string;
+  chatId?: string;
+  messageId?: string;
+}
+
+/** Request to open the story viewer at one slide. */
+export interface ImStoryRequest {
+  storyId: string;
+  index?: number;
+}
+
+/** Request to start a mock call. */
+export interface ImCallRequest {
+  userId: string;
+  kind: 'voice' | 'video';
+}
+
+/** Imperative shell operations available to every screen. */
+export interface ImUi {
+  push(route: ImRoute): void;
+  back(): void;
+  /** Replace the whole stack with the four-tab root of one tab. */
+  reset(tab: ImTab): void;
+  sheet(config: ImSheetConfig): void;
+  toast(text: string, emoji?: string): void;
+  openMedia(request: ImMediaRequest): void;
+  openStory(request: ImStoryRequest): void;
+  startCall(request: ImCallRequest): void;
+  /** Open the new-message sheet (new group/channel/community/message). */
+  compose(): void;
+  setFolder(folderId: string): void;
+  toggleCommunity(communityId: string): void;
+}
+
+/**
+ * Capability data the panel already loaded from the Host routes.
+ *
+ * It is passed through unchanged so the IM surface can render the capability
+ * channels in the chat list and keep the enable/invoke/admin surfaces operable
+ * in the same app shell.
+ */
+export interface CapabilityBridge {
+  entries: CatalogEntry[];
+  dropped: DroppedEntry[];
+  nodes: NodeHealth[];
+  enabledTools: ToolEntry[];
+  status: RequestState<StatusPayload>;
+  catalog: RequestState<CatalogPayload>;
+  tools: RequestState<ToolsPayload>;
+  detail: RequestState<CatalogPayload>;
+  sessionId?: string;
+  busy: string;
+  actionError: Failure | null;
+  admin: AdminStatus | null;
+  refresh(): void;
+  loadCatalog(): void;
+  viewManifest(entry: CatalogEntry): void;
+  enable(manifest: Manifest): void;
+  disable(toolName: string): void;
+}
+
+/** Everything a screen reads from the app shell. */
+export interface ImAppContextValue {
+  t: Translate;
+  state: ImState;
+  dispatch: (action: ImAction) => void;
+  ui: ImUi;
+  capability: CapabilityBridge;
+  /** Current root tab; stays meaningful while a drill-in screen is open. */
+  tab: ImTab;
+  /** Topmost route. */
+  route: ImRoute;
+  /** Selected chat-folder id (`all` by default). */
+  folderId: string;
+  /** Community ids whose chats are expanded inline in the list. */
+  expandedCommunities: readonly string[];
+}
+
+/** One overlay rendered by the shell above the current screen. */
+export interface ImOverlayHostProps {
+  children?: ReactNode;
+}

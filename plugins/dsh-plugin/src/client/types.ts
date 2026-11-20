@@ -5,6 +5,8 @@
  * @module
  */
 
+import type { ImBootstrap } from './im/types.js';
+
 /** Interpolation values accepted by a bound translation function. */
 export type TranslateParams = Record<string, string | number | boolean | undefined>;
 
@@ -76,6 +78,16 @@ export interface StatusPayload {
   peers?: NodeHealth[];
   admin?: AdminStatus;
   tools?: { catalog?: string };
+  /**
+   * Optional community-client bootstrap.
+   *
+   * The MVP has no IM backend: only the developer preview's mock transport
+   * answers this field. A real Host omits it and the panel degrades to the
+   * capability-plane surfaces with empty community lists. See
+   * `docs/plans/p1.md` for the UI-first contract and `docs/evidence/gaps.md`
+   * for the pending Host integration.
+   */
+  community?: ImBootstrap;
   error?: { code?: string; message?: string; details?: unknown };
 }
 

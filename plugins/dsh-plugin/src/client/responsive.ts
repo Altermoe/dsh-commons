@@ -84,7 +84,36 @@ const MINI = `
   .dshc-root .dshc-u-detailappbar{padding-inline:6px}
   .dshc-root .dshc-u-detailappbar-title{font-size:13px}
   .dshc-root .dshc-u-channelcount,.dshc-root .dshc-u-warn{font-size:11px}
-}`;
+
+  .dshc-root .dshc-im-tabhead{padding:6px 8px 4px;gap:6px}
+  .dshc-root .dshc-im-tabhead__title{font-size:18px}
+  .dshc-root .dshc-im-tabbar{gap:1px;margin-inline:6px;margin-bottom:8px;padding:3px;border-radius:18px}
+  .dshc-root .dshc-im-tabbar__icon{width:28px;height:23px}
+  .dshc-root .dshc-im-tabbar__item{font-size:9px}
+  .dshc-root .dshc-im-header{min-height:46px;padding:4px}
+  .dshc-root .dshc-im-header__title{font-size:14px}
+  .dshc-root .dshc-im-header__subtitle{font-size:10px}
+  .dshc-root .dshc-im-chatrow{padding-inline:8px;gap:8px}
+  .dshc-root .dshc-im-chatrow__more,.dshc-root .dshc-im-msg__time{display:none}
+  .dshc-root .dshc-im-chatrow--community .dshc-im-chatrow__time{display:none}
+  .dshc-root .dshc-im-tabbar__label{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .dshc-root .dshc-im-tabbar__item{padding-top:3px;padding-bottom:2px}
+  .dshc-root .dshc-im-fab{right:10px;bottom:76px;width:44px;height:44px;border-radius:14px}
+  .dshc-root .dshc-im-sheet{margin:0 4px 4px;border-radius:14px}
+  .dshc-root .dshc-im-toasts{bottom:68px}
+  .dshc-root .dshc-im-screen__scroll,.dshc-root .dshc-im-chats{padding-inline:0}
+  .dshc-root .dshc-im-chat__scroll{padding-inline:6px}
+  .dshc-root .dshc-im-chat__pinned{padding-inline:8px}
+  .dshc-root .dshc-im-composer{padding-inline:6px;gap:4px}
+  .dshc-root .dshc-im-composer__field{padding-inline:9px;gap:4px}
+  .dshc-root .dshc-im-composer__tools{display:none}
+  .dshc-root .dshc-im-composer__action{width:32px;height:32px}
+  .dshc-root .dshc-im-msg__bubble{max-width:100%}
+  .dshc-root .dshc-im-media-grid{max-width:100%}
+  .dshc-root .dshc-im-settingsme,.dshc-root .dshc-im-profilecard{padding-inline:10px}
+  .dshc-root .dshc-im-album{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+`;
 
 /**
  * `compact`: the tracked column dragged toward its 300px floor. Paddings and
@@ -125,7 +154,14 @@ const COMPACT = `
   .dshc-root .dshc-u-kv{flex-direction:column;gap:1px}
   .dshc-root .dshc-u-kvlabel{width:auto}
   .dshc-root .dshc-u-json{max-height:190px}
-}`;
+
+  .dshc-root .dshc-im-tabhead{padding-inline:12px}
+  .dshc-root .dshc-im-chats__searchlabel{font-size:13px}
+  .dshc-root .dshc-im-tabbar{margin-inline:10px}
+  .dshc-root .dshc-im-fab{right:14px;bottom:88px}
+  .dshc-root .dshc-im-toasts{bottom:84px}
+}
+`;
 
 /**
  * `wide`: the default 45%-of-frame column. Paddings and the avatar rail grow
@@ -159,7 +195,20 @@ const WIDE = `
   .dshc-root .dshc-u-skelrow{padding-inline:16px;gap:14px}
   .dshc-root .dshc-u-skelavatar{width:52px;height:52px}
   .dshc-root .dshc-u-json{max-height:260px}
-}`;
+
+  .dshc-root .dshc-im-tabhead{padding-inline:max(16px,calc((100% - 780px)/2))}
+  .dshc-root .dshc-im-chats{width:100%;max-width:880px;margin-inline:auto}
+  .dshc-root .dshc-im-tabbar{width:min(100% - 32px,480px);margin-inline:auto;margin-bottom:14px}
+  .dshc-root .dshc-im-header{padding-inline:max(10px,calc((100% - 860px)/2))}
+  .dshc-root .dshc-im-screen__scroll{padding-inline:max(16px,calc((100% - 780px)/2))}
+  .dshc-root .dshc-im-chat__scroll{padding-inline:max(16px,calc((100% - 780px)/2))}
+  .dshc-root .dshc-im-chat__pinned{padding-inline:max(16px,calc((100% - 780px)/2))}
+  .dshc-root .dshc-im-composer{padding-inline:max(16px,calc((100% - 780px)/2))}
+  .dshc-root .dshc-im-fab{right:max(16px,calc((100% - 880px)/2))}
+  .dshc-root .dshc-im-sheet{width:min(100% - 24px,460px);margin-inline:auto;margin-bottom:16px}
+  .dshc-root .dshc-im-chat__selbar{padding-inline:max(16px,calc((100% - 860px)/2))}
+}
+`;
 
 /**
  * `expanded`: a dragged-wide or fullscreen panel. Content stops growing at a
@@ -186,7 +235,19 @@ const EXPANDED = `
   .dshc-root .dshc-u-formgrid>.dshc-u-field-wide,.dshc-root .dshc-u-formgrid>.dshc-u-subtitle,.dshc-root .dshc-u-formgrid>.dshc-u-btn,.dshc-root .dshc-u-formgrid>.dshc-u-actions,.dshc-root .dshc-u-formgrid>.dshc-u-muted{grid-column:1/-1}
   .dshc-root .dshc-u-formgrid>.dshc-u-btn{justify-self:start}
   .dshc-root .dshc-u-json{max-height:320px}
-}`;
+
+  .dshc-root .dshc-im-tabhead{padding-inline:max(20px,calc((100% - 900px)/2))}
+  .dshc-root .dshc-im-chats{max-width:980px}
+  .dshc-root .dshc-im-tabbar{width:min(100% - 48px,520px);margin-bottom:18px}
+  .dshc-root .dshc-im-header{padding-inline:max(14px,calc((100% - 980px)/2))}
+  .dshc-root .dshc-im-screen__scroll{padding-inline:max(20px,calc((100% - 880px)/2))}
+  .dshc-root .dshc-im-chat__scroll{padding-inline:max(20px,calc((100% - 860px)/2))}
+  .dshc-root .dshc-im-composer{padding-inline:max(20px,calc((100% - 860px)/2))}
+  .dshc-root .dshc-im-fab{right:max(20px,calc((100% - 980px)/2))}
+  .dshc-root .dshc-im-album{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .dshc-root .dshc-im-calloverlay__who{padding-top:56px}
+}
+`;
 
 /**
  * The responsive layer, ordered from base-side rules outward. `mini` follows

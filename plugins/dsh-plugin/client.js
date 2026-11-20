@@ -8,30 +8,1811 @@ window.__ModuleLoader__.load({
 		var module = { exports: {} };
 		var exports = module.exports;
 		Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
-		// \0rolldown/runtime.js
-		var __create = Object.create;
-		var __defProp$15 = Object.defineProperty;
-		var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
-		var __getOwnPropNames = Object.getOwnPropertyNames;
-		var __getProtoOf = Object.getPrototypeOf;
-		var __hasOwnProp = Object.prototype.hasOwnProperty;
-		var __copyProps = (to, from, except, desc) => {
-			if (from && typeof from === "object" || typeof from === "function") for (var keys = __getOwnPropNames(from), i = 0, n = keys.length, key; i < n; i++) {
-				key = keys[i];
-				if (!__hasOwnProp.call(to, key) && key !== except) __defProp$15(to, key, {
-					get: ((k) => from[k]).bind(null, key),
-					enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
-				});
-			}
-			return to;
-		};
-		var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule || !__hasOwnProp.call(mod, "default") ? __defProp$15(target, "default", {
-			value: mod,
-			enumerable: true
-		}) : target, mod));
 		let react_jsx_runtime = require("react/jsx-runtime");
 		let react = require("react");
-		react = __toESM(react, 1);
+		// src/client/im/styles/index.ts
+		/**
+		* Aggregation of every hand-written IM stylesheet.
+		*
+		* Layout is hand-authored CSS scoped under `.dshc-im-app` (the IM surface is
+		* much denser than the atomic-shortcut layer that predates it). Selectors are
+		* validated by `im-css.spec.ts`; colours only ever come from host `--dsw-*`
+		* tokens or payload content colours.
+		*
+		* Order matters: base primitives, then shell chrome, then per-area blocks.
+		* @module
+		*/
+		/** Full IM stylesheet injected with the panel stylesheet. */
+		const IM_CSS = `
+.dshc-im-app{
+  position:relative;
+  display:flex;flex-direction:column;box-sizing:border-box;height:100%;min-height:0;
+  color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-base);
+  font-family:var(--dsw-font-family);font-size:14px;line-height:1.35;
+  --dshc-im-avatar-color:var(--dsw-alias-bg-layer-2);
+  --dshc-im-own-bubble:var(--dsw-alias-button-primary-fill);
+  --dshc-im-own-bubble-fg:var(--dsw-alias-label-primary-foreground);
+  --dshc-im-bubble:var(--dsw-alias-bg-layer-1);
+  --dshc-im-hairline:var(--dsw-alias-border-l3);
+  --dshc-im-accent:var(--dsw-alias-button-primary-fill);
+  --dshc-im-accent-fg:var(--dsw-alias-label-primary-foreground);
+  --dshc-im-danger:var(--dsw-alias-state-error-primary);
+  --dshc-im-success:var(--dsw-alias-state-success-primary);
+  --dshc-im-warn:var(--dsw-alias-state-warn-primary);
+  --dshc-im-idle:var(--dsw-alias-state-idle-primary);
+}
+.dshc-im-app *{box-sizing:border-box}
+.dshc-im-app :is(button,input,textarea,[role=tab],[tabindex]):focus-visible{
+  outline:2px solid var(--dsw-alias-border-selected);outline-offset:1px;
+}
+.dshc-im-screen{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
+.dshc-im-screen__scroll{
+  display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;padding-bottom:8px;
+}
+.dshc-im-screen__fixed{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
+.dshc-im-muted{color:var(--dsw-alias-label-tertiary)}
+.dshc-im-secondary{color:var(--dsw-alias-label-secondary)}
+.dshc-im-truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dshc-im-wraptext{overflow-wrap:anywhere;white-space:pre-wrap}
+.dshc-im-divider{height:1px;flex:none;background:var(--dshc-im-hairline);margin:0}
+
+/* -- Screen headers ------------------------------------------------------- */
+.dshc-im-header{
+  display:flex;flex:none;align-items:center;gap:4px;min-height:54px;padding:6px 6px;
+  background:var(--dsw-alias-bg-base);border-bottom:1px solid var(--dshc-im-hairline);
+  position:relative;z-index:3;
+}
+.dshc-im-header--large{min-height:64px}
+.dshc-im-header--center .dshc-im-header__identity{justify-content:center;text-align:center}
+.dshc-im-header--center .dshc-im-header__names{align-items:center}
+.dshc-im-header__identity{
+  display:flex;flex:1;min-width:0;align-items:center;gap:10px;
+  border:0;background:transparent;padding:4px 6px;border-radius:12px;color:inherit;text-align:left;
+}
+.dshc-im-header__identity--action{cursor:pointer}
+.dshc-im-header__identity--action:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-header__names{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
+.dshc-im-header__title{
+  font-size:16px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dshc-im-header__subtitle{
+  font-size:12px;color:var(--dsw-alias-label-tertiary);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dshc-im-header--center .dshc-im-header__subtitle{max-width:240px}
+.dshc-im-header__actions{display:flex;flex:none;align-items:center;gap:2px;margin-left:auto}
+
+/* -- Root tab header ------------------------------------------------------ */
+.dshc-im-tabhead{
+  display:flex;flex:none;flex-direction:column;gap:8px;padding:8px 12px 6px;
+  background:var(--dsw-alias-bg-base);position:relative;z-index:4;
+}
+.dshc-im-tabhead__row{display:flex;align-items:center;gap:8px;min-height:34px}
+.dshc-im-tabhead__titles{display:flex;flex:1;min-width:0;flex-direction:column}
+.dshc-im-tabhead__title{font-size:21px;font-weight:700;line-height:1.15;letter-spacing:-0.01em}
+.dshc-im-tabhead__subtitle{
+  font-size:12px;color:var(--dsw-alias-label-tertiary);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dshc-im-tabhead__actions{display:flex;flex:none;align-items:center;gap:2px}
+
+/* -- Avatars -------------------------------------------------------------- */
+.dshc-im-avatar{
+  position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;
+  border-radius:50%;background:var(--dshc-im-avatar-color);color:#fff;
+  font-weight:600;overflow:visible;
+}
+.dshc-im-avatar__text,.dshc-im-avatar__emoji{position:relative;z-index:1;line-height:1}
+.dshc-im-avatar--xs{width:24px;height:24px;font-size:9px}
+.dshc-im-avatar--sm{width:32px;height:32px;font-size:11px}
+.dshc-im-avatar--md{width:42px;height:42px;font-size:14px}
+.dshc-im-avatar--lg{width:54px;height:54px;font-size:18px}
+.dshc-im-avatar--xl{width:72px;height:72px;font-size:24px}
+.dshc-im-avatar--hero{width:96px;height:96px;font-size:34px}
+.dshc-im-avatar--hero .dshc-im-avatar__emoji{font-size:44px}
+.dshc-im-avatar--ring-unseen,.dshc-im-avatar--ring-seen{overflow:visible}
+.dshc-im-avatar--ring-unseen::after,.dshc-im-avatar--ring-seen::after{
+  content:"";position:absolute;inset:-3px;border-radius:50%;pointer-events:none;
+  border:2px solid var(--dshc-im-accent);
+}
+.dshc-im-avatar--ring-seen::after{border-color:var(--dshc-im-hairline)}
+.dshc-im-presence{
+  position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;
+  background:var(--dshc-im-success);border:2px solid var(--dsw-alias-bg-base);
+}
+.dshc-im-verified{
+  display:inline-flex;flex:none;align-items:center;justify-content:center;
+  width:16px;height:16px;border-radius:50%;
+  background:var(--dshc-im-accent);color:var(--dshc-im-accent-fg);
+}
+
+/* -- Icon buttons --------------------------------------------------------- */
+.dshc-im-iconbtn{
+  display:inline-flex;flex:none;align-items:center;justify-content:center;
+  width:38px;height:38px;border:0;border-radius:50%;background:transparent;
+  color:var(--dsw-alias-label-secondary);cursor:pointer;padding:0;
+}
+.dshc-im-iconbtn:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-iconbtn:active{background:var(--dsw-alias-interactive-bg-active)}
+.dshc-im-iconbtn--sm{width:32px;height:32px}
+.dshc-im-iconbtn--accent{color:var(--dshc-im-accent)}
+.dshc-im-iconbtn--danger{color:var(--dshc-im-danger)}
+.dshc-im-iconbtn--active{color:var(--dshc-im-accent)}
+
+/* -- Unread / pills ------------------------------------------------------- */
+.dshc-im-unread{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  min-width:20px;height:20px;padding:0 6px;border-radius:10px;
+  background:var(--dshc-im-accent);color:var(--dshc-im-accent-fg);
+  font-size:11px;font-weight:600;font-variant-numeric:tabular-nums;
+}
+.dshc-im-unread--muted{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-tertiary)}
+.dshc-im-badge{
+  display:inline-flex;align-items:center;gap:4px;flex:none;padding:1px 7px;border-radius:8px;
+  background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);
+  font-size:11px;font-variant-numeric:tabular-nums;
+}
+.dshc-im-badge--accent{background:var(--dsw-alias-interactive-bg-active);color:var(--dshc-im-accent)}
+
+/* -- Switch / checkbox ---------------------------------------------------- */
+.dshc-im-switch{
+  position:relative;flex:none;width:38px;height:22px;border-radius:11px;border:0;padding:0;
+  background:var(--dsw-alias-bg-layer-2);cursor:pointer;transition:background .15s ease;
+}
+.dshc-im-switch--on{background:var(--dshc-im-accent)}
+.dshc-im-switch__thumb{
+  position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;
+  background:var(--dsw-alias-label-primary-foreground);transition:transform .15s ease;
+}
+.dshc-im-switch--on .dshc-im-switch__thumb{transform:translateX(16px)}
+.dshc-im-checkbox{
+  display:inline-flex;flex:none;align-items:center;justify-content:center;
+  width:20px;height:20px;border-radius:6px;border:1.5px solid var(--dshc-im-hairline);
+  color:var(--dshc-im-accent-fg);
+}
+.dshc-im-row--checked .dshc-im-checkbox{background:var(--dshc-im-accent);border-color:transparent}
+
+/* -- List rows ------------------------------------------------------------ */
+.dshc-im-row{
+  display:flex;width:100%;align-items:center;gap:12px;padding:9px 14px;border:0;
+  background:transparent;color:inherit;text-align:left;font:inherit;
+}
+button.dshc-im-row{cursor:pointer}
+button.dshc-im-row:hover{background:var(--dsw-alias-interactive-bg-hover)}
+button.dshc-im-row:disabled{opacity:.55;cursor:default}
+.dshc-im-row--danger .dshc-im-row__title{color:var(--dshc-im-danger)}
+.dshc-im-row__tile{
+  display:inline-flex;flex:none;align-items:center;justify-content:center;
+  width:32px;height:32px;border-radius:9px;font-size:17px;
+  background:var(--dsw-alias-bg-layer-2);color:var(--dshc-im-accent);
+}
+.dshc-im-row__tile--success{color:var(--dshc-im-success)}
+.dshc-im-row__tile--warn{color:var(--dshc-im-warn)}
+.dshc-im-row__tile--error{color:var(--dshc-im-danger)}
+.dshc-im-row__tile--idle{color:var(--dshc-im-idle)}
+.dshc-im-row__tile--neutral{color:var(--dsw-alias-label-secondary)}
+.dshc-im-row__body{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
+.dshc-im-row__title{font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dshc-im-row__subtitle{
+  font-size:12px;color:var(--dsw-alias-label-tertiary);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dshc-im-row__value{
+  display:flex;flex:none;align-items:center;gap:8px;
+  color:var(--dsw-alias-label-tertiary);font-size:12px;
+}
+.dshc-im-row__chevron{display:inline-flex;flex:none;color:var(--dsw-alias-label-tertiary)}
+
+/* -- Sections ------------------------------------------------------------- */
+.dshc-im-section{display:flex;flex-direction:column;gap:6px;padding:10px 12px 2px}
+.dshc-im-section--flush{padding-inline:0}
+.dshc-im-section__title{
+  margin:0;padding:0 4px;font-size:12px;font-weight:600;letter-spacing:.02em;
+  color:var(--dshc-im-accent);text-transform:uppercase;
+}
+.dshc-im-section__body{
+  display:flex;flex-direction:column;overflow:hidden;border-radius:14px;
+  background:var(--dsw-alias-bg-layer-1);
+}
+.dshc-im-section__body>.dshc-im-row+.dshc-im-row{border-top:1px solid var(--dshc-im-hairline)}
+.dshc-im-section--flush .dshc-im-section__body{border-radius:0;background:transparent}
+.dshc-im-section--flush .dshc-im-section__body>.dshc-im-row+.dshc-im-row{
+  border-top:1px solid var(--dshc-im-hairline);
+}
+.dshc-im-section__footnote{
+  margin:0;padding:0 6px;font-size:11px;line-height:1.4;color:var(--dsw-alias-label-tertiary);
+}
+
+/* -- Empty states --------------------------------------------------------- */
+.dshc-im-empty{
+  display:flex;flex:1;min-height:180px;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;padding:28px 22px;text-align:center;
+}
+.dshc-im-empty__glyph{
+  display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;
+  margin-bottom:4px;border-radius:50%;font-size:30px;
+  background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-tertiary);
+}
+.dshc-im-empty__title{margin:0;font-size:15px;font-weight:600}
+.dshc-im-empty__text{margin:0;max-width:280px;font-size:13px;color:var(--dsw-alias-label-tertiary)}
+.dshc-im-empty__action{margin-top:8px}
+
+/* -- Chip tabs ------------------------------------------------------------ */
+.dshc-im-chips{
+  display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;
+  padding:2px 0;scrollbar-width:none;flex:none;
+}
+.dshc-im-chips::-webkit-scrollbar{display:none}
+.dshc-im-chip{
+  display:inline-flex;flex:none;align-items:center;gap:5px;min-height:30px;padding:0 13px;
+  border:0;border-radius:15px;background:var(--dsw-alias-bg-layer-1);
+  color:var(--dsw-alias-label-secondary);font:inherit;font-size:13px;font-weight:500;cursor:pointer;
+}
+.dshc-im-chip:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-chip--on{background:var(--dshc-im-accent);color:var(--dshc-im-accent-fg)}
+.dshc-im-chip__badge{
+  min-width:16px;height:16px;padding:0 4px;border-radius:8px;
+  background:var(--dsw-alias-bg-base);color:var(--dshc-im-accent);
+  font-size:10px;font-weight:700;line-height:16px;text-align:center;
+}
+.dshc-im-chip--on .dshc-im-chip__badge{background:var(--dshc-im-accent-fg);color:var(--dshc-im-accent)}
+
+/* -- Search field --------------------------------------------------------- */
+.dshc-im-search{
+  display:flex;flex:none;align-items:center;gap:4px;min-height:40px;padding:0 6px 0 10px;
+  border-radius:20px;background:var(--dsw-alias-bg-layer-1);
+}
+.dshc-im-search:focus-within{box-shadow:0 0 0 2px var(--dsw-alias-border-selected)}
+.dshc-im-search__input:focus-visible{outline:none}
+.dshc-im-search__input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.dshc-im-search__glyph{display:inline-flex;flex:none;color:var(--dsw-alias-label-tertiary)}
+.dshc-im-search__input{
+  flex:1;min-width:0;height:38px;border:0;outline:none;background:transparent;
+  color:var(--dsw-alias-label-primary);font:inherit;font-size:14px;
+}
+.dshc-im-search__input::placeholder{color:var(--dsw-alias-label-tertiary);opacity:1}
+
+/* -- Form fields ---------------------------------------------------------- */
+.dshc-im-field{display:flex;flex-direction:column;gap:5px;padding:8px 14px 10px}
+.dshc-im-field__label{font-size:12px;font-weight:600;color:var(--dshc-im-accent)}
+.dshc-im-field__input{
+  width:100%;min-height:40px;padding:9px 12px;border-radius:10px;
+  border:1px solid var(--dshc-im-hairline);background:var(--dsw-alias-bg-layer-1);
+  color:var(--dsw-alias-label-primary);font:inherit;font-size:14px;outline:none;
+}
+.dshc-im-field__input:focus{border-color:var(--dsw-alias-border-selected)}
+.dshc-im-field__input--area{min-height:82px;resize:vertical}
+.dshc-im-field__hint{font-size:11px;color:var(--dsw-alias-label-tertiary)}
+
+/* -- Buttons -------------------------------------------------------------- */
+.dshc-im-button{
+  display:inline-flex;flex:none;align-items:center;justify-content:center;
+  min-height:38px;padding:0 16px;border-radius:11px;border:0;font:inherit;
+  font-size:14px;font-weight:600;cursor:pointer;background:transparent;color:var(--dshc-im-accent);
+}
+.dshc-im-button:disabled{opacity:.5;cursor:default}
+.dshc-im-button--filled{background:var(--dshc-im-accent);color:var(--dshc-im-accent-fg)}
+.dshc-im-button--filled:hover{filter:brightness(1.06)}
+.dshc-im-button--text:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-button--danger{color:var(--dshc-im-danger)}
+.dshc-im-button--filled.dshc-im-button--danger{background:var(--dshc-im-danger);color:#fff}
+
+/* -- Misc primitives ------------------------------------------------------ */
+.dshc-im-stat{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 14px;font-size:13px;
+}
+.dshc-im-stat__label{color:var(--dsw-alias-label-tertiary)}
+.dshc-im-stat__value{font-weight:500;text-align:right;overflow-wrap:anywhere}
+.dshc-im-progress{
+  display:block;height:6px;border-radius:3px;overflow:hidden;background:var(--dsw-alias-bg-layer-2);
+}
+.dshc-im-progress__fill{display:block;height:100%;border-radius:3px;background:var(--dshc-im-accent)}
+.dshc-im-quote{
+  margin:0;padding:4px 10px;border-left:3px solid var(--dshc-im-accent);
+  background:var(--dsw-alias-interactive-bg-hover);border-radius:4px;
+  font-size:12px;color:var(--dsw-alias-label-secondary);white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.dshc-im-skel{
+  display:block;border-radius:6px;background:var(--dsw-alias-bg-layer-2);
+  animation:dshc-im-pulse 1.6s ease-in-out infinite;
+}
+@keyframes dshc-im-pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.dshc-im-skelrow{display:flex;align-items:center;gap:12px;padding:9px 14px}
+.dshc-im-skelrow .dshc-im-skel--avatar{width:42px;height:42px;border-radius:50%;flex:none}
+.dshc-im-skelrow .dshc-im-skel--body{display:flex;flex:1;flex-direction:column;gap:6px}
+
+
+.dshc-im-shell{position:relative;display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
+
+/* -- Bottom navigation: floating pill, four tabs ------------------------- */
+.dshc-im-tabbar{
+  display:flex;flex:none;align-items:stretch;gap:2px;margin:6px 12px 10px;
+  padding:4px;border-radius:24px;background:var(--dsw-alias-bg-layer-1);
+  box-shadow:0 -1px 0 var(--dshc-im-hairline) inset;
+}
+.dshc-im-tabbar__item{
+  position:relative;display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;gap:2px;
+  padding:5px 2px 3px;border:0;border-radius:18px;background:transparent;color:var(--dsw-alias-label-tertiary);
+  font:inherit;font-size:10px;font-weight:500;cursor:pointer;
+}
+.dshc-im-tabbar__item:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-tabbar__item--active{color:var(--dshc-im-accent);font-weight:600}
+.dshc-im-tabbar__icon{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  width:34px;height:26px;border-radius:13px;
+}
+.dshc-im-tabbar__item--active .dshc-im-tabbar__icon{background:var(--dsw-alias-bg-base)}
+.dshc-im-tabbar__label{line-height:1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dshc-im-tabbar__badge{
+  position:absolute;top:-3px;right:-6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;
+  background:var(--dshc-im-accent);color:var(--dshc-im-accent-fg);
+  font-size:10px;font-weight:700;line-height:16px;text-align:center;
+}
+.dshc-im-tabbar__dot{
+  position:absolute;top:0;right:0;width:8px;height:8px;border-radius:50%;
+  background:var(--dshc-im-danger);border:1.5px solid var(--dsw-alias-bg-layer-1);
+}
+
+/* -- Floating action button ---------------------------------------------- */
+.dshc-im-fab{
+  position:absolute;right:16px;bottom:92px;z-index:6;
+  display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;
+  border:0;border-radius:16px;background:var(--dshc-im-accent);color:var(--dshc-im-accent-fg);
+  cursor:pointer;box-shadow:0 6px 18px rgb(0 0 0 / .18);
+}
+.dshc-im-fab:hover{filter:brightness(1.07)}
+
+/* -- Action sheet --------------------------------------------------------- */
+.dshc-im-backdrop{
+  position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;
+  background:rgb(0 0 0 / .38);animation:dshc-im-fade .16s ease-out;
+}
+@keyframes dshc-im-fade{from{opacity:0}to{opacity:1}}
+@keyframes dshc-im-slideup{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.dshc-im-sheet{
+  display:flex;flex-direction:column;max-height:78%;margin:0 8px 8px;
+  border-radius:18px;background:var(--dsw-alias-bg-base);overflow-y:auto;
+  padding:8px;animation:dshc-im-slideup .16s ease-out;
+}
+.dshc-im-sheet__header{display:flex;flex-direction:column;gap:2px;padding:8px 12px 10px;text-align:center}
+.dshc-im-sheet__title{font-size:15px;font-weight:600}
+.dshc-im-sheet__subtitle{font-size:12px;color:var(--dsw-alias-label-tertiary)}
+.dshc-im-sheet__item{
+  display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:12px;
+  background:transparent;color:inherit;font:inherit;font-size:14px;text-align:left;cursor:pointer;
+}
+.dshc-im-sheet__item:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-sheet__item:disabled{opacity:.5;cursor:default}
+.dshc-im-sheet__item--danger{color:var(--dshc-im-danger)}
+.dshc-im-sheet__icon{
+  display:inline-flex;flex:none;align-items:center;justify-content:center;width:30px;height:30px;
+  border-radius:9px;background:var(--dsw-alias-bg-layer-1);font-size:16px;
+}
+.dshc-im-sheet__labels{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
+.dshc-im-sheet__label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dshc-im-sheet__hint{font-size:11px;color:var(--dsw-alias-label-tertiary);white-space:normal}
+.dshc-im-sheet__cancel{
+  margin-top:6px;width:100%;padding:12px;border:0;border-radius:12px;
+  background:var(--dsw-alias-bg-layer-1);color:var(--dshc-im-accent);
+  font:inherit;font-size:14px;font-weight:600;cursor:pointer;
+}
+.dshc-im-sheet__check{display:inline-flex;flex:none;color:var(--dshc-im-accent)}
+
+/* -- Toast ---------------------------------------------------------------- */
+.dshc-im-toasts{
+  position:absolute;left:0;right:0;bottom:86px;z-index:40;
+  display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;
+}
+.dshc-im-toast{
+  max-width:calc(100% - 32px);padding:9px 16px;border-radius:12px;
+  background:var(--dsw-alias-label-primary);color:var(--dsw-alias-bg-base);
+  font-size:13px;font-weight:500;box-shadow:0 4px 14px rgb(0 0 0 / .22);
+  animation:dshc-im-slideup .16s ease-out;
+}
+
+/* -- Generic overlay (media / story / call viewers) ---------------------- */
+.dshc-im-overlay{
+  position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;
+  background:var(--dsw-alias-bg-base);animation:dshc-im-fade .16s ease-out;
+}
+.dshc-im-overlay--dark{background:#101215;color:#fff}
+.dshc-im-overlay__top{
+  display:flex;flex:none;align-items:center;gap:8px;padding:8px 10px;min-height:52px;
+}
+.dshc-im-overlay__title{
+  display:flex;flex:1;min-width:0;flex-direction:column;gap:1px;font-size:14px;font-weight:600;
+}
+.dshc-im-overlay__subtitle{font-size:11px;font-weight:400;opacity:.7}
+.dshc-im-overlay__body{display:flex;flex:1;min-height:0;position:relative}
+.dshc-im-overlay__close{
+  display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:0;
+  border-radius:50%;background:transparent;color:inherit;cursor:pointer;
+}
+.dshc-im-overlay__close:hover{background:rgb(255 255 255 / .12)}
+
+/* -- Loading / error strip ------------------------------------------------ */
+.dshc-im-strip{
+  display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:12px;
+  color:var(--dsw-alias-label-tertiary);
+}
+.dshc-im-spinner{
+  width:16px;height:16px;flex:none;border-radius:50%;
+  border:2px solid var(--dshc-im-hairline);border-top-color:var(--dshc-im-accent);
+  animation:dshc-im-spin .8s linear infinite;
+}
+@keyframes dshc-im-spin{to{transform:rotate(360deg)}}
+.dshc-im-errorbox{
+  display:flex;flex-direction:column;gap:6px;margin:10px 12px;padding:12px;border-radius:12px;
+  background:var(--dsw-alias-bg-layer-1);
+}
+.dshc-im-errorbox__code{font-size:11px;font-weight:600;color:var(--dshc-im-danger);overflow-wrap:anywhere}
+.dshc-im-errorbox__message{font-size:12px;color:var(--dsw-alias-label-secondary);margin:0}
+
+
+/* -- Tab body ------------------------------------------------------------- */
+.dshc-im-chats{
+  display:flex;flex:1;min-height:0;flex-direction:column;
+  /* Keep the last row reachable above the floating compose button. */
+  padding-bottom:86px;
+}
+.dshc-im-chats--archived{padding-bottom:8px}
+.dshc-im-chats>.dshc-im-empty{flex:1}
+
+/* -- Search entry (a button that looks like the search field) ------------- */
+.dshc-im-chats__search{
+  display:flex;width:100%;align-items:center;gap:8px;min-height:38px;
+  padding:0 12px;border:0;border-radius:19px;
+  background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-tertiary);
+  font:inherit;font-size:14px;text-align:left;cursor:pointer;
+}
+.dshc-im-chats__search:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-chats__searchlabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* -- Folder capsules ------------------------------------------------------ */
+.dshc-im-folderbar{
+  display:flex;flex:none;align-items:center;gap:6px;min-width:0;
+  padding:2px 12px 4px;
+}
+.dshc-im-folderbar .dshc-im-chips{flex:1;min-width:0}
+.dshc-im-folderbar__edit{
+  display:inline-flex;flex:none;align-items:center;justify-content:center;
+  width:30px;height:30px;padding:0;border:0;border-radius:15px;
+  background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);cursor:pointer;
+}
+.dshc-im-folderbar__edit:hover{background:var(--dsw-alias-interactive-bg-hover)}
+
+/* -- Story strip ---------------------------------------------------------- */
+.dshc-im-stories{
+  display:flex;flex:none;gap:6px;padding:4px 12px 8px;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;
+}
+.dshc-im-stories::-webkit-scrollbar{display:none}
+.dshc-im-story{
+  display:flex;flex:none;width:68px;flex-direction:column;align-items:center;gap:5px;
+  padding:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;
+}
+.dshc-im-story__avatar{position:relative;display:inline-flex;flex:none}
+.dshc-im-story__add{
+  position:absolute;right:-3px;bottom:-3px;
+  display:inline-flex;align-items:center;justify-content:center;
+  width:20px;height:20px;border-radius:50%;
+  background:var(--dshc-im-accent);color:var(--dshc-im-accent-fg);
+  border:2px solid var(--dsw-alias-bg-base);
+}
+.dshc-im-story__count{
+  position:absolute;right:-5px;top:-5px;min-width:18px;height:18px;padding:0 4px;
+  border-radius:9px;background:var(--dshc-im-accent);color:var(--dshc-im-accent-fg);
+  border:2px solid var(--dsw-alias-bg-base);
+  font-size:10px;font-weight:700;line-height:18px;text-align:center;
+}
+.dshc-im-story__name{
+  max-width:100%;font-size:11px;color:var(--dsw-alias-label-secondary);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+
+/* -- Conversation list ---------------------------------------------------- */
+.dshc-im-chatlist{display:flex;flex:none;flex-direction:column}
+
+/* One row: wrapper (hover + hairlines), main button, trailing action. */
+.dshc-im-chatrow{
+  position:relative;display:flex;flex:none;align-items:stretch;min-height:70px;
+  color:var(--dsw-alias-label-primary);
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+.dshc-im-chatrow::after{
+  content:"";position:absolute;left:78px;right:14px;bottom:0;height:1px;
+  background:var(--dshc-im-hairline);pointer-events:none;
+}
+.dshc-im-chatrow:last-child::after{display:none}
+.dshc-im-chatrow:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-chatrow:active{background:var(--dsw-alias-interactive-bg-active)}
+.dshc-im-chatrow__main{
+  display:flex;flex:1;min-width:0;align-items:center;gap:10px;
+  padding:8px 4px 8px 14px;
+  border:0;border-radius:0;background:transparent;color:inherit;font:inherit;
+  text-align:left;cursor:pointer;
+}
+.dshc-im-chatrow__body{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.dshc-im-chatrow__top{display:flex;align-items:center;gap:6px;min-width:0}
+.dshc-im-chatrow__title{
+  display:flex;flex:1;min-width:0;align-items:center;gap:4px;
+  font-size:15px;font-weight:500;line-height:1.2;
+}
+.dshc-im-chatrow__name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dshc-im-chatrow--unread .dshc-im-chatrow__title{font-weight:600}
+.dshc-im-chatrow__mark{display:inline-flex;flex:none;align-items:center;color:var(--dsw-alias-label-tertiary)}
+.dshc-im-chatrow__time{
+  flex:none;font-size:11px;color:var(--dsw-alias-label-tertiary);
+  font-variant-numeric:tabular-nums;
+}
+.dshc-im-chatrow--unread .dshc-im-chatrow__time{color:var(--dshc-im-accent)}
+.dshc-im-chatrow__bottom{display:flex;align-items:center;gap:8px;min-width:0}
+.dshc-im-chatrow__excerpt{
+  display:flex;flex:1;min-width:0;align-items:center;gap:4px;
+  font-size:13px;color:var(--dsw-alias-label-tertiary);
+}
+.dshc-im-chatrow--unread .dshc-im-chatrow__excerpt{color:var(--dsw-alias-label-secondary)}
+.dshc-im-chatrow__text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dshc-im-chatrow__draft{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dshc-im-danger);
+}
+.dshc-im-chatrow__check{display:inline-flex;flex:none;color:var(--dsw-alias-label-tertiary)}
+.dshc-im-chatrow__check--read{color:var(--dshc-im-accent)}
+.dshc-im-chatrow__more{
+  display:inline-flex;flex:none;align-items:center;justify-content:center;align-self:center;
+  width:30px;height:30px;margin-right:6px;padding:0;border:0;border-radius:50%;
+  background:transparent;color:var(--dsw-alias-label-tertiary);cursor:pointer;
+}
+.dshc-im-chatrow__more:hover{background:var(--dsw-alias-interactive-bg-active)}
+.dshc-im-chatrow__chev{
+  display:inline-flex;flex:none;align-items:center;justify-content:center;align-self:center;
+  width:34px;height:36px;margin-right:4px;padding:0;border:0;border-radius:10px;
+  background:transparent;color:var(--dsw-alias-label-tertiary);cursor:pointer;
+}
+.dshc-im-chatrow__chev:hover{background:var(--dsw-alias-interactive-bg-active)}
+.dshc-im-chatrow--community .dshc-im-chatrow__title{font-weight:600}
+
+/* Nested community chats keep the rail but shrink the avatar and the gap. */
+.dshc-im-chatrow--sub{min-height:56px}
+.dshc-im-chatrow--sub .dshc-im-chatrow__main{padding-left:28px;gap:8px}
+.dshc-im-chatrow--sub::after{left:68px}
+.dshc-im-chatrow--sub .dshc-im-chatrow__title{font-size:14px}
+.dshc-im-chatrow--sub .dshc-im-chatrow__excerpt{font-size:12px}
+.dshc-im-chatrow--sub .dshc-im-chatrow__more{width:28px;height:28px}
+
+/* -- Capability channels -------------------------------------------------- */
+.dshc-im-caps{display:flex;flex:none;flex-direction:column;padding-top:4px}
+.dshc-im-caps__head{display:flex;align-items:center;gap:8px;padding:10px 14px 4px}
+.dshc-im-caps__title{
+  flex:1;min-width:0;font-size:11px;font-weight:600;letter-spacing:.03em;
+  text-transform:uppercase;color:var(--dshc-im-accent);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dshc-im-caps__count{
+  flex:none;font-size:11px;color:var(--dsw-alias-label-tertiary);
+  font-variant-numeric:tabular-nums;
+}
+.dshc-im-caps__note{
+  margin:0;padding:8px 14px;font-size:11px;line-height:1.4;
+  color:var(--dsw-alias-label-tertiary);
+}
+.dshc-im-caps__skel{display:flex;flex-direction:column}
+.dshc-im-caps__skel-line{border-radius:4px}
+.dshc-im-caps__skel-line--title{width:52%;height:10px}
+.dshc-im-caps__skel-line--text{width:78%;height:9px}
+.dshc-im-capavatar{
+  display:inline-flex;flex:none;align-items:center;justify-content:center;
+  width:54px;height:54px;border-radius:50%;
+  background:var(--dsw-alias-bg-layer-2);color:var(--dshc-im-accent);
+}
+
+
+.dshc-im-readonly{
+  display:flex;flex:none;align-items:center;gap:8px;justify-content:center;
+  padding:12px 14px;background:var(--dsw-alias-bg-base);
+  border-top:1px solid var(--dshc-im-hairline);
+  font-size:12px;color:var(--dsw-alias-label-tertiary);
+}
+.dshc-im-post{
+  display:flex;flex-direction:column;gap:8px;margin:10px 12px;padding:14px;border-radius:16px;
+  background:var(--dsw-alias-bg-layer-1);
+}
+.dshc-im-post__author{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.dshc-im-post__name{color:var(--dshc-im-accent)}
+.dshc-im-post__text{margin:0;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.dshc-im-post__chips{display:flex;flex-wrap:wrap;gap:5px}
+.dshc-im-post__footer{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px}
+.dshc-im-post__action{display:flex;flex-direction:column;gap:6px;padding:0 14px 8px;align-items:flex-start}
+.dshc-im-pad{padding:10px 14px}
+.dshc-im-pad--legacy{padding:0 12px 16px}
+.dshc-im-channelhero{
+  display:flex;flex:none;flex-direction:column;align-items:center;gap:6px;
+  padding:18px 16px 10px;text-align:center;
+}
+.dshc-im-channelhero__title{
+  display:flex;align-items:center;gap:5px;margin:2px 0 0;font-size:19px;font-weight:700;
+  overflow-wrap:anywhere;
+}
+.dshc-im-channelactions{
+  display:flex;flex:none;align-items:stretch;justify-content:center;gap:8px;padding:4px 14px 10px;
+}
+.dshc-im-channelaction{
+  display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;gap:4px;
+  padding:9px 4px;border:0;border-radius:12px;background:var(--dsw-alias-bg-layer-1);
+  color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;cursor:pointer;
+}
+.dshc-im-channelaction:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-channelaction--on{color:var(--dshc-im-accent)}
+.dshc-im-channelbody{display:flex;flex-direction:column;flex:1;min-height:0;overflow-y:auto;padding-bottom:20px}
+.dshc-im-members{display:flex;flex-direction:column;padding:4px 0}
+.dshc-im-members>.dshc-im-row+.dshc-im-row{border-top:1px solid var(--dshc-im-hairline)}
+
+
+/* -- Conversation frame --------------------------------------------------- */
+.dshc-im-chat{position:relative;min-height:0}
+
+/* -- Conversation header -------------------------------------------------- */
+.dshc-im-chat__header{min-height:56px;padding:5px 4px;gap:2px}
+.dshc-im-chat__header .dshc-im-header__identity{padding:3px 4px;gap:8px;border-radius:10px}
+.dshc-im-chat__header .dshc-im-header__title{display:flex;align-items:center;min-width:0}
+.dshc-im-chat__title{display:flex;align-items:center;gap:5px;min-width:0;max-width:100%}
+.dshc-im-chat__title-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dshc-im-chat__header .dshc-im-avatar--sm{width:34px;height:34px}
+
+/* -- Body, scroll area and wallpaper -------------------------------------- */
+.dshc-im-chat__body{position:relative;display:flex;flex:1;min-height:0;flex-direction:column}
+.dshc-im-chat__scroll{
+  position:relative;display:flex;flex:1;min-height:0;flex-direction:column;
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;
+  padding:6px 10px 14px;background-color:var(--dsw-alias-bg-base);
+}
+.dshc-im-app[data-wallpaper="dots"] .dshc-im-chat__scroll{
+  background-image:radial-gradient(var(--dsw-alias-border-l3) 1px, transparent 1px);
+  background-size:16px 16px;
+}
+.dshc-im-app[data-wallpaper="grid"] .dshc-im-chat__scroll{
+  background-image:
+    repeating-linear-gradient(0deg, var(--dsw-alias-border-l3) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(90deg, var(--dsw-alias-border-l3) 0 1px, transparent 1px 24px);
+}
+.dshc-im-chat__log{display:flex;flex-direction:column;gap:2px;margin-top:auto;min-height:0}
+
+/* -- Day / unread / service rows ------------------------------------------ */
+.dshc-im-chat__day{
+  align-self:center;margin:10px auto 4px;padding:2px 10px;border-radius:10px;
+  background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-tertiary);
+  font-size:11px;font-weight:600;letter-spacing:.01em;
+}
+.dshc-im-chat__unread{
+  display:flex;align-items:center;gap:8px;margin:6px 2px;
+  color:var(--dshc-im-accent);font-size:11px;font-weight:600;
+}
+.dshc-im-chat__unread::before,.dshc-im-chat__unread::after{
+  content:"";flex:1;height:1px;background:var(--dshc-im-accent);opacity:.45;
+}
+.dshc-im-chat__service{
+  align-self:center;max-width:88%;margin:4px auto;padding:3px 10px;border-radius:10px;
+  background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-tertiary);
+  font-size:12px;text-align:center;
+}
+
+/* -- Message row ---------------------------------------------------------- */
+.dshc-im-msg{
+  position:relative;display:flex;align-items:flex-end;gap:7px;padding:1px 0;
+  border-radius:12px;
+}
+.dshc-im-msg--own{justify-content:flex-end}
+.dshc-im-msg--selecting{cursor:pointer}
+.dshc-im-msg--continuation{padding-top:0}
+.dshc-im-msg--selecting:hover,.dshc-im-msg--selected{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-msg--highlight{animation:dshc-im-chat-flash 1.8s ease-out}
+@keyframes dshc-im-chat-flash{
+  0%,45%{background:var(--dsw-alias-interactive-bg-active)}
+  100%{background:transparent}
+}
+.dshc-im-msg__check{
+  display:inline-flex;flex:none;align-items:center;justify-content:center;align-self:center;
+  width:20px;height:20px;margin-left:2px;border-radius:50%;
+  border:1.5px solid var(--dsw-alias-border-l3);color:transparent;
+}
+.dshc-im-msg--own .dshc-im-msg__check{order:2;margin-left:6px;margin-right:2px}
+.dshc-im-msg--selected .dshc-im-msg__check{
+  background:var(--dshc-im-accent);border-color:transparent;color:var(--dshc-im-accent-fg);
+}
+.dshc-im-msg__pic{display:flex;flex:none;align-items:flex-end;align-self:flex-end;width:32px}
+.dshc-im-msg__main{
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  min-width:0;max-width:min(78%,560px);
+}
+.dshc-im-msg--own .dshc-im-msg__main{align-items:flex-end;margin-left:auto}
+.dshc-im-msg--channel .dshc-im-msg__main{max-width:min(92%,620px)}
+.dshc-im-msg__author{
+  max-width:100%;margin:0 4px 1px;overflow:hidden;font-size:12px;font-weight:600;
+  text-overflow:ellipsis;white-space:nowrap;color:var(--dshc-im-accent);
+}
+
+/* -- Bubble --------------------------------------------------------------- */
+.dshc-im-msg__bubble{
+  position:relative;display:flex;flex-direction:column;gap:4px;min-width:0;max-width:100%;
+  padding:6px 10px 7px;border-radius:15px;background:var(--dshc-im-bubble);
+  color:var(--dsw-alias-label-primary);overflow-wrap:anywhere;
+}
+.dshc-im-msg--own .dshc-im-msg__bubble{
+  background:var(--dshc-im-own-bubble);color:var(--dshc-im-own-bubble-fg);
+}
+.dshc-im-msg__bubble::after{
+  content:"";position:absolute;bottom:0;width:9px;height:12px;
+  background:inherit;pointer-events:none;
+}
+.dshc-im-msg--other .dshc-im-msg__bubble{border-bottom-left-radius:5px}
+.dshc-im-msg--other .dshc-im-msg__bubble::after{left:-5px;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.dshc-im-msg--own .dshc-im-msg__bubble{border-bottom-right-radius:5px}
+.dshc-im-msg--own .dshc-im-msg__bubble::after{right:-5px;clip-path:polygon(0 0,100% 100%,0 100%)}
+.dshc-im-msg--channel .dshc-im-msg__bubble{border-radius:15px}
+.dshc-im-msg--channel .dshc-im-msg__bubble::after{display:none}
+.dshc-im-app[data-corners="round"] .dshc-im-msg__bubble{border-radius:22px}
+.dshc-im-app[data-corners="round"] .dshc-im-msg--other .dshc-im-msg__bubble{border-bottom-left-radius:8px}
+.dshc-im-app[data-corners="round"] .dshc-im-msg--own .dshc-im-msg__bubble{border-bottom-right-radius:8px}
+.dshc-im-app[data-corners="round"] .dshc-im-msg--channel .dshc-im-msg__bubble{border-radius:22px}
+.dshc-im-app[data-corners="square"] .dshc-im-msg__bubble{border-radius:4px}
+.dshc-im-app[data-corners="square"] .dshc-im-msg--channel .dshc-im-msg__bubble{border-radius:4px}
+
+/* -- Text tokens ---------------------------------------------------------- */
+.dshc-im-msg__text,.dshc-im-msg__caption{
+  font-size:calc(14px * var(--dshc-im-text-scale,1));line-height:1.4;
+  white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;
+}
+.dshc-im-msg__caption{margin:2px 0 0}
+.dshc-im-msg__bold{font-weight:700}
+.dshc-im-msg__italic{font-style:italic}
+.dshc-im-msg__code{
+  padding:1px 4px;border-radius:4px;background:var(--dsw-alias-bg-layer-2);
+  color:inherit;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;
+  overflow-wrap:anywhere;
+}
+.dshc-im-msg--own .dshc-im-msg__code{
+  background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);
+}
+.dshc-im-msg__spoiler{
+  padding:0 3px;border:0;border-radius:4px;background:var(--dsw-alias-interactive-bg-active);
+  color:inherit;font:inherit;cursor:pointer;filter:blur(4px);
+}
+.dshc-im-msg--own .dshc-im-msg__spoiler{
+  background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);
+}
+.dshc-im-msg__spoiler[data-revealed="true"]{filter:none}
+.dshc-im-msg__link{
+  color:var(--dshc-im-accent);text-decoration:underline;text-underline-offset:2px;
+  overflow-wrap:anywhere;
+}
+.dshc-im-msg--own .dshc-im-msg__link{color:inherit;text-decoration:underline}
+.dshc-im-msg__mention{color:var(--dshc-im-accent);font-weight:600}
+.dshc-im-msg--own .dshc-im-msg__mention{color:inherit;text-decoration:underline}
+
+/* -- Meta row ------------------------------------------------------------- */
+.dshc-im-msg__meta{
+  display:flex;flex:none;align-self:flex-end;align-items:center;gap:3px;margin-top:-1px;
+  color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:1;white-space:nowrap;
+}
+.dshc-im-msg--own .dshc-im-msg__meta{color:inherit;opacity:.78}
+.dshc-im-msg__views{display:inline-flex;align-items:center;gap:2px;font-variant-numeric:tabular-nums}
+.dshc-im-msg__edited{font-style:italic}
+.dshc-im-msg__time{font-variant-numeric:tabular-nums}
+.dshc-im-msg__delivery{display:inline-flex;align-items:center;color:inherit;opacity:.6}
+.dshc-im-msg__delivery--read{opacity:1}
+
+/* -- Reply quote / forwarded line ----------------------------------------- */
+.dshc-im-msg__reply{
+  display:flex;flex-direction:column;gap:1px;width:100%;min-width:0;
+  padding:3px 7px;border:0;border-left:2px solid var(--dshc-im-accent);border-radius:6px;
+  background:var(--dsw-alias-interactive-bg-hover);color:inherit;font:inherit;
+  text-align:left;cursor:pointer;
+}
+.dshc-im-msg--own .dshc-im-msg__reply{
+  background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);
+  border-left-color:var(--dsw-alias-label-primary);
+}
+.dshc-im-msg__reply-author{font-size:11px;font-weight:700;color:var(--dshc-im-accent)}
+.dshc-im-msg__reply-text{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  color:var(--dsw-alias-label-secondary);font-size:calc(12px * var(--dshc-im-text-scale,1));
+  overflow-wrap:anywhere;
+}
+.dshc-im-msg__forward{
+  display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;
+  color:var(--dshc-im-accent);
+}
+.dshc-im-msg--own .dshc-im-msg__forward{color:inherit;opacity:.92}
+
+/* -- Reactions ------------------------------------------------------------ */
+.dshc-im-msg__reactions{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.dshc-im-reaction{
+  display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:2px 8px;
+  border:1px solid var(--dsw-alias-border-l3);border-radius:12px;
+  background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);
+  font:inherit;font-size:12px;line-height:1;cursor:pointer;
+}
+.dshc-im-reaction:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-reaction--mine{
+  border-color:var(--dshc-im-accent);background:var(--dsw-alias-interactive-bg-active);
+  color:var(--dshc-im-accent);
+}
+.dshc-im-reaction__count{font-weight:600;font-variant-numeric:tabular-nums}
+
+/* -- Photo album / video -------------------------------------------------- */
+.dshc-im-msg__album{display:flex;flex-direction:column;gap:3px;width:100%}
+.dshc-im-media-grid{
+  display:grid;gap:2px;width:100%;max-width:320px;overflow:hidden;border-radius:10px;
+}
+.dshc-im-media-grid--1{grid-template-columns:1fr}
+.dshc-im-media-grid--2{grid-template-columns:1fr 1fr}
+.dshc-im-media-grid--3{grid-template-columns:1.35fr 1fr;grid-template-rows:1fr 1fr}
+.dshc-im-media-grid--3 .dshc-im-media:first-child{grid-row:span 2}
+.dshc-im-media-grid--4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.dshc-im-media{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  min-height:62px;aspect-ratio:1;margin:0;padding:0;border:0;cursor:pointer;
+  color:var(--dsw-alias-label-primary-foreground);font-size:26px;line-height:1;
+}
+.dshc-im-media-grid--1 .dshc-im-media{aspect-ratio:4/3;max-height:260px}
+.dshc-im-media:hover{filter:brightness(1.05)}
+.dshc-im-media__emoji{font-size:30px;opacity:.92}
+.dshc-im-video{
+  position:relative;display:flex;align-items:center;justify-content:center;width:100%;
+  max-width:320px;aspect-ratio:16/10;margin:0;padding:0;border:0;border-radius:10px;
+  overflow:hidden;cursor:pointer;color:var(--dsw-alias-label-primary-foreground);
+}
+.dshc-im-video__emoji{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:40px;opacity:.5;
+}
+.dshc-im-video__play{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  width:46px;height:46px;border-radius:50%;
+  background:var(--dsw-alias-label-primary-foreground);color:var(--dsw-alias-label-primary);
+}
+.dshc-im-video__duration{
+  position:absolute;right:7px;bottom:7px;padding:1px 6px;border-radius:8px;
+  background:var(--dsw-alias-label-primary);color:var(--dsw-alias-bg-base);
+  font-size:11px;font-variant-numeric:tabular-nums;
+}
+
+/* -- Voice / audio -------------------------------------------------------- */
+.dshc-im-voice{display:flex;align-items:center;gap:9px;min-width:190px;max-width:300px}
+.dshc-im-voice__play,.dshc-im-audio__play{
+  display:inline-flex;flex:none;align-items:center;justify-content:center;
+  width:36px;height:36px;padding:0;border:0;border-radius:50%;
+  background:var(--dsw-alias-interactive-bg-active);color:var(--dshc-im-accent);cursor:pointer;
+}
+.dshc-im-msg--own .dshc-im-voice__play,.dshc-im-msg--own .dshc-im-audio__play{
+  background:var(--dsw-alias-bg-base);color:var(--dshc-im-accent);
+}
+.dshc-im-voice__wave{display:flex;flex:1;align-items:center;gap:2px;min-width:0;height:22px}
+.dshc-im-voice__bar{flex:none;width:2px;border-radius:1px;background:var(--dsw-alias-label-tertiary)}
+.dshc-im-voice__bar--played{background:var(--dshc-im-accent)}
+.dshc-im-msg--own .dshc-im-voice__bar{background:var(--dsw-alias-label-primary-foreground);opacity:.45}
+.dshc-im-msg--own .dshc-im-voice__bar--played{opacity:1}
+.dshc-im-voice__time{
+  flex:none;color:var(--dsw-alias-label-tertiary);font-size:11px;font-variant-numeric:tabular-nums;
+}
+.dshc-im-msg--own .dshc-im-voice__time{color:inherit;opacity:.8}
+.dshc-im-audio{display:flex;align-items:center;gap:9px;min-width:200px;max-width:300px}
+.dshc-im-audio__body{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
+.dshc-im-audio__title{
+  overflow:hidden;font-size:calc(13px * var(--dshc-im-text-scale,1));font-weight:600;
+  text-overflow:ellipsis;white-space:nowrap;
+}
+.dshc-im-audio__performer{
+  overflow:hidden;color:var(--dsw-alias-label-tertiary);font-size:11px;
+  text-overflow:ellipsis;white-space:nowrap;
+}
+.dshc-im-audio__track{
+  display:block;height:3px;margin-top:3px;border-radius:2px;overflow:hidden;
+  background:var(--dsw-alias-border-l3);
+}
+.dshc-im-audio__fill{display:block;height:100%;border-radius:2px;background:var(--dshc-im-accent)}
+.dshc-im-audio__time{
+  flex:none;color:var(--dsw-alias-label-tertiary);font-size:11px;font-variant-numeric:tabular-nums;
+}
+.dshc-im-msg--own .dshc-im-audio__performer,.dshc-im-msg--own .dshc-im-audio__time{
+  color:inherit;opacity:.78;
+}
+.dshc-im-msg--own .dshc-im-audio__track{background:var(--dsw-alias-label-primary-foreground);opacity:.55}
+.dshc-im-msg--own .dshc-im-audio__fill{background:var(--dsw-alias-label-primary-foreground)}
+
+/* -- File ----------------------------------------------------------------- */
+.dshc-im-file{display:flex;align-items:center;gap:9px;min-width:190px;max-width:300px}
+.dshc-im-file__tile{
+  display:inline-flex;flex:none;align-items:center;justify-content:center;
+  width:38px;height:38px;border-radius:10px;
+  background:var(--dsw-alias-bg-layer-2);color:var(--dshc-im-accent);
+}
+.dshc-im-msg--own .dshc-im-file__tile{background:var(--dsw-alias-bg-base)}
+.dshc-im-file__body{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
+.dshc-im-file__name{
+  font-size:calc(13px * var(--dshc-im-text-scale,1));font-weight:600;overflow-wrap:anywhere;
+}
+.dshc-im-file__meta{color:var(--dsw-alias-label-tertiary);font-size:11px}
+.dshc-im-msg--own .dshc-im-file__meta{color:inherit;opacity:.78}
+.dshc-im-file__download{display:inline-flex;flex:none;opacity:.7}
+
+/* -- Sticker / GIF -------------------------------------------------------- */
+.dshc-im-sticker{display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 4px}
+.dshc-im-sticker__glyph{padding:2px;font-size:62px;line-height:1}
+.dshc-im-sticker__label{color:var(--dsw-alias-label-tertiary);font-size:11px}
+.dshc-im-msg--own .dshc-im-sticker__label{color:inherit;opacity:.78}
+.dshc-im-gif{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  width:220px;max-width:100%;height:150px;border-radius:10px;overflow:hidden;
+}
+.dshc-im-gif__glyph{font-size:46px;line-height:1}
+.dshc-im-gif__label{
+  position:absolute;left:7px;bottom:7px;padding:1px 6px;border-radius:8px;
+  background:var(--dsw-alias-label-primary);color:var(--dsw-alias-bg-base);
+  font-size:10px;font-weight:700;letter-spacing:.04em;
+}
+
+/* -- Poll ----------------------------------------------------------------- */
+.dshc-im-poll{display:flex;flex-direction:column;gap:6px;min-width:220px;max-width:320px}
+.dshc-im-poll__question{
+  font-size:calc(14px * var(--dshc-im-text-scale,1));font-weight:600;line-height:1.35;
+}
+.dshc-im-poll__badges{display:flex;flex-wrap:wrap;gap:4px}
+.dshc-im-poll__badge{
+  padding:1px 7px;border-radius:8px;background:var(--dsw-alias-bg-layer-2);
+  color:var(--dsw-alias-label-secondary);font-size:10px;font-weight:600;
+}
+.dshc-im-msg--own .dshc-im-poll__badge{
+  background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);
+}
+.dshc-im-poll__option{
+  position:relative;display:flex;align-items:center;gap:7px;width:100%;min-height:34px;
+  padding:7px 10px;border:1px solid var(--dsw-alias-border-l3);border-radius:9px;
+  background:transparent;color:inherit;font:inherit;
+  font-size:calc(13px * var(--dshc-im-text-scale,1));text-align:left;cursor:pointer;overflow:hidden;
+}
+.dshc-im-poll__option:disabled{cursor:default}
+.dshc-im-poll__option--mine{border-color:var(--dshc-im-accent)}
+.dshc-im-poll__option--correct{border-color:var(--dshc-im-success)}
+.dshc-im-poll__bar{
+  position:absolute;left:0;top:0;bottom:0;background:var(--dsw-alias-bg-layer-2);pointer-events:none;
+}
+.dshc-im-msg--own .dshc-im-poll__bar{background:var(--dsw-alias-bg-base);opacity:.3}
+.dshc-im-poll__label{position:relative;z-index:1;flex:1;min-width:0;overflow-wrap:anywhere}
+.dshc-im-poll__pct{
+  position:relative;z-index:1;flex:none;font-size:11px;font-weight:600;opacity:.75;
+  font-variant-numeric:tabular-nums;
+}
+.dshc-im-poll__mark{position:relative;z-index:1;display:inline-flex;flex:none;color:var(--dshc-im-accent)}
+.dshc-im-poll__mark--correct{color:var(--dshc-im-success)}
+.dshc-im-msg--own .dshc-im-poll__mark{color:inherit}
+.dshc-im-poll__meta{
+  display:flex;flex-wrap:wrap;gap:8px;color:var(--dsw-alias-label-tertiary);font-size:11px;
+}
+.dshc-im-msg--own .dshc-im-poll__meta{color:inherit;opacity:.78}
+
+/* -- Link card ------------------------------------------------------------ */
+.dshc-im-linkcard{
+  display:flex;flex-direction:column;gap:1px;min-width:200px;max-width:320px;
+  padding:7px 9px;border-left:2px solid var(--dshc-im-accent);border-radius:6px;
+  background:var(--dsw-alias-bg-layer-2);color:inherit;text-decoration:none;overflow-wrap:anywhere;
+}
+.dshc-im-linkcard:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-linkcard__site{
+  display:inline-flex;align-items:center;gap:4px;color:var(--dshc-im-accent);
+  font-size:11px;font-weight:600;
+}
+.dshc-im-linkcard__title{font-size:calc(13px * var(--dshc-im-text-scale,1));font-weight:600}
+.dshc-im-linkcard__desc{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  color:var(--dsw-alias-label-secondary);font-size:12px;
+}
+.dshc-im-linkcard__url{
+  overflow:hidden;color:var(--dsw-alias-label-tertiary);font-size:11px;
+  text-overflow:ellipsis;white-space:nowrap;
+}
+.dshc-im-msg--own .dshc-im-linkcard{
+  background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);
+  border-left-color:var(--dsw-alias-label-primary);
+}
+.dshc-im-msg--own .dshc-im-linkcard__site{color:var(--dshc-im-accent)}
+
+/* -- Location ------------------------------------------------------------- */
+.dshc-im-location{
+  position:relative;display:flex;flex-direction:column;justify-content:flex-end;
+  width:240px;max-width:100%;height:150px;padding:0;border:0;border-radius:10px;
+  overflow:hidden;cursor:pointer;text-align:left;
+}
+.dshc-im-location__pin{
+  position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);
+  display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;
+  border-radius:50%;background:var(--dsw-alias-label-primary-foreground);
+  color:var(--dsw-alias-label-primary);
+}
+.dshc-im-location__info{
+  display:flex;flex-direction:column;gap:1px;padding:6px 9px;
+  background:var(--dsw-alias-label-primary);color:var(--dsw-alias-bg-base);
+}
+.dshc-im-location__title{font-size:12px;font-weight:600}
+.dshc-im-location__address{font-size:11px;opacity:.8}
+
+/* -- Contact card --------------------------------------------------------- */
+.dshc-im-contact{
+  display:flex;align-items:center;gap:9px;min-width:210px;max-width:300px;padding:0;
+  border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;
+}
+.dshc-im-contact__body{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
+.dshc-im-contact__name{
+  overflow:hidden;font-size:calc(13px * var(--dshc-im-text-scale,1));font-weight:600;
+  text-overflow:ellipsis;white-space:nowrap;
+}
+.dshc-im-contact__meta{color:var(--dsw-alias-label-tertiary);font-size:11px}
+.dshc-im-msg--own .dshc-im-contact__meta{color:inherit;opacity:.78}
+.dshc-im-contact__chevron{display:inline-flex;flex:none;opacity:.6}
+
+/* -- Pinned message bar --------------------------------------------------- */
+.dshc-im-chat__pinned{
+  display:flex;flex:none;align-items:center;gap:2px;min-height:40px;
+  padding:3px 6px 3px 10px;border-bottom:1px solid var(--dsw-alias-border-l3);
+  background:var(--dsw-alias-bg-base);
+}
+.dshc-im-chat__pinned-main{
+  display:flex;flex:1;min-width:0;align-items:center;gap:8px;padding:2px 4px;
+  border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;
+  text-align:left;cursor:pointer;
+}
+.dshc-im-chat__pinned-main:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-chat__pinned-icon{display:inline-flex;flex:none;color:var(--dshc-im-accent)}
+.dshc-im-chat__pinned-text{display:flex;flex:1;min-width:0;flex-direction:column}
+.dshc-im-chat__pinned-title{color:var(--dshc-im-accent);font-size:11px;font-weight:600}
+.dshc-im-chat__pinned-excerpt{
+  overflow:hidden;color:var(--dsw-alias-label-secondary);font-size:12px;
+  text-overflow:ellipsis;white-space:nowrap;
+}
+
+/* -- Jump to latest ------------------------------------------------------- */
+.dshc-im-chat__jump{
+  position:absolute;right:12px;bottom:12px;z-index:4;
+  display:inline-flex;align-items:center;gap:5px;padding:6px 12px;
+  border:1px solid var(--dsw-alias-border-l3);border-radius:16px;
+  background:var(--dsw-alias-bg-layer-1);color:var(--dshc-im-accent);
+  font:inherit;font-size:12px;font-weight:600;cursor:pointer;
+}
+.dshc-im-chat__jump:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-chat__jump-badge{
+  display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;
+  padding:0 5px;border-radius:9px;background:var(--dshc-im-accent);
+  color:var(--dshc-im-accent-fg);font-size:10px;font-weight:700;
+}
+
+/* -- Selection header ----------------------------------------------------- */
+.dshc-im-chat__selbar{
+  display:flex;flex:none;align-items:center;gap:4px;min-height:54px;padding:5px 6px;
+  background:var(--dsw-alias-bg-base);border-bottom:1px solid var(--dsw-alias-border-l3);
+}
+.dshc-im-chat__selcount{
+  flex:1;min-width:0;padding:0 4px;overflow:hidden;font-size:15px;font-weight:600;
+  text-overflow:ellipsis;white-space:nowrap;
+}
+.dshc-im-chat__selactions{display:flex;flex:none;align-items:center;gap:2px}
+
+
+/* -- Composer shell ------------------------------------------------------- */
+.dshc-im-composer{
+  display:flex;flex:none;flex-direction:column;position:relative;
+  padding:6px 8px 8px;background:var(--dsw-alias-bg-base);
+  border-top:1px solid var(--dshc-im-hairline);
+}
+.dshc-im-composer__context{
+  display:flex;align-items:center;gap:10px;padding:6px 8px;margin-bottom:5px;
+  border-radius:12px;background:var(--dsw-alias-bg-layer-1);
+  border-left:3px solid var(--dshc-im-accent);
+}
+.dshc-im-composer__context--edit{border-left-color:var(--dshc-im-warn)}
+.dshc-im-composer__context-glyph{display:inline-flex;flex:none;color:var(--dshc-im-accent)}
+.dshc-im-composer__context--edit .dshc-im-composer__context-glyph{color:var(--dshc-im-warn)}
+.dshc-im-composer__context-body{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
+.dshc-im-composer__context-title{
+  font-size:12px;font-weight:600;color:var(--dshc-im-accent);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dshc-im-composer__context--edit .dshc-im-composer__context-title{color:var(--dshc-im-warn)}
+.dshc-im-composer__context-text{
+  font-size:12px;color:var(--dsw-alias-label-tertiary);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dshc-im-composer__bar{display:flex;align-items:flex-end;gap:2px}
+.dshc-im-composer__field{
+  display:flex;flex:1;min-width:0;align-items:flex-end;gap:6px;
+  padding:5px 10px;border-radius:20px;background:var(--dsw-alias-bg-layer-1);
+}
+.dshc-im-composer__input{
+  flex:1;min-width:0;min-height:20px;max-height:calc(4 * 1.35em + 10px);
+  padding:0;border:0;outline:none;background:transparent;
+  color:var(--dsw-alias-label-primary);font:inherit;font-size:14px;line-height:1.35;
+  resize:none;overflow-y:auto;
+}
+.dshc-im-composer__input::placeholder{color:var(--dsw-alias-label-tertiary);opacity:1}
+.dshc-im-app .dshc-im-composer__field:focus-within{box-shadow:0 0 0 2px var(--dsw-alias-border-selected)}
+.dshc-im-app .dshc-im-composer__field .dshc-im-composer__input:focus-visible{outline:none}
+.dshc-im-composer__send{
+  display:inline-flex;flex:none;align-items:center;justify-content:center;
+  width:38px;height:38px;margin-left:2px;padding:0;border:0;border-radius:50%;
+  background:var(--dshc-im-accent);color:var(--dshc-im-accent-fg);cursor:pointer;
+}
+.dshc-im-composer__send:hover{filter:brightness(1.06)}
+.dshc-im-composer__send--danger{background:var(--dshc-im-danger);color:var(--dshc-im-accent-fg)}
+
+/* -- Read-only channel composer ------------------------------------------ */
+.dshc-im-composer--readonly{padding-top:8px}
+.dshc-im-composer__readonly{
+  display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;
+  padding:6px 14px;border-radius:20px;background:var(--dsw-alias-bg-layer-1);
+  color:var(--dsw-alias-label-tertiary);font-size:13px;text-align:center;
+}
+.dshc-im-composer__readonly-glyph{display:inline-flex;flex:none}
+
+/* -- Voice recording simulation ------------------------------------------ */
+.dshc-im-composer__recording{
+  display:flex;align-items:center;gap:8px;min-height:44px;padding:2px 2px 2px 12px;
+  border-radius:22px;background:var(--dsw-alias-bg-layer-1);
+}
+.dshc-im-composer__dot{
+  flex:none;width:9px;height:9px;border-radius:50%;background:var(--dshc-im-danger);
+  animation:dshc-im-pulse 1.2s ease-in-out infinite;
+}
+.dshc-im-composer__timer{
+  flex:none;min-width:40px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;
+}
+.dshc-im-composer__recwave{
+  display:flex;flex:1;min-width:0;height:22px;align-items:center;gap:2px;overflow:hidden;
+}
+.dshc-im-composer__recbar{
+  flex:1;min-width:2px;border-radius:1px;background:var(--dsw-alias-label-tertiary);opacity:.75;
+}
+.dshc-im-composer__recactions{display:flex;flex:none;align-items:center;gap:2px}
+
+/* -- Emoji / sticker / GIF panel ----------------------------------------- */
+.dshc-im-composer__panel{
+  display:flex;flex-direction:column;gap:6px;margin-top:4px;padding:8px 2px 2px;
+  border-top:1px solid var(--dshc-im-hairline);
+}
+.dshc-im-composer__panel-tabs{display:flex;flex:none;align-items:center;gap:4px;padding:0 2px}
+.dshc-im-composer__panel-tab{
+  flex:none;padding:4px 12px;border:0;border-radius:14px;background:transparent;
+  color:var(--dsw-alias-label-tertiary);font:inherit;font-size:12px;font-weight:600;cursor:pointer;
+}
+.dshc-im-composer__panel-tab:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-composer__panel-tab--on{color:var(--dshc-im-accent);background:var(--dsw-alias-interactive-bg-active)}
+.dshc-im-composer__panel-close{margin-left:auto}
+.dshc-im-composer__panel-body{
+  display:flex;flex-direction:column;gap:8px;min-height:0;max-height:232px;overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.dshc-im-composer__emoji-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:2px}
+.dshc-im-composer__emoji{
+  height:36px;padding:0;border:0;border-radius:8px;background:transparent;
+  font-size:22px;line-height:1;cursor:pointer;
+}
+.dshc-im-composer__emoji:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-composer__pack{display:flex;flex-direction:column;gap:4px}
+.dshc-im-composer__pack-name{
+  padding:2px 4px;font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;
+  color:var(--dsw-alias-label-tertiary);
+}
+.dshc-im-composer__sticker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px}
+.dshc-im-composer__sticker{
+  height:46px;padding:0;border:0;border-radius:10px;background:var(--dsw-alias-bg-layer-1);
+  font-size:28px;line-height:1;cursor:pointer;
+}
+.dshc-im-composer__sticker:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-composer__gif-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.dshc-im-composer__gif{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  height:70px;padding:0;border:0;border-radius:10px;overflow:hidden;cursor:pointer;
+  color:var(--dsw-alias-label-primary-foreground);
+}
+.dshc-im-composer__gif-emoji{font-size:24px;line-height:1}
+.dshc-im-composer__gif-label{
+  max-width:100%;padding:0 4px;font-size:10px;line-height:1.2;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.92;
+}
+.dshc-im-composer__panel-empty{
+  padding:16px 12px;text-align:center;font-size:12px;
+  color:var(--dsw-alias-label-tertiary);
+}
+
+/* -- Inline poll creation card ------------------------------------------- */
+.dshc-im-composer__poll{
+  display:flex;flex-direction:column;gap:8px;padding:10px;margin-bottom:5px;
+  border-radius:14px;background:var(--dsw-alias-bg-layer-1);
+}
+.dshc-im-composer__poll-head{display:flex;align-items:center;gap:6px}
+.dshc-im-composer__poll-title{
+  flex:1;min-width:0;font-size:12px;font-weight:600;color:var(--dshc-im-accent);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dshc-im-composer__poll-input{
+  width:100%;min-height:34px;padding:7px 10px;border:1px solid var(--dshc-im-hairline);
+  border-radius:9px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);
+  font:inherit;font-size:13px;outline:none;
+}
+.dshc-im-composer__poll-input:focus{border-color:var(--dsw-alias-border-selected)}
+.dshc-im-app .dshc-im-composer__poll-input:focus-visible{
+  outline:none;border-color:var(--dsw-alias-border-selected);
+}
+.dshc-im-composer__poll-options{display:flex;flex-direction:column;gap:4px}
+.dshc-im-composer__poll-row{display:flex;align-items:center;gap:4px}
+.dshc-im-composer__poll-add{
+  align-self:flex-start;display:inline-flex;align-items:center;gap:4px;
+  padding:4px 8px;border:0;border-radius:8px;background:transparent;
+  color:var(--dshc-im-accent);font:inherit;font-size:12px;font-weight:600;cursor:pointer;
+}
+.dshc-im-composer__poll-add:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-composer__poll-toggles{display:flex;flex-wrap:wrap;gap:4px 14px}
+.dshc-im-composer__poll-toggle{
+  display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dsw-alias-label-secondary);
+}
+.dshc-im-composer__poll-hint{margin:0;font-size:11px;line-height:1.4;color:var(--dsw-alias-label-tertiary)}
+.dshc-im-composer__poll-actions{display:flex;justify-content:flex-end;gap:4px}
+
+/* -- In-chat search screen ----------------------------------------------- */
+.dshc-im-chatsearch__head{
+  display:flex;flex:none;flex-direction:column;gap:2px;padding:6px 10px 8px;
+  background:var(--dsw-alias-bg-base);border-bottom:1px solid var(--dshc-im-hairline);
+  position:relative;z-index:2;
+}
+.dshc-im-chatsearch__count{margin:0;padding:0 6px;font-size:11px;color:var(--dsw-alias-label-tertiary)}
+.dshc-im-app .dshc-im-chatsearch__head .dshc-im-search:focus-within{
+  box-shadow:0 0 0 2px var(--dsw-alias-border-selected);
+}
+.dshc-im-app .dshc-im-chatsearch__head .dshc-im-search__input:focus-visible{outline:none}
+.dshc-im-app .dshc-im-chatsearch__head .dshc-im-search__input::-webkit-search-cancel-button{
+  -webkit-appearance:none;appearance:none;
+}
+.dshc-im-chatsearch__list{display:flex;flex-direction:column;padding:4px 0 12px}
+.dshc-im-chatsearch__row{
+  display:flex;align-items:flex-start;gap:10px;width:100%;padding:9px 12px;border:0;
+  background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer;
+}
+.dshc-im-chatsearch__row:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-chatsearch__body{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+.dshc-im-chatsearch__who{
+  display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:600;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dshc-im-chatsearch__time{
+  margin-left:auto;flex:none;font-size:11px;font-weight:400;
+  color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums;
+}
+.dshc-im-chatsearch__snippet{
+  margin:0;font-size:12px;line-height:1.45;color:var(--dsw-alias-label-secondary);
+  overflow-wrap:anywhere;
+}
+.dshc-im-chatsearch__hit{
+  padding:0 2px;border-radius:3px;font-weight:600;
+  background:var(--dsw-alias-interactive-bg-active);color:var(--dsw-alias-label-primary);
+}
+
+/* -- Media viewer --------------------------------------------------------- */
+.dshc-im-mediaview{overflow:hidden}
+.dshc-im-mediaview__heading{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dshc-im-mediaview__count{
+  flex:none;font-size:12px;opacity:.8;font-variant-numeric:tabular-nums;
+}
+.dshc-im-mediaview__btn{
+  display:inline-flex;flex:none;align-items:center;justify-content:center;
+  width:38px;height:38px;padding:0;border:0;border-radius:50%;
+  background:transparent;color:inherit;cursor:pointer;
+}
+.dshc-im-mediaview__btn:hover{background:color-mix(in srgb, currentColor 16%, transparent)}
+.dshc-im-mediaview__stage{
+  position:relative;display:flex;align-items:stretch;justify-content:center;padding:0 6px;
+}
+.dshc-im-mediaview__canvas{
+  position:relative;display:flex;flex:1;min-width:0;align-items:center;justify-content:center;
+  border-radius:14px;overflow:hidden;
+}
+.dshc-im-mediaview__emoji{font-size:96px;line-height:1}
+.dshc-im-mediaview__play{
+  position:absolute;display:inline-flex;align-items:center;justify-content:center;
+  width:64px;height:64px;padding:0;border:0;border-radius:50%;cursor:pointer;
+  background:color-mix(in srgb, var(--dsw-alias-bg-base) 84%, transparent);
+  color:var(--dsw-alias-label-primary);
+}
+.dshc-im-mediaview__play:hover{filter:brightness(1.05)}
+.dshc-im-mediaview__badge{
+  position:absolute;right:10px;bottom:10px;padding:2px 8px;border-radius:10px;
+  background:color-mix(in srgb, var(--dsw-alias-bg-base) 84%, transparent);
+  color:var(--dsw-alias-label-primary);font-size:11px;font-variant-numeric:tabular-nums;
+}
+.dshc-im-mediaview__nav{
+  position:absolute;top:50%;z-index:1;
+  display:inline-flex;align-items:center;justify-content:center;
+  width:38px;height:38px;padding:0;border:0;border-radius:50%;
+  background:color-mix(in srgb, currentColor 16%, transparent);
+  color:inherit;cursor:pointer;transform:translateY(-50%);
+}
+.dshc-im-mediaview__nav--prev{left:14px}
+.dshc-im-mediaview__nav--next{right:14px}
+.dshc-im-mediaview__nav:hover:not(:disabled){
+  background:color-mix(in srgb, currentColor 24%, transparent);
+}
+.dshc-im-mediaview__nav:disabled{opacity:.22;cursor:default}
+.dshc-im-mediaview__footer{
+  display:flex;flex:none;flex-direction:column;gap:6px;padding:8px 14px 12px;
+  max-height:32%;overflow-y:auto;overscroll-behavior:contain;
+}
+.dshc-im-mediaview__strip{
+  display:flex;flex:none;gap:6px;justify-content:center;overflow-x:auto;
+  padding:2px 0;scrollbar-width:none;
+}
+.dshc-im-mediaview__strip::-webkit-scrollbar{display:none}
+.dshc-im-mediaview__thumb{
+  display:inline-flex;flex:none;align-items:center;justify-content:center;
+  width:48px;height:48px;padding:0;border:2px solid transparent;border-radius:9px;
+  overflow:hidden;cursor:pointer;font-size:20px;line-height:1;opacity:.72;
+  color:var(--dsw-alias-label-primary-foreground);
+}
+.dshc-im-mediaview__thumb--on{border-color:currentColor;opacity:1}
+.dshc-im-mediaview__thumb:hover{opacity:1}
+.dshc-im-mediaview__caption{
+  margin:0;font-size:12px;line-height:1.45;color:inherit;opacity:.88;
+  text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.dshc-im-mediaview__empty{
+  display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;padding:28px 22px;text-align:center;color:inherit;
+}
+.dshc-im-mediaview__empty-glyph{font-size:34px;line-height:1;opacity:.9}
+.dshc-im-mediaview__empty-title{margin:0;font-size:15px;font-weight:600}
+.dshc-im-mediaview__empty-text{margin:0;max-width:280px;font-size:12px;opacity:.75}
+.dshc-im-mediaview__menu{
+  position:absolute;top:52px;right:12px;z-index:2;
+  display:flex;flex-direction:column;min-width:186px;padding:6px;
+  border:1px solid var(--dshc-im-hairline);border-radius:13px;
+  background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);
+}
+.dshc-im-mediaview__menu-item{
+  display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;
+  border-radius:9px;background:transparent;color:inherit;font:inherit;font-size:13px;
+  text-align:left;cursor:pointer;
+}
+.dshc-im-mediaview__menu-item:hover{background:var(--dsw-alias-interactive-bg-hover)}
+
+
+/* -- Shared page column --------------------------------------------------- */
+.dshc-im-pane{
+  display:flex;flex-direction:column;width:100%;max-width:680px;margin:0 auto;padding-bottom:16px;
+}
+.dshc-im-infopane{display:flex;flex-direction:column}
+
+/* -- Hero ----------------------------------------------------------------- */
+.dshc-im-hero{
+  display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 16px 8px;text-align:center;
+}
+.dshc-im-hero__title{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;
+  font-size:19px;font-weight:700;line-height:1.2;overflow-wrap:anywhere;
+}
+.dshc-im-hero__meta{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;
+  font-size:12.5px;color:var(--dsw-alias-label-tertiary);
+}
+.dshc-im-hero__badges{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px}
+.dshc-im-hero__desc{
+  margin:4px 0 0;max-width:340px;font-size:13px;line-height:1.45;
+  color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;white-space:pre-wrap;
+}
+
+/* -- Quick action row ----------------------------------------------------- */
+.dshc-im-quick{display:flex;align-items:stretch;justify-content:center;gap:8px;padding:6px 14px 10px}
+.dshc-im-quick__btn{
+  display:flex;flex:1;min-width:0;max-width:120px;flex-direction:column;align-items:center;gap:4px;
+  padding:9px 4px;border:0;border-radius:12px;background:var(--dsw-alias-bg-layer-1);
+  color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;cursor:pointer;
+}
+.dshc-im-quick__btn:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-quick__btn--on{color:var(--dshc-im-accent)}
+.dshc-im-quick__label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* -- People and conversation rows ----------------------------------------- */
+.dshc-im-list{
+  display:flex;flex-direction:column;margin:0 12px;border-radius:14px;overflow:hidden;
+  background:var(--dsw-alias-bg-layer-1);
+}
+.dshc-im-list>.dshc-im-person+.dshc-im-person{border-top:1px solid var(--dshc-im-hairline)}
+.dshc-im-listmeta{
+  margin:0;padding:2px 18px 4px;font-size:11.5px;color:var(--dsw-alias-label-tertiary);
+}
+.dshc-im-person{
+  display:flex;width:100%;align-items:center;gap:12px;padding:8px 14px;border:0;
+  background:transparent;color:inherit;text-align:left;font:inherit;
+}
+button.dshc-im-person{cursor:pointer}
+button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-person__body{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
+.dshc-im-person__name{display:flex;min-width:0;align-items:center;gap:5px}
+.dshc-im-person__label{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:14px;font-weight:500;
+}
+.dshc-im-person__sub{
+  font-size:12px;color:var(--dsw-alias-label-tertiary);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dshc-im-person__role{
+  display:inline-flex;flex:none;padding:1px 6px;border-radius:7px;
+  background:var(--dsw-alias-interactive-bg-active);color:var(--dshc-im-accent);
+  font-size:10px;font-weight:600;line-height:1.5;
+}
+.dshc-im-person__trail{display:inline-flex;flex:none;align-items:center;gap:8px}
+.dshc-im-pane .dshc-im-section__body>.dshc-im-person+.dshc-im-person{border-top:1px solid var(--dshc-im-hairline)}
+.dshc-im-pane .dshc-im-section__body>.dshc-im-stat+.dshc-im-stat{border-top:1px solid var(--dshc-im-hairline)}
+.dshc-im-pane .dshc-im-pad>.dshc-im-button{width:100%}
+.dshc-im-morelink{
+  display:flex;width:100%;align-items:center;justify-content:center;gap:6px;
+  padding:12px 14px;border:0;background:transparent;color:var(--dshc-im-accent);
+  font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;
+}
+.dshc-im-morelink:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-pane .dshc-im-section__body>.dshc-im-morelink+.dshc-im-morelink,
+.dshc-im-pane .dshc-im-section__body>.dshc-im-person+.dshc-im-morelink{
+  border-top:1px solid var(--dshc-im-hairline);
+}
+.dshc-im-emptyinline{
+  margin:0;padding:12px 14px;font-size:12.5px;color:var(--dsw-alias-label-tertiary);
+}
+
+/* -- Shared media grid ---------------------------------------------------- */
+.dshc-im-album{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:6px 12px 2px;
+}
+.dshc-im-album__tile{
+  position:relative;display:flex;aspect-ratio:1/1;align-items:center;justify-content:center;
+  border:0;border-radius:9px;padding:0;overflow:hidden;cursor:pointer;
+  color:var(--dsw-alias-label-primary-foreground);background-size:cover;background-position:center;
+}
+.dshc-im-album__emoji{font-size:26px;line-height:1}
+.dshc-im-album__badge{
+  position:absolute;right:5px;bottom:5px;padding:1px 5px;border-radius:7px;
+  background:var(--dsw-alias-label-primary);color:var(--dsw-alias-bg-base);
+  font-size:10px;font-variant-numeric:tabular-nums;
+}
+
+/* -- Call history --------------------------------------------------------- */
+.dshc-im-callgroup{display:flex;flex-direction:column;gap:5px;padding:8px 12px 0}
+.dshc-im-callgroup__label{
+  padding:0 4px;font-size:12px;font-weight:600;letter-spacing:.02em;
+  color:var(--dshc-im-accent);text-transform:uppercase;
+}
+.dshc-im-callgroup__body{
+  display:flex;flex-direction:column;overflow:hidden;border-radius:14px;
+  background:var(--dsw-alias-bg-layer-1);
+}
+.dshc-im-callgroup__body>.dshc-im-callrow+.dshc-im-callrow{border-top:1px solid var(--dshc-im-hairline)}
+.dshc-im-callrow{display:flex;align-items:center;gap:2px;padding-right:2px}
+.dshc-im-callrow__main{
+  display:flex;flex:1;min-width:0;align-items:center;gap:12px;
+  padding:9px 2px 9px 14px;border:0;background:transparent;color:inherit;
+  text-align:left;font:inherit;cursor:pointer;
+}
+.dshc-im-callrow__main:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-callrow__icon{
+  display:inline-flex;flex:none;align-items:center;justify-content:center;
+  width:34px;height:34px;border-radius:50%;
+  background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);
+}
+.dshc-im-callrow__icon--incoming{color:var(--dshc-im-success)}
+.dshc-im-callrow__icon--outgoing{color:var(--dshc-im-accent)}
+.dshc-im-callrow__icon--missed{color:var(--dshc-im-danger)}
+.dshc-im-callrow__body{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
+.dshc-im-callrow__name{
+  font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dshc-im-callrow__meta{
+  display:flex;align-items:center;gap:4px;font-size:12px;color:var(--dsw-alias-label-tertiary);
+  font-variant-numeric:tabular-nums;
+}
+.dshc-im-callrow__meta--missed{color:var(--dshc-im-danger)}
+.dshc-im-callrow__trail{display:inline-flex;flex:none;align-items:center;color:var(--dsw-alias-label-tertiary)}
+
+/* -- Call overlay --------------------------------------------------------- */
+.dshc-im-calloverlay{
+  align-items:center;justify-content:space-between;gap:12px;padding:24px 18px 28px;text-align:center;
+}
+.dshc-im-calloverlay__who{
+  display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:8vh;
+}
+.dshc-im-calloverlay__name{font-size:22px;font-weight:700;overflow-wrap:anywhere}
+.dshc-im-calloverlay__status{
+  font-size:13px;opacity:.72;font-variant-numeric:tabular-nums;letter-spacing:.01em;
+}
+.dshc-im-calloverlay__video{
+  display:flex;flex:1;width:100%;max-width:300px;min-height:140px;max-height:46vh;
+  align-items:center;justify-content:center;border-radius:20px;
+  color:var(--dsw-alias-label-primary-foreground);background-size:cover;
+}
+.dshc-im-calloverlay__spacer{flex:1;min-height:40px}
+.dshc-im-calloverlay__controls{
+  display:flex;flex:none;align-items:flex-start;justify-content:center;flex-wrap:wrap;gap:14px;
+  width:100%;padding-top:12px;
+}
+.dshc-im-callctl{
+  display:inline-flex;flex-direction:column;align-items:center;gap:5px;width:58px;
+  padding:0;border:0;background:transparent;color:inherit;font:inherit;font-size:11px;
+  cursor:pointer;
+}
+.dshc-im-callctl__icon{
+  display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;
+  border-radius:50%;background:color-mix(in srgb, currentColor 16%, transparent);
+  color:inherit;
+}
+.dshc-im-callctl:hover .dshc-im-callctl__icon{
+  background:color-mix(in srgb, currentColor 26%, transparent);
+}
+.dshc-im-callctl--on .dshc-im-callctl__icon{
+  background:color-mix(in srgb, currentColor 34%, transparent);
+}
+.dshc-im-callctl--hangup .dshc-im-callctl__icon{
+  background:var(--dshc-im-danger);color:var(--dsw-alias-label-primary-foreground);
+}
+.dshc-im-callctl__label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* -- Story viewer --------------------------------------------------------- */
+.dshc-im-storyview{
+  align-items:stretch;justify-content:flex-start;gap:8px;padding:10px 10px 12px;
+}
+.dshc-im-storyview__bars{display:flex;flex:none;gap:4px;padding:2px 0}
+.dshc-im-storyview__bar{
+  position:relative;flex:1;height:3px;border-radius:2px;overflow:hidden;
+  background:color-mix(in srgb, currentColor 28%, transparent);
+}
+.dshc-im-storyview__fill{display:block;height:100%;background:currentColor}
+.dshc-im-storyview__top{display:flex;flex:none;align-items:center;gap:8px;padding:2px 2px 0}
+.dshc-im-storyview__who{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
+.dshc-im-storyview__name{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;
+}
+.dshc-im-storyview__time{font-size:11px;opacity:.7}
+.dshc-im-storyview__stage{
+  position:relative;display:flex;flex:1;min-height:0;align-items:center;justify-content:center;
+  border-radius:18px;overflow:hidden;background-size:cover;background-position:center;
+}
+.dshc-im-storyview__emoji{font-size:min(22vmin, 112px);line-height:1}
+.dshc-im-storyview__caption{
+  position:absolute;left:12px;right:12px;bottom:12px;margin:0;padding:8px 12px;
+  border-radius:12px;background:var(--dsw-alias-label-primary);color:var(--dsw-alias-bg-base);
+  font-size:13px;line-height:1.4;text-align:left;
+}
+.dshc-im-storyview__nav{
+  position:absolute;top:0;bottom:0;width:30%;border:0;background:transparent;
+  color:inherit;cursor:pointer;padding:0;
+}
+.dshc-im-storyview__nav--prev{left:0}
+.dshc-im-storyview__nav--next{right:0}
+.dshc-im-storyview__nav:hover{background:color-mix(in srgb, currentColor 8%, transparent)}
+.dshc-im-storyview__bottom{display:flex;flex:none;align-items:center;gap:8px}
+.dshc-im-storyview__views{
+  display:inline-flex;flex:none;align-items:center;gap:4px;font-size:12px;opacity:.8;
+  font-variant-numeric:tabular-nums;
+}
+.dshc-im-storyview__reply{
+  display:flex;flex:1;min-width:0;align-items:center;gap:6px;min-height:40px;
+  padding:0 6px 0 12px;border-radius:20px;
+  background:color-mix(in srgb, currentColor 12%, transparent);
+}
+.dshc-im-storyview__reply input{
+  flex:1;min-width:0;height:36px;border:0;outline:none;background:transparent;
+  color:inherit;font:inherit;font-size:13px;
+}
+.dshc-im-storyview__reply input::placeholder{color:inherit;opacity:.65}
+.dshc-im-storyview__send{
+  display:inline-flex;flex:none;align-items:center;justify-content:center;width:32px;height:32px;
+  border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;
+}
+.dshc-im-storyview__send:hover{background:color-mix(in srgb, currentColor 16%, transparent)}
+
+
+/* -- Contacts ------------------------------------------------------------- */
+.dshc-im-contactgroup{display:flex;flex-direction:column}
+.dshc-im-letter{
+  margin:0;padding:9px 14px 3px;font-size:11px;font-weight:700;letter-spacing:.06em;
+  color:var(--dshc-im-accent);background:var(--dsw-alias-bg-layer-1);
+}
+.dshc-im-contactgroup .dshc-im-row+.dshc-im-row{border-top:1px solid var(--dshc-im-hairline)}
+.dshc-im-noderight{display:inline-flex;flex:none;align-items:center;gap:6px}
+.dshc-im-nodestate{font-size:11px;color:var(--dsw-alias-label-tertiary)}
+.dshc-im-nodestate--on{color:var(--dshc-im-success)}
+.dshc-im-emptywrap .dshc-im-empty{min-height:0;padding:20px 18px}
+.dshc-im-section__body>.dshc-im-empty{min-height:0;padding:20px 16px}
+
+/* -- Search --------------------------------------------------------------- */
+.dshc-im-searchhead{
+  display:flex;flex:none;flex-direction:column;gap:8px;padding:8px 12px 6px;
+  background:var(--dsw-alias-bg-base);border-bottom:1px solid var(--dshc-im-hairline);
+  position:relative;z-index:4;
+}
+.dshc-im-searchchips{display:flex;flex-direction:column;min-width:0}
+.dshc-im-searchblock{display:flex;flex-direction:column;padding:8px 0 2px}
+.dshc-im-searchblock__head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 14px 4px;
+}
+.dshc-im-searchblock__title{
+  margin:0;font-size:12px;font-weight:600;letter-spacing:.02em;
+  color:var(--dshc-im-accent);text-transform:uppercase;
+}
+.dshc-im-recent{display:flex;flex-direction:column}
+.dshc-im-recent>.dshc-im-row+.dshc-im-row{border-top:1px solid var(--dshc-im-hairline)}
+.dshc-im-hits{display:flex;flex-direction:column;padding-bottom:8px}
+.dshc-im-hitgroup{display:flex;flex-direction:column}
+.dshc-im-hitgroup__title{
+  display:flex;align-items:center;gap:8px;padding:12px 14px 2px;
+  font-size:12px;font-weight:600;color:var(--dsw-alias-label-tertiary);
+  text-transform:uppercase;letter-spacing:.02em;
+}
+.dshc-im-hitgroup__count{
+  display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;
+  padding:0 5px;border-radius:9px;background:var(--dsw-alias-bg-layer-2);
+  font-size:10px;font-weight:600;letter-spacing:0;
+}
+.dshc-im-hit{
+  display:flex;align-items:flex-start;gap:10px;width:100%;padding:9px 14px;border:0;
+  background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;
+}
+.dshc-im-hit:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-hit__body{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+.dshc-im-hit__top{display:flex;align-items:baseline;gap:8px}
+.dshc-im-hit__sender{
+  flex:1;min-width:0;font-size:13px;font-weight:600;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dshc-im-hit__time{flex:none;font-size:11px;color:var(--dsw-alias-label-tertiary)}
+.dshc-im-hit__snippet{
+  display:-webkit-box;overflow:hidden;font-size:12px;line-height:1.4;
+  color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;
+}
+
+/* -- Settings root -------------------------------------------------------- */
+.dshc-im-settingsme{padding:10px 12px 2px}
+.dshc-im-profilecard{
+  display:flex;width:100%;align-items:center;gap:14px;padding:14px;border:0;border-radius:16px;
+  background:var(--dsw-alias-bg-layer-1);color:inherit;font:inherit;text-align:left;cursor:pointer;
+}
+.dshc-im-profilecard:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-profilecard__body{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+.dshc-im-profilecard__name{
+  font-size:18px;font-weight:700;line-height:1.2;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dshc-im-profilecard__meta{
+  font-size:13px;color:var(--dsw-alias-label-tertiary);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dshc-im-note{
+  margin:0;padding:8px 16px;font-size:12px;line-height:1.45;
+  color:var(--dsw-alias-label-tertiary);
+}
+.dshc-im-section .dshc-im-note{padding:10px 14px}
+.dshc-im-footer{
+  display:flex;flex:none;gap:8px;padding:10px 14px;background:var(--dsw-alias-bg-base);
+  border-top:1px solid var(--dshc-im-hairline);
+}
+.dshc-im-footer .dshc-im-button{flex:1}
+
+/* -- Shared settings widgets --------------------------------------------- */
+.dshc-im-colors{display:flex;flex-wrap:wrap;gap:10px;padding:6px 14px 12px}
+.dshc-im-color{
+  display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;
+  padding:0;border:0;border-radius:50%;cursor:pointer;
+}
+.dshc-im-color--on{
+  box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-1),0 0 0 4px var(--dshc-im-accent);
+}
+.dshc-im-color__mark{
+  display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;
+  border-radius:50%;background:var(--dsw-alias-bg-layer-1);
+  color:var(--dsw-alias-label-primary);border:1px solid var(--dshc-im-hairline);
+}
+.dshc-im-avatarpreview{
+  display:flex;flex:none;flex-direction:column;align-items:center;gap:8px;padding:16px 16px 4px;
+  text-align:center;
+}
+.dshc-im-avatarpreview__hint{font-size:11px;color:var(--dsw-alias-label-tertiary)}
+.dshc-im-chiprow{padding:8px 14px 10px;display:flex;flex-direction:column;min-width:0}
+.dshc-im-storage{display:flex;flex-direction:column;gap:8px;padding:12px 14px}
+.dshc-im-storage__head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  font-size:13px;font-weight:600;
+}
+.dshc-im-storage__value{
+  font-weight:500;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;
+}
+.dshc-im-storage__legend{font-size:11px;line-height:1.4;color:var(--dsw-alias-label-tertiary)}
+.dshc-im-range{display:flex;flex-direction:column;gap:8px;padding:12px 14px}
+.dshc-im-range__row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+.dshc-im-range__value{
+  font-weight:600;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;
+}
+.dshc-im-range__input{
+  width:100%;height:22px;margin:0;accent-color:var(--dshc-im-accent);cursor:pointer;
+}
+.dshc-im-range__hint{font-size:11px;color:var(--dsw-alias-label-tertiary)}
+
+/* -- Folders -------------------------------------------------------------- */
+.dshc-im-folderrow{display:flex;align-items:center;gap:2px;padding-right:6px}
+.dshc-im-folderrow+.dshc-im-folderrow{border-top:1px solid var(--dshc-im-hairline)}
+.dshc-im-folderrow__main{
+  display:flex;flex:1;min-width:0;align-items:center;gap:12px;padding:9px 6px 9px 14px;
+  border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;
+  text-align:left;cursor:pointer;
+}
+.dshc-im-folderrow__main:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-folderrow__main:disabled{opacity:.8;cursor:default}
+.dshc-im-folderrow__emoji{
+  display:inline-flex;flex:none;align-items:center;justify-content:center;width:32px;height:32px;
+  border-radius:9px;background:var(--dsw-alias-bg-layer-2);color:var(--dshc-im-accent);font-size:17px;
+}
+.dshc-im-folderrow__body{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
+.dshc-im-folderrow__name{
+  font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dshc-im-folderrow__count{font-size:12px;color:var(--dsw-alias-label-tertiary)}
+
+/* -- Stickers and GIFs ---------------------------------------------------- */
+.dshc-im-stickerpack{display:flex;flex-direction:column;gap:8px;padding:12px 14px}
+.dshc-im-stickerpack+.dshc-im-stickerpack{border-top:1px solid var(--dshc-im-hairline)}
+.dshc-im-stickerpack__head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.dshc-im-stickerpack__head>span:first-child{font-size:13px;font-weight:600}
+.dshc-im-stickerpack__count{font-size:11px;color:var(--dsw-alias-label-tertiary)}
+.dshc-im-stickergrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px}
+.dshc-im-stickercell{
+  display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:10px;
+  background:var(--dsw-alias-bg-layer-2);font-size:22px;
+}
+.dshc-im-gifgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:12px 14px}
+.dshc-im-gifcard{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;aspect-ratio:16/10;border-radius:12px;overflow:hidden;
+}
+.dshc-im-gifcard__emoji{font-size:30px;line-height:1}
+.dshc-im-gifcard__label{
+  padding:1px 7px;border-radius:7px;background:var(--dsw-alias-bg-base);
+  color:var(--dsw-alias-label-secondary);font-size:10px;
+}
+
+/* -- About ---------------------------------------------------------------- */
+.dshc-im-abouthero{
+  display:flex;flex:none;flex-direction:column;align-items:center;gap:6px;padding:18px 16px 8px;
+  text-align:center;
+}
+.dshc-im-abouthero__title{margin:2px 0 0;font-size:19px;font-weight:700;overflow-wrap:anywhere}
+.dshc-im-abouthero__meta{font-size:12px;color:var(--dsw-alias-label-tertiary)}
+
+/* -- Creation flows ------------------------------------------------------- */
+.dshc-im-createpreview{
+  display:flex;flex:none;flex-direction:column;align-items:center;gap:6px;padding:16px 16px 6px;
+  text-align:center;
+}
+.dshc-im-createpreview__title{margin:2px 0 0;font-size:18px;font-weight:700;overflow-wrap:anywhere}
+.dshc-im-createpreview__meta{font-size:12px;color:var(--dsw-alias-label-tertiary)}
+.dshc-im-createpreview__glyph{
+  display:inline-flex;align-items:center;justify-content:center;width:84px;height:84px;
+  border-radius:26px;background:var(--dsw-alias-bg-layer-1);font-size:40px;line-height:1;
+}
+.dshc-im-emojirow{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 12px}
+.dshc-im-emojirow__item{
+  display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;
+  padding:0;border:1px solid var(--dshc-im-hairline);border-radius:10px;
+  background:var(--dsw-alias-bg-layer-1);font-size:18px;cursor:pointer;
+}
+.dshc-im-emojirow__item:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-emojirow__item--on{
+  border-color:var(--dshc-im-accent);background:var(--dsw-alias-interactive-bg-active);
+}
+`;
 		// src/client/responsive.ts
 		/**
 		* Responsive layer for the Commons panel.
@@ -124,7 +1905,36 @@ window.__ModuleLoader__.load({
   .dshc-root .dshc-u-detailappbar{padding-inline:6px}
   .dshc-root .dshc-u-detailappbar-title{font-size:13px}
   .dshc-root .dshc-u-channelcount,.dshc-root .dshc-u-warn{font-size:11px}
-}`;
+
+  .dshc-root .dshc-im-tabhead{padding:6px 8px 4px;gap:6px}
+  .dshc-root .dshc-im-tabhead__title{font-size:18px}
+  .dshc-root .dshc-im-tabbar{gap:1px;margin-inline:6px;margin-bottom:8px;padding:3px;border-radius:18px}
+  .dshc-root .dshc-im-tabbar__icon{width:28px;height:23px}
+  .dshc-root .dshc-im-tabbar__item{font-size:9px}
+  .dshc-root .dshc-im-header{min-height:46px;padding:4px}
+  .dshc-root .dshc-im-header__title{font-size:14px}
+  .dshc-root .dshc-im-header__subtitle{font-size:10px}
+  .dshc-root .dshc-im-chatrow{padding-inline:8px;gap:8px}
+  .dshc-root .dshc-im-chatrow__more,.dshc-root .dshc-im-msg__time{display:none}
+  .dshc-root .dshc-im-chatrow--community .dshc-im-chatrow__time{display:none}
+  .dshc-root .dshc-im-tabbar__label{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .dshc-root .dshc-im-tabbar__item{padding-top:3px;padding-bottom:2px}
+  .dshc-root .dshc-im-fab{right:10px;bottom:76px;width:44px;height:44px;border-radius:14px}
+  .dshc-root .dshc-im-sheet{margin:0 4px 4px;border-radius:14px}
+  .dshc-root .dshc-im-toasts{bottom:68px}
+  .dshc-root .dshc-im-screen__scroll,.dshc-root .dshc-im-chats{padding-inline:0}
+  .dshc-root .dshc-im-chat__scroll{padding-inline:6px}
+  .dshc-root .dshc-im-chat__pinned{padding-inline:8px}
+  .dshc-root .dshc-im-composer{padding-inline:6px;gap:4px}
+  .dshc-root .dshc-im-composer__field{padding-inline:9px;gap:4px}
+  .dshc-root .dshc-im-composer__tools{display:none}
+  .dshc-root .dshc-im-composer__action{width:32px;height:32px}
+  .dshc-root .dshc-im-msg__bubble{max-width:100%}
+  .dshc-root .dshc-im-media-grid{max-width:100%}
+  .dshc-root .dshc-im-settingsme,.dshc-root .dshc-im-profilecard{padding-inline:10px}
+  .dshc-root .dshc-im-album{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+`;
 		/**
 		* The responsive layer, ordered from base-side rules outward. `mini` follows
 		* `compact` on purpose: both match under 260px and mini must refine it.
@@ -163,7 +1973,14 @@ window.__ModuleLoader__.load({
   .dshc-root .dshc-u-kv{flex-direction:column;gap:1px}
   .dshc-root .dshc-u-kvlabel{width:auto}
   .dshc-root .dshc-u-json{max-height:190px}
-}`}\n${MINI}\n${`
+
+  .dshc-root .dshc-im-tabhead{padding-inline:12px}
+  .dshc-root .dshc-im-chats__searchlabel{font-size:13px}
+  .dshc-root .dshc-im-tabbar{margin-inline:10px}
+  .dshc-root .dshc-im-fab{right:14px;bottom:88px}
+  .dshc-root .dshc-im-toasts{bottom:84px}
+}
+`}\n${MINI}\n${`
 @container ${CONTAINER} (min-width:${wide}px){
   .dshc-root .dshc-u-appbar{padding-inline:16px;gap:12px}
   .dshc-root .dshc-u-chatrow{padding-inline:16px;gap:14px}
@@ -190,7 +2007,20 @@ window.__ModuleLoader__.load({
   .dshc-root .dshc-u-skelrow{padding-inline:16px;gap:14px}
   .dshc-root .dshc-u-skelavatar{width:52px;height:52px}
   .dshc-root .dshc-u-json{max-height:260px}
-}`}\n${`
+
+  .dshc-root .dshc-im-tabhead{padding-inline:max(16px,calc((100% - 780px)/2))}
+  .dshc-root .dshc-im-chats{width:100%;max-width:880px;margin-inline:auto}
+  .dshc-root .dshc-im-tabbar{width:min(100% - 32px,480px);margin-inline:auto;margin-bottom:14px}
+  .dshc-root .dshc-im-header{padding-inline:max(10px,calc((100% - 860px)/2))}
+  .dshc-root .dshc-im-screen__scroll{padding-inline:max(16px,calc((100% - 780px)/2))}
+  .dshc-root .dshc-im-chat__scroll{padding-inline:max(16px,calc((100% - 780px)/2))}
+  .dshc-root .dshc-im-chat__pinned{padding-inline:max(16px,calc((100% - 780px)/2))}
+  .dshc-root .dshc-im-composer{padding-inline:max(16px,calc((100% - 780px)/2))}
+  .dshc-root .dshc-im-fab{right:max(16px,calc((100% - 880px)/2))}
+  .dshc-root .dshc-im-sheet{width:min(100% - 24px,460px);margin-inline:auto;margin-bottom:16px}
+  .dshc-root .dshc-im-chat__selbar{padding-inline:max(16px,calc((100% - 860px)/2))}
+}
+`}\n${`
 @container ${CONTAINER} (min-width:${expanded}px){
   .dshc-root .dshc-u-appbar{padding-inline:max(16px,calc((100% - 760px)/2))}
   .dshc-root .dshc-u-chathead{padding-inline:max(14px,calc((100% - 760px)/2))}
@@ -209,13 +2039,26 @@ window.__ModuleLoader__.load({
   .dshc-root .dshc-u-formgrid>.dshc-u-field-wide,.dshc-root .dshc-u-formgrid>.dshc-u-subtitle,.dshc-root .dshc-u-formgrid>.dshc-u-btn,.dshc-root .dshc-u-formgrid>.dshc-u-actions,.dshc-root .dshc-u-formgrid>.dshc-u-muted{grid-column:1/-1}
   .dshc-root .dshc-u-formgrid>.dshc-u-btn{justify-self:start}
   .dshc-root .dshc-u-json{max-height:320px}
-}`}\n`;
+
+  .dshc-root .dshc-im-tabhead{padding-inline:max(20px,calc((100% - 900px)/2))}
+  .dshc-root .dshc-im-chats{max-width:980px}
+  .dshc-root .dshc-im-tabbar{width:min(100% - 48px,520px);margin-bottom:18px}
+  .dshc-root .dshc-im-header{padding-inline:max(14px,calc((100% - 980px)/2))}
+  .dshc-root .dshc-im-screen__scroll{padding-inline:max(20px,calc((100% - 880px)/2))}
+  .dshc-root .dshc-im-chat__scroll{padding-inline:max(20px,calc((100% - 860px)/2))}
+  .dshc-root .dshc-im-composer{padding-inline:max(20px,calc((100% - 860px)/2))}
+  .dshc-root .dshc-im-fab{right:max(20px,calc((100% - 980px)/2))}
+  .dshc-root .dshc-im-album{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .dshc-root .dshc-im-calloverlay__who{padding-top:56px}
+}
+`}\n`;
 		/**
 		* Full stylesheet injected once by the panel root.
 		*
-		* Order is the cascade contract: structural rules first, generated utilities
-		* second, and the container-query layer last so a band can refine a shortcut
-		* without raising specificity.
+		* Order is the cascade contract: structural rules first, the hand-authored IM
+		* layer second (its selectors are unique per block, so order does not fight the
+		* generated utilities), generated utilities third, and the container-query
+		* layer last so a band can refine any shortcut without raising specificity.
 		*/
 		const PANEL_CSS = `${`
 /* The panel is a guest in a resizable host column, so it establishes a named
@@ -245,7 +2088,7 @@ window.__ModuleLoader__.load({
 .dshc-u-skel,.dshc-u-skelpill,.dshc-u-skelavatar{animation:dshc-skeleton-pulse 1.6s ease-in-out infinite}
 .dshc-root :is(button,input,select,textarea,[role=tab]):focus-visible{outline:2px solid var(--dsw-alias-border-selected);outline-offset:1px}
 @media (prefers-reduced-motion:reduce){.dshc-root *,.dshc-root *::before,.dshc-root *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}}
-`}\n.dshc-root {
+`}\n${IM_CSS}\n.dshc-root {
   --un-bg-opacity: 100%;
   --un-border-opacity: 100%;
   --un-inset-ring-shadow: 0 0 #0000;
@@ -269,7 +2112,7 @@ window.__ModuleLoader__.load({
   --radius-md: 8px;
   --radius-lg: 12px
 }
-.dshc-u-appname{font-size:18px;color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-text-opacity), transparent);--un-leading:1.15;line-height:1.15;--un-font-weight:600;font-weight:600;}.dshc-u-appsub,.dshc-u-chatheadsub{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-avatar{font-size:15px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 12);height:calc(var(--spacing) * 12);align-items:center;justify-content:center;}.dshc-u-badge{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 1.5);padding-block:calc(var(--spacing) * 0.5);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:inline-flex;flex:none;gap:calc(var(--spacing) * 1);align-items:center;}.dshc-u-badge-strong{color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;}.dshc-u-brand{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9);align-items:center;justify-content:center;}.dshc-u-btn{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 2.5);padding-block:calc(var(--spacing) * 1);border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-border-l3) var(--un-border-opacity), transparent);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:inline-flex;flex:none;cursor:pointer;align-items:center;justify-content:center;}.dshc-u-btn-primary{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);border-color:transparent;background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);}.dshc-u-btn-small{font-size:11px;padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 0.5);}.dshc-u-channelaction{color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);font-size:11px;padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 2);border-width:0px;border-radius:var(--radius-md);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 1);min-width:calc(var(--spacing) * 0);cursor:pointer;align-items:center;}.dshc-u-channelaction-on,.dshc-u-tab[data-state=active]{color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;}.dshc-u-channelavatar{font-size:22px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 18);height:calc(var(--spacing) * 18);align-items:center;justify-content:center;}.dshc-u-channelcount,.dshc-u-fieldlabel,.dshc-u-muted{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);}.dshc-u-channelname{font-size:16px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;margin:calc(var(--spacing) * 0);overflow-wrap:anywhere;}.dshc-u-chatcheck{color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-text-opacity), transparent);display:inline-flex;flex:none;}.dshc-u-chatdate{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 2.5);padding-block:calc(var(--spacing) * 1);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);flex:none;align-self:center;}.dshc-u-chatexcerpt{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-chatheadavatar{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9);align-items:center;justify-content:center;}.dshc-u-chatheadicon{color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);border-width:0px;border-radius:calc(infinity * 1px);background-color:transparent;display:flex;flex:none;width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9);cursor:pointer;align-items:center;justify-content:center;}.dshc-u-chatheadname{font-size:14px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-chattime{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);--un-numeric-spacing:tabular-nums;font-variant-numeric:var(--un-ordinal,) var(--un-slashed-zero,) var(--un-numeric-figure,) var(--un-numeric-spacing,) var(--un-numeric-fraction,);}.dshc-u-chattitle{font-size:15px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;overflow-wrap:anywhere;}.dshc-u-code{font-size:11px;font-family:var(--font-mono);overflow-wrap:anywhere;}.dshc-u-composericon{color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);display:inline-flex;flex:none;}.dshc-u-composerinput,.dshc-u-searchinput{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-outline-style:none;outline-style:none;border-width:0px;background-color:transparent;flex:1 1 0%;min-width:calc(var(--spacing) * 0);}.dshc-u-composersend{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);border-width:0px;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9);cursor:pointer;align-items:center;justify-content:center;}.dshc-u-count{font-size:10px;color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;padding-inline:calc(var(--spacing) * 1);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);display:inline-flex;min-width:18px;height:18px;align-items:center;justify-content:center;--un-numeric-spacing:tabular-nums;font-variant-numeric:var(--un-ordinal,) var(--un-slashed-zero,) var(--un-numeric-figure,) var(--un-numeric-spacing,) var(--un-numeric-fraction,);}.dshc-u-detailappbar-title{font-size:14px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;flex:1 1 0%;}.dshc-u-detaildesc{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);margin:calc(var(--spacing) * 0);white-space:pre-wrap;overflow-wrap:anywhere;}.dshc-u-detailtab{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 1.5);border-width:0px;border-radius:calc(infinity * 1px);background-color:transparent;flex:none;cursor:pointer;}.dshc-u-detailtab[data-state=active]{color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-active) var(--un-bg-opacity), transparent);}.dshc-u-detailtitle{font-size:14px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;margin:calc(var(--spacing) * 0);overflow-wrap:anywhere;}.dshc-u-errorcode{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-state-error-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;overflow-wrap:anywhere;}.dshc-u-iconbtn{color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);border-width:0px;border-radius:calc(infinity * 1px);background-color:transparent;display:flex;flex:none;width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8);cursor:pointer;align-items:center;justify-content:center;}.dshc-u-input,.dshc-u-select{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 1.5);--un-outline-style:none;outline-style:none;border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-border-l3) var(--un-border-opacity), transparent);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);width:100%;}.dshc-u-json{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);margin:calc(var(--spacing) * 0);padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-markdown-code-block) var(--un-bg-opacity), transparent);max-height:calc(var(--spacing) * 55);white-space:pre-wrap;overflow-wrap:break-word;overflow:auto;}.dshc-u-kvlabel{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);flex:none;width:calc(var(--spacing) * 19);}.dshc-u-kvvalue{font-size:12px;min-width:calc(var(--spacing) * 0);overflow-wrap:anywhere;}.dshc-u-memberavatar{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 10);height:calc(var(--spacing) * 10);align-items:center;justify-content:center;}.dshc-u-membername{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;}.dshc-u-memberstatus{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);}.dshc-u-msgavatar{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8);align-items:center;justify-content:center;}.dshc-u-msgbubble{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);border-radius:var(--radius-md);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);white-space:pre-wrap;overflow-wrap:anywhere;}.dshc-u-msgbubble-mine{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);}.dshc-u-msgtime{font-size:10px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);--un-numeric-spacing:tabular-nums;font-variant-numeric:var(--un-ordinal,) var(--un-slashed-zero,) var(--un-numeric-figure,) var(--un-numeric-spacing,) var(--un-numeric-fraction,);}.dshc-u-search{color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 3);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;gap:calc(var(--spacing) * 2);height:calc(var(--spacing) * 9);align-items:center;}.dshc-u-state{font-size:11px;display:inline-flex;flex:none;gap:calc(var(--spacing) * 1);align-items:center;}.dshc-u-state-text{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);margin:calc(var(--spacing) * 0);padding-block:calc(var(--spacing) * 2);}.dshc-u-subtitle{font-size:14px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;margin:calc(var(--spacing) * 0);}.dshc-u-tab{color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 1);padding-top:calc(var(--spacing) * 1.5);padding-bottom:calc(var(--spacing) * 1);border-width:0px;border-radius:16px;background-color:transparent;display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 1);min-width:calc(var(--spacing) * 0);cursor:pointer;align-items:center;}.dshc-u-tabcount{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);font-size:10px;--un-font-weight:600;font-weight:600;padding-inline:calc(var(--spacing) * 1);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);display:inline-flex;min-width:18px;height:18px;align-items:center;top:calc(var(--spacing) * -1);right:calc(var(--spacing) * -2);justify-content:center;position:absolute;--un-numeric-spacing:tabular-nums;font-variant-numeric:var(--un-ordinal,) var(--un-slashed-zero,) var(--un-numeric-figure,) var(--un-numeric-spacing,) var(--un-numeric-fraction,);}.dshc-u-tablabel{font-size:11px;--un-leading:var(--leading-none);line-height:var(--leading-none);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-textarea{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);font-family:var(--font-mono);padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 1.5);--un-outline-style:none;outline-style:none;border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-border-l3) var(--un-border-opacity), transparent);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);width:100%;min-height:calc(var(--spacing) * 16);resize:vertical;}.dshc-u-title{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;margin:calc(var(--spacing) * 0);}.dshc-u-warn{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-state-warn-primary) var(--un-text-opacity), transparent);}.dshc-u-tabbar{margin-inline:calc(var(--spacing) * 2.5);margin-top:calc(var(--spacing) * 1);margin-bottom:calc(var(--spacing) * 2.5);padding:calc(var(--spacing) * 1.5);border-radius:22px;background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-active) var(--un-bg-opacity), transparent);display:flex;flex:none;gap:calc(var(--spacing) * 1);align-items:stretch;}.dshc-u-spacer{margin-left:auto;}.dshc-u-banner{padding:calc(var(--spacing) * 2.5);border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-state-warn-primary) var(--un-border-opacity), transparent);border-radius:var(--radius-md);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 1.5);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-detail{padding:calc(var(--spacing) * 3);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-error{padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 1.5);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-form,.dshc-u-formgrid{padding:calc(var(--spacing) * 2);border-radius:var(--radius-md);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-listitem{padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 1);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-skelcard{padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-tabpanel{padding:calc(var(--spacing) * 3);--un-outline-style:none;outline-style:none;display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 3);min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-tabpanel-flush{padding:calc(var(--spacing) * 3);padding:calc(var(--spacing) * 0);--un-outline-style:none;outline-style:none;display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 3);gap:calc(var(--spacing) * 0);min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-appbar{padding-inline:calc(var(--spacing) * 3.5);padding-top:calc(var(--spacing) * 2);padding-bottom:calc(var(--spacing) * 2);background-color:color-mix(in srgb, var(--dsw-alias-bg-base) var(--un-bg-opacity), transparent);display:flex;flex:none;gap:calc(var(--spacing) * 2.5);align-items:center;}.dshc-u-channelactions{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);display:flex;flex:none;gap:calc(var(--spacing) * 2);align-items:center;justify-content:center;}.dshc-u-channelprofile{padding-inline:calc(var(--spacing) * 4);padding-top:calc(var(--spacing) * 3);padding-bottom:calc(var(--spacing) * 2);display:flex;flex:none;flex-direction:column;gap:calc(var(--spacing) * 2);align-items:center;}.dshc-u-chatcomposer{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);background-color:color-mix(in srgb, var(--dsw-alias-bg-base) var(--un-bg-opacity), transparent);display:flex;flex:none;gap:calc(var(--spacing) * 2);align-items:center;}.dshc-u-chathead,.dshc-u-detailappbar{padding-inline:calc(var(--spacing) * 2.5);padding-block:calc(var(--spacing) * 2);background-color:color-mix(in srgb, var(--dsw-alias-bg-base) var(--un-bg-opacity), transparent);display:flex;flex:none;gap:calc(var(--spacing) * 2);align-items:center;}.dshc-u-chatheadtitle{padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 1);text-align:left;border-width:0px;border-radius:calc(infinity * 1px);background-color:transparent;display:flex;flex:1 1 0%;gap:calc(var(--spacing) * 2.5);min-width:calc(var(--spacing) * 0);cursor:pointer;align-items:center;}.dshc-u-chatrow{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2.5);text-align:left;border-width:0px;background-color:transparent;display:flex;gap:calc(var(--spacing) * 3);width:100%;cursor:pointer;align-items:center;position:relative;}.dshc-u-chatscroll{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 3);display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-composerfield{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex:1 1 0%;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-detailtabs{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);display:flex;flex:none;gap:calc(var(--spacing) * 1);overflow-x:auto;}.dshc-u-global{padding-inline:calc(var(--spacing) * 3);padding-top:calc(var(--spacing) * 2);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-liststate{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 3);min-width:calc(var(--spacing) * 0);}.dshc-u-member{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);display:flex;gap:calc(var(--spacing) * 3);align-items:center;}.dshc-u-searchwrap{padding-inline:calc(var(--spacing) * 3);padding-bottom:calc(var(--spacing) * 2);flex:none;}.dshc-u-skelrow{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2.5);display:flex;gap:calc(var(--spacing) * 3);width:100%;align-items:center;position:relative;}.dshc-u-catalog{padding-bottom:calc(var(--spacing) * 2);display:flex;flex-direction:column;min-width:calc(var(--spacing) * 0);}.dshc-u-chatmeta{padding-top:calc(var(--spacing) * 0.5);display:flex;flex:none;flex-direction:column;gap:calc(var(--spacing) * 1);align-items:flex-end;align-self:flex-start;}.dshc-u-chatpanel{--un-outline-style:none;outline-style:none;display:flex;flex:1 1 0%;flex-direction:column;min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);overflow:hidden;}.dshc-u-input:focus-visible{border-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-border-opacity), transparent);--un-ring-shadow:var(--un-ring-inset,) 0 0 0 calc(1px + var(--un-ring-offset-width)) var(--un-ring-color, currentColor);box-shadow:var(--un-inset-shadow), var(--un-inset-ring-shadow), var(--un-ring-offset-shadow), var(--un-ring-shadow), var(--un-shadow);--un-ring-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-ring-opacity), transparent);}.dshc-u-select:focus-visible{border-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-border-opacity), transparent);--un-ring-shadow:var(--un-ring-inset,) 0 0 0 calc(1px + var(--un-ring-offset-width)) var(--un-ring-color, currentColor);box-shadow:var(--un-inset-shadow), var(--un-inset-ring-shadow), var(--un-ring-offset-shadow), var(--un-ring-shadow), var(--un-shadow);--un-ring-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-ring-opacity), transparent);}.dshc-u-textarea:focus-visible{border-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-border-opacity), transparent);--un-ring-shadow:var(--un-ring-inset,) 0 0 0 calc(1px + var(--un-ring-offset-width)) var(--un-ring-color, currentColor);box-shadow:var(--un-inset-shadow), var(--un-inset-ring-shadow), var(--un-ring-offset-shadow), var(--un-ring-shadow), var(--un-shadow);--un-ring-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-ring-opacity), transparent);}.dshc-u-skel{border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);flex:none;display:block;}.dshc-u-skelavatar{border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);flex:none;width:calc(var(--spacing) * 12);height:calc(var(--spacing) * 12);}.dshc-u-skelpill{border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);flex:none;display:block;}.dshc-u-tabicon{border-radius:calc(infinity * 1px);display:flex;width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8);align-items:center;justify-content:center;position:relative;}.dshc-u-cataloghead{background-color:color-mix(in srgb, var(--dsw-alias-bg-base) var(--un-bg-opacity), transparent);display:flex;flex:none;flex-direction:column;top:calc(var(--spacing) * 0);position:sticky;z-index:10;}.dshc-u-chatrow-on{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-active) var(--un-bg-opacity), transparent);}.dshc-u-msgavatar-empty{background-color:transparent;}.dshc-u-btn:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-channelaction:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-chatheadicon:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-chatheadtitle:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-chatrow:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-composersend:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-detailtab:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-detailtab:hover[data-state=active]{background-color:transparent;}.dshc-u-iconbtn:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-tab:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-tab:hover[data-state=active]{background-color:transparent;}.dshc-u-btn:disabled{opacity:55%;cursor:default;}.dshc-u-composersend:disabled{opacity:55%;cursor:default;}.dshc-u-actions{display:flex;flex-wrap:wrap;gap:calc(var(--spacing) * 1.5);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-apptitles,.dshc-u-chatheadnames,.dshc-u-memberbody{display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 0.5);min-width:calc(var(--spacing) * 0);}.dshc-u-chatbody{display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 0.5);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-chatpage,.dshc-u-tabsroot{display:flex;flex:1 1 0%;flex-direction:column;min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-chattitlerow{display:flex;gap:calc(var(--spacing) * 1);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-col{display:flex;flex-direction:column;min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-detailhead{display:flex;gap:calc(var(--spacing) * 3);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-field,.dshc-u-field-wide{display:flex;flex-direction:column;gap:calc(var(--spacing) * 1);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-kv{display:flex;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);}.dshc-u-list,.dshc-u-memberlist{display:flex;flex-direction:column;min-width:calc(var(--spacing) * 0);}.dshc-u-msgcol{display:flex;flex-direction:column;gap:calc(var(--spacing) * 0.5);min-width:calc(var(--spacing) * 0);max-width:78%;}.dshc-u-msgrow{display:flex;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);max-width:100%;align-items:flex-start;}.dshc-u-row{display:flex;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-scroll{display:flex;flex:1 1 0%;flex-direction:column;min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-section,.dshc-u-skelstatus{display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-sectionhead{display:flex;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);align-items:center;justify-content:space-between;}.dshc-u-skelbody{display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-tabs{display:flex;flex-wrap:wrap;gap:calc(var(--spacing) * 1);}.dshc-u-searchglyph{display:inline-flex;flex:none;}.dshc-u-msgrow-mine{flex-direction:row-reverse;align-self:flex-end;}.dshc-u-msgcol-mine{align-items:flex-end;}.dshc-u-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0;}
+.dshc-u-appname{font-size:18px;color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-text-opacity), transparent);--un-leading:1.15;line-height:1.15;--un-font-weight:600;font-weight:600;}.dshc-u-appsub{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-avatar{font-size:15px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 12);height:calc(var(--spacing) * 12);align-items:center;justify-content:center;}.dshc-u-badge{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 1.5);padding-block:calc(var(--spacing) * 0.5);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:inline-flex;flex:none;gap:calc(var(--spacing) * 1);align-items:center;}.dshc-u-badge-strong{color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;}.dshc-u-brand{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9);align-items:center;justify-content:center;}.dshc-u-btn{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 2.5);padding-block:calc(var(--spacing) * 1);border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-border-l3) var(--un-border-opacity), transparent);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:inline-flex;flex:none;cursor:pointer;align-items:center;justify-content:center;}.dshc-u-btn-primary{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);border-color:transparent;background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);}.dshc-u-btn-small{font-size:11px;padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 0.5);}.dshc-u-channelaction{color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);font-size:11px;padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 2);border-width:0px;border-radius:var(--radius-md);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 1);min-width:calc(var(--spacing) * 0);cursor:pointer;align-items:center;}.dshc-u-channelavatar{font-size:22px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 18);height:calc(var(--spacing) * 18);align-items:center;justify-content:center;}.dshc-u-channelcount,.dshc-u-fieldlabel,.dshc-u-muted{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);}.dshc-u-channelname{font-size:16px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;margin:calc(var(--spacing) * 0);overflow-wrap:anywhere;}.dshc-u-chatcheck{color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-text-opacity), transparent);display:inline-flex;flex:none;}.dshc-u-chatexcerpt{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-chatheadavatar{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9);align-items:center;justify-content:center;}.dshc-u-chatheadicon{color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);border-width:0px;border-radius:calc(infinity * 1px);background-color:transparent;display:flex;flex:none;width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9);cursor:pointer;align-items:center;justify-content:center;}.dshc-u-chatheadname{font-size:14px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-chattime{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);--un-numeric-spacing:tabular-nums;font-variant-numeric:var(--un-ordinal,) var(--un-slashed-zero,) var(--un-numeric-figure,) var(--un-numeric-spacing,) var(--un-numeric-fraction,);}.dshc-u-chattitle{font-size:15px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;overflow-wrap:anywhere;}.dshc-u-code{font-size:11px;font-family:var(--font-mono);overflow-wrap:anywhere;}.dshc-u-composericon{color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);display:inline-flex;flex:none;}.dshc-u-composersend{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);border-width:0px;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9);cursor:pointer;align-items:center;justify-content:center;}.dshc-u-count{font-size:10px;color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;padding-inline:calc(var(--spacing) * 1);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);display:inline-flex;min-width:18px;height:18px;align-items:center;justify-content:center;--un-numeric-spacing:tabular-nums;font-variant-numeric:var(--un-ordinal,) var(--un-slashed-zero,) var(--un-numeric-figure,) var(--un-numeric-spacing,) var(--un-numeric-fraction,);}.dshc-u-detailappbar-title{font-size:14px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;flex:1 1 0%;}.dshc-u-detaildesc{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);margin:calc(var(--spacing) * 0);white-space:pre-wrap;overflow-wrap:anywhere;}.dshc-u-detailtab{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 1.5);border-width:0px;border-radius:calc(infinity * 1px);background-color:transparent;flex:none;cursor:pointer;}.dshc-u-detailtab[data-state=active]{color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-active) var(--un-bg-opacity), transparent);}.dshc-u-detailtitle{font-size:14px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;margin:calc(var(--spacing) * 0);overflow-wrap:anywhere;}.dshc-u-errorcode{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-state-error-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;overflow-wrap:anywhere;}.dshc-u-iconbtn{color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);border-width:0px;border-radius:calc(infinity * 1px);background-color:transparent;display:flex;flex:none;width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8);cursor:pointer;align-items:center;justify-content:center;}.dshc-u-input,.dshc-u-select{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 1.5);--un-outline-style:none;outline-style:none;border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-border-l3) var(--un-border-opacity), transparent);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);width:100%;}.dshc-u-json{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);margin:calc(var(--spacing) * 0);padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-markdown-code-block) var(--un-bg-opacity), transparent);max-height:calc(var(--spacing) * 55);white-space:pre-wrap;overflow-wrap:break-word;overflow:auto;}.dshc-u-kvlabel{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);flex:none;width:calc(var(--spacing) * 19);}.dshc-u-kvvalue{font-size:12px;min-width:calc(var(--spacing) * 0);overflow-wrap:anywhere;}.dshc-u-memberavatar{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 10);height:calc(var(--spacing) * 10);align-items:center;justify-content:center;}.dshc-u-msgavatar{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8);align-items:center;justify-content:center;}.dshc-u-msgbubble{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);border-radius:var(--radius-md);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);white-space:pre-wrap;overflow-wrap:anywhere;}.dshc-u-search{color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 3);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;gap:calc(var(--spacing) * 2);height:calc(var(--spacing) * 9);align-items:center;}.dshc-u-searchinput{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-outline-style:none;outline-style:none;border-width:0px;background-color:transparent;flex:1 1 0%;min-width:calc(var(--spacing) * 0);}.dshc-u-state{font-size:11px;display:inline-flex;flex:none;gap:calc(var(--spacing) * 1);align-items:center;}.dshc-u-state-text{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);margin:calc(var(--spacing) * 0);padding-block:calc(var(--spacing) * 2);}.dshc-u-subtitle{font-size:14px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;margin:calc(var(--spacing) * 0);}.dshc-u-tab{color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 1);padding-top:calc(var(--spacing) * 1.5);padding-bottom:calc(var(--spacing) * 1);border-width:0px;border-radius:16px;background-color:transparent;display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 1);min-width:calc(var(--spacing) * 0);cursor:pointer;align-items:center;}.dshc-u-tab[data-state=active]{color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;}.dshc-u-tablabel{font-size:11px;--un-leading:var(--leading-none);line-height:var(--leading-none);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-textarea{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);font-family:var(--font-mono);padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 1.5);--un-outline-style:none;outline-style:none;border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-border-l3) var(--un-border-opacity), transparent);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);width:100%;min-height:calc(var(--spacing) * 16);resize:vertical;}.dshc-u-title{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;margin:calc(var(--spacing) * 0);}.dshc-u-warn{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-state-warn-primary) var(--un-text-opacity), transparent);}.dshc-u-tabbar{margin-inline:calc(var(--spacing) * 2.5);margin-top:calc(var(--spacing) * 1);margin-bottom:calc(var(--spacing) * 2.5);padding:calc(var(--spacing) * 1.5);border-radius:22px;background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-active) var(--un-bg-opacity), transparent);display:flex;flex:none;gap:calc(var(--spacing) * 1);align-items:stretch;}.dshc-u-spacer{margin-left:auto;}.dshc-u-banner{padding:calc(var(--spacing) * 2.5);border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-state-warn-primary) var(--un-border-opacity), transparent);border-radius:var(--radius-md);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 1.5);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-detail{padding:calc(var(--spacing) * 3);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-error{padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 1.5);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-form,.dshc-u-formgrid{padding:calc(var(--spacing) * 2);border-radius:var(--radius-md);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-listitem{padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 1);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-skelcard{padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-tabpanel{padding:calc(var(--spacing) * 3);--un-outline-style:none;outline-style:none;display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 3);min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-tabpanel-flush{padding:calc(var(--spacing) * 3);padding:calc(var(--spacing) * 0);--un-outline-style:none;outline-style:none;display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 3);gap:calc(var(--spacing) * 0);min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-appbar{padding-inline:calc(var(--spacing) * 3.5);padding-top:calc(var(--spacing) * 2);padding-bottom:calc(var(--spacing) * 2);background-color:color-mix(in srgb, var(--dsw-alias-bg-base) var(--un-bg-opacity), transparent);display:flex;flex:none;gap:calc(var(--spacing) * 2.5);align-items:center;}.dshc-u-channelactions{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);display:flex;flex:none;gap:calc(var(--spacing) * 2);align-items:center;justify-content:center;}.dshc-u-channelprofile{padding-inline:calc(var(--spacing) * 4);padding-top:calc(var(--spacing) * 3);padding-bottom:calc(var(--spacing) * 2);display:flex;flex:none;flex-direction:column;gap:calc(var(--spacing) * 2);align-items:center;}.dshc-u-chatcomposer{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);background-color:color-mix(in srgb, var(--dsw-alias-bg-base) var(--un-bg-opacity), transparent);display:flex;flex:none;gap:calc(var(--spacing) * 2);align-items:center;}.dshc-u-chathead,.dshc-u-detailappbar{padding-inline:calc(var(--spacing) * 2.5);padding-block:calc(var(--spacing) * 2);background-color:color-mix(in srgb, var(--dsw-alias-bg-base) var(--un-bg-opacity), transparent);display:flex;flex:none;gap:calc(var(--spacing) * 2);align-items:center;}.dshc-u-chatheadtitle{padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 1);text-align:left;border-width:0px;border-radius:calc(infinity * 1px);background-color:transparent;display:flex;flex:1 1 0%;gap:calc(var(--spacing) * 2.5);min-width:calc(var(--spacing) * 0);cursor:pointer;align-items:center;}.dshc-u-chatrow{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2.5);text-align:left;border-width:0px;background-color:transparent;display:flex;gap:calc(var(--spacing) * 3);width:100%;cursor:pointer;align-items:center;position:relative;}.dshc-u-chatscroll{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 3);display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-composerfield{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex:1 1 0%;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-detailtabs{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);display:flex;flex:none;gap:calc(var(--spacing) * 1);overflow-x:auto;}.dshc-u-global{padding-inline:calc(var(--spacing) * 3);padding-top:calc(var(--spacing) * 2);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-liststate{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 3);min-width:calc(var(--spacing) * 0);}.dshc-u-member{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);display:flex;gap:calc(var(--spacing) * 3);align-items:center;}.dshc-u-searchwrap{padding-inline:calc(var(--spacing) * 3);padding-bottom:calc(var(--spacing) * 2);flex:none;}.dshc-u-skelrow{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2.5);display:flex;gap:calc(var(--spacing) * 3);width:100%;align-items:center;position:relative;}.dshc-u-catalog{padding-bottom:calc(var(--spacing) * 2);display:flex;flex-direction:column;min-width:calc(var(--spacing) * 0);}.dshc-u-chatmeta{padding-top:calc(var(--spacing) * 0.5);display:flex;flex:none;flex-direction:column;gap:calc(var(--spacing) * 1);align-items:flex-end;align-self:flex-start;}.dshc-u-input:focus-visible{border-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-border-opacity), transparent);--un-ring-shadow:var(--un-ring-inset,) 0 0 0 calc(1px + var(--un-ring-offset-width)) var(--un-ring-color, currentColor);box-shadow:var(--un-inset-shadow), var(--un-inset-ring-shadow), var(--un-ring-offset-shadow), var(--un-ring-shadow), var(--un-shadow);--un-ring-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-ring-opacity), transparent);}.dshc-u-select:focus-visible{border-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-border-opacity), transparent);--un-ring-shadow:var(--un-ring-inset,) 0 0 0 calc(1px + var(--un-ring-offset-width)) var(--un-ring-color, currentColor);box-shadow:var(--un-inset-shadow), var(--un-inset-ring-shadow), var(--un-ring-offset-shadow), var(--un-ring-shadow), var(--un-shadow);--un-ring-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-ring-opacity), transparent);}.dshc-u-textarea:focus-visible{border-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-border-opacity), transparent);--un-ring-shadow:var(--un-ring-inset,) 0 0 0 calc(1px + var(--un-ring-offset-width)) var(--un-ring-color, currentColor);box-shadow:var(--un-inset-shadow), var(--un-inset-ring-shadow), var(--un-ring-offset-shadow), var(--un-ring-shadow), var(--un-shadow);--un-ring-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-ring-opacity), transparent);}.dshc-u-skel{border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);flex:none;display:block;}.dshc-u-skelavatar{border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);flex:none;width:calc(var(--spacing) * 12);height:calc(var(--spacing) * 12);}.dshc-u-skelpill{border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);flex:none;display:block;}.dshc-u-tabicon{border-radius:calc(infinity * 1px);display:flex;width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8);align-items:center;justify-content:center;position:relative;}.dshc-u-cataloghead{background-color:color-mix(in srgb, var(--dsw-alias-bg-base) var(--un-bg-opacity), transparent);display:flex;flex:none;flex-direction:column;top:calc(var(--spacing) * 0);position:sticky;z-index:10;}.dshc-u-chatrow-on{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-active) var(--un-bg-opacity), transparent);}.dshc-u-btn:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-channelaction:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-chatheadicon:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-chatheadtitle:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-chatrow:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-composersend:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-detailtab:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-detailtab:hover[data-state=active]{background-color:transparent;}.dshc-u-iconbtn:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-tab:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-tab:hover[data-state=active]{background-color:transparent;}.dshc-u-btn:disabled{opacity:55%;cursor:default;}.dshc-u-composersend:disabled{opacity:55%;cursor:default;}.dshc-u-actions{display:flex;flex-wrap:wrap;gap:calc(var(--spacing) * 1.5);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-apptitles{display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 0.5);min-width:calc(var(--spacing) * 0);}.dshc-u-chatbody{display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 0.5);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-chattitlerow{display:flex;gap:calc(var(--spacing) * 1);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-col{display:flex;flex-direction:column;min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-detailhead{display:flex;gap:calc(var(--spacing) * 3);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-field,.dshc-u-field-wide{display:flex;flex-direction:column;gap:calc(var(--spacing) * 1);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-kv{display:flex;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);}.dshc-u-list,.dshc-u-memberlist{display:flex;flex-direction:column;min-width:calc(var(--spacing) * 0);}.dshc-u-msgcol{display:flex;flex-direction:column;gap:calc(var(--spacing) * 0.5);min-width:calc(var(--spacing) * 0);max-width:78%;}.dshc-u-row{display:flex;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-section,.dshc-u-skelstatus{display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-sectionhead{display:flex;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);align-items:center;justify-content:space-between;}.dshc-u-skelbody{display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-tabs{display:flex;flex-wrap:wrap;gap:calc(var(--spacing) * 1);}.dshc-u-searchglyph{display:inline-flex;flex:none;}.dshc-u-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0;}
 \n${RESPONSIVE_CSS}`;
 		/** Header button styling; the panel stylesheet only exists while the tab is open. */
 		const HEADER_BUTTON_STYLE = {
@@ -340,1652 +2183,6 @@ window.__ModuleLoader__.load({
 				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Commons") })]
 			});
 		}
-		// ../../node_modules/.pnpm/@radix-ui+primitive@1.2.0/node_modules/@radix-ui/primitive/dist/index.mjs
-		var __defProp$14 = Object.defineProperty;
-		var __name$14 = (target, value) => __defProp$14(target, "name", {
-			value,
-			configurable: true
-		});
-		var canUseDOM = !!(typeof window !== "undefined" && window.document && window.document.createElement);
-		function composeEventHandlers(originalEventHandler, ourEventHandler, { checkForDefaultPrevented = true } = {}) {
-			return /* @__PURE__ */ __name$14(function handleEvent(event) {
-				originalEventHandler?.(event);
-				if (checkForDefaultPrevented === false || !event || !event.defaultPrevented) return ourEventHandler?.(event);
-			}, "handleEvent");
-		}
-		__name$14(composeEventHandlers, "composeEventHandlers");
-		function getOwnerWindow(element) {
-			if (!canUseDOM) throw new Error("Cannot access window outside of the DOM");
-			return element?.ownerDocument?.defaultView ?? window;
-		}
-		__name$14(getOwnerWindow, "getOwnerWindow");
-		function getOwnerDocument(element) {
-			if (!canUseDOM) throw new Error("Cannot access document outside of the DOM");
-			return element?.ownerDocument ?? document;
-		}
-		__name$14(getOwnerDocument, "getOwnerDocument");
-		function getActiveElement(node, activeDescendant = false) {
-			const { activeElement } = getOwnerDocument(node);
-			if (!activeElement?.nodeName) return null;
-			if (isFrame(activeElement) && activeElement.contentDocument) return getActiveElement(activeElement.contentDocument.body, activeDescendant);
-			if (activeDescendant) {
-				const id = activeElement.getAttribute("aria-activedescendant");
-				if (id) {
-					const element = getOwnerDocument(activeElement).getElementById(id);
-					if (element) return element;
-				}
-			}
-			return activeElement;
-		}
-		__name$14(getActiveElement, "getActiveElement");
-		function isFrame(element) {
-			return element.tagName === "IFRAME";
-		}
-		__name$14(isFrame, "isFrame");
-		// ../../node_modules/.pnpm/@radix-ui+react-context@1.3.0_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-context/dist/index.mjs
-		var __defProp$13 = Object.defineProperty;
-		var __name$13 = (target, value) => __defProp$13(target, "name", {
-			value,
-			configurable: true
-		});
-		// @__NO_SIDE_EFFECTS__
-		function createContext2(rootComponentName, defaultContext) {
-			const Context = react.createContext(defaultContext);
-			Context.displayName = rootComponentName + "Context";
-			const Provider = /* @__PURE__ */ __name$13((props) => {
-				const { children, ...context } = props;
-				const value = react.useMemo(() => context, Object.values(context));
-				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Context.Provider, {
-					value,
-					children
-				});
-			}, "Provider");
-			Provider.displayName = rootComponentName + "Provider";
-			function useContext2(consumerName, options = {}) {
-				const { optional = false } = options;
-				const context = react.useContext(Context);
-				if (context) return context;
-				if (defaultContext !== void 0) return defaultContext;
-				if (optional) return void 0;
-				throw new Error(`\`${consumerName}\` must be used within \`${rootComponentName}\``);
-			}
-			__name$13(useContext2, "useContext");
-			return [Provider, useContext2];
-		}
-		__name$13(createContext2, "createContext");
-		// @__NO_SIDE_EFFECTS__
-		function createContextScope(scopeName, createContextScopeDeps = []) {
-			let defaultContexts = [];
-			function createContext3(rootComponentName, defaultContext) {
-				const BaseContext = react.createContext(defaultContext);
-				BaseContext.displayName = rootComponentName + "Context";
-				const index = defaultContexts.length;
-				defaultContexts = [...defaultContexts, defaultContext];
-				const Provider = /* @__PURE__ */ __name$13((props) => {
-					const { scope, children, ...context } = props;
-					const Context = scope?.[scopeName]?.[index] || BaseContext;
-					const value = react.useMemo(() => context, Object.values(context));
-					return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Context.Provider, {
-						value,
-						children
-					});
-				}, "Provider");
-				Provider.displayName = rootComponentName + "Provider";
-				function useContext2(consumerName, scope, options = {}) {
-					const { optional = false } = options;
-					const Context = scope?.[scopeName]?.[index] || BaseContext;
-					const context = react.useContext(Context);
-					if (context) return context;
-					if (defaultContext !== void 0) return defaultContext;
-					if (optional) return void 0;
-					throw new Error(`\`${consumerName}\` must be used within \`${rootComponentName}\``);
-				}
-				__name$13(useContext2, "useContext");
-				return [Provider, useContext2];
-			}
-			__name$13(createContext3, "createContext");
-			const createScope = /* @__PURE__ */ __name$13(() => {
-				const scopeContexts = defaultContexts.map((defaultContext) => {
-					return react.createContext(defaultContext);
-				});
-				return /* @__PURE__ */ __name$13(function useScope(scope) {
-					const contexts = scope?.[scopeName] || scopeContexts;
-					return react.useMemo(() => ({ [`__scope${scopeName}`]: {
-						...scope,
-						[scopeName]: contexts
-					} }), [scope, contexts]);
-				}, "useScope");
-			}, "createScope");
-			createScope.scopeName = scopeName;
-			return [createContext3, composeContextScopes(createScope, ...createContextScopeDeps)];
-		}
-		__name$13(createContextScope, "createContextScope");
-		function composeContextScopes(...scopes) {
-			const baseScope = scopes[0];
-			if (scopes.length === 1) return baseScope;
-			const createScope = /* @__PURE__ */ __name$13(() => {
-				const scopeHooks = scopes.map((createScope2) => ({
-					useScope: createScope2(),
-					scopeName: createScope2.scopeName
-				}));
-				return /* @__PURE__ */ __name$13(function useComposedScopes(overrideScopes) {
-					const nextScopes = scopeHooks.reduce((nextScopes2, { useScope, scopeName }) => {
-						const currentScope = useScope(overrideScopes)[`__scope${scopeName}`];
-						return {
-							...nextScopes2,
-							...currentScope
-						};
-					}, {});
-					return react.useMemo(() => ({ [`__scope${baseScope.scopeName}`]: nextScopes }), [nextScopes]);
-				}, "useComposedScopes");
-			}, "createScope");
-			createScope.scopeName = baseScope.scopeName;
-			return createScope;
-		}
-		__name$13(composeContextScopes, "composeContextScopes");
-		// ../../node_modules/.pnpm/@radix-ui+react-compose-refs@1.1.5_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-compose-refs/dist/index.mjs
-		var __defProp$12 = Object.defineProperty;
-		var __name$12 = (target, value) => __defProp$12(target, "name", {
-			value,
-			configurable: true
-		});
-		function setRef$1(ref, value) {
-			if (typeof ref === "function") return ref(value);
-			else if (ref !== null && ref !== void 0) ref.current = value;
-		}
-		__name$12(setRef$1, "setRef");
-		function composeRefs(...refs) {
-			return (node) => {
-				let hasCleanup = false;
-				const cleanups = refs.map((ref) => {
-					const cleanup = setRef$1(ref, node);
-					if (!hasCleanup && typeof cleanup == "function") hasCleanup = true;
-					return cleanup;
-				});
-				if (hasCleanup) return () => {
-					for (let i = 0; i < cleanups.length; i++) {
-						const cleanup = cleanups[i];
-						if (typeof cleanup == "function") cleanup();
-						else setRef$1(refs[i], null);
-					}
-				};
-			};
-		}
-		__name$12(composeRefs, "composeRefs");
-		function useComposedRefs(...refs) {
-			return react.useCallback(composeRefs(...refs), refs);
-		}
-		__name$12(useComposedRefs, "useComposedRefs");
-		// ../../node_modules/.pnpm/@radix-ui+react-slot@1.5.0_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-slot/dist/index.mjs
-		var __defProp$11 = Object.defineProperty;
-		var __name$11 = (target, value) => __defProp$11(target, "name", {
-			value,
-			configurable: true
-		});
-		// @__NO_SIDE_EFFECTS__
-		function createSlot(ownerName) {
-			const Slot2 = react.forwardRef((props, forwardedRef) => {
-				let { children, ...slotProps } = props;
-				let slottableElement = null;
-				let hasSlottable = false;
-				const newChildren = [];
-				children = useUnwrappedLazy(children);
-				react.Children.forEach(children, (maybeSlottable) => {
-					if (isSlottable(maybeSlottable)) {
-						hasSlottable = true;
-						const slottable = maybeSlottable;
-						let child = "child" in slottable.props ? slottable.props.child : slottable.props.children;
-						while (isLazyComponent(child) && typeof use === "function") child = use(child._payload);
-						slottableElement = getSlottableElementFromSlottable(slottable, child);
-						newChildren.push(slottableElement?.props?.children);
-					} else newChildren.push(maybeSlottable);
-				});
-				if (slottableElement) slottableElement = react.cloneElement(slottableElement, void 0, newChildren);
-				else if (!hasSlottable && react.Children.count(children) === 1 && react.isValidElement(children)) slottableElement = children;
-				const slottableElementRef = slottableElement ? getElementRef$1(slottableElement) : void 0;
-				const composedRef = useComposedRefs(forwardedRef, slottableElementRef);
-				if (!slottableElement) {
-					if (children || children === 0) throw new Error(hasSlottable ? createSlottableError(ownerName) : createSlotError(ownerName));
-					return children;
-				}
-				const mergedProps = mergeProps(slotProps, slottableElement.props ?? {});
-				if (slottableElement.type !== react.Fragment) mergedProps.ref = forwardedRef ? composedRef : slottableElementRef;
-				return react.cloneElement(slottableElement, mergedProps);
-			});
-			Slot2.displayName = `${ownerName}.Slot`;
-			return Slot2;
-		}
-		__name$11(createSlot, "createSlot");
-		var SLOTTABLE_IDENTIFIER = Symbol.for("radix.slottable");
-		// @__NO_SIDE_EFFECTS__
-		function createSlottable(ownerName) {
-			const Slottable2 = /* @__PURE__ */ __name$11((props) => "child" in props ? props.children(props.child) : props.children, "Slottable");
-			Slottable2.displayName = `${ownerName}.Slottable`;
-			Slottable2.__radixId = SLOTTABLE_IDENTIFIER;
-			return Slottable2;
-		}
-		__name$11(createSlottable, "createSlottable");
-		var getSlottableElementFromSlottable = /* @__PURE__ */ __name$11((slottable, child) => {
-			if ("child" in slottable.props) {
-				if (!react.isValidElement(child)) return null;
-				return react.cloneElement(child, void 0, slottable.props.children(child.props.children));
-			}
-			return react.isValidElement(child) ? child : null;
-		}, "getSlottableElementFromSlottable");
-		function mergeProps(slotProps, childProps) {
-			const overrideProps = { ...childProps };
-			for (const propName in childProps) {
-				const slotPropValue = slotProps[propName];
-				const childPropValue = childProps[propName];
-				if (/^on[A-Z]/.test(propName)) {
-					if (slotPropValue && childPropValue) overrideProps[propName] = (...args) => {
-						const result = childPropValue(...args);
-						slotPropValue(...args);
-						return result;
-					};
-					else if (slotPropValue) overrideProps[propName] = slotPropValue;
-				} else if (propName === "style") overrideProps[propName] = {
-					...slotPropValue,
-					...childPropValue
-				};
-				else if (propName === "className") overrideProps[propName] = [slotPropValue, childPropValue].filter(Boolean).join(" ");
-				else if (propName === "aria-describedby") overrideProps[propName] = concatAriaDescribedby(childPropValue, slotPropValue);
-			}
-			return {
-				...slotProps,
-				...overrideProps
-			};
-		}
-		__name$11(mergeProps, "mergeProps");
-		function getElementRef$1(element) {
-			let getter = Object.getOwnPropertyDescriptor(element.props, "ref")?.get;
-			let mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
-			if (mayWarn) return element.ref;
-			getter = Object.getOwnPropertyDescriptor(element, "ref")?.get;
-			mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
-			if (mayWarn) return element.props.ref;
-			return element.props.ref || element.ref;
-		}
-		__name$11(getElementRef$1, "getElementRef");
-		function isSlottable(child) {
-			return react.isValidElement(child) && typeof child.type === "function" && "__radixId" in child.type && child.type.__radixId === SLOTTABLE_IDENTIFIER;
-		}
-		__name$11(isSlottable, "isSlottable");
-		var REACT_LAZY_TYPE = Symbol.for("react.lazy");
-		function isLazyComponent(element) {
-			return element != null && typeof element === "object" && "$$typeof" in element && element.$$typeof === REACT_LAZY_TYPE && "_payload" in element && isPromiseLike(element._payload);
-		}
-		__name$11(isLazyComponent, "isLazyComponent");
-		function isPromiseLike(value) {
-			return typeof value === "object" && value !== null && "then" in value;
-		}
-		__name$11(isPromiseLike, "isPromiseLike");
-		function useUnwrappedLazy(value) {
-			let unwrapped = value;
-			while (isLazyComponent(unwrapped) && typeof use === "function") unwrapped = use(unwrapped._payload);
-			return unwrapped;
-		}
-		__name$11(useUnwrappedLazy, "useUnwrappedLazy");
-		function concatAriaDescribedby(...values) {
-			const ids = /* @__PURE__ */ new Set();
-			for (const value of values) {
-				if (typeof value !== "string") continue;
-				for (const id of String(value).trim().split(/\s+/)) if (id) ids.add(id);
-			}
-			return ids.size > 0 ? Array.from(ids).join(" ") : void 0;
-		}
-		__name$11(concatAriaDescribedby, "concatAriaDescribedby");
-		var createSlotError = /* @__PURE__ */ __name$11((ownerName) => {
-			return `${ownerName} failed to slot onto its children. Expected a single React element child or \`Slottable\`.`;
-		}, "createSlotError");
-		var createSlottableError = /* @__PURE__ */ __name$11((ownerName) => {
-			return `${ownerName} failed to slot onto its \`Slottable\`. Expected \`Slottable\` to receive a single React element child.`;
-		}, "createSlottableError");
-		var use = react[" use ".trim().toString()];
-		// ../../node_modules/.pnpm/@radix-ui+react-use-layout-effect@1.1.4_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-layout-effect/dist/index.mjs
-		var useLayoutEffect2 = globalThis?.document ? react.useLayoutEffect : () => {};
-		// ../../node_modules/.pnpm/@radix-ui+react-collection@1.2.0_@types+react-dom@18.3.7_@types+react@18.3.31__@types+r_29ff9f1d1dc2d646c02cf72aa2caa6cf/node_modules/@radix-ui/react-collection/dist/index.mjs
-		var __defProp$10 = Object.defineProperty;
-		var __name$10 = (target, value) => __defProp$10(target, "name", {
-			value,
-			configurable: true
-		});
-		// @__NO_SIDE_EFFECTS__
-		function createCollection(name) {
-			const PROVIDER_NAME = name + "CollectionProvider";
-			const [createCollectionContext, createCollectionScope] = /* @__PURE__ */ createContextScope(PROVIDER_NAME);
-			const [CollectionProviderImpl, useCollectionContext] = createCollectionContext(PROVIDER_NAME, {
-				collectionRef: { current: null },
-				itemMap: /* @__PURE__ */ new Map()
-			});
-			const CollectionProvider = /* @__PURE__ */ __name$10((props) => {
-				const { scope, children } = props;
-				const ref = react.useRef(null);
-				const itemMap = react.useRef(/* @__PURE__ */ new Map()).current;
-				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionProviderImpl, {
-					scope,
-					itemMap,
-					collectionRef: ref,
-					children
-				});
-			}, "CollectionProvider");
-			CollectionProvider.displayName = PROVIDER_NAME;
-			const COLLECTION_SLOT_NAME = name + "CollectionSlot";
-			const CollectionSlotImpl = /* @__PURE__ */ createSlot(COLLECTION_SLOT_NAME);
-			const CollectionSlot = react.forwardRef((props, forwardedRef) => {
-				const { scope, children } = props;
-				const composedRefs = useComposedRefs(forwardedRef, useCollectionContext(COLLECTION_SLOT_NAME, scope).collectionRef);
-				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionSlotImpl, {
-					ref: composedRefs,
-					children
-				});
-			});
-			CollectionSlot.displayName = COLLECTION_SLOT_NAME;
-			const ITEM_SLOT_NAME = name + "CollectionItemSlot";
-			const ITEM_DATA_ATTR = "data-radix-collection-item";
-			const CollectionItemSlotImpl = /* @__PURE__ */ createSlot(ITEM_SLOT_NAME);
-			const CollectionItemSlot = react.forwardRef((props, forwardedRef) => {
-				const { scope, children, ...itemData } = props;
-				const ref = react.useRef(null);
-				const composedRefs = useComposedRefs(forwardedRef, ref);
-				const context = useCollectionContext(ITEM_SLOT_NAME, scope);
-				react.useEffect(() => {
-					context.itemMap.set(ref, {
-						ref,
-						...itemData
-					});
-					return () => void context.itemMap.delete(ref);
-				});
-				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionItemSlotImpl, {
-					[ITEM_DATA_ATTR]: "",
-					ref: composedRefs,
-					children
-				});
-			});
-			CollectionItemSlot.displayName = ITEM_SLOT_NAME;
-			function useCollection(scope) {
-				const context = useCollectionContext(name + "CollectionConsumer", scope);
-				return react.useCallback(() => {
-					const collectionNode = context.collectionRef.current;
-					if (!collectionNode) return [];
-					const orderedNodes = Array.from(collectionNode.querySelectorAll(`[${ITEM_DATA_ATTR}]`));
-					return Array.from(context.itemMap.values()).sort((a, b) => orderedNodes.indexOf(a.ref.current) - orderedNodes.indexOf(b.ref.current));
-				}, [context.collectionRef, context.itemMap]);
-			}
-			__name$10(useCollection, "useCollection");
-			return [
-				{
-					Provider: CollectionProvider,
-					Slot: CollectionSlot,
-					ItemSlot: CollectionItemSlot
-				},
-				useCollection,
-				createCollectionScope
-			];
-		}
-		__name$10(createCollection, "createCollection");
-		var __instanciated = /* @__PURE__ */ new WeakMap();
-		var OrderedDict = class _OrderedDict extends Map {
-			static {
-				__name$10(this, "OrderedDict");
-			}
-			#keys;
-			constructor(entries) {
-				super(entries);
-				this.#keys = [...super.keys()];
-				__instanciated.set(this, true);
-			}
-			set(key, value) {
-				if (__instanciated.get(this) && !this.has(key)) this.#keys.push(key);
-				super.set(key, value);
-				return this;
-			}
-			/**
-			* Sets a key-value pair so that it ends up at the given index.
-			* - Existing keys are moved
-			* - Negative indices count from the end of the resulting dictionary, so
-			*   inserting at -1 makes the item the last one, -2 the second to last, etc.
-			* - Out-of-range indices are clamped
-			*/
-			insert(index, key, value) {
-				const has = this.has(key);
-				const finalSize = has ? this.size : this.size + 1;
-				const relativeIndex = toSafeInteger(index);
-				const targetIndex = relativeIndex >= 0 ? Math.min(relativeIndex, finalSize - 1) : Math.max(finalSize + relativeIndex, 0);
-				if (has ? this.#keys.indexOf(key) === targetIndex : targetIndex === this.size) {
-					this.set(key, value);
-					return this;
-				}
-				const keys = this.#keys.filter((existingKey) => existingKey !== key);
-				keys.splice(targetIndex, 0, key);
-				const entries = keys.map((entryKey) => [entryKey, entryKey === key ? value : this.get(entryKey)]);
-				this.clear();
-				for (const [entryKey, entryValue] of entries) this.set(entryKey, entryValue);
-				return this;
-			}
-			with(index, key, value) {
-				const copy = new _OrderedDict(this);
-				copy.insert(index, key, value);
-				return copy;
-			}
-			before(key) {
-				const index = this.#keys.indexOf(key) - 1;
-				if (index < 0) return;
-				return this.entryAt(index);
-			}
-			/**
-			* Sets a new key-value pair at the position before the given key.
-			*/
-			setBefore(key, newKey, value) {
-				const index = this.#keys.indexOf(key);
-				if (index === -1) return this;
-				const currentIndex = this.#keys.indexOf(newKey);
-				const targetIndex = currentIndex !== -1 && currentIndex < index ? index - 1 : index;
-				return this.insert(targetIndex, newKey, value);
-			}
-			after(key) {
-				let index = this.#keys.indexOf(key);
-				index = index === -1 || index === this.size - 1 ? -1 : index + 1;
-				if (index === -1) return;
-				return this.entryAt(index);
-			}
-			/**
-			* Sets a new key-value pair at the position after the given key.
-			*/
-			setAfter(key, newKey, value) {
-				const index = this.#keys.indexOf(key);
-				if (index === -1) return this;
-				const currentIndex = this.#keys.indexOf(newKey);
-				const targetIndex = currentIndex !== -1 && currentIndex <= index ? index : index + 1;
-				return this.insert(targetIndex, newKey, value);
-			}
-			first() {
-				return this.entryAt(0);
-			}
-			last() {
-				return this.entryAt(-1);
-			}
-			clear() {
-				this.#keys = [];
-				return super.clear();
-			}
-			delete(key) {
-				const deleted = super.delete(key);
-				if (deleted) this.#keys.splice(this.#keys.indexOf(key), 1);
-				return deleted;
-			}
-			deleteAt(index) {
-				const key = this.keyAt(index);
-				if (key !== void 0) return this.delete(key);
-				return false;
-			}
-			at(index) {
-				const key = at(this.#keys, index);
-				if (key !== void 0) return this.get(key);
-			}
-			entryAt(index) {
-				const key = at(this.#keys, index);
-				if (key !== void 0) return [key, this.get(key)];
-			}
-			indexOf(key) {
-				return this.#keys.indexOf(key);
-			}
-			keyAt(index) {
-				return at(this.#keys, index);
-			}
-			from(key, offset) {
-				const index = this.indexOf(key);
-				if (index === -1) return;
-				let dest = index + offset;
-				if (dest < 0) dest = 0;
-				if (dest >= this.size) dest = this.size - 1;
-				return this.at(dest);
-			}
-			keyFrom(key, offset) {
-				const index = this.indexOf(key);
-				if (index === -1) return;
-				let dest = index + offset;
-				if (dest < 0) dest = 0;
-				if (dest >= this.size) dest = this.size - 1;
-				return this.keyAt(dest);
-			}
-			find(predicate, thisArg) {
-				let index = 0;
-				for (const entry of this) {
-					if (Reflect.apply(predicate, thisArg, [
-						entry,
-						index,
-						this
-					])) return entry;
-					index++;
-				}
-			}
-			findIndex(predicate, thisArg) {
-				let index = 0;
-				for (const entry of this) {
-					if (Reflect.apply(predicate, thisArg, [
-						entry,
-						index,
-						this
-					])) return index;
-					index++;
-				}
-				return -1;
-			}
-			filter(predicate, thisArg) {
-				const entries = [];
-				let index = 0;
-				for (const entry of this) {
-					if (Reflect.apply(predicate, thisArg, [
-						entry,
-						index,
-						this
-					])) entries.push(entry);
-					index++;
-				}
-				return new _OrderedDict(entries);
-			}
-			map(callbackfn, thisArg) {
-				const entries = [];
-				let index = 0;
-				for (const entry of this) {
-					entries.push([entry[0], Reflect.apply(callbackfn, thisArg, [
-						entry,
-						index,
-						this
-					])]);
-					index++;
-				}
-				return new _OrderedDict(entries);
-			}
-			reduce(...args) {
-				const [callbackfn, initialValue] = args;
-				const hasInitialValue = args.length > 1;
-				if (!hasInitialValue && this.size === 0) throw new TypeError("Reduce of empty OrderedDict with no initial value");
-				let index = 0;
-				let accumulator = initialValue;
-				for (const entry of this) {
-					if (index === 0 && !hasInitialValue) accumulator = entry;
-					else accumulator = Reflect.apply(callbackfn, this, [
-						accumulator,
-						entry,
-						index,
-						this
-					]);
-					index++;
-				}
-				return accumulator;
-			}
-			reduceRight(...args) {
-				const [callbackfn, initialValue] = args;
-				const hasInitialValue = args.length > 1;
-				if (!hasInitialValue && this.size === 0) throw new TypeError("Reduce of empty OrderedDict with no initial value");
-				let accumulator = initialValue;
-				for (let index = this.size - 1; index >= 0; index--) {
-					const entry = this.entryAt(index);
-					if (index === this.size - 1 && !hasInitialValue) accumulator = entry;
-					else accumulator = Reflect.apply(callbackfn, this, [
-						accumulator,
-						entry,
-						index,
-						this
-					]);
-				}
-				return accumulator;
-			}
-			/**
-			* Sorts the dictionary in place. This method mutates the dictionary and
-			* returns a reference to the same object
-			*
-			* @param compareFn Function used to determine the order of the elements. It
-			* is expected to return a negative value if the first argument is less than
-			* the second argument, zero if they're equal, and a positive value otherwise.
-			*/
-			sort(compareFn) {
-				if (typeof compareFn !== "function") throw new TypeError(`OrderedDict.sort requires a compare function`);
-				const entries = [...this.entries()].sort(compareFn);
-				this.clear();
-				for (const [key, value] of entries) this.set(key, value);
-				return this;
-			}
-			/**
-			* Returns a copy of the dictionary with its elements sorted.
-			*
-			* @param compareFn Function used to determine the order of the elements. It
-			* is expected to return a negative value if the first argument is less than
-			* the second argument, zero if they're equal, and a positive value otherwise.
-			*/
-			toSorted(compareFn) {
-				if (typeof compareFn !== "function") throw new TypeError(`OrderedDict.toSorted requires a compare function`);
-				const entries = [...this.entries()].sort(compareFn);
-				return new _OrderedDict(entries);
-			}
-			toReversed() {
-				const reversed = new _OrderedDict();
-				for (let index = this.size - 1; index >= 0; index--) {
-					const key = this.keyAt(index);
-					const element = this.get(key);
-					reversed.set(key, element);
-				}
-				return reversed;
-			}
-			toSpliced(...args) {
-				const entries = [...this.entries()];
-				entries.splice(...args);
-				return new _OrderedDict(entries);
-			}
-			slice(start, end) {
-				const result = new _OrderedDict();
-				for (const key of this.#keys.slice(start, end)) result.set(key, this.get(key));
-				return result;
-			}
-			every(predicate, thisArg) {
-				let index = 0;
-				for (const entry of this) {
-					if (!Reflect.apply(predicate, thisArg, [
-						entry,
-						index,
-						this
-					])) return false;
-					index++;
-				}
-				return true;
-			}
-			some(predicate, thisArg) {
-				let index = 0;
-				for (const entry of this) {
-					if (Reflect.apply(predicate, thisArg, [
-						entry,
-						index,
-						this
-					])) return true;
-					index++;
-				}
-				return false;
-			}
-		};
-		function at(array, index) {
-			if ("at" in Array.prototype) return Array.prototype.at.call(array, index);
-			const actualIndex = toSafeIndex(array, index);
-			return actualIndex === -1 ? void 0 : array[actualIndex];
-		}
-		__name$10(at, "at");
-		function toSafeIndex(array, index) {
-			const length = array.length;
-			const relativeIndex = toSafeInteger(index);
-			const actualIndex = relativeIndex >= 0 ? relativeIndex : length + relativeIndex;
-			return actualIndex < 0 || actualIndex >= length ? -1 : actualIndex;
-		}
-		__name$10(toSafeIndex, "toSafeIndex");
-		function toSafeInteger(number) {
-			return number !== number || number === 0 ? 0 : Math.trunc(number);
-		}
-		__name$10(toSafeInteger, "toSafeInteger");
-		// @__NO_SIDE_EFFECTS__
-		function createCollection2(name) {
-			const PROVIDER_NAME = name + "CollectionProvider";
-			const [createCollectionContext, createCollectionScope] = /* @__PURE__ */ createContextScope(PROVIDER_NAME);
-			const [CollectionStableContextProvider, useStableCollectionContext] = createCollectionContext(PROVIDER_NAME);
-			CollectionStableContextProvider.displayName = name + "CollectionStableContextProvider";
-			const [CollectionStatefulContextProvider, useStatefulCollectionContext] = createCollectionContext(PROVIDER_NAME);
-			CollectionStatefulContextProvider.displayName = name + "CollectionStatefulContextProvider";
-			const CollectionProvider = /* @__PURE__ */ __name$10(({ state, ...props }) => {
-				return state ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionProviderImpl, {
-					...props,
-					state
-				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionInit, { ...props });
-			}, "CollectionProvider");
-			CollectionProvider.displayName = PROVIDER_NAME;
-			const CollectionInit = /* @__PURE__ */ __name$10((props) => {
-				const state = useInitCollection();
-				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionProviderImpl, {
-					...props,
-					state
-				});
-			}, "CollectionInit");
-			CollectionInit.displayName = name + "CollectionInit";
-			const CollectionProviderImpl = /* @__PURE__ */ __name$10((props) => {
-				const { scope, children, state } = props;
-				const ref = react.useRef(null);
-				const [collectionElement, setCollectionElement] = react.useState(null);
-				const composeRefs = useComposedRefs(ref, setCollectionElement);
-				const [collection, setCollection] = state;
-				const registryRef = react.useRef(new OrderedDict());
-				const getCollection = react.useCallback(() => {
-					const registry = registryRef.current;
-					if (!isInDocumentOrder(registry)) registry.sort(sortByDocumentPosition);
-					return registry;
-				}, []);
-				react.useEffect(() => {
-					if (!collectionElement) return;
-					const observer = getChildListObserver(() => {
-						setCollection((map) => {
-							const sorted = map.toSorted(sortByDocumentPosition);
-							return sorted.some(([key], index) => map.keyAt(index) !== key) ? sorted : map;
-						});
-					});
-					observer.observe(collectionElement, {
-						childList: true,
-						subtree: true
-					});
-					return () => {
-						observer.disconnect();
-					};
-				}, [collectionElement, setCollection]);
-				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionStableContextProvider, {
-					scope,
-					collectionElementRef: composeRefs,
-					collectionElementRefObject: ref,
-					getCollection,
-					setCollection,
-					registryRef,
-					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionStatefulContextProvider, {
-						scope,
-						collectionElement,
-						collection,
-						children
-					})
-				});
-			}, "CollectionProviderImpl");
-			CollectionProviderImpl.displayName = name + "CollectionProviderImpl";
-			const COLLECTION_SLOT_NAME = name + "CollectionSlot";
-			const CollectionSlotImpl = /* @__PURE__ */ createSlot(COLLECTION_SLOT_NAME);
-			const CollectionSlot = react.forwardRef((props, forwardedRef) => {
-				const { scope, children } = props;
-				const composedRefs = useComposedRefs(forwardedRef, useStableCollectionContext(COLLECTION_SLOT_NAME, scope).collectionElementRef);
-				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionSlotImpl, {
-					ref: composedRefs,
-					children
-				});
-			});
-			CollectionSlot.displayName = COLLECTION_SLOT_NAME;
-			const ITEM_SLOT_NAME = name + "CollectionItemSlot";
-			const ITEM_DATA_ATTR = "data-radix-collection-item";
-			const CollectionItemSlotImpl = /* @__PURE__ */ createSlot(ITEM_SLOT_NAME);
-			const CollectionItemSlot = react.forwardRef((props, forwardedRef) => {
-				const { scope, children, ...itemData } = props;
-				const ref = react.useRef(null);
-				const { setCollection, registryRef } = useStableCollectionContext(ITEM_SLOT_NAME, scope);
-				const itemDataRef = react.useRef(itemData);
-				if (!shallowEqual(itemDataRef.current, itemData)) itemDataRef.current = itemData;
-				const memoizedItemData = itemDataRef.current;
-				const composedRefs = useComposedRefs(forwardedRef, react.useCallback((node) => {
-					const registry = registryRef.current;
-					if (node) registry.set(node, {
-						...itemDataRef.current,
-						element: node
-					});
-					else if (ref.current) registry.delete(ref.current);
-				}, [registryRef]), ref);
-				useLayoutEffect2(() => {
-					const node = ref.current;
-					const registry = registryRef.current;
-					if (node && registry.has(node)) registry.set(node, {
-						...memoizedItemData,
-						element: node
-					});
-				}, [memoizedItemData, registryRef]);
-				const registeredRef = react.useRef(null);
-				react.useEffect(() => {
-					const element = ref.current;
-					const registered = registeredRef.current;
-					if ((registered?.element ?? null) === element && (!element || registered?.itemData === memoizedItemData)) return;
-					registeredRef.current = element ? {
-						element,
-						itemData: memoizedItemData
-					} : null;
-					setCollection((map) => {
-						const next = new OrderedDict(map);
-						if (registered && registered.element !== element) next.delete(registered.element);
-						if (element) next.set(element, {
-							...memoizedItemData,
-							element
-						});
-						return next.sort(sortByDocumentPosition);
-					});
-				});
-				react.useEffect(() => {
-					return () => {
-						const registered = registeredRef.current;
-						registeredRef.current = null;
-						if (!registered) return;
-						setCollection((map) => {
-							if (!map.has(registered.element)) return map;
-							const next = new OrderedDict(map);
-							next.delete(registered.element);
-							return next;
-						});
-					};
-				}, [setCollection]);
-				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionItemSlotImpl, {
-					[ITEM_DATA_ATTR]: "",
-					ref: composedRefs,
-					children
-				});
-			});
-			CollectionItemSlot.displayName = ITEM_SLOT_NAME;
-			function useInitCollection() {
-				return react.useState(new OrderedDict());
-			}
-			__name$10(useInitCollection, "useInitCollection");
-			function useCollection(scope) {
-				const { collection } = useStatefulCollectionContext(name + "CollectionConsumer", scope);
-				return collection;
-			}
-			__name$10(useCollection, "useCollection");
-			function useGetCollection(scope) {
-				const { getCollection } = useStableCollectionContext(name + "CollectionConsumer", scope);
-				return getCollection;
-			}
-			__name$10(useGetCollection, "useGetCollection");
-			return [{
-				Provider: CollectionProvider,
-				Slot: CollectionSlot,
-				ItemSlot: CollectionItemSlot
-			}, {
-				createCollectionScope,
-				useCollection,
-				useGetCollection,
-				useInitCollection
-			}];
-		}
-		__name$10(createCollection2, "createCollection");
-		function shallowEqual(a, b) {
-			if (a === b) return true;
-			if (typeof a !== "object" || typeof b !== "object") return false;
-			if (a == null || b == null) return false;
-			const keysA = Object.keys(a);
-			const keysB = Object.keys(b);
-			if (keysA.length !== keysB.length) return false;
-			for (const key of keysA) {
-				if (!Object.prototype.hasOwnProperty.call(b, key)) return false;
-				if (a[key] !== b[key]) return false;
-			}
-			return true;
-		}
-		__name$10(shallowEqual, "shallowEqual");
-		function isElementPreceding(a, b) {
-			return !!(b.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_PRECEDING);
-		}
-		__name$10(isElementPreceding, "isElementPreceding");
-		function isInDocumentOrder(dict) {
-			let previous;
-			for (const element of dict.keys()) {
-				if (previous) {
-					const position = previous.compareDocumentPosition(element);
-					if (!(position & Node.DOCUMENT_POSITION_DISCONNECTED) && position & Node.DOCUMENT_POSITION_PRECEDING) return false;
-				}
-				previous = element;
-			}
-			return true;
-		}
-		__name$10(isInDocumentOrder, "isInDocumentOrder");
-		function sortByDocumentPosition(a, b) {
-			return !a[1].element || !b[1].element ? 0 : isElementPreceding(a[1].element, b[1].element) ? -1 : 1;
-		}
-		__name$10(sortByDocumentPosition, "sortByDocumentPosition");
-		function getChildListObserver(callback) {
-			return new MutationObserver((mutationsList) => {
-				for (const mutation of mutationsList) if (mutation.type === "childList") {
-					callback();
-					return;
-				}
-			});
-		}
-		__name$10(getChildListObserver, "getChildListObserver");
-		// ../../node_modules/.pnpm/@radix-ui+react-id@1.1.4_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-id/dist/index.mjs
-		var __defProp$9 = Object.defineProperty;
-		var __name$9 = (target, value) => __defProp$9(target, "name", {
-			value,
-			configurable: true
-		});
-		var useReactId = react[" useId ".trim().toString()] || (() => void 0);
-		var count = 0;
-		function useId(deterministicId) {
-			const [id, setId] = react.useState(useReactId());
-			useLayoutEffect2(() => {
-				if (!deterministicId) setId((reactId) => reactId ?? String(count++));
-			}, [deterministicId]);
-			return deterministicId || (id ? `radix-${id}` : "");
-		}
-		__name$9(useId, "useId");
-		// src/client/shims/react-dom.ts
-		/**
-		* Narrow stand-in for `react-dom` inside the DSH client bundle.
-		*
-		* `@radix-ui/react-primitive` imports `react-dom` solely for `flushSync` when it
-		* dispatches a discrete custom event. The DSH host module table provides `react`
-		* and `react/jsx-runtime` but not `react-dom` (ADR-0005), and pulling the real
-		* DOM renderer into a classic script would both break the loader contract and
-		* need a document at module-evaluation time.
-		*
-		* Radix does not require React's batching semantics here: `flushSync` wraps a
-		* synchronous `dispatchEvent`, so invoking the callback directly is equivalent.
-		* This shim is wired into `build-client.mjs` by exact alias; `react-dom/client`
-		* used by the standalone preview is resolved normally and never reaches it.
-		* @module
-		*/
-		/** Run a synchronous callback immediately. */
-		function flushSync(callback) {
-			callback();
-		}
-		// ../../node_modules/.pnpm/@radix-ui+react-primitive@2.2.0_@types+react-dom@18.3.7_@types+react@18.3.31__@types+re_287b08646cf222d74794c4d70561c54c/node_modules/@radix-ui/react-primitive/dist/index.mjs
-		var __defProp$8 = Object.defineProperty;
-		var __name$8 = (target, value) => __defProp$8(target, "name", {
-			value,
-			configurable: true
-		});
-		var Primitive = [
-			"a",
-			"button",
-			"div",
-			"form",
-			"h2",
-			"h3",
-			"img",
-			"input",
-			"label",
-			"li",
-			"nav",
-			"ol",
-			"p",
-			"select",
-			"span",
-			"svg",
-			"ul"
-		].reduce((primitive, node) => {
-			const Slot = /* @__PURE__ */ createSlot(`Primitive.${node}`);
-			const Node = react.forwardRef((props, forwardedRef) => {
-				const { asChild, ...primitiveProps } = props;
-				const Comp = asChild ? Slot : node;
-				if (typeof window !== "undefined") window[Symbol.for("radix-ui")] = true;
-				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Comp, {
-					...primitiveProps,
-					ref: forwardedRef
-				});
-			});
-			Node.displayName = `Primitive.${node}`;
-			return {
-				...primitive,
-				[node]: Node
-			};
-		}, {});
-		function dispatchDiscreteCustomEvent(target, event) {
-			if (target) flushSync(() => target.dispatchEvent(event));
-		}
-		__name$8(dispatchDiscreteCustomEvent, "dispatchDiscreteCustomEvent");
-		// ../../node_modules/.pnpm/@radix-ui+react-use-callback-ref@1.1.5_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-callback-ref/dist/index.mjs
-		var __defProp$7 = Object.defineProperty;
-		var __name$7 = (target, value) => __defProp$7(target, "name", {
-			value,
-			configurable: true
-		});
-		var useReactInsertionEffect$1 = react[" useInsertionEffect ".trim().toString()];
-		function useCallbackRef(callback) {
-			const callbackRef = react.useRef(callback);
-			if (typeof useReactInsertionEffect$1 === "function") useReactInsertionEffect$1(() => {
-				callbackRef.current = callback;
-			});
-			else useLayoutEffect2(() => {
-				callbackRef.current = callback;
-			});
-			return react.useMemo(() => ((...args) => callbackRef.current?.(...args)), []);
-		}
-		__name$7(useCallbackRef, "useCallbackRef");
-		// ../../node_modules/.pnpm/@radix-ui+react-use-effect-event@0.0.5_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-effect-event/dist/index.mjs
-		var __defProp$6 = Object.defineProperty;
-		var __name$6 = (target, value) => __defProp$6(target, "name", {
-			value,
-			configurable: true
-		});
-		var useReactEffectEvent = react[" useEffectEvent ".trim().toString()];
-		var useReactInsertionEffect = react[" useInsertionEffect ".trim().toString()];
-		function useEffectEvent(callback) {
-			if (typeof useReactEffectEvent === "function") return useReactEffectEvent(callback);
-			const ref = react.useRef(() => {
-				throw new Error("Cannot call an event handler while rendering.");
-			});
-			if (typeof useReactInsertionEffect === "function") useReactInsertionEffect(() => {
-				ref.current = callback;
-			});
-			else useLayoutEffect2(() => {
-				ref.current = callback;
-			});
-			return react.useMemo(() => ((...args) => ref.current?.(...args)), []);
-		}
-		__name$6(useEffectEvent, "useEffectEvent");
-		// ../../node_modules/.pnpm/@radix-ui+react-use-controllable-state@1.3.0_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-controllable-state/dist/index.mjs
-		var __defProp$5 = Object.defineProperty;
-		var __name$5 = (target, value) => __defProp$5(target, "name", {
-			value,
-			configurable: true
-		});
-		var useInsertionEffect = react[" useInsertionEffect ".trim().toString()] || useLayoutEffect2;
-		function useControllableState({ prop, defaultProp, onChange = /* @__PURE__ */ __name$5(() => {}, "onChange"), caller }) {
-			const [uncontrolledProp, setUncontrolledProp, onChangeRef] = useUncontrolledState({
-				defaultProp,
-				onChange
-			});
-			const isControlled = prop !== void 0;
-			return [isControlled ? prop : uncontrolledProp, react.useCallback((nextValue) => {
-				if (isControlled) {
-					const value2 = isFunction(nextValue) ? nextValue(prop) : nextValue;
-					if (value2 !== prop) onChangeRef.current?.(value2);
-				} else setUncontrolledProp(nextValue);
-			}, [
-				isControlled,
-				prop,
-				setUncontrolledProp,
-				onChangeRef
-			])];
-		}
-		__name$5(useControllableState, "useControllableState");
-		function useUncontrolledState({ defaultProp, onChange }) {
-			const [value, setValue] = react.useState(defaultProp);
-			const prevValueRef = react.useRef(value);
-			const onChangeRef = react.useRef(onChange);
-			useInsertionEffect(() => {
-				onChangeRef.current = onChange;
-			}, [onChange]);
-			react.useEffect(() => {
-				if (prevValueRef.current !== value) {
-					onChangeRef.current?.(value);
-					prevValueRef.current = value;
-				}
-			}, [value, prevValueRef]);
-			return [
-				value,
-				setValue,
-				onChangeRef
-			];
-		}
-		__name$5(useUncontrolledState, "useUncontrolledState");
-		function isFunction(value) {
-			return typeof value === "function";
-		}
-		__name$5(isFunction, "isFunction");
-		var SYNC_STATE = Symbol("RADIX:SYNC_STATE");
-		function useControllableStateReducer(reducer, userArgs, initialArg, init) {
-			const { prop: controlledState, defaultProp, onChange: onChangeProp, caller } = userArgs;
-			const isControlled = controlledState !== void 0;
-			const onChange = useEffectEvent(onChangeProp);
-			const args = [{
-				...initialArg,
-				state: defaultProp
-			}];
-			if (init) args.push(init);
-			const [internalState, dispatch] = react.useReducer((state2, action) => {
-				if (action.type === SYNC_STATE) return {
-					...state2,
-					state: action.state
-				};
-				const next = reducer(state2, action);
-				if (isControlled && !Object.is(next.state, state2.state)) onChange(next.state);
-				return next;
-			}, ...args);
-			const uncontrolledState = internalState.state;
-			const prevValueRef = react.useRef(uncontrolledState);
-			react.useEffect(() => {
-				if (prevValueRef.current !== uncontrolledState) {
-					prevValueRef.current = uncontrolledState;
-					if (!isControlled) onChange(uncontrolledState);
-				}
-			}, [
-				uncontrolledState,
-				prevValueRef,
-				isControlled
-			]);
-			const state = react.useMemo(() => {
-				if (controlledState !== void 0) return {
-					...internalState,
-					state: controlledState
-				};
-				return internalState;
-			}, [internalState, controlledState]);
-			react.useEffect(() => {
-				if (isControlled && !Object.is(controlledState, internalState.state)) dispatch({
-					type: SYNC_STATE,
-					state: controlledState
-				});
-			}, [
-				controlledState,
-				internalState.state,
-				isControlled
-			]);
-			return [state, dispatch];
-		}
-		__name$5(useControllableStateReducer, "useControllableStateReducer");
-		// ../../node_modules/.pnpm/@radix-ui+react-direction@1.2.0_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-direction/dist/index.mjs
-		var __defProp$4 = Object.defineProperty;
-		var __name$4 = (target, value) => __defProp$4(target, "name", {
-			value,
-			configurable: true
-		});
-		var Direction$1 = {
-			LTR: "ltr",
-			RTL: "rtl"
-		};
-		var DirectionContext = react.createContext(void 0);
-		function useDirection(localDir) {
-			const globalDir = react.useContext(DirectionContext);
-			return localDir || globalDir || Direction$1.LTR;
-		}
-		__name$4(useDirection, "useDirection");
-		// ../../node_modules/.pnpm/@radix-ui+react-use-is-hydrated@0.1.3_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-is-hydrated/dist/index.mjs
-		var __defProp$3 = Object.defineProperty;
-		var __name$3 = (target, value) => __defProp$3(target, "name", {
-			value,
-			configurable: true
-		});
-		var _isHydrated = false;
-		function useIsHydrated() {
-			const [isHydrated, setIsHydrated] = react.useState(_isHydrated);
-			react.useEffect(() => {
-				if (!_isHydrated) {
-					_isHydrated = true;
-					setIsHydrated(true);
-				}
-			}, []);
-			return isHydrated;
-		}
-		__name$3(useIsHydrated, "useIsHydrated");
-		var useReactSyncExternalStore = react[" useSyncExternalStore ".trim().toString()];
-		function subscribe() {
-			return () => {};
-		}
-		__name$3(subscribe, "subscribe");
-		function useIsHydratedModern() {
-			return useReactSyncExternalStore(subscribe, () => true, () => false);
-		}
-		__name$3(useIsHydratedModern, "useIsHydratedModern");
-		var useIsHydrated2 = typeof useReactSyncExternalStore === "function" ? useIsHydratedModern : useIsHydrated;
-		// ../../node_modules/.pnpm/@radix-ui+react-roving-focus@1.2.1_@types+react-dom@18.3.7_@types+react@18.3.31__@types_92b11a6196ada4ce7bdd3831b1470c07/node_modules/@radix-ui/react-roving-focus/dist/index.mjs
-		var __defProp$2 = Object.defineProperty;
-		var __name$2 = (target, value) => __defProp$2(target, "name", {
-			value,
-			configurable: true
-		});
-		var ENTRY_FOCUS = "rovingFocusGroup.onEntryFocus";
-		var EVENT_OPTIONS = {
-			bubbles: false,
-			cancelable: true
-		};
-		var GROUP_NAME = "RovingFocusGroup";
-		var [Collection, useCollection, createCollectionScope] = /* @__PURE__ */ createCollection(GROUP_NAME);
-		var [createRovingFocusGroupContext, createRovingFocusGroupScope] = /* @__PURE__ */ createContextScope(GROUP_NAME, [createCollectionScope]);
-		var Orientation = {
-			Vertical: "vertical",
-			Horizontal: "horizontal"
-		};
-		var Direction = {
-			LTR: "ltr",
-			RTL: "rtl"
-		};
-		var [RovingFocusProvider, useRovingFocusContext] = createRovingFocusGroupContext(GROUP_NAME);
-		var RovingFocusGroup = /* @__PURE__ */ react.forwardRef(/* @__PURE__ */ __name$2(function RovingFocusGroup2(props, forwardedRef) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Collection.Provider, {
-				scope: props.__scopeRovingFocusGroup,
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Collection.Slot, {
-					scope: props.__scopeRovingFocusGroup,
-					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RovingFocusGroupImpl, {
-						...props,
-						ref: forwardedRef
-					})
-				})
-			});
-		}, "RovingFocusGroup"));
-		var RovingFocusGroupImpl = /* @__PURE__ */ react.forwardRef(/* @__PURE__ */ __name$2(function RovingFocusGroupImpl2(props, forwardedRef) {
-			const { __scopeRovingFocusGroup, orientation, loop = false, dir, currentTabStopId: currentTabStopIdProp, defaultCurrentTabStopId, onCurrentTabStopIdChange, onEntryFocus, preventScrollOnEntryFocus = false, ...groupProps } = props;
-			const ref = react.useRef(null);
-			const composedRefs = useComposedRefs(forwardedRef, ref);
-			const direction = useDirection(dir);
-			const [currentTabStopId, setCurrentTabStopId] = useControllableState({
-				prop: currentTabStopIdProp,
-				defaultProp: defaultCurrentTabStopId ?? null,
-				onChange: onCurrentTabStopIdChange,
-				caller: GROUP_NAME
-			});
-			const [isTabbingBackOut, setIsTabbingBackOut] = react.useState(false);
-			const handleEntryFocus = useCallbackRef(onEntryFocus);
-			const getItems = useCollection(__scopeRovingFocusGroup);
-			const isClickFocusRef = react.useRef(false);
-			const [focusableItemsCount, setFocusableItemsCount] = react.useState(0);
-			react.useEffect(() => {
-				const node = ref.current;
-				if (node) {
-					node.addEventListener(ENTRY_FOCUS, handleEntryFocus);
-					return () => node.removeEventListener(ENTRY_FOCUS, handleEntryFocus);
-				}
-			}, [handleEntryFocus]);
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RovingFocusProvider, {
-				scope: __scopeRovingFocusGroup,
-				orientation,
-				dir: direction,
-				loop,
-				currentTabStopId,
-				onItemFocus: react.useCallback((tabStopId) => setCurrentTabStopId(tabStopId), [setCurrentTabStopId]),
-				onItemShiftTab: react.useCallback(() => setIsTabbingBackOut(true), []),
-				onFocusableItemAdd: react.useCallback(() => setFocusableItemsCount((prevCount) => prevCount + 1), []),
-				onFocusableItemRemove: react.useCallback(() => setFocusableItemsCount((prevCount) => prevCount - 1), []),
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Primitive.div, {
-					tabIndex: isTabbingBackOut || focusableItemsCount === 0 ? -1 : 0,
-					"data-orientation": orientation,
-					...groupProps,
-					ref: composedRefs,
-					style: {
-						outline: "none",
-						...props.style
-					},
-					onMouseDown: composeEventHandlers(props.onMouseDown, () => {
-						isClickFocusRef.current = true;
-					}),
-					onFocus: composeEventHandlers(props.onFocus, (event) => {
-						const isKeyboardFocus = !isClickFocusRef.current;
-						if (event.target === event.currentTarget && isKeyboardFocus && !isTabbingBackOut) {
-							const entryFocusEvent = new CustomEvent(ENTRY_FOCUS, EVENT_OPTIONS);
-							event.currentTarget.dispatchEvent(entryFocusEvent);
-							if (!entryFocusEvent.defaultPrevented) {
-								const items = getItems().filter((item) => item.focusable);
-								focusFirst([
-									items.find((item) => item.active),
-									items.find((item) => item.id === currentTabStopId),
-									...items
-								].filter(Boolean).map((item) => item.ref.current), preventScrollOnEntryFocus);
-							}
-						}
-						isClickFocusRef.current = false;
-					}),
-					onBlur: composeEventHandlers(props.onBlur, () => setIsTabbingBackOut(false))
-				})
-			});
-		}, "RovingFocusGroupImpl"));
-		var ITEM_NAME = "RovingFocusGroupItem";
-		var RovingFocusGroupItem = /* @__PURE__ */ react.forwardRef(/* @__PURE__ */ __name$2(function RovingFocusGroupItem2(props, forwardedRef) {
-			const { __scopeRovingFocusGroup, focusable = true, active = false, tabStopId, children, ...itemProps } = props;
-			const autoId = useId();
-			const id = tabStopId || autoId;
-			const context = useRovingFocusContext(ITEM_NAME, __scopeRovingFocusGroup);
-			const isCurrentTabStop = context.currentTabStopId === id;
-			const getItems = useCollection(__scopeRovingFocusGroup);
-			const { onFocusableItemAdd, onFocusableItemRemove, currentTabStopId } = context;
-			const isHydrated = useIsHydrated2();
-			useLayoutEffect2(() => {
-				if (!isHydrated || !focusable) return;
-				onFocusableItemAdd();
-				return () => onFocusableItemRemove();
-			}, [
-				isHydrated,
-				focusable,
-				onFocusableItemAdd,
-				onFocusableItemRemove
-			]);
-			react.useEffect(() => {
-				if (isHydrated || !focusable) return;
-				onFocusableItemAdd();
-				return () => onFocusableItemRemove();
-			}, [
-				isHydrated,
-				focusable,
-				onFocusableItemAdd,
-				onFocusableItemRemove
-			]);
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Collection.ItemSlot, {
-				scope: __scopeRovingFocusGroup,
-				id,
-				focusable,
-				active,
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Primitive.span, {
-					tabIndex: isCurrentTabStop ? 0 : -1,
-					"data-orientation": context.orientation,
-					...itemProps,
-					ref: forwardedRef,
-					onMouseDown: composeEventHandlers(props.onMouseDown, (event) => {
-						if (!focusable) event.preventDefault();
-						else context.onItemFocus(id);
-					}),
-					onFocus: composeEventHandlers(props.onFocus, () => context.onItemFocus(id)),
-					onKeyDown: composeEventHandlers(props.onKeyDown, (event) => {
-						if (event.key === "Tab" && event.shiftKey) {
-							context.onItemShiftTab();
-							return;
-						}
-						if (event.target !== event.currentTarget) return;
-						const focusIntent = getFocusIntent(event, context.orientation, context.dir);
-						if (focusIntent !== void 0) {
-							if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-							event.preventDefault();
-							let candidateNodes = getItems().filter((item) => item.focusable).map((item) => item.ref.current);
-							if (focusIntent === "last") candidateNodes.reverse();
-							else if (focusIntent === "prev" || focusIntent === "next") {
-								if (focusIntent === "prev") candidateNodes.reverse();
-								const currentIndex = candidateNodes.indexOf(event.currentTarget);
-								candidateNodes = context.loop ? wrapArray(candidateNodes, currentIndex + 1) : candidateNodes.slice(currentIndex + 1);
-							}
-							setTimeout(() => focusFirst(candidateNodes));
-						}
-					}),
-					children: typeof children === "function" ? children({
-						isCurrentTabStop,
-						hasTabStop: currentTabStopId != null
-					}) : children
-				})
-			});
-		}, "RovingFocusGroupItem"));
-		var MAP_KEY_TO_FOCUS_INTENT = {
-			ArrowLeft: "prev",
-			ArrowUp: "prev",
-			ArrowRight: "next",
-			ArrowDown: "next",
-			PageUp: "first",
-			Home: "first",
-			PageDown: "last",
-			End: "last"
-		};
-		function getDirectionAwareKey(key, dir) {
-			if (dir !== Direction.RTL) return key;
-			return key === "ArrowLeft" ? "ArrowRight" : key === "ArrowRight" ? "ArrowLeft" : key;
-		}
-		__name$2(getDirectionAwareKey, "getDirectionAwareKey");
-		function getFocusIntent(event, orientation, dir) {
-			const key = getDirectionAwareKey(event.key, dir);
-			if (orientation === Orientation.Vertical && ["ArrowLeft", "ArrowRight"].includes(key)) return;
-			if (orientation === Orientation.Horizontal && ["ArrowUp", "ArrowDown"].includes(key)) return;
-			return MAP_KEY_TO_FOCUS_INTENT[key];
-		}
-		__name$2(getFocusIntent, "getFocusIntent");
-		function focusFirst(candidates, preventScroll = false) {
-			const PREVIOUSLY_FOCUSED_ELEMENT = document.activeElement;
-			for (const candidate of candidates) {
-				if (candidate === PREVIOUSLY_FOCUSED_ELEMENT) return;
-				candidate.focus({ preventScroll });
-				if (document.activeElement !== PREVIOUSLY_FOCUSED_ELEMENT) return;
-			}
-		}
-		__name$2(focusFirst, "focusFirst");
-		function wrapArray(array, startIndex) {
-			return array.map((_, index) => array[(startIndex + index) % array.length]);
-		}
-		__name$2(wrapArray, "wrapArray");
-		// ../../node_modules/.pnpm/@radix-ui+react-presence@1.1.11_@types+react-dom@18.3.7_@types+react@18.3.31__@types+re_fae32a37301141d15ee78232699c545a/node_modules/@radix-ui/react-presence/dist/index.mjs
-		var __defProp$1 = Object.defineProperty;
-		var __name$1 = (target, value) => __defProp$1(target, "name", {
-			value,
-			configurable: true
-		});
-		function useStateMachine(initialState, machine) {
-			return react.useReducer((state, event) => {
-				return machine[state][event] ?? state;
-			}, initialState);
-		}
-		__name$1(useStateMachine, "useStateMachine");
-		var Presence = /* @__PURE__ */ __name$1((props) => {
-			const { present, children } = props;
-			const presence = usePresence(present);
-			const child = typeof children === "function" ? children({ present: presence.isPresent }) : react.Children.only(children);
-			const ref = useStableComposedRefs(presence.ref, getElementRef(child));
-			return typeof children === "function" || presence.isPresent ? react.cloneElement(child, { ref }) : null;
-		}, "Presence");
-		function usePresence(present) {
-			const [node, setNode] = react.useState();
-			const stylesRef = react.useRef(null);
-			const prevPresentRef = react.useRef(present);
-			const prevAnimationNameRef = react.useRef("none");
-			const mountAnimationNameRef = react.useRef(void 0);
-			const [state, send] = useStateMachine(present ? "mounted" : "unmounted", {
-				mounted: {
-					UNMOUNT: "unmounted",
-					ANIMATION_OUT: "unmountSuspended"
-				},
-				unmountSuspended: {
-					MOUNT: "mounted",
-					ANIMATION_END: "unmounted"
-				},
-				unmounted: { MOUNT: "mounted" }
-			});
-			react.useEffect(() => {
-				if (state === "mounted") {
-					prevAnimationNameRef.current = mountAnimationNameRef.current ?? getAnimationName(stylesRef.current);
-					mountAnimationNameRef.current = void 0;
-				} else prevAnimationNameRef.current = "none";
-			}, [state]);
-			useLayoutEffect2(() => {
-				const styles = stylesRef.current;
-				const wasPresent = prevPresentRef.current;
-				if (wasPresent !== present) {
-					const prevAnimationName = prevAnimationNameRef.current;
-					const currentAnimationName = getAnimationName(styles);
-					if (present) {
-						mountAnimationNameRef.current = currentAnimationName;
-						send("MOUNT");
-					} else if (currentAnimationName === "none" || styles?.display === "none") send("UNMOUNT");
-					else if (wasPresent && prevAnimationName !== currentAnimationName) send("ANIMATION_OUT");
-					else send("UNMOUNT");
-					prevPresentRef.current = present;
-				}
-			}, [present, send]);
-			useLayoutEffect2(() => {
-				if (node) {
-					let timeoutId;
-					const ownerWindow = node.ownerDocument.defaultView ?? window;
-					const handleAnimationEnd = /* @__PURE__ */ __name$1((event) => {
-						const isCurrentAnimation = getAnimationName(stylesRef.current).includes(CSS.escape(event.animationName));
-						if (event.target === node && isCurrentAnimation) {
-							send("ANIMATION_END");
-							if (!prevPresentRef.current) {
-								const currentFillMode = node.style.animationFillMode;
-								node.style.animationFillMode = "forwards";
-								timeoutId = ownerWindow.setTimeout(() => {
-									if (node.style.animationFillMode === "forwards") node.style.animationFillMode = currentFillMode;
-								});
-							}
-						}
-					}, "handleAnimationEnd");
-					const handleAnimationStart = /* @__PURE__ */ __name$1((event) => {
-						if (event.target === node) prevAnimationNameRef.current = getAnimationName(stylesRef.current);
-					}, "handleAnimationStart");
-					node.addEventListener("animationstart", handleAnimationStart);
-					node.addEventListener("animationcancel", handleAnimationEnd);
-					node.addEventListener("animationend", handleAnimationEnd);
-					return () => {
-						ownerWindow.clearTimeout(timeoutId);
-						node.removeEventListener("animationstart", handleAnimationStart);
-						node.removeEventListener("animationcancel", handleAnimationEnd);
-						node.removeEventListener("animationend", handleAnimationEnd);
-					};
-				} else send("ANIMATION_END");
-			}, [node, send]);
-			return {
-				isPresent: ["mounted", "unmountSuspended"].includes(state),
-				ref: react.useCallback((node2) => {
-					if (node2) {
-						const styles = getComputedStyle(node2);
-						stylesRef.current = styles;
-						mountAnimationNameRef.current = getAnimationName(styles);
-					} else stylesRef.current = null;
-					setNode(node2);
-				}, [])
-			};
-		}
-		__name$1(usePresence, "usePresence");
-		function setRef(ref, value) {
-			if (typeof ref === "function") return ref(value);
-			else if (ref !== null && ref !== void 0) ref.current = value;
-		}
-		__name$1(setRef, "setRef");
-		function useStableComposedRefs(...refs) {
-			const refsRef = react.useRef(refs);
-			refsRef.current = refs;
-			return react.useCallback((node) => {
-				const currentRefs = refsRef.current;
-				let hasCleanup = false;
-				const cleanups = currentRefs.map((ref) => {
-					const cleanup = setRef(ref, node);
-					if (!hasCleanup && typeof cleanup === "function") hasCleanup = true;
-					return cleanup;
-				});
-				if (hasCleanup) return () => {
-					for (let i = 0; i < cleanups.length; i++) {
-						const cleanup = cleanups[i];
-						if (typeof cleanup === "function") cleanup();
-						else setRef(currentRefs[i], null);
-					}
-				};
-			}, []);
-		}
-		__name$1(useStableComposedRefs, "useStableComposedRefs");
-		function getAnimationName(styles) {
-			return styles?.animationName || "none";
-		}
-		__name$1(getAnimationName, "getAnimationName");
-		function getElementRef(element) {
-			let getter = Object.getOwnPropertyDescriptor(element.props, "ref")?.get;
-			let mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
-			if (mayWarn) return element.ref;
-			getter = Object.getOwnPropertyDescriptor(element, "ref")?.get;
-			mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
-			if (mayWarn) return element.props.ref;
-			return element.props.ref || element.ref;
-		}
-		__name$1(getElementRef, "getElementRef");
-		// ../../node_modules/.pnpm/@radix-ui+react-tabs@1.2.1_@types+react-dom@18.3.7_@types+react@18.3.31__@types+react@1_e7076d5563f1bab17bddd1ae6d6afc8d/node_modules/@radix-ui/react-tabs/dist/index.mjs
-		var __defProp = Object.defineProperty;
-		var __name = (target, value) => __defProp(target, "name", {
-			value,
-			configurable: true
-		});
-		var ActivationMode = {
-			Automatic: "automatic",
-			Manual: "manual"
-		};
-		var TABS_NAME = "Tabs";
-		var [createTabsContext, createTabsScope] = /* @__PURE__ */ createContextScope(TABS_NAME, [createRovingFocusGroupScope]);
-		var useRovingFocusGroupScope = createRovingFocusGroupScope();
-		var [TabsProvider, useTabsContext] = createTabsContext(TABS_NAME);
-		var Tabs = /* @__PURE__ */ react.forwardRef(/* @__PURE__ */ __name(function Tabs2(props, forwardedRef) {
-			const { __scopeTabs, value: valueProp, onValueChange, defaultValue, orientation = "horizontal", dir, activationMode = ActivationMode.Automatic, ...tabsProps } = props;
-			const direction = useDirection(dir);
-			const [value, setValue] = useControllableState({
-				prop: valueProp,
-				onChange: onValueChange,
-				defaultProp: defaultValue ?? "",
-				caller: TABS_NAME
-			});
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsProvider, {
-				scope: __scopeTabs,
-				baseId: useId(),
-				value,
-				onValueChange: setValue,
-				orientation,
-				dir: direction,
-				activationMode,
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Primitive.div, {
-					dir: direction,
-					"data-orientation": orientation,
-					...tabsProps,
-					ref: forwardedRef
-				})
-			});
-		}, "Tabs"));
-		var TAB_LIST_NAME = "TabsList";
-		var TabsList = /* @__PURE__ */ react.forwardRef(/* @__PURE__ */ __name(function TabsList2(props, forwardedRef) {
-			const { __scopeTabs, loop = true, ...listProps } = props;
-			const context = useTabsContext(TAB_LIST_NAME, __scopeTabs);
-			const rovingFocusGroupScope = useRovingFocusGroupScope(__scopeTabs);
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RovingFocusGroup, {
-				asChild: true,
-				...rovingFocusGroupScope,
-				orientation: context.orientation,
-				dir: context.dir,
-				loop,
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Primitive.div, {
-					role: "tablist",
-					"aria-orientation": context.orientation,
-					...listProps,
-					ref: forwardedRef
-				})
-			});
-		}, "TabsList"));
-		var TRIGGER_NAME = "TabsTrigger";
-		var TabsTrigger = /* @__PURE__ */ react.forwardRef(/* @__PURE__ */ __name(function TabsTrigger2(props, forwardedRef) {
-			const { __scopeTabs, value, disabled = false, ...triggerProps } = props;
-			const context = useTabsContext(TRIGGER_NAME, __scopeTabs);
-			const rovingFocusGroupScope = useRovingFocusGroupScope(__scopeTabs);
-			const triggerId = makeTriggerId(context.baseId, value);
-			const contentId = makeContentId(context.baseId, value);
-			const isSelected = value === context.value;
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RovingFocusGroupItem, {
-				asChild: true,
-				...rovingFocusGroupScope,
-				focusable: !disabled,
-				active: isSelected,
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Primitive.button, {
-					type: "button",
-					role: "tab",
-					"aria-selected": isSelected,
-					"aria-controls": contentId,
-					"data-state": isSelected ? "active" : "inactive",
-					"data-disabled": disabled ? "" : void 0,
-					disabled,
-					id: triggerId,
-					...triggerProps,
-					ref: forwardedRef,
-					onMouseDown: composeEventHandlers(props.onMouseDown, (event) => {
-						if (!disabled && event.button === 0 && event.ctrlKey === false) {
-							event.currentTarget.focus();
-							context.onValueChange(value);
-						} else event.preventDefault();
-					}),
-					onKeyDown: composeEventHandlers(props.onKeyDown, (event) => {
-						if (disabled || event.target !== event.currentTarget) return;
-						if ([" ", "Enter"].includes(event.key)) context.onValueChange(value);
-					}),
-					onFocus: composeEventHandlers(props.onFocus, () => {
-						const isAutomaticActivation = context.activationMode !== ActivationMode.Manual;
-						if (!isSelected && !disabled && isAutomaticActivation) context.onValueChange(value);
-					})
-				})
-			});
-		}, "TabsTrigger"));
-		var CONTENT_NAME = "TabsContent";
-		var TabsContent = /* @__PURE__ */ react.forwardRef(/* @__PURE__ */ __name(function TabsContent2(props, forwardedRef) {
-			const { __scopeTabs, value, forceMount, children, ...contentProps } = props;
-			const context = useTabsContext(CONTENT_NAME, __scopeTabs);
-			const triggerId = makeTriggerId(context.baseId, value);
-			const contentId = makeContentId(context.baseId, value);
-			const isSelected = value === context.value;
-			const isMountAnimationPreventedRef = react.useRef(isSelected);
-			react.useEffect(() => {
-				const rAF = requestAnimationFrame(() => isMountAnimationPreventedRef.current = false);
-				return () => cancelAnimationFrame(rAF);
-			}, []);
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Presence, {
-				present: forceMount || isSelected,
-				children: ({ present }) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Primitive.div, {
-					"data-state": isSelected ? "active" : "inactive",
-					"data-orientation": context.orientation,
-					role: "tabpanel",
-					"aria-labelledby": triggerId,
-					hidden: !present,
-					id: contentId,
-					tabIndex: 0,
-					...contentProps,
-					ref: forwardedRef,
-					style: {
-						...props.style,
-						animationDuration: isMountAnimationPreventedRef.current ? "0s" : void 0
-					},
-					children: present && children
-				})
-			});
-		}, "TabsContent"));
-		function makeTriggerId(baseId, value) {
-			return `${baseId}-trigger-${value}`;
-		}
-		__name(makeTriggerId, "makeTriggerId");
-		function makeContentId(baseId, value) {
-			return `${baseId}-content-${value}`;
-		}
-		__name(makeContentId, "makeContentId");
 		// src/client/constants.ts
 		/**
 		* Identity strings the browser half shares with the Host half and the DSH page.
@@ -2057,11 +2254,6 @@ window.__ModuleLoader__.load({
 				details: void 0,
 				status: void 0
 			};
-		}
-		/** Shorten one line of remote text; the full value stays in the element's title. */
-		function cut(value, max) {
-			const text = textOf(value);
-			return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 		}
 		/** Pretty-print JSON, falling back to text for values JSON cannot represent. */
 		function jsonText(value) {
@@ -2157,195 +2349,17 @@ window.__ModuleLoader__.load({
 				}
 			}, [])];
 		}
-		// src/client/components/nav-icons.tsx
-		/** Shared stroke setup so every glyph keeps one visual weight. */
-		function Glyph({ children, size = 22 }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("svg", {
-				width: size,
-				height: size,
-				viewBox: "0 0 24 24",
-				fill: "none",
-				stroke: "currentColor",
-				strokeWidth: "1.7",
-				strokeLinecap: "round",
-				strokeLinejoin: "round",
-				"aria-hidden": "true",
-				focusable: "false",
-				children
+		// src/client/components/chat-row.tsx
+		/** Compact chip. Text is mandatory; colour is decorative only. */
+		function Chip({ text, strong = false }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+				className: strong ? "dshc-u-badge dshc-u-badge-strong" : "dshc-u-badge",
+				children: text
 			});
 		}
-		/** Brand mark: a paper plane, drawn as a filled silhouette. */
-		function BrandGlyph() {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("svg", {
-				width: "20",
-				height: "20",
-				viewBox: "0 0 24 24",
-				fill: "currentColor",
-				"aria-hidden": "true",
-				focusable: "false",
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M21.7 3.3 2.6 10.5c-.9.35-.86 1.63.06 1.93l4.62 1.5 1.76 5.4c.26.8 1.28.98 1.8.32l2.42-3.08 4.3 3.14c.64.47 1.55.13 1.74-.64l3.24-14.1c.21-.92-.7-1.64-1.54-1.3Z" })
-			});
-		}
-		/** Channels: a broadcast speaker, the feed the first tab leads to. */
-		function ChannelsGlyph() {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Glyph, { children: [
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M4 9.4v5.2h3.1l3.9 3.4V6L7.1 9.4H4Z" }),
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M14.8 9.3a4 4 0 0 1 0 5.4" }),
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M17.6 6.8a7.6 7.6 0 0 1 0 10.4" })
-			] });
-		}
-		/** Enabled tools: a switch, the state this tab manages. */
-		function ToolsGlyph() {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Glyph, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("rect", {
-				x: "3.2",
-				y: "7",
-				width: "17.6",
-				height: "10",
-				rx: "5"
-			}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("circle", {
-				cx: "8.2",
-				cy: "12",
-				r: "2.2",
-				fill: "currentColor",
-				stroke: "none"
-			})] });
-		}
-		/** Invoke: a paper plane outline, matching the outbound request action. */
-		function InvokeGlyph() {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Glyph, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M20.4 3.6 3.6 10.2l6.2 2.1 2.1 6.1 8.5-14.8Z" }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "m9.8 12.3 4.8-4.8" })] });
-		}
-		/** Manage: sliders, the admin surfaces behind the last tab. */
-		function ManageGlyph() {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Glyph, { children: [
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M4 7h10" }),
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M18 7h2" }),
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M4 17h4" }),
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M12 17h8" }),
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("circle", {
-					cx: "16",
-					cy: "7",
-					r: "2"
-				}),
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("circle", {
-					cx: "10",
-					cy: "17",
-					r: "2"
-				})
-			] });
-		}
-		/** Search: a magnifier for the list filter. */
-		function SearchGlyph() {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Glyph, {
-				size: 17,
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("circle", {
-					cx: "11",
-					cy: "11",
-					r: "6.4"
-				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "m15.8 15.8 4 4" })]
-			});
-		}
-		/** Refresh: a circular arrow in the app bar. */
-		function RefreshGlyph() {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Glyph, {
-				size: 18,
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M20 11a8 8 0 1 0-2.3 6.1" }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M20 4.5V11h-6.5" })]
-			});
-		}
-		/** Small check mark used for the "enabled in this session" state. */
-		function CheckGlyph() {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("svg", {
-				width: "14",
-				height: "14",
-				viewBox: "0 0 24 24",
-				fill: "none",
-				"aria-hidden": "true",
-				focusable: "false",
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("circle", {
-					cx: "12",
-					cy: "12",
-					r: "9",
-					stroke: "currentColor",
-					strokeWidth: "1.7"
-				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", {
-					d: "m8.2 12.2 2.6 2.6 5.1-5.3",
-					stroke: "currentColor",
-					strokeWidth: "1.9",
-					strokeLinecap: "round",
-					strokeLinejoin: "round"
-				})]
-			});
-		}
-		/** Back arrow: returns from a chat or the channel detail to the previous view. */
-		function BackGlyph() {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Glyph, {
-				size: 20,
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M19 12H5" }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "m11 6-6 6 6 6" })]
-			});
-		}
-		/** More: three vertical dots, opening the channel detail from a chat header. */
-		function MoreGlyph() {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("svg", {
-				width: "20",
-				height: "20",
-				viewBox: "0 0 24 24",
-				fill: "currentColor",
-				"aria-hidden": "true",
-				focusable: "false",
-				children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("circle", {
-						cx: "12",
-						cy: "5",
-						r: "1.7"
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("circle", {
-						cx: "12",
-						cy: "12",
-						r: "1.7"
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("circle", {
-						cx: "12",
-						cy: "19",
-						r: "1.7"
-					})
-				]
-			});
-		}
-		/** Send: a filled paper plane for the message composer. */
-		function SendGlyph() {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("svg", {
-				width: "18",
-				height: "18",
-				viewBox: "0 0 24 24",
-				fill: "currentColor",
-				"aria-hidden": "true",
-				focusable: "false",
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M3.4 20.4 21 12 3.4 3.6l.02 6.6L15 12 3.42 13.8 3.4 20.4Z" })
-			});
-		}
-		/** Emoji: a smiley face in the composer. */
-		function EmojiGlyph() {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Glyph, {
-				size: 20,
-				children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("circle", {
-						cx: "12",
-						cy: "12",
-						r: "9"
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M8.5 14.5a4.5 4.5 0 0 0 7 0" }),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", {
-						d: "M9 9.5h.01M15 9.5h.01",
-						strokeWidth: "2.4"
-					})
-				]
-			});
-		}
-		/** Attach: a paperclip for the composer's attachment affordance. */
-		function AttachGlyph() {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Glyph, {
-				size: 20,
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M20 11.5 12.2 19.3a5 5 0 0 1-7.1-7.1l8.2-8.2a3.4 3.4 0 0 1 4.8 4.8l-8.2 8.2a1.8 1.8 0 0 1-2.5-2.5l7.4-7.4" })
-			});
+		/** Avatar-rail glyph from the first two letters of a name. */
+		function initials$1(value) {
+			return value.replace(/[^a-zA-Z0-9一-龥]/g, "").slice(0, 2).toUpperCase() || "?";
 		}
 		// src/client/components/skeleton.tsx
 		/** One inert bar; width and height are layout, so they stay inline. */
@@ -2515,7 +2529,7 @@ window.__ModuleLoader__.load({
 			});
 		}
 		/** Section with an `h3` title. */
-		function Section({ title, children }) {
+		function Section$1({ title, children }) {
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 				className: "dshc-u-section",
 				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h3", {
@@ -2598,25 +2612,6 @@ window.__ModuleLoader__.load({
 				onChange: (event) => onChange(event.target.value)
 			});
 		}
-		/** Search input; the placeholder doubles as its accessibility label. */
-		function SearchInput({ value, onChange, placeholder }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-				className: "dshc-u-search",
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-					className: "dshc-u-searchglyph",
-					"aria-hidden": "true",
-					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SearchGlyph, {})
-				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
-					type: "search",
-					className: "dshc-u-searchinput",
-					value,
-					placeholder,
-					"aria-label": placeholder,
-					spellCheck: false,
-					onChange: (event) => onChange(event.target.value)
-				})]
-			});
-		}
 		/** Secret input: the value is written once and never read back. */
 		function PasswordInput({ value, onChange }) {
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
@@ -2626,6 +2621,107 @@ window.__ModuleLoader__.load({
 				autoComplete: "off",
 				spellCheck: false,
 				onChange: (event) => onChange(event.target.value)
+			});
+		}
+		// src/client/components/catalog.tsx
+		/** Capability manifest facts and the session-scoped enable/disable controls. */
+		function ManifestInfo({ t, nodeIsLocal, entry, detail, enable, disable, busy, enabledTools, sessionId }) {
+			const manifest = detail.data?.manifest ?? entry?.manifest ?? null;
+			if (manifest === null) return null;
+			const scopes = Array.isArray(manifest.requiredScopes) ? manifest.requiredScopes : [];
+			const tags = Array.isArray(manifest.tags) ? manifest.tags.filter((tag) => typeof tag === "string") : [];
+			const schema = manifest.input?.schema === void 0 ? "" : jsonText(manifest.input.schema);
+			const toolName = typeof detail.data?.toolName === "string" ? detail.data.toolName : null;
+			const enabled = enabledTools.find((tool) => tool.node === entry?.nodeAlias && tool.capabilityId === manifest.id && tool.version === manifest.version) ?? null;
+			const enableButton = enabled === null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
+				primary: true,
+				label: t("Enable for this session"),
+				onClick: () => enable(manifest),
+				disabled: busy !== "" || sessionId === void 0
+			}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
+				small: true,
+				label: t("Disable for this session"),
+				onClick: () => disable(enabled.toolName),
+				disabled: busy !== ""
+			});
+			const liveHint = sessionId === void 0 && !nodeIsLocal ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+				className: "dshc-u-muted",
+				children: t("Enable needs a live session.")
+			}) : null;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-u-detail",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-u-detailhead",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-u-avatar",
+							"aria-hidden": "true",
+							children: initials$1(String(manifest.title ?? manifest.id))
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-u-col",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h4", {
+								className: "dshc-u-detailtitle",
+								children: String(manifest.title ?? manifest.id)
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+								className: "dshc-u-muted dshc-u-code",
+								children: `${manifest.id}@${manifest.version}`
+							})]
+						})]
+					}),
+					toolName === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-u-actions",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Chip, { text: toolName })
+					}),
+					scopes.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-u-actions",
+						children: scopes.map((scope) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Chip, { text: scope }, scope))
+					}),
+					tags.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-u-actions",
+						children: tags.map((tag) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Chip, { text: tag }, tag))
+					}),
+					manifest.description ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-u-detaildesc",
+						children: manifest.description
+					}) : null,
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(KV, {
+						label: t("Provider"),
+						value: `${manifest.provider?.id ?? "?"} · ${manifest.provider?.kind ?? "?"}`
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(KV, {
+						label: t("Version"),
+						value: String(manifest.version ?? "?")
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(KV, {
+						label: t("Scopes"),
+						value: scopes.length === 0 ? t("none") : scopes.join(", ")
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(KV, {
+						label: t("Published"),
+						value: String(manifest.publishedAt ?? "?")
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Field, {
+						label: t("Input schema"),
+						children: schema === "" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+							className: "dshc-u-muted",
+							children: t("No input schema published.")
+						}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("pre", {
+							className: "dshc-u-json",
+							children: schema
+						})
+					}),
+					nodeIsLocal ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-u-muted",
+						children: t("Local capabilities cannot be invoked by this node; browse only.")
+					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-u-actions",
+						children: [enableButton, enabled !== null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-u-badge",
+							children: t("Enabled for this session")
+						}) : null]
+					}),
+					liveHint
+				]
 			});
 		}
 		// src/client/components/admin.tsx
@@ -3129,979 +3225,6 @@ window.__ModuleLoader__.load({
 				]
 			});
 		}
-		// src/client/components/chat-row.tsx
-		/** Shape + text rendering of one state. Shape is the primary signal. */
-		function StateMark({ tone, label }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-				className: "dshc-u-state",
-				title: label,
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-					"aria-hidden": "true",
-					style: {
-						color: {
-							on: "var(--dsw-alias-state-success-primary)",
-							off: "var(--dsw-alias-state-error-primary)",
-							unknown: "var(--dsw-alias-state-idle-primary)",
-							warn: "var(--dsw-alias-state-warn-primary)"
-						}[tone],
-						fontSize: 10,
-						lineHeight: 1
-					},
-					children: {
-						on: "●",
-						off: "■",
-						unknown: "?",
-						warn: "▲"
-					}[tone]
-				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-					className: "dshc-u-muted",
-					children: label
-				})]
-			});
-		}
-		/** Compact chip. Text is mandatory; colour is decorative only. */
-		function Chip({ text, strong = false }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-				className: strong ? "dshc-u-badge dshc-u-badge-strong" : "dshc-u-badge",
-				children: text
-			});
-		}
-		/** Short human timestamp, Telegram-list style. Full value stays in the title. */
-		function shortTime(iso, t) {
-			if (iso === void 0 || iso === "") return "";
-			const parsed = Date.parse(iso);
-			if (Number.isNaN(parsed)) return iso;
-			const minutes = Math.round((Date.now() - parsed) / 6e4);
-			if (minutes < 1) return t("now");
-			if (minutes < 60) return t("{count}m", { count: minutes });
-			if (minutes < 1440) return t("{count}h", { count: Math.floor(minutes / 60) });
-			if (minutes < 10080) return t("{count}d", { count: Math.floor(minutes / 1440) });
-			return new Date(parsed).toLocaleDateString(void 0, {
-				month: "short",
-				day: "numeric"
-			});
-		}
-		/** One selectable list row. */
-		function ChatRow({ glyph, title, excerpt, time, badge, enabled = false, state, selected = false, onClick, t, ariaLabel }) {
-			const short = shortTime(time, t);
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
-				type: "button",
-				className: selected ? "dshc-u-chatrow dshc-u-chatrow-on" : "dshc-u-chatrow",
-				onClick,
-				"aria-label": ariaLabel ?? title,
-				title,
-				children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-u-avatar",
-						"aria-hidden": "true",
-						children: glyph
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-						className: "dshc-u-chatbody",
-						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-							className: "dshc-u-chattitlerow",
-							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-u-chattitle",
-								children: title
-							}), enabled ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-u-chatcheck",
-								title: t("Enabled for this session"),
-								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CheckGlyph, {})
-							}) : null]
-						}), excerpt === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-u-chatexcerpt",
-							title: excerpt,
-							children: excerpt
-						})]
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-						className: "dshc-u-chatmeta",
-						children: [
-							short === "" ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("time", {
-								className: "dshc-u-chattime",
-								dateTime: time,
-								title: time,
-								children: short
-							}),
-							badge === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-u-count",
-								title: badge.label,
-								children: badge.text
-							}),
-							state === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(StateMark, {
-								tone: state.tone,
-								label: state.label
-							})
-						]
-					})
-				]
-			});
-		}
-		/** Avatar-rail glyph from the first two letters of a name. */
-		function initials(value) {
-			return value.replace(/[^a-zA-Z0-9一-龥]/g, "").slice(0, 2).toUpperCase() || "?";
-		}
-		/** Empty state used by every list view. */
-		function ListEmpty({ text }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-				className: "dshc-u-state-text",
-				children: text
-			});
-		}
-		// src/client/components/catalog.tsx
-		/** Space-joined searchable text of one manifest. */
-		function manifestHaystack(manifest) {
-			return [
-				manifest.title,
-				manifest.id,
-				manifest.description,
-				manifest.provider?.id,
-				...Array.isArray(manifest.tags) ? manifest.tags : []
-			].filter((part) => typeof part === "string").join(" ").toLowerCase();
-		}
-		/** Verification failures are reported, never rendered as capabilities. */
-		function DroppedNotice({ t, dropped }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-u-banner",
-				children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-u-errorcode",
-						children: t("{count} entries dropped by verification", { count: dropped.length })
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-u-muted",
-						children: t("Dropped entries have invalid signatures or manifests and are hidden.")
-					}),
-					dropped.slice(0, 5).map((item, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-u-muted dshc-u-code",
-						children: `${item.id ?? "?"}@${item.version ?? "?"} · ${item.signer ?? "?"} · ${item.reason ?? "?"}`
-					}, `dropped-${index}`))
-				]
-			});
-		}
-		/** Capability manifest facts and the session-scoped enable/disable controls. */
-		function ManifestInfo({ t, nodeIsLocal, entry, detail, enable, disable, busy, enabledTools, sessionId }) {
-			const manifest = detail.data?.manifest ?? entry?.manifest ?? null;
-			if (manifest === null) return null;
-			const scopes = Array.isArray(manifest.requiredScopes) ? manifest.requiredScopes : [];
-			const tags = Array.isArray(manifest.tags) ? manifest.tags.filter((tag) => typeof tag === "string") : [];
-			const schema = manifest.input?.schema === void 0 ? "" : jsonText(manifest.input.schema);
-			const toolName = typeof detail.data?.toolName === "string" ? detail.data.toolName : null;
-			const enabled = enabledTools.find((tool) => tool.node === entry?.nodeAlias && tool.capabilityId === manifest.id && tool.version === manifest.version) ?? null;
-			const enableButton = enabled === null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
-				primary: true,
-				label: t("Enable for this session"),
-				onClick: () => enable(manifest),
-				disabled: busy !== "" || sessionId === void 0
-			}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
-				small: true,
-				label: t("Disable for this session"),
-				onClick: () => disable(enabled.toolName),
-				disabled: busy !== ""
-			});
-			const liveHint = sessionId === void 0 && !nodeIsLocal ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-				className: "dshc-u-muted",
-				children: t("Enable needs a live session.")
-			}) : null;
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-u-detail",
-				children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: "dshc-u-detailhead",
-						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-u-avatar",
-							"aria-hidden": "true",
-							children: initials(String(manifest.title ?? manifest.id))
-						}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-							className: "dshc-u-col",
-							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h4", {
-								className: "dshc-u-detailtitle",
-								children: String(manifest.title ?? manifest.id)
-							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-								className: "dshc-u-muted dshc-u-code",
-								children: `${manifest.id}@${manifest.version}`
-							})]
-						})]
-					}),
-					toolName === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-u-actions",
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Chip, { text: toolName })
-					}),
-					scopes.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-u-actions",
-						children: scopes.map((scope) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Chip, { text: scope }, scope))
-					}),
-					tags.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-u-actions",
-						children: tags.map((tag) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Chip, { text: tag }, tag))
-					}),
-					manifest.description ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-						className: "dshc-u-detaildesc",
-						children: manifest.description
-					}) : null,
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(KV, {
-						label: t("Provider"),
-						value: `${manifest.provider?.id ?? "?"} · ${manifest.provider?.kind ?? "?"}`
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(KV, {
-						label: t("Version"),
-						value: String(manifest.version ?? "?")
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(KV, {
-						label: t("Scopes"),
-						value: scopes.length === 0 ? t("none") : scopes.join(", ")
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(KV, {
-						label: t("Published"),
-						value: String(manifest.publishedAt ?? "?")
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Field, {
-						label: t("Input schema"),
-						children: schema === "" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-							className: "dshc-u-muted",
-							children: t("No input schema published.")
-						}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("pre", {
-							className: "dshc-u-json",
-							children: schema
-						})
-					}),
-					nodeIsLocal ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-						className: "dshc-u-muted",
-						children: t("Local capabilities cannot be invoked by this node; browse only.")
-					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: "dshc-u-actions",
-						children: [enableButton, enabled !== null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-u-badge",
-							children: t("Enabled for this session")
-						}) : null]
-					}),
-					liveHint
-				]
-			});
-		}
-		/** Search, dense feed and dropped notice; selection now opens the chat view. */
-		function CatalogSection(props) {
-			const { t } = props;
-			const query = props.search.trim().toLowerCase();
-			const visible = query === "" ? props.entries : props.entries.filter((entry) => manifestHaystack(entry.manifest).includes(query));
-			let body;
-			if (props.catalog.phase === "loading") body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, { t });
-			else if (props.catalog.phase === "error") body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-				className: "dshc-u-liststate",
-				children: props.catalog.error === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
-					t,
-					failure: props.catalog.error,
-					onRetry: props.refresh
-				})
-			});
-			else if (visible.length === 0) body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-				className: "dshc-u-liststate",
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListEmpty, { text: query === "" ? t("This node published no capabilities.") : t("No capabilities match this search.") })
-			});
-			else body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-				className: "dshc-u-list",
-				children: visible.map((entry, index) => {
-					const manifest = entry.manifest ?? {};
-					const scopeCount = Array.isArray(manifest.requiredScopes) ? manifest.requiredScopes.length : 0;
-					const key = `${manifest.id ?? "?"}@${manifest.version ?? "?"}-${index}`;
-					const enabled = props.enabledTools.some((tool) => tool.capabilityId === manifest.id && tool.version === manifest.version);
-					return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatRow, {
-						t,
-						glyph: initials(String(manifest.title ?? manifest.id ?? "?")),
-						title: String(manifest.title ?? manifest.id ?? "?"),
-						excerpt: manifest.description === void 0 ? `${manifest.id ?? "?"}@${manifest.version ?? "?"}` : cut(manifest.description, 110),
-						time: manifest.publishedAt,
-						badge: scopeCount === 0 ? void 0 : {
-							text: String(scopeCount),
-							label: `${scopeCount} ${t("Scopes")}`
-						},
-						enabled,
-						onClick: () => props.view(entry),
-						ariaLabel: t("Open {name}", { name: String(manifest.title ?? manifest.id ?? "?") })
-					}, key);
-				})
-			});
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-u-catalog",
-				children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-u-cataloghead",
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-							className: "dshc-u-searchwrap",
-							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SearchInput, {
-								value: props.search,
-								onChange: props.setSearch,
-								placeholder: t("Search channels")
-							})
-						})
-					}),
-					body,
-					props.dropped.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-u-liststate",
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DroppedNotice, {
-							t,
-							dropped: props.dropped
-						})
-					})
-				]
-			});
-		}
-		// src/client/components/chat.tsx
-		/**
-		* IM conversation view for one capability channel.
-		*
-		* Clicking a row in the channel list opens this conversation instead of the
-		* manifest detail. The initial messages are derived from the catalog entry the
-		* Host already delivered, so nothing here depends on the preview mock and no
-		* new Host route is introduced. The composer echoes sent text locally: the MVP
-		* has no message backend, and the UI says so.
-		* @module
-		*/
-		/** Format an ISO string as HH:mm in the viewer's locale. */
-		function clock(iso) {
-			if (iso === void 0 || iso === "") return "";
-			const date = new Date(iso);
-			if (Number.isNaN(date.getTime())) return "";
-			return date.toLocaleTimeString(void 0, {
-				hour: "2-digit",
-				minute: "2-digit",
-				hour12: false
-			});
-		}
-		/** Format the capability's publish date as a date-separator label. */
-		function dayLabel(iso) {
-			if (iso === void 0 || iso === "") return "";
-			const date = new Date(iso);
-			if (Number.isNaN(date.getTime())) return "";
-			return date.toLocaleDateString(void 0, {
-				year: "numeric",
-				month: "long",
-				day: "numeric"
-			});
-		}
-		/** Build the seeded conversation from one verified catalog entry. */
-		function seedMessages(entry, t) {
-			const manifest = entry.manifest ?? {};
-			const title = String(manifest.title ?? manifest.id ?? "?");
-			const provider = String(manifest.provider?.id ?? entry.nodeAlias ?? "peer");
-			const version = String(manifest.version ?? "1.0.0");
-			const id = String(manifest.id ?? "?");
-			const description = String(manifest.description ?? "");
-			const scopes = Array.isArray(manifest.requiredScopes) ? manifest.requiredScopes.filter((scope) => typeof scope === "string") : [];
-			const published = clock(manifest.publishedAt);
-			const providerGlyph = initials(provider);
-			const messages = [{
-				id: "seed-date",
-				author: "",
-				glyph: "",
-				text: dayLabel(manifest.publishedAt) || t("Channel conversation"),
-				time: "",
-				mine: false,
-				system: true
-			}, {
-				id: "seed-intro",
-				author: provider,
-				glyph: providerGlyph,
-				text: t("{title} published a new capability channel.", { title }),
-				time: published,
-				mine: false,
-				system: false
-			}];
-			if (description !== "") messages.push({
-				id: "seed-description",
-				author: provider,
-				glyph: providerGlyph,
-				text: description,
-				time: published,
-				mine: false,
-				system: false
-			});
-			messages.push({
-				id: "seed-id",
-				author: provider,
-				glyph: providerGlyph,
-				text: `${id}@${version}`,
-				time: published,
-				mine: false,
-				system: false
-			});
-			messages.push({
-				id: "seed-ask",
-				author: "",
-				glyph: "",
-				text: scopes.length === 0 ? t("What can this capability do?") : t("Which scopes does it need?"),
-				time: published,
-				mine: true,
-				system: false
-			});
-			messages.push({
-				id: "seed-answer",
-				author: provider,
-				glyph: providerGlyph,
-				text: scopes.length === 0 ? t("No extra scopes are required for this capability.") : t("Required scopes: {scopes}. Enable it in this session to invoke it.", { scopes: scopes.join(", ") }),
-				time: published,
-				mine: false,
-				system: false
-			});
-			return messages;
-		}
-		/** Chat header: back, tappable channel identity, and the detail shortcut. */
-		function ChatHeader({ t, entry, memberCount, onBack, onOpenDetail }) {
-			const title = String(entry.manifest?.title ?? entry.manifest?.id ?? t("Channel"));
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("header", {
-				className: "dshc-u-chathead",
-				children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
-						type: "button",
-						className: "dshc-u-chatheadicon",
-						onClick: onBack,
-						"aria-label": t("Back"),
-						title: t("Back"),
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(BackGlyph, {})
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
-						type: "button",
-						className: "dshc-u-chatheadtitle",
-						onClick: onOpenDetail,
-						"aria-label": t("Open channel details for {name}", { name: title }),
-						title,
-						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-u-chatheadavatar",
-							"aria-hidden": "true",
-							children: initials(title)
-						}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-							className: "dshc-u-chatheadnames",
-							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-u-chatheadname",
-								children: title
-							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-u-chatheadsub",
-								children: t("{count} members", { count: memberCount })
-							})]
-						})]
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
-						type: "button",
-						className: "dshc-u-chatheadicon",
-						onClick: onOpenDetail,
-						"aria-label": t("Channel details"),
-						title: t("Channel details"),
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MoreGlyph, {})
-					})
-				]
-			});
-		}
-		/**
-		* Message column plus a local-echo composer.
-		*
-		* Sent messages are appended to component state only; no route exists for
-		* channel messages in the MVP, and the composer's placeholder states that.
-		*/
-		function ChatView({ t, entry }) {
-			const seeded = (0, react.useMemo)(() => seedMessages(entry, t), [entry, t]);
-			const [messages, setMessages] = (0, react.useState)(seeded);
-			const [draft, setDraft] = (0, react.useState)("");
-			const scrollRef = (0, react.useRef)(null);
-			(0, react.useEffect)(() => {
-				const scroller = scrollRef.current;
-				if (scroller !== null) scroller.scrollTop = scroller.scrollHeight;
-			}, [messages]);
-			const send = () => {
-				const text = draft.trim();
-				if (text === "") return;
-				const now = /* @__PURE__ */ new Date();
-				setMessages((current) => [...current, {
-					id: `local-${now.getTime()}`,
-					author: "",
-					glyph: "",
-					text,
-					time: now.toLocaleTimeString(void 0, {
-						hour: "2-digit",
-						minute: "2-digit",
-						hour12: false
-					}),
-					mine: true,
-					system: false
-				}]);
-				setDraft("");
-			};
-			const onSubmit = (event) => {
-				event.preventDefault();
-				send();
-			};
-			const onDraftChange = (event) => {
-				setDraft(event.target.value);
-			};
-			const onKeyDown = (event) => {
-				if (event.key === "Enter" && !event.shiftKey) {
-					event.preventDefault();
-					send();
-				}
-			};
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-u-chatpage",
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-					className: "dshc-u-chatscroll",
-					ref: scrollRef,
-					role: "log",
-					"aria-label": t("Messages"),
-					children: messages.map((message) => message.system ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-u-chatdate",
-						children: message.text
-					}, message.id) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: message.mine ? "dshc-u-msgrow dshc-u-msgrow-mine" : "dshc-u-msgrow",
-						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: message.mine || message.glyph === "" ? "dshc-u-msgavatar dshc-u-msgavatar-empty" : "dshc-u-msgavatar",
-							"aria-hidden": "true",
-							children: message.glyph
-						}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-							className: message.mine ? "dshc-u-msgcol dshc-u-msgcol-mine" : "dshc-u-msgcol",
-							children: [
-								message.author === "" || message.mine ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-									className: "dshc-u-muted",
-									children: message.author
-								}),
-								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-									className: message.mine ? "dshc-u-msgbubble dshc-u-msgbubble-mine" : "dshc-u-msgbubble",
-									children: message.text
-								}),
-								message.time === "" ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-									className: "dshc-u-msgtime",
-									children: message.time
-								})
-							]
-						})]
-					}, message.id))
-				}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("form", {
-					className: "dshc-u-chatcomposer",
-					onSubmit,
-					children: [
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-u-composericon",
-							"aria-hidden": "true",
-							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmojiGlyph, {})
-						}),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-							className: "dshc-u-composerfield",
-							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
-								type: "text",
-								className: "dshc-u-composerinput",
-								value: draft,
-								onChange: onDraftChange,
-								onKeyDown,
-								placeholder: t("Type a message"),
-								"aria-label": t("Type a message"),
-								spellCheck: false
-							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-u-composericon",
-								"aria-hidden": "true",
-								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AttachGlyph, {})
-							})]
-						}),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
-							type: "submit",
-							className: "dshc-u-composersend",
-							disabled: draft.trim() === "",
-							"aria-label": t("Send message"),
-							title: t("Send message"),
-							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SendGlyph, {})
-						})
-					]
-				})]
-			});
-		}
-		// src/client/components/channel-detail.tsx
-		/**
-		* Channel detail page reached from the chat header.
-		*
-		* Telegram's group-info layout: identity, quick actions and a horizontal tab
-		* strip. The capability manifest - previously shown directly by the channel
-		* list - now lives in its own 功能 tab, so the list can lead to a conversation.
-		* Only host tokens and the shared `dshc-u-*` shortcuts are used.
-		* @module
-		*/
-		/** Header: back to the conversation, page title, jump to the function tab. */
-		function ChannelDetailHeader({ t, onBack, onFunction }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("header", {
-				className: "dshc-u-detailappbar",
-				children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
-						type: "button",
-						className: "dshc-u-chatheadicon",
-						onClick: onBack,
-						"aria-label": t("Back"),
-						title: t("Back"),
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(BackGlyph, {})
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-u-detailappbar-title",
-						children: t("Channel details")
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
-						type: "button",
-						className: "dshc-u-chatheadicon",
-						onClick: onFunction,
-						"aria-label": t("Function"),
-						title: t("Function"),
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MoreGlyph, {})
-					})
-				]
-			});
-		}
-		/** Channel profile, quick actions, and the tabbed detail body. */
-		function ChannelDetail({ t, entry, detail, nodes, tab, onTabChange, onOpenChat, nodeIsLocal, enable, disable, busy, enabledTools, sessionId }) {
-			const [muted, setMuted] = (0, react.useState)(false);
-			const [leaveHint, setLeaveHint] = (0, react.useState)(false);
-			const manifest = detail.data?.manifest ?? entry.manifest;
-			const title = String(manifest.title ?? manifest.id ?? "?");
-			const provider = String(manifest.provider?.id ?? entry.nodeAlias ?? "peer");
-			const members = [{
-				key: "owner",
-				name: provider,
-				glyph: initials(provider),
-				status: t("Owner"),
-				badge: t("Provider"),
-				online: true
-			}, ...nodes.map((node) => {
-				const name = node.name ?? node.alias;
-				return {
-					key: node.alias,
-					name,
-					glyph: initials(name),
-					status: node.online === true ? t("online") : node.online === false ? t("offline") : t("none"),
-					badge: node.local === true ? t("local") : void 0,
-					online: node.online === true
-				};
-			})];
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-u-chatpage",
-				children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: "dshc-u-channelprofile",
-						children: [
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-u-channelavatar",
-								"aria-hidden": "true",
-								children: initials(title)
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h4", {
-								className: "dshc-u-channelname",
-								children: title
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-u-channelcount",
-								children: t("{count} members", { count: members.length })
-							})
-						]
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: "dshc-u-channelactions",
-						children: [
-							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
-								type: "button",
-								className: "dshc-u-channelaction",
-								onClick: onOpenChat,
-								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-									"aria-hidden": "true",
-									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(BackGlyph, {})
-								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Messages") })]
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
-								type: "button",
-								className: muted ? "dshc-u-channelaction dshc-u-channelaction-on" : "dshc-u-channelaction",
-								onClick: () => setMuted((current) => !current),
-								"aria-pressed": muted,
-								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-									"aria-hidden": "true",
-									children: muted ? "■" : "●"
-								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: muted ? t("Unmute") : t("Mute") })]
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
-								type: "button",
-								className: "dshc-u-channelaction",
-								onClick: () => setLeaveHint(true),
-								"aria-expanded": leaveHint,
-								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-									"aria-hidden": "true",
-									children: "↪"
-								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Leave") })]
-							})
-						]
-					}),
-					leaveHint ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-						className: "dshc-u-muted dshc-u-channelcount",
-						children: t("Leaving needs the host; preview only.")
-					}) : null,
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Tabs, {
-						className: "dshc-u-chatpage",
-						value: tab,
-						onValueChange: (next) => onTabChange(next),
-						children: [
-							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsList, {
-								className: "dshc-u-detailtabs",
-								"aria-label": t("Channel detail tabs"),
-								children: [
-									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsTrigger, {
-										className: "dshc-u-detailtab",
-										value: "members",
-										children: t("Members")
-									}),
-									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsTrigger, {
-										className: "dshc-u-detailtab",
-										value: "function",
-										children: t("Function")
-									}),
-									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsTrigger, {
-										className: "dshc-u-detailtab",
-										value: "media",
-										children: t("Media")
-									}),
-									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsTrigger, {
-										className: "dshc-u-detailtab",
-										value: "files",
-										children: t("Files")
-									}),
-									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsTrigger, {
-										className: "dshc-u-detailtab",
-										value: "links",
-										children: t("Links")
-									})
-								]
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsContent, {
-								className: "dshc-u-scroll",
-								value: "members",
-								children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-									className: "dshc-u-memberlist",
-									children: [members.map((member) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-										className: "dshc-u-member",
-										children: [
-											/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-												className: "dshc-u-memberavatar",
-												"aria-hidden": "true",
-												children: member.glyph
-											}),
-											/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-												className: "dshc-u-memberbody",
-												children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-													className: "dshc-u-membername",
-													children: member.name
-												}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-													className: "dshc-u-memberstatus",
-													children: member.status
-												})]
-											}),
-											member.badge === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Chip, {
-												text: member.badge,
-												strong: true
-											})
-										]
-									}, member.key)), members.length === 1 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListEmpty, { text: t("No other members published for this channel.") }) : null]
-								})
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsContent, {
-								className: "dshc-u-scroll",
-								value: "function",
-								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ManifestInfo, {
-									t,
-									nodeIsLocal,
-									entry,
-									detail,
-									enable,
-									disable,
-									busy,
-									enabledTools,
-									sessionId
-								})
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsContent, {
-								className: "dshc-u-scroll",
-								value: "media",
-								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-									className: "dshc-u-liststate",
-									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListEmpty, { text: t("No media shared in this channel.") })
-								})
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsContent, {
-								className: "dshc-u-scroll",
-								value: "files",
-								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-									className: "dshc-u-liststate",
-									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListEmpty, { text: t("No files shared in this channel.") })
-								})
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsContent, {
-								className: "dshc-u-scroll",
-								value: "links",
-								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-									className: "dshc-u-liststate",
-									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListEmpty, { text: t("No links shared in this channel.") })
-								})
-							})
-						]
-					})
-				]
-			});
-		}
-		// src/client/components/status.tsx
-		/**
-		* App bar: brand disc, product name, one status line and a refresh action.
-		*
-		* The status line is the compressed form of the old diagnostic strip - node
-		* alias, health, peers, version - because a mobile-style header has one line to
-		* spare. The full identity and endpoint stay reachable through the `title`.
-		*/
-		function AppBar({ t, status, onRefresh }) {
-			const data = status.data;
-			const loading = status.phase === "loading" || status.phase === "idle";
-			const on = data?.configured === true;
-			const alias = data?.node?.alias ?? "";
-			const health = data?.node?.online === true ? t("online") : data?.node?.online === false ? t("offline") : "";
-			const bits = [];
-			if (on && alias !== "") bits.push(alias);
-			if (on && health !== "") bits.push(health);
-			if (on) bits.push(t("peers: {count}", { count: data?.peers?.length ?? 0 }));
-			if (on && data?.admin?.enabled === true) bits.push(t("admin: on"));
-			if (typeof data?.version === "string" && data.version !== "") bits.push(`v${data.version}`);
-			const subtitle = bits.length > 0 ? bits.join(" · ") : t("not configured");
-			const tooltip = [
-				data?.identity?.nodeId ?? t("none"),
-				data?.subject,
-				data?.node?.endpoint
-			].filter((part) => typeof part === "string" && part !== "").join(" · ");
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("header", {
-				className: "dshc-u-appbar",
-				children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-u-brand",
-						"aria-hidden": "true",
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(BrandGlyph, {})
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-						className: "dshc-u-apptitles",
-						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-u-appname",
-							children: "Commons"
-						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-u-appsub",
-							title: loading ? void 0 : tooltip,
-							children: loading ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
-								width: 148,
-								height: 9
-							}) : subtitle
-						})]
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
-						type: "button",
-						className: "dshc-u-iconbtn",
-						onClick: onRefresh,
-						disabled: status.phase === "loading",
-						"aria-label": t("Refresh"),
-						title: t("Refresh"),
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RefreshGlyph, {})
-					})
-				]
-			});
-		}
-		/** Unconfigured startup: the Host explains what is missing, the rest stays usable. */
-		function SetupBanner({ t, failure, onRetry }) {
-			const details = failure.details;
-			const issues = Array.isArray(details?.issues) ? details.issues : [];
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-u-banner",
-				children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-u-subtitle",
-						children: t("Commons is not configured yet")
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-u-errorcode",
-						children: failure.code
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-						className: "dshc-u-muted",
-						children: failure.message
-					}),
-					issues.map((issue, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-u-code",
-						children: String(issue)
-					}, `issue-${index}`)),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-						className: "dshc-u-muted",
-						children: t("Add a config block to your profile cordis.patch.yml and reload DSH:")
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("pre", {
-						className: "dshc-u-json",
-						children: CONFIG_EXAMPLE
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-						className: "dshc-u-muted",
-						children: t("The panel stays empty until the configuration is valid.")
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
-						small: true,
-						label: t("Retry"),
-						onClick: onRetry
-					})
-				]
-			});
-		}
-		// src/client/components/tools.tsx
-		/** Tool list of the current session: the catalog tool plus enabled capability tools. */
-		function ToolsSection({ t, tools, disable, sessionActive }) {
-			if (!sessionActive) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
-				title: t("Enabled tools in this session"),
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-					className: "dshc-u-muted",
-					children: t("Enable needs a live session.")
-				})
-			});
-			const list = Array.isArray(tools.data?.tools) ? tools.data.tools : [];
-			let body;
-			if (tools.phase === "loading") body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
-				t,
-				count: 2
-			});
-			else if (tools.phase === "error") body = tools.error === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
-				t,
-				failure: tools.error
-			});
-			else if (list.length === 0) body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Empty, { text: t("Enable a peer capability from the catalog to add a tool.") });
-			else body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-				className: "dshc-u-list",
-				children: list.map((tool) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-					className: "dshc-u-listitem",
-					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: "dshc-u-row",
-						children: [
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-u-code",
-								children: String(tool.toolName ?? "?")
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: "dshc-u-spacer" }),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
-								small: true,
-								label: t("Disable"),
-								onClick: () => disable(tool.toolName)
-							})
-						]
-					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-u-muted dshc-u-code",
-						children: `${tool.node ?? "?"} · ${tool.capabilityId ?? "?"}@${tool.version ?? "?"}${tool.title ? ` · ${tool.title}` : ""}`
-					})]
-				}, tool.toolName))
-			});
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-u-section",
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SectionHead, {
-					title: t("Enabled tools in this session"),
-					children: tools.data?.catalogTool ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-u-badge",
-						children: tools.data.catalogTool
-					}) : null
-				}), body]
-			});
-		}
 		// src/client/components/invoke.tsx
 		/**
 		* Invoke surface: one peer capability, an explicit JSON body, and an optional
@@ -4262,7 +3385,7 @@ window.__ModuleLoader__.load({
 					}, capabilityKey(entry)))]
 				})
 			});
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section$1, {
 				title: t("Invoke a peer capability"),
 				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("form", {
 					className: "dshc-u-form",
@@ -4317,17 +3440,10764 @@ window.__ModuleLoader__.load({
 				})]
 			});
 		}
-		// src/client/components/panel.tsx
+		// src/client/components/tools.tsx
+		/** Tool list of the current session: the catalog tool plus enabled capability tools. */
+		function ToolsSection({ t, tools, disable, sessionActive }) {
+			if (!sessionActive) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section$1, {
+				title: t("Enabled tools in this session"),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+					className: "dshc-u-muted",
+					children: t("Enable needs a live session.")
+				})
+			});
+			const list = Array.isArray(tools.data?.tools) ? tools.data.tools : [];
+			let body;
+			if (tools.phase === "loading") body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
+				t,
+				count: 2
+			});
+			else if (tools.phase === "error") body = tools.error === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+				t,
+				failure: tools.error
+			});
+			else if (list.length === 0) body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Empty, { text: t("Enable a peer capability from the catalog to add a tool.") });
+			else body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-u-list",
+				children: list.map((tool) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-u-listitem",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-u-row",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-u-code",
+								children: String(tool.toolName ?? "?")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: "dshc-u-spacer" }),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
+								small: true,
+								label: t("Disable"),
+								onClick: () => disable(tool.toolName)
+							})
+						]
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-u-muted dshc-u-code",
+						children: `${tool.node ?? "?"} · ${tool.capabilityId ?? "?"}@${tool.version ?? "?"}${tool.title ? ` · ${tool.title}` : ""}`
+					})]
+				}, tool.toolName))
+			});
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-u-section",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SectionHead, {
+					title: t("Enabled tools in this session"),
+					children: tools.data?.catalogTool ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-u-badge",
+						children: tools.data.catalogTool
+					}) : null
+				}), body]
+			});
+		}
+		// src/client/im/context.ts
 		/**
-		* The Commons tab body in Telegram's information architecture.
+		* React context for the community-IM surface.
 		*
-		* A fixed status header, a segmented navigation (Radix Tabs), and per-view
-		* dense lists that drill into detail. Sections are no longer stacked into one
-		* endless scroll: each view owns one focused list, and the detail pane replaces
-		* the list when a row is selected. Skin stays entirely on host `--dsw-*` tokens.
+		* Screens never receive data through props beyond their route argument: the
+		* shell owns the reducer, navigation stack and overlays, and hands the whole
+		* app state down through this context. That keeps cross-screen actions (open a
+		* profile from a chat, jump to a message from search) uniform.
 		* @module
 		*/
-		/** The right-sidebar panel organised as a segmented, drill-in workspace. */
+		/** Context value; populated by `ImApp` before any screen renders. */
+		const ImAppContext = (0, react.createContext)(null);
+		/** Read the shell context; throws when a screen renders outside `ImApp`. */
+		function useImApp() {
+			const value = (0, react.useContext)(ImAppContext);
+			if (value === null) throw new Error("community IM screen rendered outside ImApp");
+			return value;
+		}
+		// src/client/im/icons.tsx
+		/** Stroke paths of each icon. Filled icons use `fill="currentColor"` instead. */
+		const PATHS = {
+			back: ["M15 5 8 12l7 7"],
+			close: ["M6 6l12 12", "M18 6 6 18"],
+			search: ["M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z", "m20 20-3.8-3.8"],
+			more: [
+				"M12 5.5h.01",
+				"M12 12h.01",
+				"M12 18.5h.01"
+			],
+			compose: ["M4 20h4l10-10-4-4L4 16v4Z", "m13 7 4 4"],
+			chats: ["M20 12a8 8 0 0 1-8 8H5l-1 1V12a8 8 0 1 1 16 0Z"],
+			contacts: [
+				"M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z",
+				"M9 8h6",
+				"M9 12h6",
+				"M9 16h4"
+			],
+			calls: ["M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4 6.2 2 2 0 0 1 6 4v-1Z"],
+			profile: ["M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z", "M4 21a8 8 0 0 1 16 0"],
+			users: [
+				"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",
+				"M2 21a7 7 0 0 1 14 0",
+				"M17 11a3.5 3.5 0 1 0 0-7",
+				"M18 14a6 6 0 0 1 4 5.5"
+			],
+			channel: ["M4 10v4a1 1 0 0 0 1 1h3l7 4V5L8 9H5a1 1 0 0 0-1 1Z", "M18 9a4 4 0 0 1 0 6"],
+			community: [
+				"M12 3 3 8l9 5 9-5-9-5Z",
+				"M3 12l9 5 9-5",
+				"M3 16l9 5 9-5"
+			],
+			bot: [
+				"M7 8h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z",
+				"M12 4v4",
+				"M9.5 13h.01",
+				"M14.5 13h.01"
+			],
+			saved: ["M6 3h12v18l-6-4-6 4V3Z"],
+			add: ["M12 5v14", "M5 12h14"],
+			"add-user": [
+				"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",
+				"M2 21a7 7 0 0 1 14 0",
+				"M18 8v6",
+				"M15 11h6"
+			],
+			check: ["m4 12 5 5L20 6"],
+			checks: ["m2 13 4 4L16 7", "m10 17 3 3 9-10"],
+			clock: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z", "M12 7v5l3 2"],
+			pin: ["M12 16v5", "M8 3h8l-1 6 3 4H6l3-4-1-6Z"],
+			bell: ["M18 9a6 6 0 0 0-12 0c0 6-2 7-2 7h16s-2-1-2-7", "M10 20a2 2 0 0 0 4 0"],
+			"bell-off": [
+				"M9 5a6 6 0 0 1 9 5c0 2 .3 3.4.8 4.4",
+				"M5.5 8.5C4.6 10 4 11.8 4 15c0 0-2-1-2-7",
+				"M2 2l20 20",
+				"M10 20a2 2 0 0 0 4 0",
+				"M5 9c0 6-2 7-2 7h13"
+			],
+			archive: [
+				"M3 4h18v4H3V4Z",
+				"M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8",
+				"M10 12h4"
+			],
+			trash: [
+				"M4 7h16",
+				"M9 7V4h6v3",
+				"M6 7l1 13h10l1-13",
+				"M10 11v5",
+				"M14 11v5"
+			],
+			reply: ["M9 7 4 12l5 5", "M4 12h9a7 7 0 0 1 7 7"],
+			forward: ["M15 7l5 5-5 5", "M20 12h-9a7 7 0 0 0-7 7"],
+			copy: ["M8 8h11a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z", "M16 5H5a1 1 0 0 0-1 1v11"],
+			edit: ["M4 20h4l10-10-4-4L4 16v4Z", "m13 7 4 4"],
+			download: [
+				"M12 3v12",
+				"m7 10 5 5 5-5",
+				"M4 20h16"
+			],
+			share: [
+				"M12 3v12",
+				"m7 8 5-5 5 5",
+				"M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"
+			],
+			"chevron-right": ["m9 5 7 7-7 7"],
+			"chevron-down": ["m5 9 7 7 7-7"],
+			"chevron-left": ["m15 5-7 7 7 7"],
+			attach: ["M20 11 11 20a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"],
+			emoji: [
+				"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z",
+				"M8.5 14a4.5 4.5 0 0 0 7 0",
+				"M9 9.5h.01",
+				"M15 9.5h.01"
+			],
+			mic: [
+				"M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z",
+				"M5 11a7 7 0 0 0 14 0",
+				"M12 18v3"
+			],
+			send: ["M3 11 21 3l-8 18-2-8-8-2Z"],
+			camera: ["M4 8h3l2-3h6l2 3h3v11H4V8Z", "M12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"],
+			image: [
+				"M4 4h16v16H4V4Z",
+				"m4 16 5-5 4 4 2-2 5 5",
+				"M15 8.5h.01"
+			],
+			file: ["M6 3h8l4 4v14H6V3Z", "M14 3v5h5"],
+			music: [
+				"M9 18V6l10-2v11",
+				"M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3Z",
+				"M19 15a3 3 0 1 1-3-3 3 3 0 0 1 3 3Z"
+			],
+			poll: [
+				"M6 20V10",
+				"M12 20V4",
+				"M18 20v-7"
+			],
+			location: ["M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11Z", "M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"],
+			gift: [
+				"M4 10h16v10H4V10Z",
+				"M3 7h18v3H3V7Z",
+				"M12 7v13",
+				"M12 7c-3 0-4-1-4-2.5S9 3 10 3s2 1.5 2 4c0-2.5 1-4 2-4s2 .5 2 1.5S15 7 12 7Z"
+			],
+			settings: ["M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z", "M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4.4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4.4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"],
+			lock: ["M6 11h12v9H6v-9Z", "M8 11V8a4 4 0 0 1 8 0v3"],
+			data: [
+				"M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Z",
+				"M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6",
+				"M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"
+			],
+			palette: [
+				"M12 21a9 9 0 1 1 9-9c0 3-2 4-4 4h-2a2 2 0 0 0-2 2c0 2 1 3-1 3Z",
+				"M7.5 10.5h.01",
+				"M10.5 7.5h.01",
+				"M14.5 7.5h.01",
+				"M16.5 10.5h.01"
+			],
+			devices: [
+				"M3 5h13v11H3V5Z",
+				"M16 9h5v10h-5V9Z",
+				"M6 19h7"
+			],
+			language: [
+				"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z",
+				"M3 12h18",
+				"M12 3a14 14 0 0 1 0 18",
+				"M12 3a14 14 0 0 0 0 18"
+			],
+			sticker: [
+				"M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v9l-5 5H5a1 1 0 0 1-1-1V5Z",
+				"M15 19v-4a1 1 0 0 1 1-1h4",
+				"M8 10h.01",
+				"M14 10h.01",
+				"M8.5 13.5a4 4 0 0 0 7 0"
+			],
+			folder: ["M3 6a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6Z"],
+			info: [
+				"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z",
+				"M12 11v5",
+				"M12 8h.01"
+			],
+			link: ["M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1", "M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"],
+			play: ["M8 5v14l11-7L8 5Z"],
+			pause: ["M8 5v14", "M16 5v14"],
+			video: ["M3 6h12v12H3V6Z", "m15 10 6-3v10l-6-3"],
+			phone: ["M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4 6.2 2 2 0 0 1 6 4v-1Z"],
+			"phone-off": [
+				"M2 2l20 20",
+				"M6.5 3.5 9 4l2 5-2.5 1.5c.5 1.2 1.2 2.3 2 3.2",
+				"M14 13l5 2v3a2 2 0 0 1-2.2 2A17 17 0 0 1 6.2 9"
+			],
+			speaker: [
+				"M4 9h3l5-4v14l-5-4H4V9Z",
+				"M16 8a6 6 0 0 1 0 8",
+				"M18.5 5.5a10 10 0 0 1 0 13"
+			],
+			heart: ["M12 20s-8-4.8-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.2-8 10-8 10Z"],
+			eye: ["M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z", "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"],
+			star: ["m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"],
+			warning: [
+				"M12 3 2.5 20h19L12 3Z",
+				"M12 9v5",
+				"M12 17h.01"
+			],
+			refresh: ["M20 11a8 8 0 1 0-2 5.5", "M20 4v7h-7"],
+			funnel: ["M3 5h18l-7 8v6l-4 2v-8L3 5Z"],
+			calendar: [
+				"M4 6h16v15H4V6Z",
+				"M8 3v5",
+				"M16 3v5",
+				"M4 10h16"
+			],
+			"contact-card": [
+				"M4 5h16v14H4V5Z",
+				"M12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
+				"M7.5 16a4.5 4.5 0 0 1 9 0"
+			],
+			"arrow-up-right": ["M7 17 17 7", "M8 7h9v9"],
+			shield: ["M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6l-8-3Z", "m8.5 12 2.5 2.5 4.5-5"],
+			sparkle: ["m12 3 1.6 5.4L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6L12 3Z", "M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"]
+		};
+		/** Icons drawn as filled shapes instead of strokes. */
+		const FILLED = /* @__PURE__ */ new Set([
+			"saved",
+			"send",
+			"play",
+			"star",
+			"heart",
+			"sparkle"
+		]);
+		/** Render one themed icon. */
+		function Icon({ name, size = 20, title, className }) {
+			const paths = PATHS[name];
+			const filled = FILLED.has(name);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("svg", {
+				width: size,
+				height: size,
+				viewBox: "0 0 24 24",
+				className,
+				fill: filled ? "currentColor" : "none",
+				stroke: filled ? "none" : "currentColor",
+				strokeWidth: 1.8,
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+				role: title === void 0 ? void 0 : "img",
+				"aria-hidden": title === void 0 ? true : void 0,
+				"aria-label": title,
+				focusable: "false",
+				children: paths.map((path, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: path }, index))
+			});
+		}
+		// src/client/im/model.ts
+		/** One millisecond in seconds, used by the voice/call formatters. */
+		const MINUTE_MS = 6e4;
+		/** One day in milliseconds. */
+		const DAY_MS = 864e5;
+		let localCounter = 0;
+		/** Monotonic ids for locally created rows; never parsed back. */
+		function localId(prefix) {
+			localCounter += 1;
+			return `${prefix}-${Date.now().toString(36)}-${localCounter.toString(36)}`;
+		}
+		/** Current clock as an ISO string; the one place client code reads `Date.now()`. */
+		function nowIso() {
+			return (/* @__PURE__ */ new Date()).toISOString();
+		}
+		/** Avatar glyph: two Latin letters, or the single leading CJK character. */
+		function initials(name) {
+			const cleaned = name.replace(/[^\p{L}\p{N}]/gu, "");
+			const first = cleaned.slice(0, 1);
+			if (/[\u3400-\u9fff]/.test(first)) return first;
+			return cleaned.slice(0, 2).toUpperCase() || "?";
+		}
+		/** Look up one user by id. */
+		function userById(state, userId) {
+			if (userId === void 0 || userId === "") return void 0;
+			return state.users.find((user) => user.id === userId);
+		}
+		/** Display name of one user id, with a neutral fallback. */
+		function userName(state, userId) {
+			if (userId === state.me.id) return state.me.name;
+			return userById(state, userId)?.name ?? userId;
+		}
+		/** Look up one chat. */
+		function chatById(state, chatId) {
+			return state.chats.find((chat) => chat.id === chatId);
+		}
+		/** Look up one community. */
+		function communityById(state, id) {
+			return state.communities.find((community) => community.id === id);
+		}
+		/** Peer user of a direct/bot chat. */
+		function chatPeer(state, chat) {
+			return userById(state, chat.userId);
+		}
+		/** Display title of a chat. */
+		function chatTitle(state, chat) {
+			if (chat.kind === "saved") return chat.title ?? "Saved Messages";
+			if (chat.kind === "dm" || chat.kind === "bot") {
+				const peer = chatPeer(state, chat);
+				if (peer !== void 0) return peer.name;
+				return chat.title ?? chat.userId ?? "Chat";
+			}
+			return chat.title ?? chat.id;
+		}
+		/** Avatar colour of a chat. */
+		function chatColor(state, chat) {
+			if (chat.kind === "dm" || chat.kind === "bot") return chatPeer(state, chat)?.color ?? chat.color;
+			return chat.color;
+		}
+		/** Avatar label of a chat: the peer's name or the group/channel title. */
+		function chatAvatarLabel(state, chat) {
+			if (chat.kind === "saved") return "★";
+			return initials(chatTitle(state, chat));
+		}
+		/** Look up one message. */
+		function messageById(state, chatId, messageId) {
+			return state.messages[chatId]?.find((message) => message.id === messageId);
+		}
+		/** All messages of a chat, oldest first, tolerating missing history. */
+		function chatMessages(state, chatId) {
+			return state.messages[chatId] ?? [];
+		}
+		/** The newest real (non-service) message of a chat. */
+		function lastMessage(state, chatId) {
+			const messages = state.messages[chatId];
+			if (messages === void 0 || messages.length === 0) return void 0;
+			for (let index = messages.length - 1; index >= 0; index -= 1) {
+				const message = messages[index];
+				if (message !== void 0 && message.content.type !== "service") return message;
+			}
+		}
+		/** Timestamp used to order chat rows and show their list time. */
+		function chatLastAt(state, chat) {
+			const message = lastMessage(state, chat.id);
+			if (message !== void 0) return message.createdAt;
+			return chat.createdAt;
+		}
+		/** Sort key of a chat for the conversation list. */
+		function chatSortKey(state, chat) {
+			const iso = chatLastAt(state, chat);
+			if (iso === void 0) return 0;
+			const parsed = Date.parse(iso);
+			return Number.isNaN(parsed) ? 0 : parsed;
+		}
+		/** Unread count of a chat; marked-unread chats report at least one. */
+		function chatUnread$1(state, chat) {
+			const count = chat.unreadCount ?? 0;
+			if (count > 0) return count;
+			return chat.manuallyUnread === true ? 1 : 0;
+		}
+		/** Total unread count across the non-archived chat list. */
+		function totalUnread(state) {
+			return state.chats.filter((chat) => chat.archived !== true).reduce((sum, chat) => sum + chatUnread$1(state, chat), 0);
+		}
+		/** Total unread grouped by community, for the collapsed community row. */
+		function communityUnread(state, community) {
+			return community.chatIds.reduce((sum, id) => {
+				const chat = chatById(state, id);
+				return chat === void 0 ? sum : sum + chatUnread$1(state, chat);
+			}, 0);
+		}
+		/** A chat belongs to a folder when its kind and unread state match. */
+		function chatInFolder(state, chat, folder) {
+			if (folder === void 0 || folder.id === "all") return true;
+			if (folder.unreadOnly === true && chatUnread$1(state, chat) === 0) return false;
+			const kinds = folder.kinds;
+			if (kinds !== void 0 && kinds.length > 0 && !kinds.includes(chat.kind)) return false;
+			return true;
+		}
+		/** Custom folders that restrict kinds, plus the built-in All folder. */
+		function visibleFolders(state) {
+			return state.folders.filter((folder) => folder.builtin !== true || folder.id === "all");
+		}
+		/** Search chats by title, username, or member name. Requires a lower-case query. */
+		function searchChats(state, query) {
+			const needle = query.trim().toLowerCase();
+			if (needle === "") return [];
+			return state.chats.filter((chat) => {
+				if (chatTitle(state, chat).toLowerCase().includes(needle)) return true;
+				if (chat.description !== void 0 && chat.description.toLowerCase().includes(needle)) return true;
+				if (chat.kind === "dm" || chat.kind === "bot") {
+					const username = chatPeer(state, chat)?.username;
+					return username !== void 0 && username.toLowerCase().includes(needle);
+				}
+				return false;
+			});
+		}
+		/** Short excerpt of one message body for the conversation list. */
+		function excerptOf(content, t) {
+			switch (content.type) {
+				case "text": return content.text;
+				case "photo": return content.caption ?? t("Photo");
+				case "video": return content.caption ?? t("Video");
+				case "voice": return t("Voice message");
+				case "audio": return `${t("Audio")} · ${content.title}`;
+				case "file": return `${t("File")} · ${content.name}`;
+				case "sticker": return `${content.emoji} ${t("Sticker")}`;
+				case "gif": return `${content.emoji} ${t("GIF")}`;
+				case "poll": return `📊 ${t("Poll")}`;
+				case "link": return `🔗 ${content.title}`;
+				case "location": return `📍 ${content.title}`;
+				case "contact": return `👤 ${t("Contact")}`;
+				case "service": return content.text;
+				default: return "";
+			}
+		}
+		/** List excerpt including the sender prefix in group chats and channel posts. */
+		function chatExcerpt(state, chat, t) {
+			const message = lastMessage(state, chat.id);
+			if (message === void 0) return chat.description ?? "";
+			const body = excerptOf(message.content, t);
+			if (message.senderId === "") return body;
+			if (message.senderId === state.me.id) return `${t("You")}: ${body}`;
+			if (chat.kind === "group" || chat.kind === "community") return `${userName(state, message.senderId)}: ${body}`;
+			return body;
+		}
+		/** Pinned chat row: pinned chats come first, then recency. */
+		function sortChats(state, chats) {
+			return [...chats].sort((left, right) => {
+				const pin = Number(right.pinned === true) - Number(left.pinned === true);
+				if (pin !== 0) return pin;
+				return chatSortKey(state, right) - chatSortKey(state, left);
+			});
+		}
+		/** Chats belonging to a community, in hub order. */
+		function communityChats(state, community) {
+			return community.chatIds.map((id) => chatById(state, id)).filter((chat) => chat !== void 0);
+		}
+		/** Unique members of a community, owner first, then chat members. */
+		function communityMembers(state, community) {
+			const ids = /* @__PURE__ */ new Set([community.ownerId]);
+			for (const chat of communityChats(state, community)) for (const id of chat.memberIds ?? []) ids.add(id);
+			return [...ids].map((id) => userById(state, id)).filter((user) => user !== void 0);
+		}
+		/** Members of a chat, owner/admin first, then alphabetical. */
+		function chatMembers(state, chat) {
+			return (chat.memberIds ?? []).map((id) => userById(state, id)).filter((user) => user !== void 0).sort((left, right) => {
+				const rank = (user) => {
+					if (user.role === "owner") return 0;
+					if (user.role === "admin") return 1;
+					if (user.role === "bot") return 3;
+					return 2;
+				};
+				const difference = rank(left) - rank(right);
+				return difference !== 0 ? difference : left.name.localeCompare(right.name);
+			});
+		}
+		/** Pinned message of a chat, if any. */
+		function pinnedMessage(state, chatId) {
+			return state.messages[chatId]?.find((message) => message.pinned === true);
+		}
+		/** Reply target of one message. */
+		function replyTarget(state, message) {
+			if (message.replyToId === void 0) return void 0;
+			return messageById(state, message.chatId, message.replyToId);
+		}
+		/** Whether a message came from the signed-in account. */
+		function isMine(state, message) {
+			return message.senderId !== "" && message.senderId === state.me.id;
+		}
+		/** Day key used to group messages (local calendar day). */
+		function dayKey(iso) {
+			const date = new Date(iso);
+			if (Number.isNaN(date.getTime())) return "unknown";
+			return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+		}
+		/** Locale for calendar labels: the host page language, or the platform default. */
+		function pageLocale() {
+			const lang = typeof document === "undefined" ? "" : (document.documentElement.lang ?? "").trim();
+			return lang === "" ? void 0 : lang;
+		}
+		/** Local clock label HH:mm. */
+		function formatClock(iso) {
+			const date = new Date(iso);
+			if (Number.isNaN(date.getTime())) return "";
+			return date.toLocaleTimeString(void 0, {
+				hour: "2-digit",
+				minute: "2-digit",
+				hour12: false
+			});
+		}
+		/** "Today" / "Yesterday" / long date for a day section header. */
+		function formatDayLabel(iso, t, now = Date.now()) {
+			const date = new Date(iso);
+			if (Number.isNaN(date.getTime())) return "";
+			const today = new Date(now);
+			const start = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+			const startOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+			const diff = Math.round((start - startOfDay) / DAY_MS);
+			if (diff === 0) return t("Today");
+			if (diff === 1) return t("Yesterday");
+			return date.toLocaleDateString(pageLocale(), {
+				year: "numeric",
+				month: "long",
+				day: "numeric"
+			});
+		}
+		/** Compact relative time for lists: now → 5m → 3h → 2d. */
+		function formatRelative(iso, t, now = Date.now()) {
+			if (iso === void 0 || iso === "") return "";
+			const parsed = Date.parse(iso);
+			if (Number.isNaN(parsed)) return "";
+			const minutes = Math.round((now - parsed) / MINUTE_MS);
+			if (minutes < 1) return t("now");
+			if (minutes < 60) return t("{count}m", { count: minutes });
+			const hours = Math.floor(minutes / 60);
+			if (hours < 24) return t("{count}h", { count: hours });
+			return t("{count}d", { count: Math.floor(hours / 24) });
+		}
+		/** Chat-list time: clock today, "Yesterday", weekday this week, short date older. */
+		function formatListTime(iso, t, now = Date.now()) {
+			if (iso === void 0 || iso === "") return "";
+			const parsed = new Date(iso);
+			if (Number.isNaN(parsed.getTime())) return "";
+			const today = new Date(now);
+			const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+			const startOfDay = new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate()).getTime();
+			const dayDiff = Math.round((startOfToday - startOfDay) / DAY_MS);
+			if (dayDiff === 0) return formatClock(iso);
+			if (dayDiff === 1) return t("Yesterday");
+			if (dayDiff < 7) return parsed.toLocaleDateString(pageLocale(), { weekday: "short" });
+			return parsed.toLocaleDateString(pageLocale(), {
+				month: "2-digit",
+				day: "2-digit"
+			});
+		}
+		/** Presence line for a direct chat header or profile: online / last seen / empty. */
+		function presenceText(user, t, now = Date.now()) {
+			if (user === void 0) return "";
+			if (user.online) return t("online");
+			if (user.lastSeen !== void 0) return t("last seen {time}", { time: formatRelative(user.lastSeen, t, now) });
+			return t("offline");
+		}
+		/** Chat header subtitle: presence, member count or subscriber count. */
+		function chatPresence(state, chat, t) {
+			if (chat.kind === "dm" || chat.kind === "bot") {
+				const peer = chatPeer(state, chat);
+				if (peer?.online === true) return t("online");
+				return presenceText(peer, t);
+			}
+			if (chat.kind === "channel") return t("{count} subscribers", { count: chat.subscriberCount ?? chat.memberCount ?? 0 });
+			if (chat.kind === "group" || chat.kind === "community") return t("{count} members", { count: chat.memberCount ?? chat.memberIds?.length ?? 0 });
+			return "";
+		}
+		/** mm:ss duration for voice messages and calls. */
+		function formatDuration(seconds) {
+			const safe = Math.max(0, Math.round(seconds));
+			return `${Math.floor(safe / 60)}:${(safe % 60).toString().padStart(2, "0")}`;
+		}
+		/** Human file size. */
+		function formatBytes(bytes) {
+			const safe = Math.max(0, bytes);
+			if (safe < 1024) return `${safe} B`;
+			if (safe < 1048576) return `${Math.round(safe / 1024)} KB`;
+			if (safe < 1073741824) return `${(safe / 1048576).toFixed(1)} MB`;
+			return `${(safe / 1073741824).toFixed(1)} GB`;
+		}
+		/** Vote totals and per-option percentages for one poll. */
+		function pollResults(poll) {
+			const total = poll.options.reduce((sum, option) => sum + option.votes, 0);
+			const max = poll.options.reduce((top, option) => Math.max(top, option.votes), 0);
+			const percents = {};
+			for (const option of poll.options) percents[option.id] = total === 0 ? 0 : Math.round(option.votes / total * 100);
+			return {
+				total,
+				max,
+				percents
+			};
+		}
+		/** Split plain text into formatting tokens: **bold**, __italic__, `code`, ||spoiler||, links, @mentions. */
+		function parseInline(text) {
+			const tokens = [];
+			const pattern = /(\*\*[^*]+\*\*|__[^_]+__|`[^`]+`|\|\|[^|]+\|\||https?:\/\/[^\s]+|@[A-Za-z0-9_]+)/g;
+			let cursor = 0;
+			for (const match of text.matchAll(pattern)) {
+				const start = match.index ?? 0;
+				if (start > cursor) tokens.push({
+					type: "text",
+					text: text.slice(cursor, start)
+				});
+				const raw = match[0];
+				if (raw.startsWith("**")) tokens.push({
+					type: "bold",
+					text: raw.slice(2, -2)
+				});
+				else if (raw.startsWith("__")) tokens.push({
+					type: "italic",
+					text: raw.slice(2, -2)
+				});
+				else if (raw.startsWith("`")) tokens.push({
+					type: "code",
+					text: raw.slice(1, -1)
+				});
+				else if (raw.startsWith("||")) tokens.push({
+					type: "spoiler",
+					text: raw.slice(2, -2)
+				});
+				else if (raw.startsWith("@")) tokens.push({
+					type: "mention",
+					text: raw
+				});
+				else tokens.push({
+					type: "link",
+					text: raw,
+					href: raw
+				});
+				cursor = start + raw.length;
+			}
+			if (cursor < text.length) tokens.push({
+				type: "text",
+				text: text.slice(cursor)
+			});
+			return tokens;
+		}
+		/** Media shared in one chat, newest first. */
+		function sharedMedia(state, chatId) {
+			const rows = [];
+			for (const message of chatMessages(state, chatId)) if (message.content.type === "photo") for (const media of message.content.media) rows.push({
+				messageId: message.id,
+				media,
+				caption: message.content.caption
+			});
+			else if (message.content.type === "video") rows.push({
+				messageId: message.id,
+				media: message.content.media,
+				caption: message.content.caption
+			});
+			return rows.reverse();
+		}
+		/** Files shared in one chat, newest first. */
+		function sharedFiles(state, chatId) {
+			const rows = [];
+			for (const message of chatMessages(state, chatId)) {
+				if (message.content.type !== "file") continue;
+				rows.push({
+					messageId: message.id,
+					name: message.content.name,
+					sizeBytes: message.content.sizeBytes,
+					ext: message.content.ext,
+					createdAt: message.createdAt
+				});
+			}
+			return rows.reverse();
+		}
+		/** Links shared in one chat, newest first. */
+		function sharedLinks(state, chatId) {
+			const rows = [];
+			for (const message of chatMessages(state, chatId)) if (message.content.type === "link") rows.push({
+				messageId: message.id,
+				link: {
+					url: message.content.url,
+					title: message.content.title,
+					site: message.content.site,
+					description: message.content.description,
+					emoji: message.content.emoji
+				},
+				createdAt: message.createdAt
+			});
+			return rows.reverse();
+		}
+		/** Voice and audio rows shared in one chat, newest first. */
+		function sharedVoice(state, chatId) {
+			const rows = [];
+			for (const message of chatMessages(state, chatId)) {
+				const content = message.content;
+				if (content.type === "voice") rows.push({
+					messageId: message.id,
+					title: "Voice message",
+					durationSec: content.durationSec,
+					createdAt: message.createdAt
+				});
+				else if (content.type === "audio") rows.push({
+					messageId: message.id,
+					title: content.title,
+					durationSec: content.durationSec,
+					createdAt: message.createdAt
+				});
+			}
+			return rows.reverse();
+		}
+		/** Filter a content body for the global search tabs. */
+		function contentMatchesFilter(content, filter) {
+			if (filter === "chats" || filter === "messages" || filter === "") return content.type === "text";
+			if (filter === "media") return content.type === "photo" || content.type === "video";
+			if (filter === "files") return content.type === "file";
+			if (filter === "links") return content.type === "link";
+			if (filter === "music") return content.type === "audio";
+			if (filter === "voice") return content.type === "voice";
+			return true;
+		}
+		/** Text used to match one content body in search. */
+		function searchableText(state, content) {
+			switch (content.type) {
+				case "text": return content.text;
+				case "photo":
+				case "video": return content.caption ?? "";
+				case "voice": return "Voice message";
+				case "audio": return `${content.title} ${content.performer ?? ""}`;
+				case "file": return content.name;
+				case "sticker":
+				case "gif": return content.label ?? content.emoji;
+				case "poll": {
+					const poll = state.polls[content.pollId];
+					return poll === void 0 ? "" : `${poll.question} ${poll.options.map((o) => o.text).join(" ")}`;
+				}
+				case "link": return `${content.title} ${content.description ?? ""} ${content.url}`;
+				case "location": return `${content.title} ${content.address}`;
+				case "contact": {
+					const user = userById(state, content.userId);
+					return user === void 0 ? "" : user.name;
+				}
+				case "service": return content.text;
+				default: return "";
+			}
+		}
+		/** Message hits for global search, newest first. */
+		function searchMessages(state, query, filter = "messages") {
+			const needle = query.trim().toLowerCase();
+			if (needle === "") return [];
+			const hits = [];
+			for (const [chatId, messages] of Object.entries(state.messages)) for (const message of messages) {
+				if (!contentMatchesFilter(message.content, filter)) continue;
+				const text = searchableText(state, message.content);
+				if (!text.toLowerCase().includes(needle)) continue;
+				hits.push({
+					chatId,
+					messageId: message.id,
+					createdAt: message.createdAt,
+					senderName: message.senderId === "" ? "" : userName(state, message.senderId),
+					text
+				});
+			}
+			return hits.sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt));
+		}
+		/** Users matching a contact query. */
+		function searchUsers(state, query) {
+			const needle = query.trim().toLowerCase();
+			if (needle === "") return [];
+			return state.users.filter((user) => user.name.toLowerCase().includes(needle) || user.username !== void 0 && user.username.toLowerCase().includes(needle));
+		}
+		/** Group contact users into A–Z sections, plus a `#` bucket for other scripts. */
+		function groupUsersByLetter(users) {
+			const buckets = /* @__PURE__ */ new Map();
+			for (const user of users) {
+				const first = user.name.trim().charAt(0).toUpperCase();
+				const letter = /[A-Z]/.test(first) ? first : "#";
+				const bucket = buckets.get(letter);
+				if (bucket === void 0) buckets.set(letter, [user]);
+				else bucket.push(user);
+			}
+			return [...buckets.entries()].sort(([left], [right]) => {
+				if (left === "#") return 1;
+				if (right === "#") return -1;
+				return left.localeCompare(right);
+			}).map(([key, bucketUsers]) => ({
+				key,
+				users: [...bucketUsers].sort((left, right) => left.name.localeCompare(right.name))
+			}));
+		}
+		/** Stories ordered for the strip: the signed-in account first, then unseen, then recency. */
+		function sortStories(state, stories) {
+			return [...stories].sort((left, right) => {
+				const mine = Number(right.userId === state.me.id) - Number(left.userId === state.me.id);
+				if (mine !== 0) return mine;
+				const leftSeen = left.items.every((item) => item.seen);
+				const rightSeen = right.items.every((item) => item.seen);
+				const seen = Number(leftSeen) - Number(rightSeen);
+				if (seen !== 0) return seen;
+				return Date.parse(right.items[0]?.createdAt ?? "") - Date.parse(left.items[0]?.createdAt ?? "");
+			});
+		}
+		/** The signed-in account's own story, when it has one. */
+		function myStory(state) {
+			return state.stories.find((story) => story.userId === state.me.id);
+		}
+		/** Story id of one user, if any. */
+		function storyOfUser(state, userId) {
+			return state.stories.find((story) => story.userId === userId);
+		}
+		/** Kind label of a chat used by contact/creation sheets. */
+		function chatKindLabel(kind, t) {
+			switch (kind) {
+				case "dm": return t("Private chat");
+				case "bot": return t("Bot");
+				case "group": return t("Group");
+				case "channel": return t("Channel");
+				case "community": return t("Community");
+				case "saved": return t("Saved Messages");
+				default: return kind;
+			}
+		}
+		/** Build a new outgoing message with a deterministic id supplied by the caller. */
+		function newMessage(params) {
+			return {
+				id: params.id ?? localId("msg"),
+				chatId: params.chatId,
+				senderId: params.senderId,
+				createdAt: params.at ?? nowIso(),
+				content: params.content,
+				...params.replyToId === void 0 ? {} : { replyToId: params.replyToId },
+				...params.forwardedFrom === void 0 ? {} : { forwardedFrom: params.forwardedFrom },
+				...params.delivery === void 0 ? {} : { delivery: params.delivery }
+			};
+		}
+		/** Build a forwarded copy of a message for another chat. */
+		function forwardedCopy(state, message, toChatId) {
+			const chat = chatById(state, message.chatId);
+			const origin = message.forwardedFrom ?? (message.senderId === "" ? chat === void 0 ? "Channel" : chatTitle(state, chat) : userName(state, message.senderId));
+			return newMessage({
+				chatId: toChatId,
+				senderId: state.me.id,
+				content: message.content,
+				forwardedFrom: origin,
+				delivery: "sent"
+			});
+		}
+		// src/client/im/primitives.tsx
+		/** Avatar glyph: two Latin letters, or the single leading CJK character. */
+		function avatarInitials(name) {
+			const cleaned = name.replace(/[^\p{L}\p{N}]/gu, "");
+			const first = cleaned.slice(0, 1);
+			if (/[\u3400-\u9fff]/.test(first)) return first;
+			return cleaned.slice(0, 2).toUpperCase() || "?";
+		}
+		/** Round avatar with an initials/emoji/icon fallback and an optional presence dot. */
+		function Avatar({ name, color, size = "md", emoji, icon, online = false, ring = "none", title }) {
+			const classes = [`dshc-im-avatar`, `dshc-im-avatar--${size}`];
+			if (ring !== "none") classes.push(`dshc-im-avatar--ring-${ring}`);
+			const style = color === void 0 ? void 0 : { ["--dshc-im-avatar-color"]: color };
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+				className: classes.join(" "),
+				style,
+				title,
+				"aria-hidden": title === void 0,
+				children: [icon === void 0 ? emoji === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-avatar__text",
+					children: avatarInitials(name)
+				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-avatar__emoji",
+					children: emoji
+				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+					name: icon,
+					size: size === "hero" ? 36 : 20
+				}), online ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-presence",
+					"aria-hidden": "true"
+				}) : null]
+			});
+		}
+		/** Round, transparent icon button used by every header and bubble row. */
+		function IconButton({ icon, label, onClick, size = "md", tone = "default", active = false, className }) {
+			const classes = [
+				"dshc-im-iconbtn",
+				`dshc-im-iconbtn--${size}`,
+				`dshc-im-iconbtn--${tone}`
+			];
+			if (active) classes.push("dshc-im-iconbtn--active");
+			if (className !== void 0) classes.push(className);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+				type: "button",
+				className: classes.join(" "),
+				onClick,
+				"aria-label": label,
+				"aria-pressed": active ? true : void 0,
+				title: label,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+					name: icon,
+					size: size === "sm" ? 18 : 21
+				})
+			});
+		}
+		/** Unread counter pill; muted chats use the secondary tone. */
+		function UnreadBadge({ count, muted = false }) {
+			if (count <= 0) return null;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+				className: muted ? "dshc-im-unread dshc-im-unread--muted" : "dshc-im-unread",
+				"aria-label": `${count} unread`,
+				children: count > 99 ? "99+" : count
+			});
+		}
+		/** Props of `<CheckBadge>`. */
+		function VerifiedBadge({ title }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+				className: "dshc-im-verified",
+				title,
+				role: "img",
+				"aria-label": title,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+					name: "check",
+					size: 12
+				})
+			});
+		}
+		/** Accessible toggle used by every settings row. */
+		function Switch({ checked, onChange, label, disabled = false }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+				type: "button",
+				role: "switch",
+				"aria-checked": checked,
+				"aria-label": label,
+				disabled,
+				className: checked ? "dshc-im-switch dshc-im-switch--on" : "dshc-im-switch",
+				onClick: () => onChange(!checked),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-switch__thumb",
+					"aria-hidden": "true"
+				})
+			});
+		}
+		/** One settings/contact row; renders a button only when it is actionable. */
+		function ListRow({ title, subtitle, icon, emoji, tone = "accent", right, onClick, chevron = false, danger = false, className, disabled = false }) {
+			const classes = ["dshc-im-row"];
+			if (danger) classes.push("dshc-im-row--danger");
+			if (className !== void 0) classes.push(className);
+			const content = /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+				icon === void 0 && emoji === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: `dshc-im-row__tile dshc-im-row__tile--${tone}`,
+					"aria-hidden": "true",
+					children: emoji === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+						name: icon ?? "info",
+						size: 18
+					}) : emoji
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+					className: "dshc-im-row__body",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-row__title",
+						children: title
+					}), subtitle === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-row__subtitle",
+						children: subtitle
+					})]
+				}),
+				right === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-row__value",
+					children: right
+				}),
+				chevron ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-row__chevron",
+					"aria-hidden": "true",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+						name: "chevron-right",
+						size: 18
+					})
+				}) : null
+			] });
+			if (onClick === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: classes.join(" "),
+				children: content
+			});
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+				type: "button",
+				className: classes.join(" "),
+				onClick,
+				disabled,
+				"aria-label": typeof title === "string" ? title : void 0,
+				children: content
+			});
+		}
+		/** Grouped settings/list section with an optional caption. */
+		function Section({ title, footnote, children, flush = false }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("section", {
+				className: flush ? "dshc-im-section dshc-im-section--flush" : "dshc-im-section",
+				children: [
+					title === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("h3", {
+						className: "dshc-im-section__title",
+						children: title
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-section__body",
+						children
+					}),
+					footnote === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-im-section__footnote",
+						children: footnote
+					})
+				]
+			});
+		}
+		/** Centered empty state with a decorative glyph and an optional action. */
+		function EmptyState({ title, text, emoji, icon, action }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-empty",
+				role: "status",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-empty__glyph",
+						"aria-hidden": "true",
+						children: emoji ?? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+							name: icon ?? "sparkle",
+							size: 34
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-im-empty__title",
+						children: title
+					}),
+					text === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-im-empty__text",
+						children: text
+					}),
+					action === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-empty__action",
+						children: action
+					})
+				]
+			});
+		}
+		/** Horizontally scrollable chip tabs (folders, search filters, info tabs). */
+		function ChipTabs({ value, options, onChange, label }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-im-chips",
+				role: "tablist",
+				"aria-label": label,
+				children: options.map((option) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+					type: "button",
+					role: "tab",
+					"aria-selected": option.value === value,
+					className: option.value === value ? "dshc-im-chip dshc-im-chip--on" : "dshc-im-chip",
+					onClick: () => onChange(option.value),
+					children: [option.label, option.badge === void 0 || option.badge <= 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-chip__badge",
+						children: option.badge
+					})]
+				}, option.value))
+			});
+		}
+		/** Full-width search field used by the tabs and the search screen. */
+		function SearchField({ value, onChange, placeholder, autoFocus = false, onBack }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-search",
+				children: [
+					onBack === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+						icon: "back",
+						label: "Back",
+						size: "sm",
+						onClick: onBack
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-search__glyph",
+						"aria-hidden": "true",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+							name: "search",
+							size: 17
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+						type: "search",
+						className: "dshc-im-search__input",
+						value,
+						placeholder,
+						"aria-label": placeholder,
+						autoFocus,
+						spellCheck: false,
+						onChange: (event) => onChange(event.target.value)
+					}),
+					value === "" ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+						icon: "close",
+						label: "Clear",
+						size: "sm",
+						onClick: () => onChange("")
+					})
+				]
+			});
+		}
+		/** Labelled text input/textarea used by the profile and creation forms. */
+		function TextField({ label, value, onChange, placeholder, multiline = false, hint, maxLength }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("label", {
+				className: "dshc-im-field",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-field__label",
+						children: label
+					}),
+					multiline ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("textarea", {
+						className: "dshc-im-field__input dshc-im-field__input--area",
+						value,
+						placeholder,
+						spellCheck: false,
+						rows: 3,
+						maxLength,
+						onChange: (event) => onChange(event.target.value)
+					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+						type: "text",
+						className: "dshc-im-field__input",
+						value,
+						placeholder,
+						spellCheck: false,
+						maxLength,
+						onChange: (event) => onChange(event.target.value)
+					}),
+					hint === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-field__hint",
+						children: hint
+					})
+				]
+			});
+		}
+		/** Filled call-to-action button. */
+		function PrimaryButton({ label, onClick, disabled = false, tone = "accent", type = "button" }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+				type,
+				className: tone === "danger" ? "dshc-im-button dshc-im-button--filled dshc-im-button--danger" : "dshc-im-button dshc-im-button--filled",
+				onClick,
+				disabled,
+				children: label
+			});
+		}
+		/** Borderless text button. */
+		function TextButton({ label, onClick, disabled = false, tone = "accent" }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+				type: "button",
+				className: tone === "danger" ? "dshc-im-button dshc-im-button--text dshc-im-button--danger" : "dshc-im-button dshc-im-button--text",
+				onClick,
+				disabled,
+				children: label
+			});
+		}
+		/** Full-height screen column with an optional header and footer. */
+		function Screen({ header, children, footer, className, fixed = false }) {
+			const classes = ["dshc-im-screen"];
+			if (className !== void 0) classes.push(className);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: classes.join(" "),
+				children: [
+					header,
+					fixed ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-screen__fixed",
+						children
+					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-screen__scroll",
+						children
+					}),
+					footer
+				]
+			});
+		}
+		/** Standard drill-in header: back, optional avatar, title/subtitle, actions. */
+		function ScreenHeader({ title, subtitle, onBack, avatar, onTitleClick, actions, center = false, large = false, className }) {
+			const classes = ["dshc-im-header"];
+			if (large) classes.push("dshc-im-header--large");
+			if (center) classes.push("dshc-im-header--center");
+			if (className !== void 0) classes.push(className);
+			const identity = /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [avatar, /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+				className: "dshc-im-header__names",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-header__title",
+					children: title
+				}), subtitle === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-header__subtitle",
+					children: subtitle
+				})]
+			})] });
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("header", {
+				className: classes.join(" "),
+				children: [
+					onBack === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+						icon: "back",
+						label: "Back",
+						onClick: onBack
+					}),
+					onTitleClick === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-header__identity",
+						children: identity
+					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "dshc-im-header__identity dshc-im-header__identity--action",
+						onClick: onTitleClick,
+						children: identity
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-header__actions",
+						children: actions
+					})
+				]
+			});
+		}
+		/** Root-tab header: app title, subtitle and actions, with a content strip below. */
+		function TabHeader({ title, subtitle, actions, children }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("header", {
+				className: "dshc-im-tabhead",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-tabhead__row",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+						className: "dshc-im-tabhead__titles",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-tabhead__title",
+							children: title
+						}), subtitle === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-tabhead__subtitle",
+							children: subtitle
+						})]
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-tabhead__actions",
+						children: actions
+					})]
+				}), children]
+			});
+		}
+		/** Settings row with a trailing switch. */
+		function ToggleRow({ title, subtitle, checked, onChange }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-row",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+					className: "dshc-im-row__body",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-row__title",
+						children: title
+					}), subtitle === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-row__subtitle",
+						children: subtitle
+					})]
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Switch, {
+					checked,
+					onChange,
+					label: title
+				})]
+			});
+		}
+		/** Selectable row with a leading checkbox, used by creation/folder forms. */
+		function CheckRow({ title, checked, onChange }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+				type: "button",
+				role: "checkbox",
+				"aria-checked": checked,
+				className: checked ? "dshc-im-row dshc-im-row--checked" : "dshc-im-row",
+				onClick: () => onChange(!checked),
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-checkbox",
+					"aria-hidden": "true",
+					children: checked ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+						name: "check",
+						size: 14
+					}) : null
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-row__body",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-row__title",
+						children: title
+					})
+				})]
+			});
+		}
+		/** Props of `<StatLine>`. */
+		function StatLine({ label, value }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-stat",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-stat__label",
+					children: label
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-stat__value",
+					children: value
+				})]
+			});
+		}
+		/** Props of `<ProgressBar>`. */
+		function ProgressBar({ value, label }) {
+			const clamped = Math.max(0, Math.min(100, value));
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-im-progress",
+				role: "progressbar",
+				"aria-valuenow": clamped,
+				"aria-valuemin": 0,
+				"aria-valuemax": 100,
+				"aria-label": label,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-progress__fill",
+					style: { width: `${clamped}%` }
+				})
+			});
+		}
+		// src/client/im/capability-screens.tsx
+		/**
+		* Capability-plane screens inside the community shell.
+		*
+		* The IM metaphor carries the capability plane: every verified catalog entry is
+		* a read-only subscriber channel, its info page keeps the manifest and the
+		* session-scoped enable/disable control, and the tools/invoke/admin surfaces
+		* stay reachable from the profile tab. This module is the only place where the
+		* community UI touches `CapabilityBridge`, so feature screens never see Host
+		* routes.
+		* @module
+		*/
+		/** Chat id under which a verified catalog entry appears in the conversation list. */
+		function capabilityChatId(entry) {
+			const node = entry.nodeAlias ?? "local";
+			const version = String(entry.manifest.version ?? "");
+			return `cap:${node}:${entry.manifest.id}@${version}`;
+		}
+		/** Resolve the catalog entry behind a `cap:` chat id. */
+		function capabilityEntry(entries, chatId) {
+			return entries.find((entry) => capabilityChatId(entry) === chatId);
+		}
+		/** Capability links shown on a profile/settings surface. */
+		function CapabilityLinks() {
+			const { t, ui, capability } = useImApp();
+			const tools = capability.enabledTools.length;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+				title: t("Commons"),
+				footnote: t("Capabilities are reachable without leaving the messenger."),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+						icon: "sparkle",
+						tone: "accent",
+						title: t("Capability channels"),
+						subtitle: t("{count} verified channels", { count: capability.entries.length }),
+						right: t("{count} enabled", { count: tools }),
+						chevron: true,
+						onClick: () => ui.push({ name: "tools" })
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+						icon: "send",
+						tone: "success",
+						title: t("Invoke a peer capability"),
+						subtitle: t("Call a capability with a signed request."),
+						chevron: true,
+						onClick: () => ui.push({ name: "invoke" })
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+						icon: "settings",
+						tone: "idle",
+						title: t("Administration"),
+						subtitle: t("Grants, peers, audit and publishing."),
+						chevron: true,
+						onClick: () => ui.push({ name: "admin" })
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+						icon: "lock",
+						tone: "warn",
+						title: t("Admin token"),
+						subtitle: capability.admin?.tokenConfigured === true ? t("Token configured") : t("Token missing"),
+						chevron: true,
+						onClick: () => ui.push({ name: "secrets" })
+					})
+				]
+			});
+		}
+		/** Read-only conversation view of one verified capability channel. */
+		function CapabilityChatScreen({ chatId }) {
+			const { t, ui, capability } = useImApp();
+			const entry = capabilityEntry(capability.entries, chatId);
+			if (entry === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Channel"),
+					onBack: () => ui.back(),
+					actions: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+						icon: "more",
+						label: t("Channel details"),
+						onClick: () => ui.back()
+					})
+				}),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					icon: "channel",
+					title: t("This capability channel is no longer published."),
+					text: t("Refresh the catalog to see the current channels."),
+					action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+						label: t("Refresh"),
+						onClick: () => capability.refresh()
+					})
+				})
+			});
+			const manifest = entry.manifest;
+			const title = String(manifest.title ?? manifest.id);
+			const provider = String(manifest.provider?.id ?? entry.nodeAlias ?? "peer");
+			const scopes = Array.isArray(manifest.requiredScopes) ? manifest.requiredScopes : [];
+			const enabled = capability.enabledTools.find((tool) => tool.node === entry.nodeAlias && tool.capabilityId === manifest.id && tool.version === manifest.version);
+			const published = String(manifest.publishedAt ?? "").slice(0, 10);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title,
+					subtitle: t("{count} members", { count: capability.nodes.length + 1 }),
+					avatar: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-avatar dshc-im-avatar--sm",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-avatar__text",
+							children: initials(title)
+						})
+					}),
+					onBack: () => ui.back(),
+					onTitleClick: () => ui.push({
+						name: "info",
+						chatId,
+						tab: "function"
+					}),
+					actions: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+						icon: "search",
+						label: t("Search"),
+						onClick: () => ui.push({
+							name: "search",
+							mode: "chat",
+							chatId
+						})
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+						icon: "more",
+						label: t("Channel details"),
+						onClick: () => ui.push({
+							name: "info",
+							chatId
+						})
+					})] })
+				}),
+				footer: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-readonly",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+						name: "channel",
+						size: 16
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Channel posts are published by the provider.") })]
+				}),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-post",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "dshc-im-post__author",
+								children: [
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-post__name",
+										children: provider
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-verified",
+										"aria-hidden": "true",
+										children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+											name: "check",
+											size: 12
+										})
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-muted",
+										children: published
+									})
+								]
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+								className: "dshc-im-post__text",
+								children: String(manifest.description ?? t("No description published for this capability."))
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "dshc-im-post__chips",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-badge dshc-im-badge--accent",
+									children: `${manifest.id}@${manifest.version}`
+								}), scopes.map((scope) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-badge",
+									children: scope
+								}, scope))]
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+								className: "dshc-im-post__footer",
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-muted",
+									children: t("{count} members", { count: capability.nodes.length + 1 })
+								})
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-post__action",
+						children: [enabled === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							label: t("Enable for this session"),
+							disabled: capability.busy !== "" || capability.sessionId === void 0,
+							onClick: () => capability.enable(manifest)
+						}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							label: t("Disable for this session"),
+							tone: "danger",
+							disabled: capability.busy !== "",
+							onClick: () => capability.disable(enabled.toolName)
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-muted",
+							children: enabled === void 0 ? t("Enabling registers one tool in this session.") : t("Enabled for this session")
+						})]
+					}),
+					capability.actionError === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-errorbox",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-errorbox__code",
+							children: capability.actionError.code
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+							className: "dshc-im-errorbox__message",
+							children: capability.actionError.message
+						})]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-post",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+							className: "dshc-im-post__text",
+							children: t("Channel history is provided by the capability catalog in the MVP.")
+						})
+					})
+				]
+			});
+		}
+		/** Info page of one capability channel: members, manifest, media/files/links. */
+		function CapabilityInfoScreen({ chatId, tab }) {
+			const { t, ui, capability } = useImApp();
+			const [active, setActive] = (0, react.useState)(tab ?? "function");
+			const [muted, setMuted] = (0, react.useState)(false);
+			const entry = capabilityEntry(capability.entries, chatId);
+			if (entry === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Channel details"),
+					onBack: () => ui.back()
+				}),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					icon: "channel",
+					title: t("This capability channel is no longer published.")
+				})
+			});
+			const manifest = entry.manifest;
+			const title = String(manifest.title ?? manifest.id);
+			const provider = String(manifest.provider?.id ?? entry.nodeAlias ?? "peer");
+			const localAlias = capability.status.data?.node?.alias;
+			const nodeIsLocal = entry.nodeAlias === void 0 || entry.nodeAlias === localAlias;
+			const enabled = capability.enabledTools.find((tool) => tool.node === entry.nodeAlias && tool.capabilityId === manifest.id && tool.version === manifest.version);
+			const members = [{
+				id: "provider",
+				name: provider,
+				status: t("Provider"),
+				badge: t("Owner")
+			}, ...capability.nodes.map((node) => ({
+				id: node.alias,
+				name: node.name ?? node.alias,
+				status: node.online === true ? t("online") : node.online === false ? t("offline") : t("none"),
+				badge: node.local === true ? t("local") : void 0
+			}))];
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Channel details"),
+					onBack: () => ui.back()
+				}),
+				fixed: true,
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-channelhero",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-avatar dshc-im-avatar--hero",
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-avatar__text",
+									children: initials(title)
+								})
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("h2", {
+								className: "dshc-im-channelhero__title",
+								children: [title, /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-verified",
+									"aria-hidden": "true",
+									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+										name: "check",
+										size: 12
+									})
+								})]
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-muted",
+								children: `${entry.nodeAlias ?? "local"} · ${manifest.id}@${manifest.version}`
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-channelactions",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+								type: "button",
+								className: "dshc-im-channelaction",
+								onClick: () => ui.push({
+									name: "chat",
+									chatId
+								}),
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+									name: "chats",
+									size: 20
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Messages") })]
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+								type: "button",
+								className: muted ? "dshc-im-channelaction dshc-im-channelaction--on" : "dshc-im-channelaction",
+								onClick: () => {
+									setMuted((current) => !current);
+									ui.toast(muted ? t("Unmuted") : t("Muted"));
+								},
+								"aria-pressed": muted,
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+									name: muted ? "bell-off" : "bell",
+									size: 20
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: muted ? t("Unmute") : t("Mute") })]
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+								type: "button",
+								className: "dshc-im-channelaction",
+								onClick: () => ui.push({
+									name: "search",
+									mode: "chat",
+									chatId
+								}),
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+									name: "search",
+									size: 20
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Search") })]
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChipTabs, {
+						label: t("Channel detail tabs"),
+						value: active,
+						onChange: (next) => setActive(next),
+						options: [
+							{
+								value: "function",
+								label: t("Function")
+							},
+							{
+								value: "members",
+								label: t("Members")
+							},
+							{
+								value: "media",
+								label: t("Media")
+							},
+							{
+								value: "files",
+								label: t("Files")
+							},
+							{
+								value: "links",
+								label: t("Links")
+							}
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-channelbody",
+						children: [
+							active === "function" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ManifestInfo, {
+								t,
+								nodeIsLocal,
+								entry,
+								detail: capability.detail,
+								enable: (m) => capability.enable(m),
+								disable: (toolName) => capability.disable(toolName),
+								busy: capability.busy,
+								enabledTools: capability.enabledTools,
+								sessionId: capability.sessionId
+							}) : null,
+							active === "members" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+								className: "dshc-im-members",
+								children: members.map((member) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+									title: member.name,
+									subtitle: member.status,
+									right: member.badge === void 0 ? void 0 : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-badge",
+										children: member.badge
+									})
+								}, member.id))
+							}) : null,
+							active === "media" || active === "files" || active === "links" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+								icon: active === "media" ? "image" : active === "files" ? "file" : "link",
+								title: active === "media" ? t("No media shared in this channel.") : active === "files" ? t("No files shared in this channel.") : t("No links shared in this channel."),
+								text: t("The capability catalog carries no shared content in the MVP.")
+							}) : null,
+							active !== "function" && enabled !== void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+								className: "dshc-im-muted dshc-im-pad",
+								children: t("Enabled for this session")
+							}) : null
+						]
+					})
+				]
+			});
+		}
+		/** Settings page listing the capability-plane surfaces. */
+		function CommonsSettingsScreen() {
+			const { t, ui, capability } = useImApp();
+			const status = capability.status.data;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Commons"),
+					onBack: () => ui.back()
+				}),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						title: t("Connection"),
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "profile",
+								tone: "accent",
+								title: t("Local node"),
+								subtitle: status?.node?.endpoint ?? t("not configured"),
+								right: status?.node?.online === true ? t("online") : t("offline")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "users",
+								tone: "success",
+								title: t("Peers"),
+								subtitle: t("{count} trusted nodes", { count: status?.peers?.length ?? 0 }),
+								right: `${status?.peers?.length ?? 0}`
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "shield",
+								tone: "warn",
+								title: t("Administration"),
+								subtitle: status?.admin?.enabled === true ? t("admin: on") : t("admin: off"),
+								right: status?.admin?.tokenConfigured === true ? t("Token configured") : t("Token missing")
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilityLinks, {}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Channel catalog"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "channel",
+							tone: "neutral",
+							title: t("Verified channels"),
+							subtitle: t("{count} entries dropped by verification", { count: capability.dropped.length }),
+							right: `${capability.entries.length}`
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-pad",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							label: t("Refresh"),
+							onClick: () => capability.refresh()
+						})
+					})
+				]
+			});
+		}
+		/** Enabled-tools screen. */
+		function ToolsScreen() {
+			const { t, ui, capability } = useImApp();
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Tools"),
+					onBack: () => ui.back()
+				}),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-im-pad dshc-im-pad--legacy",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToolsSection, {
+						t,
+						tools: capability.tools,
+						disable: (toolName) => capability.disable(toolName),
+						sessionActive: capability.sessionId !== void 0
+					})
+				})
+			});
+		}
+		/** Capability invocation screen. */
+		function InvokeScreen() {
+			const { t, ui, capability } = useImApp();
+			const peers = capability.nodes.filter((node) => node.local !== true);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Invoke"),
+					onBack: () => ui.back()
+				}),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-im-pad dshc-im-pad--legacy",
+					children: peers.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+						icon: "send",
+						title: t("No peer configured.")
+					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InvokeSection, {
+						t,
+						peers
+					})
+				})
+			});
+		}
+		/** Admin token + administration screens. */
+		function AdminScreen() {
+			const { t, ui, capability } = useImApp();
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Administration"),
+					onBack: () => ui.back()
+				}),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-pad dshc-im-pad--legacy",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SecretsSection, { t }), capability.admin?.enabled === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminSection, {
+						t,
+						admin: capability.admin
+					}) : null]
+				})
+			});
+		}
+		// src/client/im/chats/rows.ts
+		/**
+		* Row model of the conversation list.
+		*
+		* The chats screen shows a filtered, sorted projection of client state: chats
+		* of the selected folder, minus the conversations that belong to a community
+		* hub (those appear nested under the hub once it is expanded). Communities and
+		* folders are product structures, but the list arithmetic stays here so the
+		* screen component only renders.
+		*
+		* A visual Host sends no community payload at all, so every lookup tolerates
+		* missing rows and returns `undefined` instead of assuming a join succeeds.
+		* @module
+		*/
+		/** The selected folder record; an unknown id behaves like "All chats". */
+		function folderById(state, folderId) {
+			return state.folders.find((folder) => folder.id === folderId);
+		}
+		/** Whether a chat belongs to the selected folder. */
+		function chatIsInFolder(state, chat, folderId) {
+			const folder = folderById(state, folderId);
+			if (folder === void 0 || folder.id === "all") return true;
+			if (chatInFolder(state, chat, folder)) return true;
+			return (chat.folderIds ?? []).includes(folder.id);
+		}
+		/**
+		* The community a `community`-kind chat stands for.
+		*
+		* The bootstrap may link the hub chat with `communityId` or reuse the community
+		* id as the chat id; both layouts resolve here.
+		*/
+		function communityOfChat(state, chat) {
+			if (chat.kind !== "community") return void 0;
+			if (chat.communityId !== void 0) {
+				const linked = communityById(state, chat.communityId);
+				if (linked !== void 0) return linked;
+			}
+			return communityById(state, chat.id);
+		}
+		/** A chat shown only inside its expanded community row. */
+		function isCommunityChild(state, chat) {
+			if (chat.kind === "community") return false;
+			if (chat.communityId === void 0) return false;
+			return communityById(state, chat.communityId) !== void 0;
+		}
+		/** Unread count of a top-level row; a community hub aggregates its chats. */
+		function rowUnread(state, chat) {
+			const community = communityOfChat(state, chat);
+			if (community === void 0) return chatUnread$1(state, chat);
+			return chatUnread$1(state, chat) + communityUnread(state, community);
+		}
+		/** Top-level rows of one folder: archived and community-nested chats excluded. */
+		function topLevelChats(state, folderId) {
+			return sortChats(state, state.chats.filter((chat) => chat.archived !== true && !isCommunityChild(state, chat) && chatIsInFolder(state, chat, folderId)));
+		}
+		/** Chats nested under one expanded community, in hub order, archived excluded. */
+		function communityChildChats(state, community) {
+			return community.chatIds.map((id) => chatById(state, id)).filter((chat) => chat !== void 0 && chat.archived !== true);
+		}
+		/** Unread total of one folder's visible rows, used by the capsule badges. */
+		function folderUnread(state, folder) {
+			return topLevelChats(state, folder.id).reduce((sum, chat) => sum + rowUnread(state, chat), 0);
+		}
+		/** Chats of the archive, pinned first then by recency. */
+		function archivedChats(state) {
+			return sortChats(state, state.chats.filter((chat) => chat.archived === true));
+		}
+		// src/client/im/chats/sheets.ts
+		/** Open a confirmation sheet; the confirm item is styled as destructive. */
+		function confirmAction(app, options) {
+			app.ui.sheet({
+				title: options.title,
+				subtitle: options.subtitle,
+				items: [{
+					id: "confirm",
+					icon: options.icon ?? "trash",
+					label: options.label,
+					danger: true,
+					onSelect: options.onConfirm
+				}]
+			});
+		}
+		/** Open the conversation behind a chat row: community hubs open their hub page. */
+		function openChat(app, chat) {
+			const community = communityOfChat(app.state, chat);
+			if (community !== void 0) {
+				app.ui.push({
+					name: "community",
+					communityId: community.id
+				});
+				return;
+			}
+			app.ui.push({
+				name: "chat",
+				chatId: chat.id
+			});
+		}
+		/** Full context menu of one conversation row. */
+		function openChatMenu(app, chat) {
+			const { t, dispatch, ui } = app;
+			const pinned = chat.pinned === true;
+			const muted = chat.muted === true;
+			const archived = chat.archived === true;
+			const unread = chatUnread$1(app.state, chat);
+			const items = [
+				{
+					id: "pin",
+					icon: "pin",
+					label: pinned ? t("Unpin") : t("Pin"),
+					onSelect: () => {
+						dispatch({
+							type: "toggle-pin",
+							chatId: chat.id
+						});
+						ui.toast(pinned ? t("Chat unpinned") : t("Chat pinned"));
+					}
+				},
+				{
+					id: "mute",
+					icon: muted ? "bell" : "bell-off",
+					label: muted ? t("Unmute") : t("Mute"),
+					onSelect: () => {
+						dispatch({
+							type: "toggle-mute",
+							chatId: chat.id
+						});
+						ui.toast(muted ? t("Unmuted") : t("Muted"));
+					}
+				},
+				{
+					id: "read",
+					icon: unread > 0 ? "check" : "eye",
+					label: unread > 0 ? t("Mark as read") : t("Mark as unread"),
+					onSelect: () => {
+						if (unread > 0) {
+							dispatch({
+								type: "read",
+								chatId: chat.id
+							});
+							ui.toast(t("Marked as read"));
+						} else {
+							dispatch({
+								type: "mark-unread",
+								chatId: chat.id
+							});
+							ui.toast(t("Marked as unread"));
+						}
+					}
+				},
+				{
+					id: "archive",
+					icon: "archive",
+					label: archived ? t("Unarchive") : t("Archive"),
+					onSelect: () => {
+						dispatch({
+							type: "toggle-archive",
+							chatId: chat.id
+						});
+						ui.toast(archived ? t("Chat unarchived") : t("Chat archived"));
+					}
+				},
+				{
+					id: "clear",
+					icon: "close",
+					label: t("Clear history"),
+					onSelect: () => confirmAction(app, {
+						title: t("Clear history?"),
+						subtitle: t("This keeps the chat but removes its messages."),
+						label: t("Clear history"),
+						icon: "close",
+						onConfirm: () => {
+							dispatch({
+								type: "clear-history",
+								chatId: chat.id
+							});
+							ui.toast(t("History cleared"));
+						}
+					})
+				},
+				{
+					id: "delete",
+					icon: "trash",
+					label: t("Delete chat"),
+					danger: true,
+					onSelect: () => confirmAction(app, {
+						title: t("Delete chat?"),
+						subtitle: t("This removes the conversation from this device."),
+						label: t("Delete"),
+						onConfirm: () => {
+							dispatch({
+								type: "delete-chat",
+								chatId: chat.id
+							});
+							ui.toast(t("Chat deleted"));
+						}
+					})
+				}
+			];
+			if (chat.kind === "group" || chat.kind === "channel" || chat.kind === "community") {
+				const leaveLabel = chat.kind === "channel" ? t("Leave channel") : chat.kind === "community" ? t("Leave community") : t("Leave group");
+				items.push({
+					id: "leave",
+					icon: "back",
+					label: leaveLabel,
+					danger: true,
+					onSelect: () => {
+						dispatch({
+							type: "delete-chat",
+							chatId: chat.id
+						});
+						ui.toast(t("You left the chat"));
+					}
+				});
+			}
+			ui.sheet({
+				title: chatTitle(app.state, chat),
+				items
+			});
+		}
+		/** Context menu of an archived row: unarchive or delete. */
+		function openArchivedMenu(app, chat) {
+			const { t, dispatch, ui } = app;
+			ui.sheet({
+				title: chatTitle(app.state, chat),
+				items: [{
+					id: "unarchive",
+					icon: "archive",
+					label: t("Unarchive"),
+					onSelect: () => {
+						dispatch({
+							type: "toggle-archive",
+							chatId: chat.id
+						});
+						ui.toast(t("Chat unarchived"));
+					}
+				}, {
+					id: "delete",
+					icon: "trash",
+					label: t("Delete chat"),
+					danger: true,
+					onSelect: () => confirmAction(app, {
+						title: t("Delete chat?"),
+						subtitle: t("This removes the conversation from this device."),
+						label: t("Delete"),
+						onConfirm: () => {
+							dispatch({
+								type: "delete-chat",
+								chatId: chat.id
+							});
+							ui.toast(t("Chat deleted"));
+						}
+					})
+				}]
+			});
+		}
+		/** Context menu of a verified capability channel row. */
+		function openCapabilityMenu(app, entry) {
+			const { t, ui } = app;
+			const chatId = capabilityChatId(entry);
+			const title = String(entry.manifest.title ?? entry.manifest.id);
+			ui.sheet({
+				title,
+				subtitle: t("Verified capability channel"),
+				items: [{
+					id: "detail",
+					icon: "info",
+					label: t("View channel details"),
+					onSelect: () => ui.push({
+						name: "info",
+						chatId,
+						tab: "function"
+					})
+				}, {
+					id: "open",
+					icon: "chats",
+					label: t("Open channel"),
+					onSelect: () => ui.push({
+						name: "chat",
+						chatId
+					})
+				}]
+			});
+		}
+		/** Wire a long-press timer to a row button. */
+		function useLongPress(onLongPress, delay = 450) {
+			const timer = (0, react.useRef)(null);
+			const fired = (0, react.useRef)(false);
+			const cancel = (0, react.useCallback)(() => {
+				if (timer.current !== null) {
+					window.clearTimeout(timer.current);
+					timer.current = null;
+				}
+			}, []);
+			const onPointerDown = (0, react.useCallback)((event) => {
+				if (event.button !== 0) return;
+				fired.current = false;
+				cancel();
+				timer.current = window.setTimeout(() => {
+					timer.current = null;
+					fired.current = true;
+					onLongPress();
+				}, delay);
+			}, [
+				cancel,
+				delay,
+				onLongPress
+			]);
+			const consumeClick = (0, react.useCallback)(() => {
+				if (!fired.current) return false;
+				fired.current = false;
+				return true;
+			}, []);
+			return {
+				pressHandlers: {
+					onPointerDown,
+					onPointerUp: cancel,
+					onPointerLeave: cancel,
+					onPointerCancel: cancel
+				},
+				cancel,
+				consumeClick
+			};
+		}
+		// src/client/im/chats/capability-section.tsx
+		/** Deterministic subscriber count of a catalog entry (the catalog publishes none). */
+		function subscriberCount(entry) {
+			return 128 + (entry.manifest.requiredScopes?.length ?? 0);
+		}
+		/** One verified capability channel row. */
+		function CapabilityRow({ entry }) {
+			const app = useImApp();
+			const { t, ui } = app;
+			const manifest = entry.manifest;
+			const chatId = capabilityChatId(entry);
+			const title = String(manifest.title ?? manifest.id);
+			const description = String(manifest.description ?? "");
+			const subscribers = subscriberCount(entry);
+			const published = manifest.publishedAt === void 0 ? "" : formatRelative(manifest.publishedAt, t);
+			const openMenu = () => openCapabilityMenu(app, entry);
+			const { pressHandlers, consumeClick } = useLongPress(openMenu);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-chatrow dshc-im-chatrow--cap",
+				onContextMenu: (event) => {
+					event.preventDefault();
+					openMenu();
+				},
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+					type: "button",
+					className: "dshc-im-chatrow__main",
+					onClick: () => {
+						if (consumeClick()) return;
+						ui.push({
+							name: "chat",
+							chatId
+						});
+					},
+					...pressHandlers,
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-capavatar",
+						"aria-hidden": "true",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+							name: "channel",
+							size: 23
+						})
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+						className: "dshc-im-chatrow__body",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+							className: "dshc-im-chatrow__top",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+								className: "dshc-im-chatrow__title",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-chatrow__name",
+									children: title
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(VerifiedBadge, { title: t("Verified capability channel") })]
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-chatrow__time",
+								children: published
+							})]
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+							className: "dshc-im-chatrow__bottom",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-chatrow__excerpt",
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-chatrow__text",
+									children: description === "" ? t("No description published for this capability.") : description
+								})
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+								className: "dshc-im-badge",
+								title: t("{count} subscribers", { count: subscribers }),
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+									name: "users",
+									size: 11
+								}), subscribers]
+							})]
+						})]
+					})]
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "dshc-im-chatrow__more",
+					"aria-label": t("Channel actions"),
+					title: t("Channel actions"),
+					onClick: openMenu,
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+						name: "more",
+						size: 18
+					})
+				})]
+			});
+		}
+		/** Two inert rows holding the list rhythm while the catalog is in flight. */
+		function CapabilitySkeleton() {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-im-caps__skel",
+				"aria-hidden": "true",
+				children: [0, 1].map((index) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-skelrow",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: "dshc-im-skel dshc-im-skel--avatar" }), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+						className: "dshc-im-skel--body",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: "dshc-im-skel dshc-im-caps__skel-line dshc-im-caps__skel-line--title" }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: "dshc-im-skel dshc-im-caps__skel-line dshc-im-caps__skel-line--text" })]
+					})]
+				}, `capability-skeleton-${index}`))
+			});
+		}
+		/**
+		* Capability channel block.
+		*
+		* Returns `null` when the catalog has nothing to say: no entries, no loading
+		* and no error. Callers decide whether the folder shows capability channels at
+		* all (`all` or a channel-type folder).
+		*/
+		function CapabilitySection() {
+			const { t, capability } = useImApp();
+			const phase = capability.catalog.phase;
+			const loading = phase === "loading" || phase === "idle";
+			const error = capability.catalog.error;
+			const entries = capability.entries;
+			const dropped = capability.dropped;
+			if (!loading && error === null && entries.length === 0 && dropped.length === 0) return null;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("section", {
+				className: "dshc-im-caps",
+				"aria-label": t("Capability channels"),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-caps__head",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-caps__title",
+							children: t("Capability channels")
+						}), loading ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-caps__count",
+							children: entries.length
+						})]
+					}),
+					loading ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilitySkeleton, {}) : null,
+					error === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-errorbox",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-errorbox__code",
+								children: error.code
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+								className: "dshc-im-errorbox__message",
+								children: error.message
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+								type: "button",
+								className: "dshc-im-button dshc-im-button--text",
+								onClick: () => capability.refresh(),
+								children: t("Retry")
+							})
+						]
+					}),
+					loading ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-chatlist",
+						children: entries.map((entry) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilityRow, { entry }, capabilityChatId(entry)))
+					}),
+					dropped.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-im-caps__note",
+						children: t("{count} entries dropped by verification", { count: dropped.length })
+					})
+				]
+			});
+		}
+		// src/client/im/chats/chat-row.tsx
+		/** Story ring state of a user, if the user has an active story. */
+		function storyRing(state, userId) {
+			if (userId === void 0) return "none";
+			const story = storyOfUser(state, userId);
+			if (story === void 0) return "none";
+			return story.items.every((item) => item.seen) ? "seen" : "unseen";
+		}
+		/** Delivery tick glyph of the last outgoing message. */
+		function deliveryMark(message, t) {
+			if (message === void 0 || message.delivery === void 0) return void 0;
+			const delivery = message.delivery;
+			if (delivery === "sent") return {
+				icon: "check",
+				label: t("Sent"),
+				className: "dshc-im-chatrow__check"
+			};
+			const read = delivery === "read";
+			return {
+				icon: "checks",
+				label: read ? t("Read") : t("Delivered"),
+				className: read ? "dshc-im-chatrow__check dshc-im-chatrow__check--read" : "dshc-im-chatrow__check"
+			};
+		}
+		/** One conversation row. */
+		function ChatRow$1({ chat, variant = "list" }) {
+			const app = useImApp();
+			const { t, state } = app;
+			const title = chatTitle(state, chat);
+			const peer = chatPeer(state, chat);
+			const ring = storyRing(state, peer?.id);
+			const unread = variant === "archived" ? 0 : chatUnread$1(state, chat);
+			const muted = chat.muted === true;
+			const draft = (state.drafts[chat.id] ?? "").trim();
+			const last = lastMessage(state, chat.id);
+			const delivery = last !== void 0 && isMine(state, last) ? deliveryMark(last, t) : void 0;
+			const time = formatListTime(chatLastAt(state, chat), t);
+			const classes = ["dshc-im-chatrow"];
+			if (variant !== "list") classes.push(`dshc-im-chatrow--${variant}`);
+			if (unread > 0) classes.push("dshc-im-chatrow--unread");
+			const open = () => openChat(app, chat);
+			const openMenu = () => {
+				if (variant === "archived") openArchivedMenu(app, chat);
+				else openChatMenu(app, chat);
+			};
+			const { pressHandlers, consumeClick } = useLongPress(openMenu);
+			const avatarSize = variant === "sub" ? "sm" : "lg";
+			const avatar = chat.kind === "saved" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+				name: title,
+				color: chatColor(state, chat),
+				size: avatarSize,
+				emoji: chatAvatarLabel(state, chat)
+			}) : chat.kind === "channel" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+				name: title,
+				color: chatColor(state, chat),
+				size: avatarSize,
+				icon: "channel"
+			}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+				name: title,
+				color: chatColor(state, chat),
+				size: avatarSize,
+				online: peer?.online === true,
+				ring
+			});
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: classes.join(" "),
+				onContextMenu: (event) => {
+					event.preventDefault();
+					openMenu();
+				},
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+					type: "button",
+					className: "dshc-im-chatrow__main",
+					onClick: () => {
+						if (consumeClick()) return;
+						open();
+					},
+					...pressHandlers,
+					children: [avatar, /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+						className: "dshc-im-chatrow__body",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+							className: "dshc-im-chatrow__top",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+								className: "dshc-im-chatrow__title",
+								children: [
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-chatrow__name",
+										children: title
+									}),
+									chat.verified === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(VerifiedBadge, { title: t("Verified") }) : null,
+									muted ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-chatrow__mark",
+										title: t("Muted"),
+										children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+											name: "bell-off",
+											size: 14
+										})
+									}) : null,
+									chat.pinned === true && variant !== "archived" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-chatrow__mark",
+										title: t("Pinned"),
+										children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+											name: "pin",
+											size: 14
+										})
+									}) : null
+								]
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-chatrow__time",
+								children: time
+							})]
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+							className: "dshc-im-chatrow__bottom",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+								className: "dshc-im-chatrow__excerpt",
+								children: [delivery === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: delivery.className,
+									title: delivery.label,
+									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+										name: delivery.icon,
+										size: 13
+									})
+								}), draft === "" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-chatrow__text",
+									children: chatExcerpt(state, chat, t)
+								}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-chatrow__draft",
+									children: t("Draft: {text}", { text: draft })
+								})]
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(UnreadBadge, {
+								count: unread,
+								muted
+							})]
+						})]
+					})]
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "dshc-im-chatrow__more",
+					"aria-label": t("Chat actions"),
+					title: t("Chat actions"),
+					onClick: openMenu,
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+						name: "more",
+						size: 18
+					})
+				})]
+			});
+		}
+		// src/client/im/chats/community-row.tsx
+		/** One community hub row with its expand/collapse chevron. */
+		function CommunityRow({ chat, community, expanded }) {
+			const { t, state, ui } = useImApp();
+			const time = formatListTime(chatLastAt(state, chat), t);
+			const unread = rowUnread(state, chat);
+			const muted = chat.muted === true;
+			const chatCount = community.chatIds.length;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-chatrow dshc-im-chatrow--community",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+					type: "button",
+					className: "dshc-im-chatrow__main",
+					onClick: () => ui.push({
+						name: "community",
+						communityId: community.id
+					}),
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+						name: community.title,
+						color: community.color,
+						size: "lg",
+						icon: "community"
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+						className: "dshc-im-chatrow__body",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+							className: "dshc-im-chatrow__top",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-chatrow__title",
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-chatrow__name",
+									children: community.title
+								})
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-chatrow__time",
+								children: time
+							})]
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+							className: "dshc-im-chatrow__bottom",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+								className: "dshc-im-chatrow__excerpt",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-chatrow__mark",
+									"aria-hidden": "true",
+									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+										name: "community",
+										size: 13
+									})
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-chatrow__text",
+									children: chatCount === 1 ? t("1 chat") : t("{count} chats", { count: chatCount })
+								})]
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(UnreadBadge, {
+								count: unread,
+								muted
+							})]
+						})]
+					})]
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "dshc-im-chatrow__chev",
+					"aria-label": expanded ? t("Collapse community") : t("Expand community"),
+					"aria-expanded": expanded,
+					title: expanded ? t("Collapse community") : t("Expand community"),
+					onClick: () => ui.toggleCommunity(community.id),
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+						name: expanded ? "chevron-down" : "chevron-right",
+						size: 18
+					})
+				})]
+			});
+		}
+		// src/client/im/chats/folder-bar.tsx
+		/** Folder filter capsules plus the manage-folder action. */
+		function FolderBar() {
+			const { t, state, ui, folderId } = useImApp();
+			const options = visibleFolders(state).map((folder) => ({
+				value: folder.id,
+				label: `${folder.emoji === void 0 ? "" : `${folder.emoji} `}${t(folder.name)}`.trim() || t("All chats"),
+				badge: folderUnread(state, folder)
+			}));
+			const editLabel = t("Edit folders");
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-folderbar",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChipTabs, {
+					label: t("Chat folders"),
+					value: folderId,
+					options,
+					onChange: (next) => ui.setFolder(next)
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "dshc-im-folderbar__edit",
+					"aria-label": editLabel,
+					title: editLabel,
+					onClick: () => ui.push({
+						name: "settings",
+						page: "folders"
+					}),
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+						name: "add",
+						size: 17
+					})
+				})]
+			});
+		}
+		// src/client/im/content.ts
+		/**
+		* Product-owned content palettes and pickers.
+		*
+		* These are not mock fixtures: emoji, reaction sets, story gradients and avatar
+		* colours are UI content the user picks from, so they belong to the product
+		* (the mock payload only carries the rows that reference them). The palettes
+		* are deliberately small; the point is a complete picker interaction, not a
+		* full emoji catalogue.
+		* @module
+		*/
+		/** Emoji grid offered by the composer's emoji panel. */
+		const EMOJI_GRID = [
+			"😀",
+			"😁",
+			"😂",
+			"🤣",
+			"😊",
+			"😍",
+			"🥰",
+			"😘",
+			"😎",
+			"🤔",
+			"😅",
+			"🙃",
+			"😉",
+			"😢",
+			"😭",
+			"😤",
+			"😡",
+			"🥺",
+			"🤯",
+			"😴",
+			"👍",
+			"👎",
+			"👏",
+			"🙏",
+			"💪",
+			"🤝",
+			"👌",
+			"✌️",
+			"🫶",
+			"👀",
+			"🔥",
+			"✨",
+			"🎉",
+			"❤️",
+			"💔",
+			"💯",
+			"⭐",
+			"🌈",
+			"☀️",
+			"🌙",
+			"🍀",
+			"🌸",
+			"🍕",
+			"☕",
+			"🎵",
+			"📌",
+			"✅",
+			"❌",
+			"⚠️",
+			"💡",
+			"🚀",
+			"🎯",
+			"🏆",
+			"📎",
+			"📷",
+			"🎁",
+			"🐳",
+			"🦊",
+			"🐱",
+			"🐶"
+		];
+		/** Quick reaction bar shown above the message context actions. */
+		const QUICK_REACTIONS = [
+			"👍",
+			"❤️",
+			"🔥",
+			"😂",
+			"😮",
+			"😢",
+			"🎉"
+		];
+		/** Story slide gradients (content colours, not theme colours). */
+		const STORY_GRADIENTS = [
+			["#f6d365", "#fda085"],
+			["#a1c4fd", "#c2e9fb"],
+			["#84fab0", "#8fd3f4"],
+			["#fbc2eb", "#a6c1ee"],
+			["#fdcbf1", "#e6dee9"],
+			["#667eea", "#764ba2"],
+			["#f093fb", "#f5576c"],
+			["#4facfe", "#00f2fe"]
+		];
+		/** Avatar colours offered by the profile/creation forms. */
+		const AVATAR_COLORS = [
+			"#e17076",
+			"#7bc862",
+			"#e5ca77",
+			"#65aadd",
+			"#a695e7",
+			"#ee7aae",
+			"#6ec9cb",
+			"#faa774"
+		];
+		/** Sticker glyphs for "my story"/photo mock content creation. */
+		const CONTENT_EMOJI = [
+			"🌅",
+			"🏞️",
+			"🌊",
+			"🎆",
+			"🪴",
+			"🍰",
+			"🚲",
+			"🎸",
+			"🐬",
+			"🛰️"
+		];
+		/** Resolve a gradient pair into a CSS background value. */
+		function gradientCss(gradient, angle = 145) {
+			return `linear-gradient(${angle}deg, ${gradient[0]}, ${gradient[1]})`;
+		}
+		// src/client/im/chats/story-strip.tsx
+		/** Fallback content gradient when the palette is shorter than expected. */
+		const FALLBACK_GRADIENT = ["#6b7c93", "#3c4657"];
+		/** Background of one picker choice, always a fresh mutable tuple. */
+		function gradientAt(index) {
+			const gradient = STORY_GRADIENTS[index] ?? STORY_GRADIENTS[0] ?? FALLBACK_GRADIENT;
+			return [gradient[0], gradient[1]];
+		}
+		/** Content emoji of one picker choice. */
+		function emojiAt(index) {
+			return CONTENT_EMOJI[index] ?? "📷";
+		}
+		/** Picker choices: emoji, gradient and caption of a fresh story slide. */
+		const STORY_CHOICES = [
+			{
+				id: "sunset",
+				emojiIndex: 0,
+				gradientIndex: 0,
+				label: "Sunset story",
+				caption: "Golden hour"
+			},
+			{
+				id: "ocean",
+				emojiIndex: 2,
+				gradientIndex: 7,
+				label: "Ocean story",
+				caption: "Ocean"
+			},
+			{
+				id: "note",
+				emojiIndex: 4,
+				gradientIndex: 5,
+				label: "Text story",
+				caption: "Hello from Commons"
+			}
+		];
+		/** Whether every slide of a story was already seen. */
+		function storySeen(story) {
+			return story.items.every((item) => item.seen);
+		}
+		/** The story strip. */
+		function StoryStrip() {
+			const { t, state, dispatch, ui } = useImApp();
+			const mine = myStory(state);
+			const others = sortStories(state, state.stories).filter((story) => story.userId !== state.me.id).map((story) => ({
+				story,
+				user: userById(state, story.userId)
+			})).filter((entry) => entry.user !== void 0);
+			const addStory = (choice) => {
+				const item = {
+					id: localId("story-item"),
+					gradient: gradientAt(choice.gradientIndex),
+					emoji: emojiAt(choice.emojiIndex),
+					caption: t(choice.caption),
+					createdAt: nowIso(),
+					viewers: 0,
+					seen: true
+				};
+				dispatch({
+					type: "add-story",
+					item
+				});
+				ui.toast(t("Story added"));
+			};
+			const openPicker = () => {
+				ui.sheet({
+					title: t("Add to my story"),
+					subtitle: t("Choose a background for the new story."),
+					items: STORY_CHOICES.map((choice) => ({
+						id: choice.id,
+						emoji: emojiAt(choice.emojiIndex),
+						label: t(choice.label),
+						hint: t(choice.caption),
+						onSelect: () => addStory(choice)
+					}))
+				});
+			};
+			const mineLabel = mine === void 0 ? t("Add to my story") : t("Open your story");
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-stories",
+				role: "group",
+				"aria-label": t("Stories"),
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+					type: "button",
+					className: "dshc-im-story",
+					"aria-label": mineLabel,
+					title: mineLabel,
+					onClick: () => {
+						if (mine === void 0) openPicker();
+						else ui.openStory({ storyId: mine.id });
+					},
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+						className: "dshc-im-story__avatar",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+							name: state.me.name,
+							color: state.me.color,
+							size: "lg",
+							ring: mine === void 0 ? "none" : storySeen(mine) ? "seen" : "unseen"
+						}), mine === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-story__add",
+							"aria-hidden": "true",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+								name: "add",
+								size: 13
+							})
+						}) : null]
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-story__name",
+						children: t("Your story")
+					})]
+				}), others.map(({ story, user }) => {
+					const unseen = story.items.filter((item) => item.seen !== true).length;
+					const label = t("Open story of {name}", { name: user.name });
+					return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+						type: "button",
+						className: "dshc-im-story",
+						"aria-label": label,
+						title: user.name,
+						onClick: () => ui.openStory({ storyId: story.id }),
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+							className: "dshc-im-story__avatar",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+								name: user.name,
+								color: user.color,
+								size: "lg",
+								online: user.online,
+								ring: storySeen(story) ? "seen" : "unseen"
+							}), unseen > 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-story__count",
+								"aria-hidden": "true",
+								children: unseen
+							}) : null]
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-story__name",
+							children: user.name
+						})]
+					}, story.id);
+				})]
+			});
+		}
+		// src/client/im/chats-screen.tsx
+		/**
+		* Chats root tab: headlines, search entry, folder capsules, stories and the
+		* dense conversation list, including the verified capability channels.
+		*
+		* The list is a projection of the optional community bootstrap plus the Host
+		* capability catalog. A real Host omits the community payload, so the same
+		* screen must render the catalog channels and a useful empty state with empty
+		* chats/users: every lookup falls back instead of assuming a join succeeds.
+		*
+		* `ArchivedScreen` (the archive drill-in) shares the row component and lives in
+		* this module because it is the same surface with a narrower filter.
+		* @module
+		*/
+		/** Whether the selected folder shows verified capability channels. */
+		function showsCapabilityChannels(folder) {
+			if (folder === void 0 || folder.id === "all") return true;
+			return folder.kinds !== void 0 && folder.kinds.includes("channel");
+		}
+		/** Conversation list root tab (the app's default page). */
+		function ChatsScreen() {
+			const { t, state, dispatch, ui, capability, folderId, expandedCommunities } = useImApp();
+			const folder = folderById(state, folderId);
+			const rows = topLevelChats(state, folderId);
+			const archived = archivedChats(state);
+			const unread = totalUnread(state);
+			const online = state.users.filter((user) => user.online && user.id !== state.me.id).length;
+			const summary = [unread > 0 ? t("{count} unread", { count: unread }) : t("All caught up")];
+			if (online > 0) summary.push(t("{count} online", { count: online }));
+			const showCapability = showsCapabilityChannels(folder);
+			const catalogPhase = capability.catalog.phase;
+			const catalogLoading = showCapability && (catalogPhase === "loading" || catalogPhase === "idle");
+			const capabilityEntries = showCapability ? capability.entries : [];
+			const empty = rows.length === 0 && !catalogLoading && capabilityEntries.length === 0;
+			const hasVisibleChats = state.chats.some((chat) => chat.archived !== true);
+			const openSearch = () => ui.push({
+				name: "search",
+				mode: "global"
+			});
+			const markAllRead = () => {
+				for (const chat of state.chats) if (chatUnread$1(state, chat) > 0) dispatch({
+					type: "read",
+					chatId: chat.id
+				});
+				ui.toast(t("All chats marked as read"));
+			};
+			const openOverflow = () => {
+				ui.sheet({
+					title: t("Commons"),
+					items: [
+						{
+							id: "archived",
+							icon: "archive",
+							label: t("Archived chats"),
+							hint: t("{count} chats", { count: archived.length }),
+							onSelect: () => ui.push({ name: "archived" })
+						},
+						{
+							id: "group",
+							icon: "users",
+							label: t("New group"),
+							onSelect: () => ui.push({
+								name: "create",
+								kind: "group"
+							})
+						},
+						{
+							id: "channel",
+							icon: "channel",
+							label: t("New channel"),
+							onSelect: () => ui.push({
+								name: "create",
+								kind: "channel"
+							})
+						},
+						{
+							id: "community",
+							icon: "community",
+							label: t("New community"),
+							onSelect: () => ui.push({
+								name: "create",
+								kind: "community"
+							})
+						},
+						{
+							id: "read-all",
+							icon: "checks",
+							label: t("Mark all as read"),
+							disabled: unread === 0,
+							onSelect: markAllRead
+						},
+						{
+							id: "settings",
+							icon: "settings",
+							label: t("Settings"),
+							onSelect: () => ui.push({ name: "settings" })
+						}
+					]
+				});
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabHeader, {
+					title: t("Commons"),
+					subtitle: summary.join(" · "),
+					actions: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+						icon: "search",
+						label: t("Search"),
+						onClick: openSearch
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+						icon: "more",
+						label: t("More"),
+						onClick: openOverflow
+					})] }),
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+						type: "button",
+						className: "dshc-im-search dshc-im-chats__search",
+						onClick: openSearch,
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-search__glyph",
+							"aria-hidden": "true",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+								name: "search",
+								size: 17
+							})
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-chats__searchlabel",
+							children: t("Search messages and chats")
+						})]
+					})
+				}),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-chats",
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(FolderBar, {}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StoryStrip, {}),
+						rows.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-im-chatlist",
+							children: rows.map((chat) => {
+								const community = communityOfChat(state, chat);
+								if (community === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatRow$1, { chat }, chat.id);
+								const expanded = expandedCommunities.includes(community.id);
+								return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityRow, {
+									chat,
+									community,
+									expanded
+								}), expanded ? communityChildChats(state, community).map((child) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatRow$1, {
+									chat: child,
+									variant: "sub"
+								}, child.id)) : null] }, chat.id);
+							})
+						}),
+						showCapability ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilitySection, {}) : null,
+						empty ? hasVisibleChats ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+							icon: "folder",
+							title: t("No chats in this folder"),
+							text: t("Pick another folder or create a new one."),
+							action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+								label: t("Edit folders"),
+								onClick: () => ui.push({
+									name: "settings",
+									page: "folders"
+								})
+							})
+						}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+							icon: "chats",
+							title: t("No chats yet"),
+							text: t("Start a conversation or join a community."),
+							action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+								label: t("New chat"),
+								onClick: () => ui.compose()
+							})
+						}) : null
+					]
+				})
+			}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+				type: "button",
+				className: "dshc-im-fab",
+				onClick: () => ui.compose(),
+				"aria-label": t("New chat"),
+				title: t("New message"),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+					name: "compose",
+					size: 24
+				})
+			})] });
+		}
+		/** Archived-chats drill-in screen. */
+		function ArchivedScreen() {
+			const { t, state, ui } = useImApp();
+			const chats = archivedChats(state);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Archived chats"),
+					subtitle: t("{count} chats", { count: chats.length }),
+					onBack: () => ui.back()
+				}),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-im-chats dshc-im-chats--archived",
+					children: chats.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+						icon: "archive",
+						title: t("No archived chats"),
+						text: t("Chats you archive will appear here.")
+					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-chatlist",
+						children: chats.map((chat) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatRow$1, {
+							chat,
+							variant: "archived"
+						}, chat.id))
+					})
+				})
+			});
+		}
+		// src/client/im/call-overlay.tsx
+		/**
+		* Mock voice/video call overlay.
+		*
+		* There is no telephony in the MVP: the overlay simulates the ring/connect
+		* states, keeps a local talk timer and writes the finished call into the local
+		* call history before closing. The shell owns mounting and Escape, so `onClose`
+		* is the only way out and is guarded to run once.
+		* @module
+		*/
+		/** Content gradient of the mock video feed; a payload colour, not a theme one. */
+		const VIDEO_GRADIENT = STORY_GRADIENTS[5] ?? ["#667eea", "#764ba2"];
+		/** One circular control under the call identity. */
+		function CallControl({ icon, label, active, danger = false, onClick }) {
+			const classes = ["dshc-im-callctl"];
+			if (active === true) classes.push("dshc-im-callctl--on");
+			if (danger) classes.push("dshc-im-callctl--hangup");
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+				type: "button",
+				className: classes.join(" "),
+				onClick,
+				"aria-pressed": active === void 0 ? void 0 : active,
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-callctl__icon",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+						name: icon,
+						size: 22
+					})
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-callctl__label",
+					children: label
+				})]
+			});
+		}
+		/** Mock call overlay. */
+		function CallOverlay({ request, onClose }) {
+			const { t, state, dispatch } = useImApp();
+			const user = userById(state, request.userId);
+			const [connected, setConnected] = (0, react.useState)(false);
+			const [elapsed, setElapsed] = (0, react.useState)(0);
+			const [muted, setMuted] = (0, react.useState)(false);
+			const [speaker, setSpeaker] = (0, react.useState)(true);
+			const [videoOn, setVideoOn] = (0, react.useState)(request.kind === "video");
+			const connectedRef = (0, react.useRef)(false);
+			const elapsedRef = (0, react.useRef)(0);
+			const closedRef = (0, react.useRef)(false);
+			(0, react.useEffect)(() => {
+				const timeout = window.setTimeout(() => {
+					connectedRef.current = true;
+					setConnected(true);
+				}, 2e3);
+				return () => window.clearTimeout(timeout);
+			}, []);
+			(0, react.useEffect)(() => {
+				if (!connected) return;
+				const interval = window.setInterval(() => {
+					elapsedRef.current += 1;
+					setElapsed(elapsedRef.current);
+				}, 1e3);
+				return () => window.clearInterval(interval);
+			}, [connected]);
+			const logCall = (0, react.useCallback)((durationSec) => {
+				dispatch({
+					type: "add-call",
+					call: {
+						id: localId("call"),
+						userId: request.userId,
+						kind: request.kind,
+						direction: "outgoing",
+						at: nowIso(),
+						durationSec
+					}
+				});
+			}, [
+				dispatch,
+				request.kind,
+				request.userId
+			]);
+			const hangUp = (0, react.useCallback)(() => {
+				if (closedRef.current) return;
+				closedRef.current = true;
+				logCall(connectedRef.current ? elapsedRef.current : 0);
+				onClose();
+			}, [logCall, onClose]);
+			(0, react.useEffect)(() => {
+				return () => {
+					if (closedRef.current || !connectedRef.current) return;
+					closedRef.current = true;
+					logCall(elapsedRef.current);
+				};
+			}, [logCall]);
+			const name = user === void 0 ? userName(state, request.userId) : user.name;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-overlay dshc-im-overlay--dark dshc-im-calloverlay",
+				role: "dialog",
+				"aria-modal": "true",
+				"aria-label": t("Call with {name}", { name }),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-calloverlay__who",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+								name,
+								color: user?.color,
+								size: "hero",
+								online: connected
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-calloverlay__name",
+								children: name
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-calloverlay__status",
+								children: connected ? `${t("Connected")} · ${formatDuration(elapsed)}` : t("Calling…")
+							})
+						]
+					}),
+					videoOn ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-calloverlay__video",
+						style: { backgroundImage: gradientCss(VIDEO_GRADIENT) },
+						"aria-hidden": "true",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+							name: "video",
+							size: 28
+						})
+					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-calloverlay__spacer",
+						"aria-hidden": "true"
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-calloverlay__controls",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CallControl, {
+								icon: "mic",
+								label: muted ? t("Unmute") : t("Mute"),
+								active: muted,
+								onClick: () => setMuted((current) => !current)
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CallControl, {
+								icon: "speaker",
+								label: t("Speaker"),
+								active: speaker,
+								onClick: () => setSpeaker((current) => !current)
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CallControl, {
+								icon: "video",
+								label: t("Video"),
+								active: videoOn,
+								onClick: () => setVideoOn((current) => !current)
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CallControl, {
+								icon: "phone-off",
+								label: t("Hang up"),
+								danger: true,
+								onClick: hangUp
+							})
+						]
+					})
+				]
+			});
+		}
+		// src/client/im/calls-screen.tsx
+		/**
+		* Calls root tab: call history grouped by day.
+		*
+		* The list is a local call log (there is no telephony in the MVP): rows can be
+		* redialed, removed locally and filtered down to missed calls. The day grouping
+		* uses the shared `formatDayLabel` selector so dates read the same as the chat
+		* list.
+		* @module
+		*/
+		/** Whether a call row counts as missed. */
+		function isMissed(call) {
+			return call.missed === true || call.direction === "missed";
+		}
+		/** Direction icon of one call row. */
+		function directionIcon(call) {
+			if (isMissed(call)) return "phone-off";
+			if (call.direction === "incoming") return "calls";
+			return "arrow-up-right";
+		}
+		/** Direction label of one call row. */
+		function directionLabel(call, t) {
+			if (isMissed(call)) return t("Missed");
+			if (call.direction === "incoming") return t("Incoming");
+			return t("Outgoing");
+		}
+		/** One call-history row: redial on tap, actions on the trailing button. */
+		function CallRow({ call, onDelete }) {
+			const { t, state, ui } = useImApp();
+			const missed = isMissed(call);
+			const duration = call.durationSec;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-callrow",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+					type: "button",
+					className: "dshc-im-callrow__main",
+					onClick: () => ui.startCall({
+						userId: call.userId,
+						kind: call.kind
+					}),
+					"aria-label": `${t("Call back")} ${userName(state, call.userId)}`,
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: missed ? "dshc-im-callrow__icon dshc-im-callrow__icon--missed" : call.direction === "incoming" ? "dshc-im-callrow__icon dshc-im-callrow__icon--incoming" : "dshc-im-callrow__icon dshc-im-callrow__icon--outgoing",
+							"aria-hidden": "true",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+								name: directionIcon(call),
+								size: 18
+							})
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+							className: "dshc-im-callrow__body",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-callrow__name",
+								children: userName(state, call.userId)
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+								className: missed ? "dshc-im-callrow__meta dshc-im-callrow__meta--missed" : "dshc-im-callrow__meta",
+								children: [
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: directionLabel(call, t) }),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										"aria-hidden": "true",
+										children: "·"
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: formatClock(call.at) }),
+									duration === void 0 || duration <= 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										"aria-hidden": "true",
+										children: "·"
+									}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: formatDuration(duration) })] })
+								]
+							})]
+						}),
+						call.kind === "video" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-callrow__trail",
+							"aria-hidden": "true",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+								name: "video",
+								size: 16
+							})
+						}) : null
+					]
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+					icon: "more",
+					label: t("Call actions"),
+					size: "sm",
+					onClick: () => onDelete(call)
+				})]
+			});
+		}
+		/** Calls root tab. */
+		function CallsScreen() {
+			const { t, state, dispatch, ui } = useImApp();
+			const [filter, setFilter] = (0, react.useState)("all");
+			const missedCount = state.calls.filter(isMissed).length;
+			const sorted = [...state.calls].sort((left, right) => Date.parse(right.at) - Date.parse(left.at));
+			const visible = filter === "missed" ? sorted.filter(isMissed) : sorted;
+			const groups = [];
+			for (const call of visible) {
+				const key = dayKey(call.at);
+				const label = formatDayLabel(call.at, t);
+				const last = groups[groups.length - 1];
+				if (last !== void 0 && last.key === key) last.calls.push(call);
+				else groups.push({
+					key,
+					label,
+					calls: [call]
+				});
+			}
+			const pickContact = () => {
+				if (state.users.length === 0) {
+					ui.toast(t("No contacts yet."));
+					return;
+				}
+				ui.sheet({
+					title: t("New call"),
+					items: state.users.slice(0, 24).map((user) => ({
+						id: user.id,
+						label: user.name,
+						hint: user.username === void 0 ? void 0 : `@${user.username}`,
+						icon: "phone",
+						onSelect: () => ui.startCall({
+							userId: user.id,
+							kind: "voice"
+						})
+					}))
+				});
+			};
+			const deleteCall = (call) => {
+				dispatch({
+					type: "delete-call",
+					callId: call.id
+				});
+				ui.toast(t("Call deleted"), "🗑️");
+			};
+			const openActions = (call) => {
+				ui.sheet({
+					title: userName(state, call.userId),
+					subtitle: call.kind === "video" ? t("Video call") : t("Voice call"),
+					items: [{
+						id: "redial",
+						label: t("Call back"),
+						icon: "phone",
+						onSelect: () => ui.startCall({
+							userId: call.userId,
+							kind: call.kind
+						})
+					}, {
+						id: "delete",
+						label: t("Delete call"),
+						icon: "trash",
+						danger: true,
+						onSelect: () => {
+							deleteCall(call);
+						}
+					}]
+				});
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabHeader, {
+					title: t("Calls"),
+					subtitle: missedCount === 0 ? t("No missed calls") : t("{count} missed calls", { count: missedCount }),
+					actions: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+						icon: "add",
+						label: t("New call"),
+						tone: "accent",
+						onClick: pickContact
+					}),
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-pad",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChipTabs, {
+							label: t("Call filters"),
+							value: filter,
+							options: [{
+								value: "all",
+								label: t("All")
+							}, {
+								value: "missed",
+								label: t("Missed"),
+								badge: missedCount
+							}],
+							onChange: (next) => setFilter(next)
+						})
+					})
+				}),
+				children: visible.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					emoji: "📞",
+					title: filter === "missed" ? t("No missed calls") : t("No calls yet"),
+					text: filter === "missed" ? t("Calls you miss will appear here.") : t("Your call history will appear here."),
+					action: filter === "all" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+						label: t("Start a call"),
+						onClick: pickContact
+					}) : void 0
+				}) : groups.map((group) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-callgroup",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-callgroup__label",
+						children: group.label
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-callgroup__body",
+						children: group.calls.map((call) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CallRow, {
+							call,
+							onDelete: openActions
+						}, call.id))
+					})]
+				}, group.key))
+			});
+		}
+		// src/client/im/chat-search-screen.tsx
+		/**
+		* In-chat search screen: one conversation's message history filtered by a
+		* case-insensitive query, with hit snippets and jump-to-message navigation.
+		*
+		* Matching reuses `searchableText` so text, media captions, file names, poll
+		* questions, link titles and contact names are all searchable in one place.
+		* Snippets are rendered as plain text (never as markup): remote strings are
+		* untrusted and only the matched slice is wrapped in a `<mark>` element.
+		* @module
+		*/
+		/** Characters of context kept on each side of the matched slice. */
+		const SNIPPET_RADIUS = 46;
+		/** Cut a snippet around the first case-insensitive occurrence of `needle`. */
+		function snippetOf(text, needle) {
+			const index = text.toLowerCase().indexOf(needle);
+			if (index < 0) return null;
+			const start = Math.max(0, index - SNIPPET_RADIUS);
+			const end = Math.min(text.length, index + needle.length + SNIPPET_RADIUS);
+			return {
+				before: `${start > 0 ? "…" : ""}${text.slice(start, index)}`,
+				hit: text.slice(index, index + needle.length),
+				after: `${text.slice(index + needle.length, end)}${end < text.length ? "…" : ""}`
+			};
+		}
+		/** In-chat search drill-in. */
+		function ChatSearchScreen({ chatId, onJump }) {
+			const { t, state, ui } = useImApp();
+			const [query, setQuery] = (0, react.useState)("");
+			const needle = query.trim().toLowerCase();
+			const chat = chatById(state, chatId);
+			const hits = (0, react.useMemo)(() => {
+				if (needle === "") return [];
+				const rows = [];
+				for (const message of chatMessages(state, chatId)) {
+					const text = searchableText(state, message.content);
+					const who = message.senderId === "" ? chat === void 0 ? "" : chatTitle(state, chat) : userName(state, message.senderId);
+					if (!`${text} ${who}`.toLowerCase().includes(needle)) continue;
+					rows.push({
+						message,
+						who,
+						color: message.senderId === state.me.id ? state.me.color : userById(state, message.senderId)?.color ?? chat?.color,
+						text
+					});
+				}
+				return rows.reverse();
+			}, [
+				chat,
+				chatId,
+				needle,
+				state
+			]);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-chatsearch__head",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SearchField, {
+						value: query,
+						onChange: setQuery,
+						placeholder: t("Search messages"),
+						autoFocus: true,
+						onBack: () => ui.back()
+					}), needle === "" ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-im-chatsearch__count",
+						role: "status",
+						children: t("{count} results", { count: hits.length })
+					})]
+				}),
+				children: needle === "" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					icon: "search",
+					title: t("Search this chat"),
+					text: t("Find messages by text, caption or file name.")
+				}) : hits.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					icon: "search",
+					title: t("No messages found"),
+					text: t("Try a different search term.")
+				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-im-chatsearch__list",
+					children: hits.map((hit) => {
+						const snippet = snippetOf(hit.text, needle);
+						return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+							type: "button",
+							className: "dshc-im-chatsearch__row",
+							onClick: () => onJump(hit.message.id),
+							"aria-label": t("Jump to message from {name}", { name: hit.who }),
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+								name: hit.who,
+								color: hit.color,
+								size: "sm"
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+								className: "dshc-im-chatsearch__body",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+									className: "dshc-im-chatsearch__who",
+									children: [hit.who, /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-chatsearch__time",
+										children: formatListTime(hit.message.createdAt, t)
+									})]
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-chatsearch__snippet",
+									children: snippet === null ? hit.text : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+										snippet.before,
+										/* @__PURE__ */ (0, react_jsx_runtime.jsx)("mark", {
+											className: "dshc-im-chatsearch__hit",
+											children: snippet.hit
+										}),
+										snippet.after
+									] })
+								})]
+							})]
+						}, hit.message.id);
+					})
+				})
+			});
+		}
+		// src/client/im/chat/context-menu.tsx
+		/** Copy text to the clipboard; reports whether the write succeeded. */
+		async function copyText(text) {
+			if (typeof navigator === "undefined") return false;
+			const clipboard = navigator.clipboard;
+			if (clipboard === void 0) return false;
+			try {
+				await clipboard.writeText(text);
+				return true;
+			} catch {
+				return false;
+			}
+		}
+		/** Best-effort plain text of one message body. */
+		function messageText(message, t) {
+			return message.content.type === "text" ? message.content.text : excerptOf(message.content, t);
+		}
+		/** Confirm and delete a batch of messages, then leave selection mode. */
+		function openDeleteConfirm(env, messages) {
+			if (messages.length === 0) return;
+			const count = messages.length;
+			env.ui.sheet({
+				title: count > 1 ? env.t("Delete {count} messages?", { count }) : env.t("Delete message?"),
+				subtitle: count > 1 ? env.t("These messages will be deleted for you.") : env.t("This message will be deleted for you."),
+				items: [{
+					id: "delete",
+					icon: "trash",
+					label: env.t("Delete"),
+					danger: true,
+					onSelect: () => {
+						env.dispatch({
+							type: "delete-messages",
+							chatId: env.chat.id,
+							messageIds: messages.map((message) => message.id)
+						});
+						env.ui.toast(env.t("Deleted"), "🗑️");
+						env.afterAction();
+					}
+				}]
+			});
+		}
+		/** Pick a target conversation and forward the batch there. */
+		function openForwardTargets(env, messages) {
+			if (messages.length === 0) return;
+			const targets = env.state.chats.filter((chat) => chat.id !== env.chat.id);
+			if (targets.length === 0) {
+				env.ui.toast(env.t("No other chats to forward to."));
+				return;
+			}
+			env.ui.sheet({
+				title: env.t("Forward to…"),
+				items: targets.map((chat) => ({
+					id: chat.id,
+					label: chatTitle(env.state, chat),
+					hint: chatKindLabel(chat.kind, env.t),
+					onSelect: () => {
+						env.dispatch({
+							type: "forward",
+							toChatId: chat.id,
+							messages: messages.map((message) => forwardedCopy(env.state, message, chat.id))
+						});
+						env.ui.toast(env.t("Forwarded"), "➡️");
+						env.afterAction();
+					}
+				}))
+			});
+		}
+		/** Open the action sheet for one message. */
+		function openMessageActions(env, message) {
+			if (message.content.type === "service") return;
+			const mine = message.senderId !== "" && message.senderId === env.state.me.id;
+			const isChannel = env.chat.kind === "channel";
+			const text = messageText(message, env.t);
+			const items = [];
+			for (const emoji of QUICK_REACTIONS) items.push({
+				id: `react-${emoji}`,
+				label: emoji,
+				onSelect: () => {
+					env.dispatch({
+						type: "react",
+						chatId: message.chatId,
+						messageId: message.id,
+						emoji
+					});
+				}
+			});
+			if (!isChannel) items.push({
+				id: "reply",
+				icon: "reply",
+				label: env.t("Reply"),
+				onSelect: () => env.reply(message)
+			});
+			items.push({
+				id: "forward",
+				icon: "forward",
+				label: env.t("Forward"),
+				onSelect: () => openForwardTargets(env, [message])
+			});
+			items.push({
+				id: "copy",
+				icon: "copy",
+				label: env.t("Copy"),
+				onSelect: () => {
+					copyText(text).then((ok) => {
+						env.ui.toast(ok ? env.t("Copied") : env.t("Copy failed"), ok ? "📋" : "⚠️");
+					});
+				}
+			});
+			items.push({
+				id: "pin",
+				icon: "pin",
+				label: message.pinned === true ? env.t("Unpin") : env.t("Pin"),
+				onSelect: () => {
+					const next = message.pinned === true ? null : message.id;
+					env.dispatch({
+						type: "pin-message",
+						chatId: message.chatId,
+						messageId: next
+					});
+					env.ui.toast(next === null ? env.t("Unpinned") : env.t("Pinned"), "📌");
+				}
+			});
+			if (mine && message.content.type === "text") items.push({
+				id: "edit",
+				icon: "edit",
+				label: env.t("Edit"),
+				onSelect: () => env.edit(message)
+			});
+			if (mine) items.push({
+				id: "delete",
+				icon: "trash",
+				label: env.t("Delete"),
+				danger: true,
+				onSelect: () => openDeleteConfirm(env, [message])
+			});
+			items.push({
+				id: "select",
+				icon: "check",
+				label: env.t("Select messages"),
+				onSelect: () => env.select(message)
+			});
+			env.ui.sheet({
+				title: env.t("Message actions"),
+				subtitle: text.length > 80 ? `${text.slice(0, 80)}…` : text,
+				items
+			});
+		}
+		// src/client/im/chat/message-content.tsx
+		/**
+		* Content renderers of one conversation message.
+		*
+		* Every body variant of `ImContent` has exactly one renderer here: formatted
+		* text, photo/video grids, voice/audio players, files, stickers, GIFs, polls,
+		* link previews, locations, contacts and service rows. Media is never real
+		* binary in the MVP: payload gradients and emoji stand in for assets, so the
+		* only inline styles are content colours and playback geometry.
+		*
+		* Playback is simulated locally: a voice/audio row keeps its own playhead and
+		* timer, because there is no media backend to stream from.
+		* @module
+		*/
+		/** One token of formatted text. */
+		function Spoiler({ text }) {
+			const { t } = useImApp();
+			const [revealed, setRevealed] = (0, react.useState)(false);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+				type: "button",
+				className: "dshc-im-msg__spoiler",
+				"data-revealed": revealed ? "true" : "false",
+				onClick: () => setRevealed((current) => !current),
+				"aria-label": t("Reveal spoiler"),
+				children: text
+			});
+		}
+		/** Inline formatting of one text body: bold/italic/code/spoiler/link/mention. */
+		function InlineText({ text }) {
+			const tokens = parseInline(text);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(react_jsx_runtime.Fragment, { children: tokens.map((token, index) => {
+				switch (token.type) {
+					case "bold": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", {
+						className: "dshc-im-msg__bold",
+						children: token.text
+					}, index);
+					case "italic": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("em", {
+						className: "dshc-im-msg__italic",
+						children: token.text
+					}, index);
+					case "code": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("code", {
+						className: "dshc-im-msg__code",
+						children: token.text
+					}, index);
+					case "spoiler": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Spoiler, { text: token.text }, index);
+					case "link": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("a", {
+						className: "dshc-im-msg__link",
+						href: token.href,
+						target: "_blank",
+						rel: "noreferrer noopener",
+						children: token.text
+					}, index);
+					case "mention": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-msg__mention",
+						children: token.text
+					}, index);
+					default: return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: token.text }, index);
+				}
+			}) });
+		}
+		/** Link preview card below a text body or as a `link` message. */
+		function LinkCard({ url, title, site, description, emoji }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("a", {
+				className: "dshc-im-linkcard",
+				href: url,
+				target: "_blank",
+				rel: "noreferrer noopener",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+						className: "dshc-im-linkcard__site",
+						children: [emoji === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+							name: "link",
+							size: 13
+						}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							"aria-hidden": "true",
+							children: emoji
+						}), site]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-linkcard__title",
+						children: title
+					}),
+					description === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-linkcard__desc",
+						children: description
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-linkcard__url",
+						children: url
+					})
+				]
+			});
+		}
+		/** Photo album: one to four tiles in a dense grid. */
+		function PhotoAlbum({ message, chat, content }) {
+			const { t, state, ui } = useImApp();
+			const count = Math.min(content.media.length, 4);
+			const title = chatTitle(state, chat);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-msg__album",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: `dshc-im-media-grid dshc-im-media-grid--${count}`,
+					children: content.media.map((media, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "dshc-im-media",
+						style: { background: gradientCss(media.gradient) },
+						onClick: () => ui.openMedia({
+							items: content.media,
+							index,
+							title,
+							caption: content.caption,
+							chatId: message.chatId,
+							messageId: message.id
+						}),
+						"aria-label": t("Photo {index}", { index: index + 1 }),
+						children: media.emoji === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-media__emoji",
+							"aria-hidden": "true",
+							children: media.emoji
+						})
+					}, media.id))
+				}), content.caption === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+					className: "dshc-im-msg__caption",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InlineText, { text: content.caption })
+				})]
+			});
+		}
+		/** Video thumbnail with duration; opens the full-screen viewer. */
+		function VideoTile({ message, chat, content }) {
+			const { t, state, ui } = useImApp();
+			const seconds = content.durationSec > 0 ? content.durationSec : content.media.durationSec ?? 0;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-msg__album",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+					type: "button",
+					className: "dshc-im-video",
+					style: { background: gradientCss(content.media.gradient) },
+					onClick: () => ui.openMedia({
+						items: [content.media],
+						index: 0,
+						title: chatTitle(state, chat),
+						caption: content.caption,
+						chatId: message.chatId,
+						messageId: message.id
+					}),
+					"aria-label": t("Open video"),
+					children: [
+						content.media.emoji === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-video__emoji",
+							"aria-hidden": "true",
+							children: content.media.emoji
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-video__play",
+							"aria-hidden": "true",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+								name: "play",
+								size: 22
+							})
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-video__duration",
+							children: formatDuration(seconds)
+						})
+					]
+				}), content.caption === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+					className: "dshc-im-msg__caption",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InlineText, { text: content.caption })
+				})]
+			});
+		}
+		/** Local simulated playhead shared by voice and audio rows. */
+		function useSimulatedPlayback(durationSec) {
+			const [playing, setPlaying] = (0, react.useState)(false);
+			const [elapsed, setElapsed] = (0, react.useState)(0);
+			(0, react.useEffect)(() => {
+				if (!playing) return void 0;
+				const timer = window.setInterval(() => {
+					setElapsed((current) => Math.min(durationSec, current + .5));
+				}, 500);
+				return () => window.clearInterval(timer);
+			}, [durationSec, playing]);
+			(0, react.useEffect)(() => {
+				if (!playing) return;
+				if (elapsed < durationSec) return;
+				setPlaying(false);
+				setElapsed(0);
+			}, [
+				durationSec,
+				elapsed,
+				playing
+			]);
+			return {
+				playing,
+				elapsed,
+				toggle: (0, react.useCallback)(() => {
+					if (playing) {
+						setPlaying(false);
+						return;
+					}
+					setElapsed((current) => current >= durationSec ? 0 : current);
+					setPlaying(true);
+				}, [durationSec, playing])
+			};
+		}
+		/** Voice message: play control, waveform and duration. */
+		function VoiceBody({ content }) {
+			const { t } = useImApp();
+			const { playing, elapsed, toggle } = useSimulatedPlayback(content.durationSec);
+			const progress = content.durationSec === 0 ? 0 : elapsed / content.durationSec;
+			const peak = content.waveform.reduce((top, value) => Number.isFinite(value) ? Math.max(top, value) : top, 0);
+			const scale = peak > 0 ? peak : 1;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-voice",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "dshc-im-voice__play",
+						onClick: toggle,
+						"aria-label": playing ? t("Pause voice message") : t("Play voice message"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+							name: playing ? "pause" : "play",
+							size: 17
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-voice__wave",
+						"aria-hidden": "true",
+						children: content.waveform.map((value, index) => {
+							const ratio = Math.max(.12, Math.min(1, (Number.isFinite(value) ? value : 0) / scale));
+							const played = index / Math.max(1, content.waveform.length) < progress;
+							return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: played ? "dshc-im-voice__bar dshc-im-voice__bar--played" : "dshc-im-voice__bar",
+								style: { height: `${Math.round(5 + ratio * 17)}px` }
+							}, index);
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-voice__time",
+						children: formatDuration(playing ? elapsed : content.durationSec)
+					})
+				]
+			});
+		}
+		/** Audio track row with a simulated progress bar. */
+		function AudioBody({ content }) {
+			const { t } = useImApp();
+			const { playing, elapsed, toggle } = useSimulatedPlayback(content.durationSec);
+			const percent = content.durationSec === 0 ? 0 : Math.round(elapsed / content.durationSec * 100);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-audio",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "dshc-im-audio__play",
+						onClick: toggle,
+						"aria-label": playing ? t("Pause audio") : t("Play audio"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+							name: playing ? "pause" : "play",
+							size: 17
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+						className: "dshc-im-audio__body",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-audio__title",
+								children: content.title
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-audio__performer",
+								children: content.performer ?? t("Unknown artist")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-audio__track",
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-audio__fill",
+									style: { width: `${percent}%` }
+								})
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-audio__time",
+						children: formatDuration(playing ? elapsed : content.durationSec)
+					})
+				]
+			});
+		}
+		/** File attachment row. */
+		function FileBody({ content }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-file",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-file__tile",
+						"aria-hidden": "true",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+							name: "file",
+							size: 19
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+						className: "dshc-im-file__body",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-file__name",
+							children: content.name
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+							className: "dshc-im-file__meta",
+							children: [
+								content.ext.toUpperCase(),
+								" · ",
+								formatBytes(content.sizeBytes)
+							]
+						})]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-file__download",
+						"aria-hidden": "true",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+							name: "download",
+							size: 17
+						})
+					})
+				]
+			});
+		}
+		/** Deterministic content gradient for a GIF glyph. */
+		function gifGradient(seed) {
+			const point = seed.codePointAt(0) ?? 0;
+			const pair = STORY_GRADIENTS[point % STORY_GRADIENTS.length];
+			if (pair === void 0) return ["#f6d365", "#fda085"];
+			return [pair[0], pair[1]];
+		}
+		/** Poll card: options, result bars, quiz correctness and total votes. */
+		function PollBody({ pollId }) {
+			const { t, state, dispatch } = useImApp();
+			const poll = state.polls[pollId];
+			if (poll === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+				className: "dshc-im-msg__caption",
+				children: t("Poll unavailable")
+			});
+			const results = pollResults(poll);
+			const answered = poll.myVotes.length > 0 || poll.closed === true;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-poll",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-poll__question",
+						children: poll.question
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+						className: "dshc-im-poll__badges",
+						children: [
+							poll.quiz ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-poll__badge",
+								children: t("Quiz")
+							}) : null,
+							poll.multiple ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-poll__badge",
+								children: t("Multiple answers")
+							}) : null,
+							poll.anonymous ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-poll__badge",
+								children: t("Anonymous poll")
+							}) : null
+						]
+					}),
+					poll.options.map((option) => {
+						const mine = poll.myVotes.includes(option.id);
+						const correct = poll.quiz && poll.correctOptionId === option.id;
+						const percent = results.percents[option.id] ?? 0;
+						const classes = ["dshc-im-poll__option"];
+						if (mine) classes.push("dshc-im-poll__option--mine");
+						else if (answered && correct) classes.push("dshc-im-poll__option--correct");
+						return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+							type: "button",
+							className: classes.join(" "),
+							"aria-pressed": mine,
+							disabled: poll.closed === true,
+							onClick: () => {
+								dispatch({
+									type: "vote",
+									pollId: poll.id,
+									optionId: option.id
+								});
+							},
+							children: [
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-poll__bar",
+									style: { width: `${percent}%` },
+									"aria-hidden": "true"
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-poll__label",
+									children: option.text
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+									className: "dshc-im-poll__pct",
+									children: [percent, "%"]
+								}),
+								mine ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-poll__mark",
+									"aria-hidden": "true",
+									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+										name: "check",
+										size: 14
+									})
+								}) : null,
+								answered && correct && !mine ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-poll__mark dshc-im-poll__mark--correct",
+									"aria-hidden": "true",
+									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+										name: "check",
+										size: 14
+									})
+								}) : null
+							]
+						}, option.id);
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+						className: "dshc-im-poll__meta",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("{count} votes", { count: results.total }) }), poll.closed === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Poll closed") }) : null]
+					})
+				]
+			});
+		}
+		/** Location card with a content-coloured map block. */
+		function LocationBody({ content }) {
+			const { t, ui } = useImApp();
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+				type: "button",
+				className: "dshc-im-location",
+				style: { background: gradientCss(content.gradient) },
+				onClick: () => ui.toast(t("Map preview is not available in the MVP."), "📍"),
+				"aria-label": t("Open location"),
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-location__pin",
+					"aria-hidden": "true",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+						name: "location",
+						size: 18
+					})
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+					className: "dshc-im-location__info",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-location__title",
+						children: content.title
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-location__address",
+						children: content.address
+					})]
+				})]
+			});
+		}
+		/** Contact card; opens the user profile. */
+		function ContactBody({ userId }) {
+			const { t, state, ui } = useImApp();
+			const user = userById(state, userId);
+			if (user === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+				className: "dshc-im-msg__caption",
+				children: t("Contact")
+			});
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+				type: "button",
+				className: "dshc-im-contact",
+				onClick: () => ui.push({
+					name: "user",
+					userId: user.id
+				}),
+				"aria-label": t("Open profile"),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+						name: user.name,
+						color: user.color,
+						size: "md"
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+						className: "dshc-im-contact__body",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-contact__name",
+							children: user.name
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-contact__meta",
+							children: user.username === void 0 ? t("Contact") : `@${user.username}`
+						})]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-contact__chevron",
+						"aria-hidden": "true",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+							name: "chevron-right",
+							size: 17
+						})
+					})
+				]
+			});
+		}
+		/** Render the body of one message according to its content variant. */
+		function MessageContent({ message, chat }) {
+			const content = message.content;
+			switch (content.type) {
+				case "text": return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-msg__text",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InlineText, { text: content.text })
+				}), content.preview === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(LinkCard, {
+					url: content.preview.url,
+					title: content.preview.title,
+					site: content.preview.site,
+					description: content.preview.description,
+					emoji: content.preview.emoji
+				})] });
+				case "photo": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PhotoAlbum, {
+					message,
+					chat,
+					content
+				});
+				case "video": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(VideoTile, {
+					message,
+					chat,
+					content
+				});
+				case "voice": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(VoiceBody, { content });
+				case "audio": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AudioBody, { content });
+				case "file": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(FileBody, { content });
+				case "sticker": return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+					className: "dshc-im-sticker",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-sticker__glyph",
+						"aria-hidden": "true",
+						children: content.emoji
+					}), content.label === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-sticker__label",
+						children: content.label
+					})]
+				});
+				case "gif": {
+					const gradient = gifGradient(content.emoji);
+					return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+						className: "dshc-im-gif",
+						style: { background: gradientCss(gradient) },
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-gif__glyph",
+							"aria-hidden": "true",
+							children: content.emoji
+						}), content.label === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-gif__label",
+							children: content.label
+						})]
+					});
+				}
+				case "poll": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PollBody, { pollId: content.pollId });
+				case "link": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(LinkCard, {
+					url: content.url,
+					title: content.title,
+					site: content.site,
+					description: content.description,
+					emoji: content.emoji
+				});
+				case "location": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(LocationBody, { content });
+				case "contact": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ContactBody, { userId: content.userId });
+				case "service": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-msg__text",
+					children: content.text
+				});
+				default: return null;
+			}
+		}
+		// src/client/im/chat/message-row.tsx
+		/**
+		* One message row of the conversation log.
+		*
+		* A row owns the bubble, sender identity (group/community only), reply quote,
+		* forwarded-from line, delivery/views meta, reactions and the gesture that opens
+		* the context action sheet: long press (450 ms), right click or keyboard Enter.
+		* The row never renders the raw body itself; `MessageContent` handles variants.
+		* @module
+		*/
+		/** Delivery state label, used as the accessible name of the tick. */
+		function deliveryLabel(delivery, t) {
+			if (delivery === "read") return t("Read");
+			if (delivery === "delivered") return t("Delivered");
+			return t("Sent");
+		}
+		/** One message bubble and its interactive surface. */
+		function MessageRow({ message, chat, previous, highlighted, selecting, selected, onToggleSelect, onOpenActions, onJumpTo }) {
+			const { t, state, dispatch } = useImApp();
+			const own = isMine(state, message);
+			const reply = replyTarget(state, message);
+			const sender = message.senderId === "" ? void 0 : userById(state, message.senderId);
+			const isGroup = chat.kind === "group" || chat.kind === "community";
+			const continuation = previous !== void 0 && previous.senderId === message.senderId && previous.content.type !== "service" && message.content.type !== "service" && dayKey(previous.createdAt) === dayKey(message.createdAt);
+			const showAvatar = isGroup && !own && !continuation;
+			const showAuthor = isGroup && !own && !continuation;
+			const reactions = message.reactions ?? [];
+			const pressTimer = (0, react.useRef)(null);
+			const longPressFired = (0, react.useRef)(false);
+			const clearPress = () => {
+				if (pressTimer.current === null) return;
+				window.clearTimeout(pressTimer.current);
+				pressTimer.current = null;
+			};
+			(0, react.useEffect)(() => clearPress, []);
+			const beginPress = (event) => {
+				if (selecting || event.button !== 0) return;
+				longPressFired.current = false;
+				clearPress();
+				pressTimer.current = window.setTimeout(() => {
+					longPressFired.current = true;
+					onOpenActions(message);
+				}, 450);
+			};
+			const handleClickCapture = (event) => {
+				if (longPressFired.current) {
+					longPressFired.current = false;
+					event.preventDefault();
+					event.stopPropagation();
+					return;
+				}
+				if (!selecting) return;
+				event.preventDefault();
+				event.stopPropagation();
+				onToggleSelect(message.id);
+			};
+			const handleContextMenu = (event) => {
+				event.preventDefault();
+				if (selecting) return;
+				onOpenActions(message);
+			};
+			const handleKeyDown = (event) => {
+				if (event.target !== event.currentTarget) return;
+				if (event.key !== "Enter" && event.key !== " ") return;
+				event.preventDefault();
+				if (selecting) {
+					onToggleSelect(message.id);
+					return;
+				}
+				onOpenActions(message);
+			};
+			const classes = ["dshc-im-msg"];
+			classes.push(own ? "dshc-im-msg--own" : "dshc-im-msg--other");
+			if (chat.kind === "channel") classes.push("dshc-im-msg--channel");
+			if (highlighted) classes.push("dshc-im-msg--highlight");
+			if (selecting) classes.push("dshc-im-msg--selecting");
+			if (selecting && selected) classes.push("dshc-im-msg--selected");
+			if (continuation) classes.push("dshc-im-msg--continuation");
+			const authorStyle = sender === void 0 ? void 0 : { color: sender.color };
+			const replyAuthor = reply === void 0 ? "" : reply.senderId === "" ? t("Channel") : reply.senderId === state.me.id ? t("You") : userName(state, reply.senderId);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: classes.join(" "),
+				"data-message-id": message.id,
+				onClickCapture: handleClickCapture,
+				children: [
+					selecting ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-msg__check",
+						"aria-hidden": "true",
+						children: selected ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+							name: "check",
+							size: 14
+						}) : null
+					}) : null,
+					showAvatar || isGroup && !own && continuation ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-msg__pic",
+						children: showAvatar ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+							name: userName(state, message.senderId),
+							color: sender?.color,
+							size: "sm"
+						}) : null
+					}) : null,
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-msg__main",
+						children: [
+							showAuthor ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-msg__author",
+								style: authorStyle,
+								children: userName(state, message.senderId)
+							}) : null,
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "dshc-im-msg__bubble",
+								role: "group",
+								tabIndex: 0,
+								"aria-label": t("Message actions"),
+								onContextMenu: handleContextMenu,
+								onPointerDown: beginPress,
+								onPointerMove: clearPress,
+								onPointerUp: clearPress,
+								onPointerCancel: clearPress,
+								onPointerLeave: clearPress,
+								onKeyDown: handleKeyDown,
+								children: [
+									message.forwardedFrom === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+										className: "dshc-im-msg__forward",
+										children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+											name: "forward",
+											size: 13
+										}), t("Forwarded from {name}", { name: message.forwardedFrom })]
+									}),
+									reply === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+										type: "button",
+										className: "dshc-im-msg__reply",
+										onClick: () => onJumpTo(reply.id),
+										"aria-label": t("Jump to message"),
+										children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+											className: "dshc-im-msg__reply-author",
+											children: replyAuthor
+										}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+											className: "dshc-im-msg__reply-text",
+											children: excerptOf(reply.content, t)
+										})]
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(MessageContent, {
+										message,
+										chat
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+										className: "dshc-im-msg__meta",
+										children: [
+											chat.kind === "channel" && message.views !== void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+												className: "dshc-im-msg__views",
+												"aria-label": t("{count} views", { count: message.views }),
+												children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+													name: "eye",
+													size: 13
+												}), message.views]
+											}) : null,
+											message.editedAt === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+												className: "dshc-im-msg__edited",
+												children: t("edited")
+											}),
+											/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+												className: "dshc-im-msg__time",
+												children: formatClock(message.createdAt)
+											}),
+											own && message.delivery !== void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+												className: message.delivery === "read" ? "dshc-im-msg__delivery dshc-im-msg__delivery--read" : "dshc-im-msg__delivery",
+												"aria-label": deliveryLabel(message.delivery, t),
+												children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+													name: message.delivery === "sent" ? "check" : "checks",
+													size: 14
+												})
+											}) : null
+										]
+									})
+								]
+							}),
+							reactions.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-msg__reactions",
+								children: reactions.map((reaction) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+									type: "button",
+									className: reaction.mine === true ? "dshc-im-reaction dshc-im-reaction--mine" : "dshc-im-reaction",
+									"aria-pressed": reaction.mine === true,
+									"aria-label": t("React with {emoji}", { emoji: reaction.emoji }),
+									onClick: () => {
+										dispatch({
+											type: "react",
+											chatId: message.chatId,
+											messageId: message.id,
+											emoji: reaction.emoji
+										});
+									},
+									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										"aria-hidden": "true",
+										children: reaction.emoji
+									}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-reaction__count",
+										children: reaction.count
+									})]
+								}, reaction.emoji))
+							})
+						]
+					})
+				]
+			});
+		}
+		// src/client/im/chat/selection-bar.tsx
+		/** Batch-action header of the message selection mode. */
+		function SelectionBar({ t, count, onClose, onCopy, onForward, onDelete }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("header", {
+				className: "dshc-im-chat__selbar",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+						icon: "close",
+						label: t("Close"),
+						onClick: onClose
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-chat__selcount",
+						"aria-live": "polite",
+						children: t("{count} selected", { count })
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+						className: "dshc-im-chat__selactions",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+								icon: "copy",
+								label: t("Copy"),
+								onClick: onCopy
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+								icon: "forward",
+								label: t("Forward"),
+								onClick: onForward
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+								icon: "trash",
+								label: t("Delete"),
+								tone: "danger",
+								onClick: onDelete
+							})
+						]
+					})
+				]
+			});
+		}
+		// src/client/im/composer/picker-panel.tsx
+		/** Grid of every emoji in the product palette. */
+		function EmojiGrid({ t, onEmoji }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-im-composer__emoji-grid",
+				children: EMOJI_GRID.map((emoji, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "dshc-im-composer__emoji",
+					"aria-label": t("Insert {emoji}", { emoji }),
+					onClick: () => onEmoji(emoji),
+					children: emoji
+				}, `${emoji}-${index}`))
+			});
+		}
+		/** One sticker pack: its name above the emoji grid that stands in for art. */
+		function StickerPack({ pack, t, onSticker }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-composer__pack",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-composer__pack-name",
+					children: pack.name
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-im-composer__sticker-grid",
+					children: pack.emoji.map((emoji, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "dshc-im-composer__sticker",
+						"aria-label": t("Send sticker"),
+						onClick: () => onSticker(pack, emoji),
+						children: emoji
+					}, `${pack.id}-${emoji}-${index}`))
+				})]
+			});
+		}
+		/** Gradient GIF tiles from the bootstrap payload. */
+		function GifGrid({ gifs, onGif }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-im-composer__gif-grid",
+				children: gifs.map((gif) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+					type: "button",
+					className: "dshc-im-composer__gif",
+					style: { background: gradientCss(gif.gradient) },
+					"aria-label": gif.label,
+					title: gif.label,
+					onClick: () => onGif(gif),
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-composer__gif-emoji",
+						"aria-hidden": "true",
+						children: gif.emoji
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-composer__gif-label",
+						children: gif.label
+					})]
+				}, gif.id))
+			});
+		}
+		/** Tabbed emoji, sticker and GIF picker pinned above the composer input. */
+		function ComposerPicker({ tab, onTabChange, onClose, packs, gifs, onEmoji, onSticker, onGif, t }) {
+			const tabs = [
+				{
+					value: "emoji",
+					label: t("Emoji")
+				},
+				{
+					value: "stickers",
+					label: t("Stickers")
+				},
+				{
+					value: "gifs",
+					label: t("GIF")
+				}
+			];
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-composer__panel",
+				role: "region",
+				"aria-label": t("Composer panels"),
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-composer__panel-tabs",
+					role: "tablist",
+					"aria-label": t("Composer panels"),
+					children: [tabs.map((entry) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+						type: "button",
+						role: "tab",
+						"aria-selected": entry.value === tab,
+						className: entry.value === tab ? "dshc-im-composer__panel-tab dshc-im-composer__panel-tab--on" : "dshc-im-composer__panel-tab",
+						onClick: () => onTabChange(entry.value),
+						children: entry.label
+					}, entry.value)), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "dshc-im-composer__panel-close dshc-im-iconbtn dshc-im-iconbtn--sm",
+						"aria-label": t("Close"),
+						title: t("Close"),
+						onClick: onClose,
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+							name: "close",
+							size: 16
+						})
+					})]
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-composer__panel-body",
+					children: [
+						tab === "emoji" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmojiGrid, {
+							t,
+							onEmoji
+						}) : null,
+						tab === "stickers" ? packs.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+							className: "dshc-im-composer__panel-empty",
+							children: t("No sticker packs configured.")
+						}) : packs.map((pack) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(StickerPack, {
+							pack,
+							t,
+							onSticker
+						}, pack.id)) : null,
+						tab === "gifs" ? gifs.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+							className: "dshc-im-composer__panel-empty",
+							children: t("No GIFs configured.")
+						}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(GifGrid, {
+							gifs,
+							onGif
+						}) : null
+					]
+				})]
+			});
+		}
+		// src/client/im/composer/poll-editor.tsx
+		/**
+		* Inline poll-creation card of the conversation composer.
+		*
+		* Polls are created locally in the MVP: the composer registers the poll with
+		* `add-poll` and sends a `poll` message that references it. The card keeps the
+		* question/option draft local to itself so closing it does not touch the chat
+		* draft string above.
+		* @module
+		*/
+		/** Minimum and maximum option counts of a poll. */
+		const MIN_OPTIONS = 2;
+		const MAX_OPTIONS = 4;
+		/** Poll builder rendered above the composer input row. */
+		function PollEditor({ t, onCreate, onCancel }) {
+			const [question, setQuestion] = (0, react.useState)("");
+			const [options, setOptions] = (0, react.useState)(["", ""]);
+			const [multiple, setMultiple] = (0, react.useState)(false);
+			const [anonymous, setAnonymous] = (0, react.useState)(true);
+			const [quiz, setQuiz] = (0, react.useState)(false);
+			const filledOptions = options.map((option) => option.trim()).filter((option) => option !== "");
+			const canCreate = question.trim() !== "" && filledOptions.length >= MIN_OPTIONS;
+			const patchOption = (index, text) => {
+				setOptions((current) => current.map((option, at) => at === index ? text : option));
+			};
+			const addOption = () => {
+				setOptions((current) => current.length >= MAX_OPTIONS ? current : [...current, ""]);
+			};
+			const removeOption = (index) => {
+				setOptions((current) => current.length <= MIN_OPTIONS ? current : current.filter((_option, at) => at !== index));
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("section", {
+				className: "dshc-im-composer__poll",
+				"aria-label": t("Create poll"),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-composer__poll-head",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-composer__context-glyph",
+								"aria-hidden": "true",
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+									name: "poll",
+									size: 18
+								})
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-composer__poll-title",
+								children: t("Create poll")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+								type: "button",
+								className: "dshc-im-iconbtn dshc-im-iconbtn--sm",
+								"aria-label": t("Cancel"),
+								title: t("Cancel"),
+								onClick: onCancel,
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+									name: "close",
+									size: 16
+								})
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+						type: "text",
+						className: "dshc-im-composer__poll-input",
+						value: question,
+						placeholder: t("Ask a question"),
+						"aria-label": t("Poll question"),
+						spellCheck: false,
+						onChange: (event) => setQuestion(event.target.value)
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-composer__poll-options",
+						children: options.map((option, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-composer__poll-row",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+								type: "text",
+								className: "dshc-im-composer__poll-input",
+								value: option,
+								placeholder: t("Option {index}", { index: index + 1 }),
+								"aria-label": t("Option {index}", { index: index + 1 }),
+								spellCheck: false,
+								onChange: (event) => patchOption(index, event.target.value)
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+								type: "button",
+								className: "dshc-im-iconbtn dshc-im-iconbtn--sm",
+								"aria-label": t("Remove option {index}", { index: index + 1 }),
+								title: t("Remove option {index}", { index: index + 1 }),
+								disabled: options.length <= MIN_OPTIONS,
+								onClick: () => removeOption(index),
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+									name: "close",
+									size: 16
+								})
+							})]
+						}, index))
+					}),
+					options.length >= MAX_OPTIONS ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+						type: "button",
+						className: "dshc-im-composer__poll-add",
+						"aria-label": t("Add option"),
+						onClick: addOption,
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+							name: "add",
+							size: 15
+						}), t("Add option")]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-composer__poll-toggles",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+								className: "dshc-im-composer__poll-toggle",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Multiple answers") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Switch, {
+									checked: multiple,
+									onChange: setMultiple,
+									label: t("Multiple answers")
+								})]
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+								className: "dshc-im-composer__poll-toggle",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Anonymous") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Switch, {
+									checked: anonymous,
+									onChange: setAnonymous,
+									label: t("Anonymous")
+								})]
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+								className: "dshc-im-composer__poll-toggle",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Quiz mode") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Switch, {
+									checked: quiz,
+									onChange: setQuiz,
+									label: t("Quiz mode")
+								})]
+							})
+						]
+					}),
+					canCreate ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-im-composer__poll-hint",
+						role: "status",
+						children: t("Add a question and at least two options.")
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-composer__poll-actions",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+							label: t("Cancel"),
+							onClick: onCancel
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							label: t("Create poll"),
+							disabled: !canCreate,
+							onClick: () => {
+								if (!canCreate) return;
+								onCreate({
+									question: question.trim(),
+									options: filledOptions,
+									multiple,
+									anonymous,
+									quiz
+								});
+							}
+						})]
+					})
+				]
+			});
+		}
+		// src/client/im/composer.tsx
+		/**
+		* Conversation composer: reply/edit context, text draft, attachments, polls,
+		* emoji/sticker/GIF picker and the mock voice recorder.
+		*
+		* All mutations go through the reducer (`set-draft`, `send`, `edit`,
+		* `add-poll`); all transient UI state (open picker, poll builder, recording
+		* timer) stays local to the composer. The component never touches the network:
+		* attachments are built locally from the product content palettes and the
+		* community bootstrap payload.
+		* @module
+		*/
+		/** Recording cap of the mock voice message, in seconds. */
+		const MAX_VOICE_SECONDS = 60;
+		/** Number of waveform bars carried by a voice message. */
+		const VOICE_BARS = 24;
+		/** A gradient pair from the product content palette, cycling deterministically. */
+		function paletteGradient(index) {
+			const gradient = STORY_GRADIENTS[index % STORY_GRADIENTS.length];
+			return gradient === void 0 ? ["#a1c4fd", "#c2e9fb"] : [gradient[0], gradient[1]];
+		}
+		/** An emoji from the product content palette, cycling deterministically. */
+		function paletteEmoji(index) {
+			return CONTENT_EMOJI[index % CONTENT_EMOJI.length] ?? "🌅";
+		}
+		/**
+		* Deterministic waveform of one voice message: `VOICE_BARS` values in 20–100,
+		* stable for a given duration so the preview looks identical after a re-render.
+		*/
+		function voiceWaveform(seconds) {
+			return Array.from({ length: VOICE_BARS }, (_unused, index) => {
+				const wave = Math.sin((index + 1) * .9 + seconds * .6) * .6 + Math.sin((index + 1) * .37) * .4;
+				return Math.max(20, Math.min(100, Math.round(60 + wave * 40)));
+			});
+		}
+		/** Message composer pinned under the conversation. */
+		function Composer({ chatId, replyTo, editing, onClearContext, disabled = false, disabledHint }) {
+			const { t, state, dispatch, ui } = useImApp();
+			const draft = state.drafts[chatId] ?? "";
+			const [picker, setPicker] = (0, react.useState)(null);
+			const [pollOpen, setPollOpen] = (0, react.useState)(false);
+			const [recording, setRecording] = (0, react.useState)(null);
+			const [elapsed, setElapsed] = (0, react.useState)(0);
+			const textareaRef = (0, react.useRef)(null);
+			const caretRef = (0, react.useRef)(null);
+			const paletteIndex = (0, react.useRef)(0);
+			const recordingRef = (0, react.useRef)(null);
+			const finishVoiceRef = (0, react.useRef)(() => {});
+			/** Write the controlled draft through the reducer. */
+			const updateDraft = (0, react.useCallback)((text) => {
+				dispatch({
+					type: "set-draft",
+					chatId,
+					text
+				});
+			}, [chatId, dispatch]);
+			(0, react.useEffect)(() => {
+				const node = textareaRef.current;
+				if (node === null) return;
+				node.style.height = "0px";
+				node.style.height = `${node.scrollHeight}px`;
+			}, [chatId, draft]);
+			(0, react.useEffect)(() => {
+				const caret = caretRef.current;
+				if (caret === null) return;
+				caretRef.current = null;
+				const node = textareaRef.current;
+				if (node === null) return;
+				node.focus();
+				node.setSelectionRange(caret, caret);
+				node.scrollTop = node.scrollHeight;
+			}, [draft]);
+			(0, react.useEffect)(() => {
+				setPicker(null);
+				setPollOpen(false);
+				setRecording(null);
+				recordingRef.current = null;
+				setElapsed(0);
+				if (!disabled) textareaRef.current?.focus();
+			}, [chatId, disabled]);
+			const prefilledFor = (0, react.useRef)(null);
+			(0, react.useEffect)(() => {
+				if (editing === void 0) {
+					prefilledFor.current = null;
+					return;
+				}
+				if (prefilledFor.current === editing.id) return;
+				prefilledFor.current = editing.id;
+				if (editing.content.type === "text") dispatch({
+					type: "set-draft",
+					chatId,
+					text: editing.content.text
+				});
+			}, [
+				chatId,
+				dispatch,
+				editing
+			]);
+			/** Send one non-text content row, keeping any typed draft for later. */
+			const sendContent = (0, react.useCallback)((content) => {
+				const pendingDraft = state.drafts[chatId] ?? "";
+				dispatch({
+					type: "send",
+					chatId,
+					message: newMessage({
+						chatId,
+						senderId: state.me.id,
+						content,
+						replyToId: replyTo?.id,
+						delivery: "sent"
+					})
+				});
+				if (pendingDraft !== "") dispatch({
+					type: "set-draft",
+					chatId,
+					text: pendingDraft
+				});
+				onClearContext();
+				setPicker(null);
+				setPollOpen(false);
+			}, [
+				chatId,
+				dispatch,
+				onClearContext,
+				replyTo?.id,
+				state.drafts,
+				state.me.id
+			]);
+			/** Send the text draft, or save the edited message. */
+			const submit = (0, react.useCallback)(() => {
+				if (disabled) return;
+				const text = draft.trim();
+				if (text === "") return;
+				if (editing === void 0) dispatch({
+					type: "send",
+					chatId,
+					message: newMessage({
+						chatId,
+						senderId: state.me.id,
+						content: {
+							type: "text",
+							text
+						},
+						replyToId: replyTo?.id,
+						delivery: "sent"
+					})
+				});
+				else {
+					dispatch({
+						type: "edit",
+						chatId,
+						messageId: editing.id,
+						text,
+						at: nowIso()
+					});
+					dispatch({
+						type: "set-draft",
+						chatId,
+						text: ""
+					});
+				}
+				onClearContext();
+				setPicker(null);
+				setPollOpen(false);
+				textareaRef.current?.focus();
+			}, [
+				chatId,
+				disabled,
+				dispatch,
+				draft,
+				editing,
+				onClearContext,
+				replyTo?.id,
+				state.me.id
+			]);
+			/** Stop the mock recording, optionally sending the voice message. */
+			const finishVoice = (0, react.useCallback)((send) => {
+				const active = recordingRef.current;
+				if (active === null) return;
+				recordingRef.current = null;
+				setRecording(null);
+				setElapsed(0);
+				if (!send) return;
+				const durationSec = Math.max(1, Math.min(MAX_VOICE_SECONDS, Math.round((Date.now() - active.startedAt) / 1e3)));
+				sendContent({
+					type: "voice",
+					durationSec,
+					waveform: voiceWaveform(durationSec)
+				});
+			}, [sendContent]);
+			(0, react.useEffect)(() => {
+				finishVoiceRef.current = finishVoice;
+			}, [finishVoice]);
+			(0, react.useEffect)(() => {
+				if (recording === null) return void 0;
+				const tick = () => {
+					const seconds = Math.floor((Date.now() - recording.startedAt) / 1e3);
+					setElapsed(seconds);
+					if (seconds >= MAX_VOICE_SECONDS) finishVoiceRef.current(true);
+				};
+				tick();
+				const timer = window.setInterval(tick, 250);
+				return () => window.clearInterval(timer);
+			}, [recording]);
+			/** Append an emoji at the current selection of the input. */
+			const insertEmoji = (emoji) => {
+				const node = textareaRef.current;
+				if (node === null) {
+					updateDraft(`${draft}${emoji}`);
+					return;
+				}
+				const start = node.selectionStart ?? draft.length;
+				const end = node.selectionEnd ?? draft.length;
+				caretRef.current = start + emoji.length;
+				updateDraft(`${draft.slice(0, start)}${emoji}${draft.slice(end)}`);
+			};
+			/** Advance the content palette so consecutive attachments differ. */
+			const nextPaletteIndex = () => {
+				const index = paletteIndex.current;
+				paletteIndex.current += 1;
+				return index;
+			};
+			const sendPhoto = () => {
+				const index = nextPaletteIndex();
+				sendContent({
+					type: "photo",
+					media: [{
+						id: localId("media"),
+						kind: "photo",
+						gradient: paletteGradient(index),
+						emoji: paletteEmoji(index)
+					}]
+				});
+			};
+			const sendFile = () => {
+				sendContent({
+					type: "file",
+					name: "meeting-notes.pdf",
+					sizeBytes: 348160,
+					ext: "pdf"
+				});
+			};
+			const sendLocation = () => {
+				sendContent({
+					type: "location",
+					title: t("Community hub"),
+					address: t("12 Harbor Lane, Riverside"),
+					gradient: paletteGradient(nextPaletteIndex())
+				});
+			};
+			const sendSticker = (pack, emoji) => {
+				sendContent({
+					type: "sticker",
+					emoji,
+					label: pack.name
+				});
+			};
+			const sendGif = (gif) => {
+				sendContent({
+					type: "gif",
+					emoji: gif.emoji,
+					label: gif.label
+				});
+			};
+			/** Register a locally created poll, then send the message that references it. */
+			const createPoll = (draftPoll) => {
+				const pollId = localId("poll");
+				const poll = {
+					id: pollId,
+					question: draftPoll.question,
+					options: draftPoll.options.map((text, index) => ({
+						id: `${pollId}-o${index + 1}`,
+						text,
+						votes: 0
+					})),
+					multiple: draftPoll.multiple,
+					anonymous: draftPoll.anonymous,
+					quiz: draftPoll.quiz,
+					myVotes: []
+				};
+				dispatch({
+					type: "add-poll",
+					poll
+				});
+				sendContent({
+					type: "poll",
+					pollId
+				});
+			};
+			const openContactPicker = () => {
+				if (state.users.length === 0) {
+					ui.toast(t("No contacts yet"));
+					return;
+				}
+				ui.sheet({
+					title: t("Share contact"),
+					cancelLabel: t("Cancel"),
+					items: state.users.slice(0, 24).map((user) => ({
+						id: user.id,
+						emoji: "👤",
+						label: user.name,
+						hint: user.username === void 0 ? void 0 : `@${user.username}`,
+						onSelect: () => sendContent({
+							type: "contact",
+							userId: user.id
+						})
+					}))
+				});
+			};
+			const openAttachSheet = () => {
+				setPicker(null);
+				ui.sheet({
+					title: t("Attach"),
+					cancelLabel: t("Cancel"),
+					items: [
+						{
+							id: "photo",
+							icon: "image",
+							label: t("Photo"),
+							onSelect: sendPhoto
+						},
+						{
+							id: "file",
+							icon: "file",
+							label: t("File"),
+							onSelect: sendFile
+						},
+						{
+							id: "poll",
+							icon: "poll",
+							label: t("Poll"),
+							onSelect: () => {
+								setPicker(null);
+								setPollOpen(true);
+							}
+						},
+						{
+							id: "location",
+							icon: "location",
+							label: t("Location"),
+							onSelect: sendLocation
+						},
+						{
+							id: "contact",
+							icon: "contact-card",
+							label: t("Contact"),
+							onSelect: openContactPicker
+						},
+						{
+							id: "sticker",
+							icon: "sticker",
+							label: t("Sticker"),
+							onSelect: () => {
+								setPollOpen(false);
+								setPicker("stickers");
+							}
+						},
+						{
+							id: "gif",
+							emoji: "🎞️",
+							label: t("GIF"),
+							onSelect: () => {
+								setPollOpen(false);
+								setPicker("gifs");
+							}
+						}
+					]
+				});
+			};
+			const startRecording = () => {
+				setPicker(null);
+				setPollOpen(false);
+				const active = { startedAt: Date.now() };
+				recordingRef.current = active;
+				setRecording(active);
+				setElapsed(0);
+			};
+			const togglePicker = () => {
+				setPollOpen(false);
+				setPicker((current) => current === null ? "emoji" : null);
+			};
+			const handleTextareaKeyDown = (event) => {
+				if (event.key !== "Enter" || event.shiftKey) return;
+				if (event.nativeEvent.isComposing) return;
+				event.preventDefault();
+				submit();
+			};
+			const handleKeyDown = (event) => {
+				if (event.key !== "Escape") return;
+				if (picker !== null) {
+					event.stopPropagation();
+					setPicker(null);
+					return;
+				}
+				if (pollOpen) {
+					event.stopPropagation();
+					setPollOpen(false);
+					return;
+				}
+				if (recording !== null) {
+					event.stopPropagation();
+					finishVoice(false);
+					return;
+				}
+				if (replyTo !== void 0 || editing !== void 0) {
+					event.stopPropagation();
+					onClearContext();
+				}
+			};
+			const context = editing !== void 0 ? {
+				kind: "edit",
+				title: t("Editing message"),
+				message: editing
+			} : replyTo !== void 0 ? {
+				kind: "reply",
+				title: t("Replying to {name}", { name: replyTo.senderId === "" ? t("Channel") : userName(state, replyTo.senderId) }),
+				message: replyTo
+			} : null;
+			if (disabled) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-im-composer dshc-im-composer--readonly",
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-composer__readonly",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-composer__readonly-glyph",
+						"aria-hidden": "true",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+							name: "bell-off",
+							size: 17
+						})
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: disabledHint ?? t("This channel is read-only") })]
+				})
+			});
+			const waveform = voiceWaveform(Math.max(elapsed, 1));
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-composer",
+				onKeyDown: handleKeyDown,
+				children: [
+					context === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: context.kind === "edit" ? "dshc-im-composer__context dshc-im-composer__context--edit" : "dshc-im-composer__context",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-composer__context-glyph",
+								"aria-hidden": "true",
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+									name: context.kind === "edit" ? "edit" : "reply",
+									size: 16
+								})
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+								className: "dshc-im-composer__context-body",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-composer__context-title",
+									children: context.title
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-composer__context-text",
+									children: excerptOf(context.message.content, t)
+								})]
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+								icon: "close",
+								size: "sm",
+								label: context.kind === "edit" ? t("Cancel editing") : t("Cancel reply"),
+								onClick: onClearContext
+							})
+						]
+					}),
+					pollOpen ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PollEditor, {
+						t,
+						onCreate: createPoll,
+						onCancel: () => setPollOpen(false)
+					}) : null,
+					recording === null ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-composer__bar",
+						children: [
+							editing === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+								icon: "attach",
+								label: t("Attach"),
+								onClick: openAttachSheet
+							}) : null,
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+								className: "dshc-im-composer__field",
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("textarea", {
+									ref: textareaRef,
+									className: "dshc-im-composer__input",
+									rows: 1,
+									value: draft,
+									placeholder: t("Write a message"),
+									"aria-label": t("Write a message"),
+									spellCheck: false,
+									onChange: (event) => updateDraft(event.target.value),
+									onKeyDown: handleTextareaKeyDown
+								})
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+								icon: "emoji",
+								label: t("Emoji and stickers"),
+								active: picker !== null,
+								onClick: togglePicker
+							}),
+							draft.trim() === "" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+								icon: "mic",
+								label: t("Record voice message"),
+								onClick: startRecording
+							}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+								type: "button",
+								className: "dshc-im-composer__send",
+								"aria-label": t("Send"),
+								title: t("Send"),
+								onClick: submit,
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+									name: "send",
+									size: 20
+								})
+							})
+						]
+					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-composer__recording",
+						role: "status",
+						"aria-live": "polite",
+						"aria-label": t("Recording voice message"),
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-composer__dot",
+								"aria-hidden": "true"
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-composer__timer",
+								children: formatDuration(elapsed)
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+								className: "dshc-im-composer__recwave",
+								"aria-hidden": "true",
+								children: waveform.map((value, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-composer__recbar",
+									style: { height: `${value}%` }
+								}, index))
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "dshc-im-composer__recactions",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+									icon: "close",
+									label: t("Cancel recording"),
+									onClick: () => finishVoice(false)
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+									type: "button",
+									className: "dshc-im-composer__send",
+									"aria-label": t("Send voice message"),
+									title: t("Send voice message"),
+									onClick: () => finishVoice(true),
+									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+										name: "send",
+										size: 20
+									})
+								})]
+							})
+						]
+					}),
+					picker === null || recording !== null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ComposerPicker, {
+						tab: picker,
+						onTabChange: setPicker,
+						onClose: () => setPicker(null),
+						packs: state.stickerPacks,
+						gifs: state.gifs,
+						onEmoji: insertEmoji,
+						onSticker: sendSticker,
+						onGif: sendGif,
+						t
+					})
+				]
+			});
+		}
+		// src/client/im/chat-screen.tsx
+		/**
+		* One conversation: header, pinned message bar, message log and composer.
+		*
+		* The screen is a composition surface: it reads the community state through
+		* `useImApp`, renders rows from `chat/message-row.tsx`, delegates message-body
+		* variants to `chat/message-content.tsx` and opens the context actions provided
+		* by `chat/context-menu.tsx`. All mutations are `ImAction`s; navigation and
+		* overlays go through `ui`. Selection mode, reply/edit context, scroll position
+		* and the bot's simulated typing state are local to this screen.
+		* @module
+		*/
+		/** Conversation drill-in screen. */
+		function ChatScreen({ chatId, highlightMessageId }) {
+			const { t, state, dispatch, ui } = useImApp();
+			const chat = chatById(state, chatId);
+			const messages = chatMessages(state, chatId);
+			const messageCount = messages.length;
+			const scrollRef = (0, react.useRef)(null);
+			const highlightTimer = (0, react.useRef)(null);
+			const countRef = (0, react.useRef)(messageCount);
+			countRef.current = messageCount;
+			const lastCountRef = (0, react.useRef)(messageCount);
+			const atBottomRef = (0, react.useRef)(true);
+			const repliedRef = (0, react.useRef)(null);
+			const unreadAnchor = (0, react.useRef)({
+				chatId: "",
+				index: 0,
+				unread: 0
+			});
+			if (unreadAnchor.current.chatId !== chatId) {
+				const unread = chat === void 0 ? 0 : chatUnread$1(state, chat);
+				unreadAnchor.current = {
+					chatId,
+					index: Math.max(0, messageCount - unread),
+					unread
+				};
+			}
+			const [selecting, setSelecting] = (0, react.useState)(false);
+			const [selected, setSelected] = (0, react.useState)(() => /* @__PURE__ */ new Set());
+			const selectedRef = (0, react.useRef)(selected);
+			selectedRef.current = selected;
+			const [replyToId, setReplyToId] = (0, react.useState)(null);
+			const [editingId, setEditingId] = (0, react.useState)(null);
+			const [typing, setTyping] = (0, react.useState)(false);
+			const [atBottom, setAtBottom] = (0, react.useState)(true);
+			const [missed, setMissed] = (0, react.useState)(0);
+			const [highlightId, setHighlightId] = (0, react.useState)(null);
+			const scrollToBottom = (0, react.useCallback)(() => {
+				const container = scrollRef.current;
+				if (container === null) return;
+				container.scrollTop = container.scrollHeight;
+				atBottomRef.current = true;
+				setAtBottom(true);
+				setMissed(0);
+			}, []);
+			const jumpToMessage = (0, react.useCallback)((messageId) => {
+				const container = scrollRef.current;
+				if (container === null) return;
+				const selector = `[data-message-id="${CSS.escape(messageId)}"]`;
+				const target = container.querySelector(selector);
+				if (target === null) return;
+				container.scrollTop = Math.max(0, target.offsetTop - 8);
+				setHighlightId(messageId);
+				if (highlightTimer.current !== null) window.clearTimeout(highlightTimer.current);
+				highlightTimer.current = window.setTimeout(() => setHighlightId(null), 1800);
+			}, []);
+			const handleScroll = (0, react.useCallback)(() => {
+				const container = scrollRef.current;
+				if (container === null) return;
+				const next = container.scrollHeight - container.scrollTop - container.clientHeight < 56;
+				atBottomRef.current = next;
+				setAtBottom(next);
+				if (next) setMissed(0);
+			}, []);
+			(0, react.useEffect)(() => () => {
+				if (highlightTimer.current !== null) window.clearTimeout(highlightTimer.current);
+			}, []);
+			(0, react.useLayoutEffect)(() => {
+				lastCountRef.current = countRef.current;
+				atBottomRef.current = true;
+				repliedRef.current = null;
+				setAtBottom(true);
+				setMissed(0);
+				setSelecting(false);
+				setSelected(/* @__PURE__ */ new Set());
+				setReplyToId(null);
+				setEditingId(null);
+				setTyping(false);
+				scrollToBottom();
+			}, [chatId, scrollToBottom]);
+			(0, react.useEffect)(() => {
+				const previous = lastCountRef.current;
+				lastCountRef.current = messageCount;
+				if (messageCount === previous) return;
+				if (atBottomRef.current) scrollToBottom();
+				else if (messageCount > previous) setMissed((current) => current + (messageCount - previous));
+			}, [messageCount, scrollToBottom]);
+			(0, react.useLayoutEffect)(() => {
+				if (highlightMessageId === void 0) return;
+				jumpToMessage(highlightMessageId);
+			}, [
+				chatId,
+				highlightMessageId,
+				jumpToMessage
+			]);
+			const replyTo = replyToId === null ? void 0 : messageById(state, chatId, replyToId);
+			const editing = editingId === null ? void 0 : messageById(state, chatId, editingId);
+			(0, react.useEffect)(() => {
+				if (replyToId !== null && replyTo === void 0) setReplyToId(null);
+				if (editingId !== null && editing === void 0) setEditingId(null);
+			}, [
+				editing,
+				editingId,
+				replyTo,
+				replyToId
+			]);
+			(0, react.useEffect)(() => {
+				if (chat === void 0 || chat.kind !== "bot" || messageCount === 0) return void 0;
+				const latest = messages[messageCount - 1];
+				if (latest === void 0 || latest.senderId !== state.me.id) return void 0;
+				if (latest.content.type === "service") return void 0;
+				if (repliedRef.current === latest.id) return void 0;
+				const pendingId = latest.id;
+				const delay = 900 + Math.floor(Math.random() * 500);
+				const typingTimer = window.setTimeout(() => setTyping(true), delay);
+				const replyTimer = window.setTimeout(() => {
+					repliedRef.current = pendingId;
+					setTyping(false);
+					dispatch({
+						type: "receive",
+						chatId,
+						unread: false,
+						message: newMessage({
+							chatId,
+							senderId: chat.userId ?? "",
+							content: {
+								type: "text",
+								text: t("Understood, {name}.", { name: state.me.name })
+							},
+							at: nowIso()
+						})
+					});
+				}, delay + 900);
+				return () => {
+					window.clearTimeout(typingTimer);
+					window.clearTimeout(replyTimer);
+				};
+			}, [
+				chat,
+				chatId,
+				dispatch,
+				messageCount,
+				messages,
+				state.me.id,
+				state.me.name,
+				t
+			]);
+			const clearComposerContext = (0, react.useCallback)(() => {
+				setReplyToId(null);
+				setEditingId(null);
+			}, []);
+			const toggleSelected = (0, react.useCallback)((messageId) => {
+				const next = new Set(selectedRef.current);
+				if (next.has(messageId)) next.delete(messageId);
+				else next.add(messageId);
+				selectedRef.current = next;
+				setSelected(next);
+				if (next.size === 0) setSelecting(false);
+			}, []);
+			const exitSelection = (0, react.useCallback)(() => {
+				setSelecting(false);
+				setSelected(/* @__PURE__ */ new Set());
+			}, []);
+			const actionsEnv = (0, react.useMemo)(() => {
+				if (chat === void 0) return null;
+				return {
+					t,
+					state,
+					dispatch,
+					ui,
+					chat,
+					reply: (message) => {
+						setEditingId(null);
+						setReplyToId(message.id);
+					},
+					edit: (message) => {
+						setReplyToId(null);
+						setEditingId(message.id);
+					},
+					select: (message) => {
+						setSelecting(true);
+						setSelected(/* @__PURE__ */ new Set([message.id]));
+					},
+					afterAction: exitSelection
+				};
+			}, [
+				chat,
+				dispatch,
+				exitSelection,
+				state,
+				t,
+				ui
+			]);
+			const openActions = (0, react.useCallback)((message) => {
+				if (actionsEnv !== null) openMessageActions(actionsEnv, message);
+			}, [actionsEnv]);
+			const selectedMessages = (0, react.useMemo)(() => messages.filter((message) => selected.has(message.id)), [messages, selected]);
+			const copySelected = (0, react.useCallback)(() => {
+				if (selectedMessages.length === 0) return;
+				copyText(selectedMessages.map((message) => messageText(message, t)).join("\n\n")).then((ok) => {
+					ui.toast(ok ? t("Copied") : t("Copy failed"), ok ? "📋" : "⚠️");
+				});
+			}, [
+				selectedMessages,
+				t,
+				ui
+			]);
+			const forwardSelected = (0, react.useCallback)(() => {
+				if (actionsEnv === null || selectedMessages.length === 0) return;
+				openForwardTargets(actionsEnv, selectedMessages);
+			}, [actionsEnv, selectedMessages]);
+			const deleteSelected = (0, react.useCallback)(() => {
+				if (actionsEnv === null || selectedMessages.length === 0) return;
+				openDeleteConfirm(actionsEnv, selectedMessages);
+			}, [actionsEnv, selectedMessages]);
+			const confirmClearHistory = (0, react.useCallback)(() => {
+				ui.sheet({
+					title: t("Clear history?"),
+					subtitle: t("This removes every message in this chat."),
+					items: [{
+						id: "clear",
+						icon: "trash",
+						label: t("Clear history"),
+						danger: true,
+						onSelect: () => {
+							dispatch({
+								type: "clear-history",
+								chatId
+							});
+							ui.toast(t("History cleared"), "🧹");
+						}
+					}]
+				});
+			}, [
+				chatId,
+				dispatch,
+				t,
+				ui
+			]);
+			const confirmLeave = (0, react.useCallback)((label) => {
+				ui.sheet({
+					title: label,
+					subtitle: t("This chat will be removed from your list."),
+					items: [{
+						id: "leave",
+						icon: "trash",
+						label,
+						danger: true,
+						onSelect: () => {
+							dispatch({
+								type: "delete-chat",
+								chatId
+							});
+							ui.back();
+						}
+					}]
+				});
+			}, [
+				chatId,
+				dispatch,
+				t,
+				ui
+			]);
+			const startVoiceCall = (0, react.useCallback)(() => {
+				if (chat === void 0) return;
+				if (chat.kind === "dm" || chat.kind === "bot") {
+					const peer = chatPeer(state, chat);
+					if (peer === void 0) {
+						ui.toast(t("This contact is not available."));
+						return;
+					}
+					ui.startCall({
+						userId: peer.id,
+						kind: "voice"
+					});
+					return;
+				}
+				if (chat.kind === "channel" || chat.kind === "saved") {
+					ui.toast(t("Voice calls are available in private chats only."));
+					return;
+				}
+				const members = chatMembers(state, chat).filter((user) => user.id !== state.me.id);
+				if (members.length === 0) {
+					ui.toast(t("No members to call."));
+					return;
+				}
+				ui.sheet({
+					title: t("Call a member"),
+					items: members.map((user) => ({
+						id: user.id,
+						icon: "phone",
+						label: user.name,
+						hint: presenceText(user, t),
+						onSelect: () => ui.startCall({
+							userId: user.id,
+							kind: "voice"
+						})
+					}))
+				});
+			}, [
+				chat,
+				state,
+				t,
+				ui
+			]);
+			const openChatMenu = (0, react.useCallback)(() => {
+				if (chat === void 0) return;
+				const items = [];
+				if (chat.kind !== "saved") {
+					if (chat.kind === "dm" || chat.kind === "bot") items.push({
+						id: "info",
+						icon: "profile",
+						label: t("Contact info"),
+						onSelect: () => {
+							const peer = chatPeer(state, chat);
+							if (peer !== void 0) ui.push({
+								name: "user",
+								userId: peer.id
+							});
+						}
+					});
+					else items.push({
+						id: "info",
+						icon: "info",
+						label: chat.kind === "channel" ? t("Channel details") : t("Group info"),
+						onSelect: () => ui.push({
+							name: "info",
+							chatId
+						})
+					});
+				}
+				items.push({
+					id: "mute",
+					icon: chat.muted === true ? "bell" : "bell-off",
+					label: chat.muted === true ? t("Unmute") : t("Mute"),
+					onSelect: () => {
+						dispatch({
+							type: "toggle-mute",
+							chatId
+						});
+						ui.toast(chat.muted === true ? t("Unmuted") : t("Muted"));
+					}
+				});
+				items.push({
+					id: "search",
+					icon: "search",
+					label: t("Search in chat"),
+					onSelect: () => ui.push({
+						name: "search",
+						mode: "chat",
+						chatId
+					})
+				});
+				items.push({
+					id: "clear",
+					icon: "refresh",
+					label: t("Clear history"),
+					onSelect: confirmClearHistory
+				});
+				items.push({
+					id: "select",
+					icon: "checks",
+					label: t("Select messages"),
+					onSelect: () => setSelecting(true)
+				});
+				if (chat.kind !== "saved") {
+					const leaveLabel = chat.kind === "channel" ? t("Leave channel") : chat.kind === "group" ? t("Leave group") : chat.kind === "community" ? t("Leave community") : t("Delete chat");
+					items.push({
+						id: "leave",
+						icon: "trash",
+						label: leaveLabel,
+						danger: true,
+						onSelect: () => confirmLeave(leaveLabel)
+					});
+				}
+				ui.sheet({
+					title: chatTitle(state, chat),
+					items
+				});
+			}, [
+				chat,
+				chatId,
+				confirmClearHistory,
+				confirmLeave,
+				dispatch,
+				state,
+				t,
+				ui
+			]);
+			const openChatInfo = (0, react.useCallback)(() => {
+				if (chat === void 0) return;
+				if (chat.kind === "dm" || chat.kind === "bot") {
+					const peer = chatPeer(state, chat);
+					if (peer !== void 0) {
+						ui.push({
+							name: "user",
+							userId: peer.id
+						});
+						return;
+					}
+				}
+				if (chat.kind === "saved") return;
+				ui.push({
+					name: "info",
+					chatId
+				});
+			}, [
+				chat,
+				chatId,
+				state,
+				ui
+			]);
+			const logItems = (0, react.useMemo)(() => {
+				const items = [];
+				const anchor = unreadAnchor.current;
+				let previousDay = "";
+				for (let index = 0; index < messages.length; index += 1) {
+					const message = messages[index];
+					if (message === void 0) continue;
+					if (anchor.unread > 0 && index === anchor.index) items.push({
+						kind: "unread",
+						key: "unread"
+					});
+					const day = dayKey(message.createdAt);
+					if (day !== previousDay) {
+						items.push({
+							kind: "day",
+							key: `day-${day}`,
+							label: formatDayLabel(message.createdAt, t)
+						});
+						previousDay = day;
+					}
+					items.push({
+						kind: "message",
+						key: message.id,
+						message,
+						previous: messages[index - 1]
+					});
+				}
+				return items;
+			}, [messages, t]);
+			if (chat === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				fixed: true,
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Chat not found"),
+					onBack: () => ui.back()
+				}),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					icon: "chats",
+					title: t("Chat not found"),
+					text: t("This conversation is no longer available.")
+				})
+			});
+			const pinned = pinnedMessage(state, chatId);
+			const pinnedExcerpt = pinned === void 0 ? "" : pinned.senderId === "" ? excerptOf(pinned.content, t) : `${userName(state, pinned.senderId)}: ${excerptOf(pinned.content, t)}`;
+			const peer = chatPeer(state, chat);
+			const title = chat.kind === "saved" ? t("Saved Messages") : chatTitle(state, chat);
+			const subtitle = typing && chat.kind === "bot" ? t("typing…") : chat.kind === "saved" ? t("{count} messages", { count: messageCount }) : chatPresence(state, chat, t);
+			const avatar = chat.kind === "saved" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+				name: title,
+				icon: "saved",
+				size: "sm"
+			}) : chat.kind === "bot" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+				name: title,
+				color: chatColor(state, chat),
+				icon: "bot",
+				size: "sm"
+			}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+				name: title,
+				color: chatColor(state, chat),
+				size: "sm",
+				online: peer?.online === true
+			});
+			const header = selecting ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SelectionBar, {
+				t,
+				count: selected.size,
+				onClose: exitSelection,
+				onCopy: copySelected,
+				onForward: forwardSelected,
+				onDelete: deleteSelected
+			}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+				className: "dshc-im-chat__header",
+				onBack: () => ui.back(),
+				avatar,
+				title: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+					className: "dshc-im-chat__title",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-chat__title-text",
+						children: title
+					}), chat.verified === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(VerifiedBadge, { title: t("Verified") }) : null]
+				}),
+				subtitle,
+				onTitleClick: openChatInfo,
+				actions: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+						icon: "search",
+						label: t("Search in chat"),
+						onClick: () => ui.push({
+							name: "search",
+							mode: "chat",
+							chatId
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+						icon: "phone",
+						label: t("Voice call"),
+						onClick: startVoiceCall
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+						icon: "more",
+						label: t("More"),
+						onClick: openChatMenu
+					})
+				] })
+			});
+			const footer = selecting ? void 0 : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Composer, {
+				chatId,
+				replyTo,
+				editing,
+				onClearContext: clearComposerContext,
+				disabled: chat.kind === "channel",
+				disabledHint: chat.kind === "channel" ? t("Channel posts are published by the provider.") : void 0
+			});
+			const renderLogItem = (item) => {
+				if (item.kind === "day") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-im-chat__day",
+					children: item.label
+				}, item.key);
+				if (item.kind === "unread") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-im-chat__unread",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Unread messages") })
+				}, item.key);
+				if (item.message.content.type === "service") return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-chat__service",
+					children: [item.message.content.emoji === void 0 ? null : `${item.message.content.emoji} `, item.message.content.text]
+				}, item.key);
+				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MessageRow, {
+					message: item.message,
+					chat,
+					previous: item.previous,
+					highlighted: highlightId === item.message.id,
+					selecting,
+					selected: selected.has(item.message.id),
+					onToggleSelect: toggleSelected,
+					onOpenActions: openActions,
+					onJumpTo: jumpToMessage
+				}, item.key);
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				fixed: true,
+				className: "dshc-im-chat",
+				header,
+				footer,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-chat__body",
+					children: [
+						pinned === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-chat__pinned",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+								type: "button",
+								className: "dshc-im-chat__pinned-main",
+								onClick: () => jumpToMessage(pinned.id),
+								"aria-label": t("Pinned message"),
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-chat__pinned-icon",
+									"aria-hidden": "true",
+									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+										name: "pin",
+										size: 15
+									})
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+									className: "dshc-im-chat__pinned-text",
+									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-chat__pinned-title",
+										children: t("Pinned message")
+									}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-chat__pinned-excerpt",
+										children: pinnedExcerpt
+									})]
+								})]
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+								icon: "close",
+								label: t("Unpin"),
+								size: "sm",
+								onClick: () => dispatch({
+									type: "pin-message",
+									chatId,
+									messageId: null
+								})
+							})]
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-im-chat__scroll",
+							ref: scrollRef,
+							onScroll: handleScroll,
+							role: "log",
+							"aria-label": t("Messages"),
+							children: messageCount === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+								icon: "chats",
+								title: t("No messages here yet"),
+								text: t("Send a message to start the chat.")
+							}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+								className: "dshc-im-chat__log",
+								children: logItems.map(renderLogItem)
+							})
+						}),
+						atBottom || messageCount === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+							type: "button",
+							className: "dshc-im-chat__jump",
+							onClick: scrollToBottom,
+							"aria-label": t("Jump to latest"),
+							children: [
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+									name: "chevron-down",
+									size: 16
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Jump to latest") }),
+								missed > 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-chat__jump-badge",
+									children: missed > 99 ? "99+" : missed
+								}) : null
+							]
+						})
+					]
+				})
+			});
+		}
+		// src/client/im/info/shared.tsx
+		/** Leading-avatar row used by member lists and community chat lists. */
+		function AvatarRow({ name, color, emoji, online = false, title, subtitle, trailing, onClick }) {
+			const content = /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+					name,
+					color,
+					emoji,
+					size: "md",
+					online
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+					className: "dshc-im-person__body",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-person__name",
+						children: title
+					}), subtitle === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-person__sub",
+						children: subtitle
+					})]
+				}),
+				trailing === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-person__trail",
+					children: trailing
+				})
+			] });
+			if (onClick === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-im-person",
+				children: content
+			});
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+				type: "button",
+				className: "dshc-im-person",
+				onClick,
+				"aria-label": typeof title === "string" ? title : void 0,
+				children: content
+			});
+		}
+		/** Role chip of a chat/community member; plain members carry no chip. */
+		function RoleBadge({ role }) {
+			const { t } = useImApp();
+			if (role === "owner") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+				className: "dshc-im-person__role",
+				children: t("Owner")
+			});
+			if (role === "admin") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+				className: "dshc-im-person__role",
+				children: t("Admin")
+			});
+			if (role === "bot") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+				className: "dshc-im-person__role",
+				children: t("Bot")
+			});
+			return null;
+		}
+		/** One person row: avatar, name with badges, presence line, optional trailing. */
+		function PersonRow({ user, subtitle, trailing, onClick }) {
+			const { t } = useImApp();
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AvatarRow, {
+				name: user.name,
+				color: user.color,
+				online: user.online,
+				title: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-person__label",
+						children: user.name
+					}),
+					user.verified === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(VerifiedBadge, { title: t("Verified") }) : null,
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(RoleBadge, { role: user.role })
+				] }),
+				subtitle,
+				trailing,
+				onClick
+			});
+		}
+		/** One conversation row: avatar, title, presence line and unread counter. */
+		function ChatRow({ chat, onClick }) {
+			const { t, state, ui } = useImApp();
+			const unread = chatUnread$1(state, chat);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AvatarRow, {
+				name: chatAvatarLabel(state, chat),
+				color: chatColor(state, chat),
+				title: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-person__label",
+					children: chatTitle(state, chat)
+				}),
+				subtitle: chatPresence(state, chat, t),
+				trailing: unread > 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(UnreadBadge, {
+					count: unread,
+					muted: chat.muted === true
+				}) : void 0,
+				onClick: onClick ?? (() => ui.push({
+					name: "chat",
+					chatId: chat.id
+				}))
+			});
+		}
+		/** Centered hero block of the info, profile and community pages. */
+		function Hero({ name, color, emoji, ring = "none", online = false, title, meta, badges, description }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-hero",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+						name,
+						color,
+						emoji,
+						size: "hero",
+						ring,
+						online
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-hero__title",
+						children: title
+					}),
+					meta === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-hero__meta",
+						children: meta
+					}),
+					badges === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-hero__badges",
+						children: badges
+					}),
+					description === void 0 || description === "" ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-im-hero__desc",
+						children: description
+					})
+				]
+			});
+		}
+		/** Icon-and-label action row under a hero. */
+		function QuickActions({ actions }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-im-quick",
+				children: actions.map((action) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+					type: "button",
+					className: action.active === true ? "dshc-im-quick__btn dshc-im-quick__btn--on" : "dshc-im-quick__btn",
+					onClick: action.onClick,
+					"aria-pressed": action.active === void 0 ? void 0 : action.active,
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+						name: action.icon,
+						size: 21
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-quick__label",
+						children: action.label
+					})]
+				}, action.id))
+			});
+		}
+		/** Three-column media grid; opens the shell media viewer at the tapped item. */
+		function MediaGrid({ rows, chatId }) {
+			const { t, ui } = useImApp();
+			if (rows.length === 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+				icon: "image",
+				title: t("No shared media yet."),
+				text: t("Photos and videos shared in this chat will appear here.")
+			});
+			const items = rows.map((row) => row.media);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-im-album",
+				children: rows.map((row, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+					type: "button",
+					className: "dshc-im-album__tile",
+					style: { backgroundImage: gradientCss(row.media.gradient) },
+					"aria-label": row.caption ?? t("Open media"),
+					onClick: () => ui.openMedia({
+						items,
+						index,
+						chatId
+					}),
+					children: [row.media.emoji === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+						name: row.media.kind === "video" ? "play" : "image",
+						size: 22
+					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-album__emoji",
+						"aria-hidden": "true",
+						children: row.media.emoji
+					}), row.media.kind === "video" && row.media.durationSec !== void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-album__badge",
+						children: formatDuration(row.media.durationSec)
+					}) : null]
+				}, `${row.messageId}-${row.media.id}`))
+			});
+		}
+		/** Shared files pane with per-row size and time. */
+		function FilesPane({ chatId }) {
+			const { t, state } = useImApp();
+			const rows = sharedFiles(state, chatId);
+			if (rows.length === 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+				icon: "file",
+				title: t("No shared files yet.")
+			});
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: rows.map((row) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+				icon: "file",
+				tone: "neutral",
+				title: row.name,
+				subtitle: formatBytes(row.sizeBytes),
+				right: formatListTime(row.createdAt, t)
+			}, row.messageId)) });
+		}
+		/** Shared links pane with site and time. */
+		function LinksPane({ chatId }) {
+			const { t, state } = useImApp();
+			const rows = sharedLinks(state, chatId);
+			if (rows.length === 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+				icon: "link",
+				title: t("No shared links yet.")
+			});
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: rows.map((row) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+				icon: "link",
+				tone: "accent",
+				title: row.link.title,
+				subtitle: row.link.site,
+				right: formatListTime(row.createdAt, t)
+			}, row.messageId)) });
+		}
+		/** Shared voice/audio pane with duration and time. */
+		function VoicePane({ chatId }) {
+			const { t, state } = useImApp();
+			const rows = sharedVoice(state, chatId);
+			if (rows.length === 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+				icon: "music",
+				title: t("No voice messages yet.")
+			});
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: rows.map((row) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+				icon: "play",
+				tone: "success",
+				title: row.title === "Voice message" ? t("Voice message") : row.title,
+				subtitle: formatDuration(row.durationSec),
+				right: formatListTime(row.createdAt, t)
+			}, row.messageId)) });
+		}
+		// src/client/im/community-screen.tsx
+		/** Number of member previews shown before the "view all" row. */
+		const MEMBER_PREVIEW = 8;
+		/** Community drill-in. */
+		function CommunityScreen({ communityId }) {
+			const { t, state, dispatch, ui } = useImApp();
+			const community = communityById(state, communityId);
+			if (community === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Community"),
+					onBack: () => ui.back()
+				}),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					icon: "community",
+					title: t("This community is not available."),
+					text: t("It may have been removed from this device.")
+				})
+			});
+			const chats = communityChats(state, community);
+			const members = communityMembers(state, community);
+			const joined = community.isMember;
+			const toggleMembership = () => {
+				if (joined) {
+					dispatch({
+						type: "leave-community",
+						communityId: community.id
+					});
+					ui.toast(t("Left the community"));
+					return;
+				}
+				dispatch({
+					type: "join-community",
+					communityId: community.id
+				});
+				ui.toast(t("Joined the community"));
+			};
+			const viewAllMembers = () => {
+				if (members.length === 0) {
+					ui.toast(t("No members published for this community."));
+					return;
+				}
+				ui.sheet({
+					title: t("Members"),
+					subtitle: t("{count} members", { count: community.memberCount }),
+					items: members.map((member) => ({
+						id: member.id,
+						label: member.name,
+						hint: presenceText(member, t),
+						icon: "profile",
+						onSelect: () => ui.push({
+							name: "user",
+							userId: member.id
+						})
+					}))
+				});
+			};
+			const addChat = () => {
+				ui.toast(t("Adding chats is not saved by the host in the MVP."));
+			};
+			const communitySettings = () => {
+				ui.toast(t("Community settings are managed by the host in the MVP."));
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Community"),
+					onBack: () => ui.back()
+				}),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-pane",
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Hero, {
+							name: community.title,
+							color: community.color,
+							title: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: community.title }),
+							meta: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("{count} members", { count: community.memberCount }) }),
+							badges: joined ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-badge dshc-im-badge--accent",
+								children: t("Joined")
+							}) : void 0,
+							description: community.description
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-im-pad",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+								label: joined ? t("Leave community") : t("Join community"),
+								tone: joined ? "danger" : "accent",
+								onClick: toggleMembership
+							})
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+							title: t("Community chats"),
+							footnote: t("Linked chats open in place."),
+							children: chats.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+								className: "dshc-im-pad",
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+									icon: "chats",
+									title: t("No chats in this community yet."),
+									text: t("An admin can add a linked chat from this hub.")
+								})
+							}) : chats.map((chat) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatRow, { chat }, chat.id))
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+							title: t("Members"),
+							children: members.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+								className: "dshc-im-emptyinline",
+								children: t("No members published for this community.")
+							}) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [members.slice(0, MEMBER_PREVIEW).map((member) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PersonRow, {
+								user: member,
+								subtitle: presenceText(member, t),
+								onClick: () => ui.push({
+									name: "user",
+									userId: member.id
+								})
+							}, member.id)), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+								type: "button",
+								className: "dshc-im-morelink",
+								onClick: viewAllMembers,
+								children: t("View all members")
+							})] })
+						}),
+						community.canAddChats ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+							title: t("Community management"),
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+								type: "button",
+								className: "dshc-im-morelink",
+								onClick: addChat,
+								children: t("Add chat")
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+								type: "button",
+								className: "dshc-im-morelink",
+								onClick: communitySettings,
+								children: t("Community settings")
+							})]
+						}) : null
+					]
+				})
+			});
+		}
+		// src/client/im/contacts-screen.tsx
+		/** One address-book row: avatar with presence, name and handle. */
+		function ContactRow({ user }) {
+			const { t, ui } = useImApp();
+			const subtitle = user.username === void 0 ? presenceText(user, t) : `@${user.username}`;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+				type: "button",
+				className: "dshc-im-row",
+				onClick: () => ui.push({
+					name: "user",
+					userId: user.id
+				}),
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+					name: user.name,
+					color: user.color,
+					online: user.online,
+					size: "lg"
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+					className: "dshc-im-row__body",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-row__title",
+						children: user.name
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-row__subtitle",
+						children: subtitle
+					})]
+				})]
+			});
+		}
+		/** Contacts root tab. */
+		function ContactsScreen() {
+			const { t, state, ui, capability } = useImApp();
+			const contacts = state.users.filter((user) => user.isContact === true);
+			const sections = groupUsersByLetter(contacts);
+			const savedChat = state.chats.find((chat) => chat.kind === "saved");
+			const status = capability.status.data;
+			const nodes = capability.nodes.length > 0 ? capability.nodes : status?.node === void 0 ? [] : [{
+				...status.node,
+				local: true
+			}];
+			const nodeId = status?.identity?.nodeId;
+			const onlineLabel = (node) => node.online === true ? t("online") : node.online === false ? t("offline") : t("none");
+			const openNode = (node) => {
+				const items = [
+					{
+						id: "endpoint",
+						icon: "link",
+						label: t("Endpoint"),
+						hint: node.endpoint ?? t("not configured")
+					},
+					{
+						id: "node-id",
+						icon: "shield",
+						label: t("Node id"),
+						hint: nodeId ?? t("not configured")
+					},
+					{
+						id: "status",
+						icon: "info",
+						label: t("Status"),
+						hint: onlineLabel(node)
+					}
+				];
+				if (node.error !== void 0) items.push({
+					id: "error",
+					icon: "warning",
+					label: t("Last error"),
+					hint: node.error,
+					danger: true
+				});
+				items.push({
+					id: "refresh",
+					icon: "refresh",
+					label: t("Refresh"),
+					onSelect: () => capability.refresh()
+				});
+				ui.sheet({
+					title: node.name ?? node.alias,
+					subtitle: node.endpoint ?? t("not configured"),
+					items
+				});
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabHeader, {
+					title: t("Contacts"),
+					subtitle: t("{count} contacts", { count: contacts.length }),
+					actions: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+						icon: "search",
+						label: t("Search"),
+						onClick: () => ui.push({
+							name: "search",
+							mode: "global"
+						})
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+						icon: "add-user",
+						label: t("New contact"),
+						onClick: () => ui.push({
+							name: "create",
+							kind: "contact"
+						})
+					})] })
+				}),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						title: t("Quick actions"),
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "users",
+								tone: "accent",
+								title: t("New group"),
+								subtitle: t("Bring people together around a topic"),
+								chevron: true,
+								onClick: () => ui.push({
+									name: "create",
+									kind: "group"
+								})
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "channel",
+								tone: "success",
+								title: t("New channel"),
+								subtitle: t("Broadcast updates to subscribers"),
+								chevron: true,
+								onClick: () => ui.push({
+									name: "create",
+									kind: "channel"
+								})
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "community",
+								tone: "warn",
+								title: t("New community"),
+								subtitle: t("Group several chats under one hub"),
+								chevron: true,
+								onClick: () => ui.push({
+									name: "create",
+									kind: "community"
+								})
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "add-user",
+								tone: "idle",
+								title: t("New contact"),
+								subtitle: t("Add someone by name or username"),
+								chevron: true,
+								onClick: () => ui.push({
+									name: "create",
+									kind: "contact"
+								})
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Saved Messages"),
+						children: savedChat === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-im-emptywrap",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+								icon: "saved",
+								title: t("No saved messages yet"),
+								text: t("Forward a message to Saved Messages and it will appear here.")
+							})
+						}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "saved",
+							tone: "accent",
+							title: t("Saved Messages"),
+							subtitle: chatExcerpt(state, savedChat, t),
+							chevron: true,
+							onClick: () => ui.push({
+								name: "chat",
+								chatId: savedChat.id
+							})
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Contacts"),
+						children: contacts.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-im-emptywrap",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+								icon: "contacts",
+								title: t("No contacts yet"),
+								text: t("Add a contact to start a private conversation."),
+								action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									label: t("New contact"),
+									onClick: () => ui.push({
+										name: "create",
+										kind: "contact"
+									})
+								})
+							})
+						}) : sections.map((section) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-contactgroup",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h4", {
+								className: "dshc-im-letter",
+								children: section.key
+							}), section.users.map((user) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ContactRow, { user }, user.id))]
+						}, section.key))
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Commons"),
+						footnote: t("Nodes are reported by the capability plane, not by the community payload."),
+						children: nodes.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-im-emptywrap",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+								icon: "community",
+								title: t("No nodes configured"),
+								text: t("Refresh to load the capability plane."),
+								action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									label: t("Refresh"),
+									onClick: () => capability.refresh()
+								})
+							})
+						}) : nodes.map((node) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: node.local === true ? "shield" : "users",
+							tone: node.local === true ? "accent" : "success",
+							title: node.name ?? node.alias,
+							subtitle: `${node.alias} · ${node.endpoint ?? t("not configured")}`,
+							right: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+								className: "dshc-im-noderight",
+								children: [node.local === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-badge",
+									children: t("local")
+								}) : null, /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: node.online === true ? "dshc-im-nodestate dshc-im-nodestate--on" : "dshc-im-nodestate",
+									children: onlineLabel(node)
+								})]
+							}),
+							chevron: true,
+							onClick: () => openNode(node)
+						}, node.alias))
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						title: t("Discover"),
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "gift",
+							tone: "success",
+							title: t("Invite friends"),
+							subtitle: t("Share this community with someone"),
+							chevron: true,
+							onClick: () => ui.toast(t("Invites are not available in the MVP yet."))
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "location",
+							tone: "idle",
+							title: t("People nearby"),
+							subtitle: t("Find community members around you"),
+							chevron: true,
+							onClick: () => ui.toast(t("People nearby is not available in the MVP yet."))
+						})]
+					})
+				]
+			});
+		}
+		// src/client/im/reducer.ts
+		/** Default local preferences for a fresh profile. */
+		const DEFAULT_SETTINGS = {
+			privateNotifications: true,
+			groupNotifications: true,
+			channelNotifications: true,
+			inAppPreview: true,
+			inAppSounds: true,
+			saveToGallery: true,
+			autoDownload: "wifi",
+			textSize: 100,
+			wallpaper: "plain",
+			corners: "default"
+		};
+		/** A neutral built-in folder list when the bootstrap ships none (real Host). */
+		const FALLBACK_FOLDERS = [
+			{
+				id: "all",
+				name: "All chats",
+				builtin: true
+			},
+			{
+				id: "unread",
+				name: "Unread",
+				builtin: true,
+				unreadOnly: true
+			},
+			{
+				id: "groups",
+				name: "Groups",
+				builtin: true,
+				kinds: ["group", "bot"]
+			},
+			{
+				id: "channels",
+				name: "Channels",
+				builtin: true,
+				kinds: ["channel"]
+			}
+		];
+		/** The signed-in account when no community bootstrap was delivered. */
+		function fallbackMe(me) {
+			return {
+				id: me?.id ?? "me",
+				name: me?.name ?? "You",
+				username: me?.username ?? "you",
+				phone: me?.phone ?? "",
+				bio: me?.bio ?? "",
+				color: me?.color ?? "var(--dsw-alias-button-primary-fill)"
+			};
+		}
+		/**
+		* Build the initial client state from one optional bootstrap payload.
+		*
+		* A real Host sends no `community`, so the client must be a working IM shell
+		* with empty community data: the chat list then falls back to the capability
+		* channels the catalog route already provides.
+		*/
+		function createImState(bootstrap, me) {
+			if (bootstrap === void 0 || bootstrap === null) return {
+				me: fallbackMe(me),
+				users: [],
+				chats: [],
+				messages: {},
+				polls: {},
+				stories: [],
+				calls: [],
+				folders: FALLBACK_FOLDERS,
+				communities: [],
+				stickerPacks: [],
+				gifs: [],
+				recentSearches: [],
+				drafts: {},
+				settings: { ...DEFAULT_SETTINGS },
+				blockedUsers: []
+			};
+			return {
+				me: {
+					...fallbackMe(me),
+					...bootstrap.me
+				},
+				users: bootstrap.users,
+				chats: bootstrap.chats,
+				messages: bootstrap.messages,
+				polls: bootstrap.polls,
+				stories: bootstrap.stories,
+				calls: bootstrap.calls,
+				folders: bootstrap.folders.length === 0 ? FALLBACK_FOLDERS : bootstrap.folders,
+				communities: bootstrap.communities,
+				stickerPacks: bootstrap.stickerPacks,
+				gifs: bootstrap.gifs,
+				recentSearches: bootstrap.recentSearches,
+				drafts: {},
+				settings: { ...DEFAULT_SETTINGS },
+				blockedUsers: []
+			};
+		}
+		/** Copy one chat, applying a patch. */
+		function patchChat(chats, chatId, patch) {
+			return chats.map((chat) => chat.id === chatId ? {
+				...chat,
+				...patch
+			} : chat);
+		}
+		/** Replace the message list of one chat. */
+		function patchMessages(state, chatId, update) {
+			const current = state.messages[chatId] ?? [];
+			return {
+				...state.messages,
+				[chatId]: update(current)
+			};
+		}
+		/** Toggle one emoji reaction group on one message. */
+		function toggleReaction(message, emoji) {
+			const reactions = message.reactions ?? [];
+			const existing = reactions.find((reaction) => reaction.emoji === emoji);
+			if (existing === void 0) return {
+				...message,
+				reactions: [...reactions, {
+					emoji,
+					count: 1,
+					mine: true
+				}]
+			};
+			if (existing.mine === true) {
+				const count = existing.count - 1;
+				const next = count <= 0 ? reactions.filter((reaction) => reaction.emoji !== emoji) : reactions.map((r) => r.emoji === emoji ? {
+					...r,
+					count,
+					mine: false
+				} : r);
+				return {
+					...message,
+					reactions: next
+				};
+			}
+			return {
+				...message,
+				reactions: reactions.map((reaction) => reaction.emoji === emoji ? {
+					...reaction,
+					count: reaction.count + 1,
+					mine: true
+				} : reaction)
+			};
+		}
+		/** Toggle one vote in a poll and keep the option counters consistent. */
+		function applyVote(poll, optionId) {
+			if (poll.options.find((entry) => entry.id === optionId) === void 0 || poll.closed === true) return poll;
+			const mine = poll.myVotes.includes(optionId);
+			const options = poll.options.map((entry) => {
+				if (entry.id !== optionId) return entry;
+				return {
+					...entry,
+					votes: Math.max(0, entry.votes + (mine ? -1 : 1))
+				};
+			});
+			if (poll.quiz) return {
+				...poll,
+				options,
+				myVotes: mine ? [] : [optionId]
+			};
+			if (poll.multiple) return {
+				...poll,
+				options,
+				myVotes: mine ? poll.myVotes.filter((id) => id !== optionId) : [...poll.myVotes, optionId]
+			};
+			if (mine) return {
+				...poll,
+				options,
+				myVotes: []
+			};
+			const previous = poll.myVotes[0];
+			const adjusted = previous === void 0 ? options : options.map((entry) => entry.id === previous ? {
+				...entry,
+				votes: Math.max(0, entry.votes - 1)
+			} : entry);
+			return {
+				...poll,
+				options: adjusted,
+				myVotes: [optionId]
+			};
+		}
+		/** Mark every slide of one story as seen. */
+		function seeStory(stories, storyId, itemId) {
+			return stories.map((story) => {
+				if (story.id !== storyId) return story;
+				return {
+					...story,
+					items: story.items.map((item) => itemId === void 0 || item.id === itemId ? {
+						...item,
+						seen: true
+					} : item)
+				};
+			});
+		}
+		/** Pure transition function of the community client. */
+		function imReducer(state, action) {
+			switch (action.type) {
+				case "send": return {
+					...state,
+					messages: patchMessages(state, action.chatId, (messages) => [...messages, action.message]),
+					chats: patchChat(state.chats, action.chatId, {
+						unreadCount: 0,
+						manuallyUnread: false
+					}),
+					drafts: {
+						...state.drafts,
+						[action.chatId]: ""
+					}
+				};
+				case "add-poll": return {
+					...state,
+					polls: {
+						...state.polls,
+						[action.poll.id]: action.poll
+					}
+				};
+				case "add-user": return {
+					...state,
+					users: [...state.users, action.user]
+				};
+				case "receive": return {
+					...state,
+					messages: patchMessages(state, action.chatId, (messages) => [...messages, action.message]),
+					chats: patchChat(state.chats, action.chatId, {
+						unreadCount: action.unread === false ? 0 : chatUnread(state, action.chatId) + 1,
+						manuallyUnread: false
+					})
+				};
+				case "edit": return {
+					...state,
+					messages: patchMessages(state, action.chatId, (messages) => messages.map((message) => message.id === action.messageId ? {
+						...message,
+						editedAt: action.at,
+						content: {
+							type: "text",
+							text: action.text
+						}
+					} : message))
+				};
+				case "delete-messages": {
+					const ids = new Set(action.messageIds);
+					const remaining = state.messages[action.chatId]?.filter((message) => !ids.has(message.id)) ?? [];
+					return {
+						...state,
+						messages: {
+							...state.messages,
+							[action.chatId]: remaining
+						}
+					};
+				}
+				case "clear-history": return {
+					...state,
+					messages: {
+						...state.messages,
+						[action.chatId]: []
+					}
+				};
+				case "forward": return {
+					...state,
+					messages: patchMessages(state, action.toChatId, (messages) => [...messages, ...action.messages]),
+					chats: patchChat(state.chats, action.toChatId, {
+						unreadCount: 0,
+						manuallyUnread: false
+					})
+				};
+				case "react": return {
+					...state,
+					messages: patchMessages(state, action.chatId, (messages) => messages.map((message) => message.id === action.messageId ? toggleReaction(message, action.emoji) : message))
+				};
+				case "vote": {
+					const poll = state.polls[action.pollId];
+					if (poll === void 0) return state;
+					return {
+						...state,
+						polls: {
+							...state.polls,
+							[action.pollId]: applyVote(poll, action.optionId)
+						}
+					};
+				}
+				case "pin-message": return {
+					...state,
+					messages: patchMessages(state, action.chatId, (messages) => messages.map((message) => message.pinned === true ? {
+						...message,
+						pinned: false
+					} : message.id === action.messageId ? {
+						...message,
+						pinned: true
+					} : message))
+				};
+				case "set-draft": return {
+					...state,
+					drafts: {
+						...state.drafts,
+						[action.chatId]: action.text
+					}
+				};
+				case "read": return {
+					...state,
+					chats: patchChat(state.chats, action.chatId, {
+						unreadCount: 0,
+						manuallyUnread: false
+					})
+				};
+				case "mark-unread": return {
+					...state,
+					chats: patchChat(state.chats, action.chatId, { manuallyUnread: true })
+				};
+				case "toggle-mute": {
+					const chat = state.chats.find((entry) => entry.id === action.chatId);
+					if (chat === void 0) return state;
+					return {
+						...state,
+						chats: patchChat(state.chats, action.chatId, { muted: !chat.muted })
+					};
+				}
+				case "toggle-pin": {
+					const chat = state.chats.find((entry) => entry.id === action.chatId);
+					if (chat === void 0) return state;
+					return {
+						...state,
+						chats: patchChat(state.chats, action.chatId, { pinned: !chat.pinned })
+					};
+				}
+				case "toggle-archive": {
+					const chat = state.chats.find((entry) => entry.id === action.chatId);
+					if (chat === void 0) return state;
+					return {
+						...state,
+						chats: patchChat(state.chats, action.chatId, {
+							archived: !chat.archived,
+							pinned: false
+						})
+					};
+				}
+				case "delete-chat": {
+					const messages = { ...state.messages };
+					delete messages[action.chatId];
+					return {
+						...state,
+						chats: state.chats.filter((chat) => chat.id !== action.chatId),
+						messages,
+						communities: state.communities.map((community) => ({
+							...community,
+							chatIds: community.chatIds.filter((id) => id !== action.chatId)
+						}))
+					};
+				}
+				case "join-community": return {
+					...state,
+					communities: state.communities.map((community) => community.id === action.communityId ? {
+						...community,
+						isMember: true,
+						memberCount: community.memberCount + 1
+					} : community)
+				};
+				case "leave-community": return {
+					...state,
+					communities: state.communities.map((community) => community.id === action.communityId ? {
+						...community,
+						isMember: false,
+						memberCount: Math.max(0, community.memberCount - 1)
+					} : community)
+				};
+				case "see-story": return {
+					...state,
+					stories: seeStory(state.stories, action.storyId, action.itemId)
+				};
+				case "add-story": {
+					const existing = state.stories.find((story) => story.userId === state.me.id);
+					if (existing === void 0) return {
+						...state,
+						stories: [{
+							id: `story-${state.me.id}`,
+							userId: state.me.id,
+							items: [action.item]
+						}, ...state.stories]
+					};
+					return {
+						...state,
+						stories: state.stories.map((story) => story.id === existing.id ? {
+							...story,
+							items: [action.item, ...story.items]
+						} : story)
+					};
+				}
+				case "delete-story": return {
+					...state,
+					stories: state.stories.filter((story) => story.id !== action.storyId)
+				};
+				case "add-call": return {
+					...state,
+					calls: [action.call, ...state.calls]
+				};
+				case "delete-call": return {
+					...state,
+					calls: state.calls.filter((call) => call.id !== action.callId)
+				};
+				case "set-profile": return {
+					...state,
+					me: {
+						...state.me,
+						...action.draft
+					}
+				};
+				case "create-folder": return {
+					...state,
+					folders: [...state.folders, action.folder]
+				};
+				case "update-folder": return {
+					...state,
+					folders: state.folders.map((folder) => folder.id === action.folder.id ? {
+						...folder,
+						...action.folder
+					} : folder)
+				};
+				case "delete-folder": return {
+					...state,
+					folders: state.folders.filter((folder) => folder.id !== action.folderId)
+				};
+				case "set-setting": return {
+					...state,
+					settings: {
+						...state.settings,
+						[action.key]: action.value
+					}
+				};
+				case "create-chat": return {
+					...state,
+					chats: [action.chat, ...state.chats],
+					messages: action.welcome === void 0 ? state.messages : {
+						...state.messages,
+						[action.chat.id]: [action.welcome]
+					},
+					communities: action.chat.communityId === void 0 ? state.communities : state.communities.map((community) => community.id === action.chat.communityId ? {
+						...community,
+						chatIds: [...community.chatIds, action.chat.id]
+					} : community)
+				};
+				case "create-community": return {
+					...state,
+					communities: [...state.communities, action.community],
+					chats: [{
+						id: action.community.id,
+						kind: "community",
+						title: action.community.title,
+						color: action.community.color,
+						description: action.community.description,
+						communityId: action.community.id
+					}, ...state.chats]
+				};
+				case "block-user": {
+					const blocked = new Set(state.blockedUsers);
+					if (action.blocked) blocked.add(action.userId);
+					else blocked.delete(action.userId);
+					return {
+						...state,
+						blockedUsers: [...blocked]
+					};
+				}
+				case "remember-search": {
+					const query = action.query.trim();
+					if (query === "") return state;
+					const seen = /* @__PURE__ */ new Set([query, ...state.recentSearches.map((entry) => entry.trim())]);
+					return {
+						...state,
+						recentSearches: [...seen].filter((entry) => entry !== "").slice(0, 8)
+					};
+				}
+				case "clear-search-history": return {
+					...state,
+					recentSearches: []
+				};
+				default: return state;
+			}
+		}
+		/** Unread count of one chat, including the "marked unread" state. */
+		function chatUnread(state, chatId) {
+			return state.chats.find((chat) => chat.id === chatId)?.unreadCount ?? 0;
+		}
+		// src/client/im/settings/shared.tsx
+		/** Drill-in settings screen: back header, scrolling body, optional footer. */
+		function SettingsPageShell({ title, children, footer }) {
+			const { ui } = useImApp();
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title,
+					onBack: () => ui.back()
+				}),
+				footer,
+				children
+			});
+		}
+		/** Muted explanatory paragraph used at the bottom of settings pages. */
+		function InfoNote({ children }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+				className: "dshc-im-note",
+				children
+			});
+		}
+		/** Palette swatches for avatar/content colours; selection is a ring plus a check. */
+		function AvatarColorPicker({ value, onChange, label }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-im-colors",
+				role: "radiogroup",
+				"aria-label": label,
+				children: AVATAR_COLORS.map((color, index) => {
+					const selected = color === value;
+					return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+						type: "button",
+						role: "radio",
+						"aria-checked": selected,
+						"aria-label": `${label} ${index + 1}`,
+						className: selected ? "dshc-im-color dshc-im-color--on" : "dshc-im-color",
+						style: { backgroundColor: color },
+						onClick: () => onChange(color),
+						children: selected ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-color__mark",
+							"aria-hidden": "true",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+								name: "check",
+								size: 13
+							})
+						}) : null
+					}, color);
+				})
+			});
+		}
+		/** Pinned footer row holding the primary action of a form page. */
+		function SettingsFooter({ children }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-im-footer",
+				children
+			});
+		}
+		// src/client/im/create-screen.tsx
+		/**
+		* Creation flows for groups, channels, communities, contacts and folders.
+		*
+		* Each flow owns a local form draft and commits one reducer action when the form
+		* is valid. Ids and timestamps come from `model.ts`, so the reducer stays pure.
+		* Group/channel/community creation returns to the chat list and opens the new
+		* chat; contact and folder creation return to the page that opened the form.
+		* @module
+		*/
+		/** Folder glyph choices; picker content, not payload data. */
+		const FOLDER_EMOJI = [
+			"📁",
+			"👥",
+			"📣",
+			"💬",
+			"⭐",
+			"📰",
+			"🎵",
+			"📷",
+			"💼",
+			"🎮"
+		];
+		/** First palette colour, tolerating an empty palette at the type level. */
+		function defaultColor(fallback) {
+			return AVATAR_COLORS[0] ?? fallback;
+		}
+		/** Group and channel creation share one form; only the copy and counters differ. */
+		function ChatCreatePage({ kind }) {
+			const { t, state, dispatch, ui } = useImApp();
+			const [title, setTitle] = (0, react.useState)("");
+			const [description, setDescription] = (0, react.useState)("");
+			const [color, setColor] = (0, react.useState)(defaultColor(state.me.color));
+			const [isPublic, setIsPublic] = (0, react.useState)(false);
+			const group = kind === "group";
+			const trimmed = title.trim();
+			const heading = group ? t("New group") : t("New channel");
+			const create = () => {
+				if (trimmed === "") return;
+				const id = localId("chat");
+				const at = nowIso();
+				const chat = {
+					id,
+					kind,
+					title: trimmed,
+					description: description.trim() === "" ? void 0 : description.trim(),
+					color,
+					memberIds: [state.me.id],
+					memberCount: 1,
+					createdAt: at,
+					...kind === "channel" ? { subscriberCount: 1 } : {}
+				};
+				const welcome = newMessage({
+					chatId: id,
+					senderId: "",
+					at,
+					content: {
+						type: "service",
+						text: group ? t("{name} created the group", { name: state.me.name }) : t("{name} created the channel", { name: state.me.name }),
+						emoji: group ? "👥" : "📣"
+					}
+				});
+				dispatch({
+					type: "create-chat",
+					chat,
+					welcome
+				});
+				ui.toast(group ? t("Group created") : t("Channel created"));
+				ui.reset("chats");
+				ui.push({
+					name: "chat",
+					chatId: id
+				});
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: heading,
+					onBack: () => ui.back()
+				}),
+				footer: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsFooter, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+					label: group ? t("Create group") : t("Create channel"),
+					disabled: trimmed === "",
+					onClick: create
+				}) }),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-createpreview",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+								name: trimmed === "" ? heading : trimmed,
+								color,
+								size: "hero"
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h2", {
+								className: "dshc-im-createpreview__title",
+								children: trimmed === "" ? heading : trimmed
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-createpreview__meta",
+								children: group ? t("Group") : t("Channel")
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						title: t("Details"),
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+							label: group ? t("Group name") : t("Channel name"),
+							value: title,
+							onChange: setTitle,
+							placeholder: group ? t("Group name") : t("Channel name"),
+							maxLength: 80
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+							label: t("Description"),
+							value: description,
+							onChange: setDescription,
+							placeholder: t("What is this about?"),
+							multiline: true,
+							maxLength: 200
+						})]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Avatar colour"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AvatarColorPicker, {
+							value: color,
+							onChange: setColor,
+							label: t("Avatar colour")
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Visibility"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CheckRow, {
+							title: group ? t("Public group") : t("Public channel"),
+							checked: isPublic,
+							onChange: setIsPublic
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("Public visibility is not federated in the MVP; the switch stays local to this form.") })
+				]
+			});
+		}
+		/** Community creation: a hub that groups several chats. */
+		function CommunityCreatePage() {
+			const { t, state, dispatch, ui } = useImApp();
+			const [title, setTitle] = (0, react.useState)("");
+			const [description, setDescription] = (0, react.useState)("");
+			const [color, setColor] = (0, react.useState)(defaultColor(state.me.color));
+			const trimmed = title.trim();
+			const create = () => {
+				if (trimmed === "") return;
+				const community = {
+					id: localId("community"),
+					title: trimmed,
+					description: description.trim(),
+					color,
+					memberCount: 1,
+					ownerId: state.me.id,
+					chatIds: [],
+					isMember: true,
+					canAddChats: true
+				};
+				dispatch({
+					type: "create-community",
+					community
+				});
+				ui.toast(t("Community created"));
+				ui.reset("chats");
+				ui.push({
+					name: "community",
+					communityId: community.id
+				});
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("New community"),
+					onBack: () => ui.back()
+				}),
+				footer: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsFooter, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+					label: t("Create community"),
+					disabled: trimmed === "",
+					onClick: create
+				}) }),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-createpreview",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+								name: trimmed === "" ? t("New community") : trimmed,
+								color,
+								size: "hero"
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h2", {
+								className: "dshc-im-createpreview__title",
+								children: trimmed === "" ? t("New community") : trimmed
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-createpreview__meta",
+								children: t("Links chats under one hub")
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						title: t("Details"),
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+							label: t("Community name"),
+							value: title,
+							onChange: setTitle,
+							placeholder: t("Community name"),
+							maxLength: 80
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+							label: t("Description"),
+							value: description,
+							onChange: setDescription,
+							placeholder: t("What is this community about?"),
+							multiline: true,
+							maxLength: 200
+						})]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Avatar colour"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AvatarColorPicker, {
+							value: color,
+							onChange: setColor,
+							label: t("Avatar colour")
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("You become the owner; linked chats can be added from the community page.") })
+				]
+			});
+		}
+		/** Contact creation: a local address-book row. */
+		function ContactCreatePage() {
+			const { t, state, dispatch, ui } = useImApp();
+			const [name, setName] = (0, react.useState)("");
+			const [username, setUsername] = (0, react.useState)("");
+			const [phone, setPhone] = (0, react.useState)("");
+			const [color, setColor] = (0, react.useState)(defaultColor(state.me.color));
+			const trimmedName = name.trim();
+			const create = () => {
+				if (trimmedName === "") return;
+				const handle = username.trim().replace(/^@/, "");
+				const number = phone.trim();
+				const user = {
+					id: localId("user"),
+					name: trimmedName,
+					color,
+					online: false,
+					isContact: true,
+					...handle === "" ? {} : { username: handle },
+					...number === "" ? {} : { phone: number }
+				};
+				dispatch({
+					type: "add-user",
+					user
+				});
+				ui.toast(t("Contact added"));
+				ui.back();
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("New contact"),
+					onBack: () => ui.back()
+				}),
+				footer: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsFooter, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+					label: t("Add contact"),
+					disabled: trimmedName === "",
+					onClick: create
+				}) }),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-createpreview",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+								name: trimmedName === "" ? t("New contact") : trimmedName,
+								color,
+								size: "hero"
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h2", {
+								className: "dshc-im-createpreview__title",
+								children: trimmedName === "" ? t("New contact") : trimmedName
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-createpreview__meta",
+								children: t("Contact")
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						title: t("Details"),
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								label: t("Name"),
+								value: name,
+								onChange: setName,
+								placeholder: t("Name"),
+								maxLength: 64
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								label: t("Username"),
+								value: username,
+								onChange: setUsername,
+								placeholder: t("@username"),
+								hint: t("Optional in the MVP."),
+								maxLength: 32
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								label: t("Phone"),
+								value: phone,
+								onChange: setPhone,
+								placeholder: t("Phone number"),
+								hint: t("Optional in the MVP."),
+								maxLength: 32
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Avatar colour"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AvatarColorPicker, {
+							value: color,
+							onChange: setColor,
+							label: t("Avatar colour")
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("The contact is stored in this client; no invitation is sent in the MVP.") })
+				]
+			});
+		}
+		/** Chat-filter kinds offered by the folder form. */
+		function folderKindOptions(t) {
+			return [
+				{
+					kind: "group",
+					label: t("Groups")
+				},
+				{
+					kind: "channel",
+					label: t("Channels")
+				},
+				{
+					kind: "bot",
+					label: t("Bots")
+				},
+				{
+					kind: "dm",
+					label: t("Private chats")
+				}
+			];
+		}
+		/** Folder create/edit: name, icon, kind filter and unread-only flag. */
+		function FolderCreatePage({ folderId }) {
+			const { t, state, dispatch, ui } = useImApp();
+			const existing = folderId === void 0 ? void 0 : state.folders.find((folder) => folder.id === folderId);
+			const [name, setName] = (0, react.useState)(existing?.name ?? "");
+			const [emoji, setEmoji] = (0, react.useState)(existing?.emoji);
+			const [kinds, setKinds] = (0, react.useState)(existing?.kinds ?? []);
+			const [unreadOnly, setUnreadOnly] = (0, react.useState)(existing?.unreadOnly === true);
+			const trimmed = name.trim();
+			const heading = existing === void 0 ? t("New folder") : t("Edit folder");
+			const toggleKind = (kind) => {
+				setKinds((current) => current.includes(kind) ? current.filter((entry) => entry !== kind) : [...current, kind]);
+			};
+			const save = () => {
+				if (trimmed === "") return;
+				const folder = {
+					id: existing?.id ?? localId("folder"),
+					name: trimmed,
+					emoji,
+					kinds: kinds.length === 0 ? void 0 : [...kinds],
+					unreadOnly
+				};
+				if (existing === void 0) dispatch({
+					type: "create-folder",
+					folder
+				});
+				else dispatch({
+					type: "update-folder",
+					folder
+				});
+				ui.toast(existing === void 0 ? t("Folder created") : t("Folder updated"));
+				ui.back();
+			};
+			if (existing !== void 0 && existing.builtin === true) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Chat folders"),
+					onBack: () => ui.back()
+				}),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					icon: "folder",
+					title: t("Built-in folders cannot be edited."),
+					text: existing.name
+				})
+			});
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: heading,
+					onBack: () => ui.back()
+				}),
+				footer: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsFooter, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+					label: existing === void 0 ? t("Create folder") : t("Save folder"),
+					disabled: trimmed === "",
+					onClick: save
+				}) }),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-createpreview",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-createpreview__glyph",
+								"aria-hidden": "true",
+								children: emoji ?? "📁"
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h2", {
+								className: "dshc-im-createpreview__title",
+								children: trimmed === "" ? heading : trimmed
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-createpreview__meta",
+								children: t("Chat folder")
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Details"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+							label: t("Folder name"),
+							value: name,
+							onChange: setName,
+							placeholder: t("Folder name"),
+							maxLength: 48
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Icon"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-im-emojirow",
+							role: "group",
+							"aria-label": t("Icon"),
+							children: FOLDER_EMOJI.map((glyph) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+								type: "button",
+								"aria-label": glyph,
+								"aria-pressed": emoji === glyph,
+								className: emoji === glyph ? "dshc-im-emojirow__item dshc-im-emojirow__item--on" : "dshc-im-emojirow__item",
+								onClick: () => setEmoji(emoji === glyph ? void 0 : glyph),
+								children: glyph
+							}, glyph))
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						title: t("Include chats"),
+						children: [folderKindOptions(t).map((option) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CheckRow, {
+							title: option.label,
+							checked: kinds.includes(option.kind),
+							onChange: () => toggleKind(option.kind)
+						}, option.kind)), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CheckRow, {
+							title: t("Only unread chats"),
+							checked: unreadOnly,
+							onChange: setUnreadOnly
+						})]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("A folder matches chats by kind and unread state.") })
+				]
+			});
+		}
+		/** Creation drill-in: dispatches to the flow for the requested kind. */
+		function CreateScreen({ kind, folderId }) {
+			const { t, ui } = useImApp();
+			switch (kind) {
+				case "group": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatCreatePage, { kind: "group" });
+				case "channel": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatCreatePage, { kind: "channel" });
+				case "community": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityCreatePage, {});
+				case "contact": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ContactCreatePage, {});
+				case "folder": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(FolderCreatePage, { folderId });
+				default: return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+					header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+						title: t("New message"),
+						onBack: () => ui.back()
+					}),
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+						icon: "warning",
+						title: t("This creation flow is unavailable.")
+					})
+				});
+			}
+		}
+		// src/client/im/info-screen.tsx
+		/**
+		* Chat information page for groups, channels, bots and community conversations.
+		*
+		* The page is the Telegram-style "info" drill-in: hero identity, quick actions,
+		* chip tabs over the shared content and the settings rows the user can change
+		* locally. Every mutation goes through `dispatch` and every shared loader
+		* through `model.ts`; the screen only owns the active tab and the sheets it
+		* opens. With no community bootstrap the shell still routes here only for real
+		* chat ids, and a missing chat degrades to an empty state.
+		* @module
+		*/
+		/** Map a route tab onto one of the owned content tabs. */
+		function toInfoTab(tab) {
+			if (tab === "media" || tab === "files" || tab === "links" || tab === "voice") return tab;
+			return "members";
+		}
+		/** Chat info drill-in. */
+		function InfoScreen({ chatId, tab }) {
+			const { t, state, dispatch, ui } = useImApp();
+			const [active, setActive] = (0, react.useState)(toInfoTab(tab));
+			const chat = chatById(state, chatId);
+			if (chat === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Info"),
+					onBack: () => ui.back()
+				}),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					icon: "info",
+					title: t("This chat is no longer available."),
+					text: t("It may have been deleted on this device.")
+				})
+			});
+			const members = chatMembers(state, chat);
+			const meMember = members.find((member) => member.id === state.me.id);
+			const peer = chatPeer(state, chat);
+			const community = chat.communityId === void 0 ? void 0 : communityById(state, chat.communityId);
+			const canManage = meMember?.role === "owner" || meMember?.role === "admin" || community?.canAddChats === true;
+			const muted = chat.muted === true;
+			const peerStory = peer === void 0 ? void 0 : storyOfUser(state, peer.id);
+			const ring = peerStory === void 0 ? "none" : peerStory.items.every((item) => item.seen) ? "seen" : "unseen";
+			const memberCount = chat.memberCount ?? members.length;
+			const adminCount = members.filter((member) => member.role === "owner" || member.role === "admin").length;
+			const mediaRows = sharedMedia(state, chat.id);
+			const destructiveLabel = chat.kind === "dm" || chat.kind === "bot" || chat.kind === "saved" ? t("Delete chat") : t("Leave chat");
+			const editInfo = () => {
+				ui.toast(t("Editing chat info is not saved by the host in the MVP."));
+			};
+			const openNotifications = () => {
+				const durations = [
+					{
+						id: "1h",
+						label: t("1 hour")
+					},
+					{
+						id: "1d",
+						label: t("1 day")
+					},
+					{
+						id: "1w",
+						label: t("1 week")
+					},
+					{
+						id: "forever",
+						label: t("forever")
+					}
+				];
+				ui.sheet({
+					title: t("Notifications"),
+					subtitle: muted ? t("Muted") : t("Notifications are on"),
+					items: [...durations.map((duration) => ({
+						id: duration.id,
+						label: t("Mute for {duration}", { duration: duration.label }),
+						icon: "bell-off",
+						checked: muted && duration.id === "forever",
+						onSelect: () => {
+							if (!muted) dispatch({
+								type: "toggle-mute",
+								chatId: chat.id
+							});
+							ui.toast(t("Muted for {duration}", { duration: duration.label }), "🔕");
+						}
+					})), {
+						id: "unmute",
+						label: t("Unmute"),
+						icon: "bell",
+						checked: !muted,
+						onSelect: () => {
+							if (muted) dispatch({
+								type: "toggle-mute",
+								chatId: chat.id
+							});
+							ui.toast(muted ? t("Unmuted") : t("Notifications are on"));
+						}
+					}]
+				});
+			};
+			const copyInviteLink = () => {
+				const link = chat.inviteLink;
+				if (link === void 0 || link === "") {
+					ui.toast(t("No invite link is set for this chat."));
+					return;
+				}
+				const clipboard = typeof navigator === "undefined" ? void 0 : navigator.clipboard;
+				if (clipboard === void 0) {
+					ui.toast(t("Invite link: {link}", { link }));
+					return;
+				}
+				clipboard.writeText(link).then(() => ui.toast(t("Invite link copied"), "🔗"), () => ui.toast(t("Invite link: {link}", { link })));
+			};
+			const startChatCall = () => {
+				if (chat.kind === "dm" || chat.kind === "bot") {
+					if (peer === void 0) {
+						ui.toast(t("This chat cannot be called."));
+						return;
+					}
+					ui.startCall({
+						userId: peer.id,
+						kind: "voice"
+					});
+					return;
+				}
+				if (chat.kind === "group" || chat.kind === "community") {
+					const candidates = members.filter((member) => member.id !== state.me.id);
+					if (candidates.length === 0) {
+						ui.toast(t("No one to call yet."));
+						return;
+					}
+					ui.sheet({
+						title: t("Start a group call"),
+						subtitle: t("Calls are simulated in the MVP."),
+						items: candidates.slice(0, 12).map((member) => ({
+							id: member.id,
+							label: member.name,
+							hint: t("Voice call"),
+							icon: "phone",
+							onSelect: () => ui.startCall({
+								userId: member.id,
+								kind: "voice"
+							})
+						}))
+					});
+					return;
+				}
+				ui.toast(t("Calls are not available in this chat."));
+			};
+			const addMember = () => {
+				const memberIds = /* @__PURE__ */ new Set([...chat.memberIds ?? [], state.me.id]);
+				const candidates = state.users.filter((user) => !memberIds.has(user.id));
+				if (candidates.length === 0) {
+					ui.toast(t("Everyone is already a member."));
+					return;
+				}
+				ui.sheet({
+					title: t("Add member"),
+					items: candidates.slice(0, 24).map((user) => ({
+						id: user.id,
+						label: user.name,
+						hint: user.username === void 0 ? void 0 : `@${user.username}`,
+						icon: "add-user",
+						onSelect: () => ui.toast(t("{name} invited", { name: user.name }), "✅")
+					}))
+				});
+			};
+			const confirmDestructive = () => {
+				ui.sheet({
+					title: `${destructiveLabel}?`,
+					subtitle: t("This only changes the local chat list in the MVP."),
+					items: [{
+						id: "confirm",
+						label: destructiveLabel,
+						icon: "trash",
+						danger: true,
+						onSelect: () => {
+							dispatch({
+								type: "delete-chat",
+								chatId: chat.id
+							});
+							ui.back();
+							ui.toast(t("Chat deleted"), "🗑️");
+						}
+					}]
+				});
+			};
+			const tabs = [
+				{
+					value: "members",
+					label: t("Members"),
+					badge: memberCount
+				},
+				{
+					value: "media",
+					label: t("Media"),
+					badge: mediaRows.length
+				},
+				{
+					value: "files",
+					label: t("Files")
+				},
+				{
+					value: "links",
+					label: t("Links")
+				},
+				{
+					value: "voice",
+					label: t("Voice")
+				}
+			];
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Info"),
+					onBack: () => ui.back(),
+					actions: canManage ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+						icon: "edit",
+						label: t("Edit info"),
+						onClick: editInfo
+					}) : void 0
+				}),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-pane",
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Hero, {
+							name: chatTitle(state, chat),
+							color: chatColor(state, chat),
+							ring,
+							online: peer?.online === true,
+							title: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: chatTitle(state, chat) }), chat.verified === true || peer?.verified === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(VerifiedBadge, { title: t("Verified") }) : null] }),
+							meta: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: chatPresence(state, chat, t) }),
+							badges: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-badge",
+								children: chatKindLabel(chat.kind, t)
+							}), muted ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+								className: "dshc-im-badge",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+									name: "bell-off",
+									size: 12
+								}), t("Muted")]
+							}) : null] }),
+							description: chat.description
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(QuickActions, { actions: [
+							{
+								id: "messages",
+								icon: "chats",
+								label: t("Messages"),
+								onClick: () => ui.push({
+									name: "chat",
+									chatId: chat.id
+								})
+							},
+							{
+								id: "mute",
+								icon: muted ? "bell-off" : "bell",
+								label: muted ? t("Unmute") : t("Mute"),
+								active: muted,
+								onClick: () => {
+									dispatch({
+										type: "toggle-mute",
+										chatId: chat.id
+									});
+									ui.toast(muted ? t("Unmuted") : t("Muted"));
+								}
+							},
+							{
+								id: "search",
+								icon: "search",
+								label: t("Search"),
+								onClick: () => ui.push({
+									name: "search",
+									mode: "chat",
+									chatId: chat.id
+								})
+							},
+							{
+								id: "call",
+								icon: "phone",
+								label: t("Call"),
+								onClick: startChatCall
+							}
+						] }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-im-pad",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChipTabs, {
+								label: t("Chat detail tabs"),
+								value: active,
+								options: tabs,
+								onChange: (next) => setActive(next)
+							})
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-infopane",
+							children: [
+								active === "members" ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+										className: "dshc-im-listmeta",
+										children: t("{admins} admins · {members} members", {
+											admins: adminCount,
+											members: memberCount
+										})
+									}),
+									members.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+										icon: "users",
+										title: t("No members published for this chat."),
+										text: t("Member ids arrive with the community payload.")
+									}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+										className: "dshc-im-list",
+										children: members.map((member) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PersonRow, {
+											user: member,
+											subtitle: presenceText(member, t),
+											onClick: () => ui.push({
+												name: "user",
+												userId: member.id
+											})
+										}, member.id))
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+										className: "dshc-im-pad",
+										children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+											label: t("Add member"),
+											onClick: addMember
+										})
+									})
+								] }) : null,
+								active === "media" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MediaGrid, {
+									rows: mediaRows,
+									chatId: chat.id
+								}) : null,
+								active === "files" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(FilesPane, { chatId: chat.id }) : null,
+								active === "links" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(LinksPane, { chatId: chat.id }) : null,
+								active === "voice" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(VoicePane, { chatId: chat.id }) : null
+							]
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+							title: t("Settings"),
+							children: [
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+									icon: "bell",
+									tone: muted ? "idle" : "accent",
+									title: t("Notifications"),
+									subtitle: muted ? t("Muted") : t("On"),
+									chevron: true,
+									onClick: openNotifications
+								}),
+								chat.kind === "group" || chat.kind === "channel" || chat.kind === "community" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+									icon: "link",
+									tone: "accent",
+									title: t("Invite link"),
+									subtitle: chat.inviteLink ?? t("Not set"),
+									right: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+										name: "copy",
+										size: 17
+									}),
+									onClick: copyInviteLink
+								}) : null,
+								community === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+									icon: "community",
+									tone: "success",
+									title: t("Linked community"),
+									subtitle: community.title,
+									chevron: true,
+									onClick: () => ui.push({
+										name: "community",
+										communityId: community.id
+									})
+								})
+							]
+						}),
+						canManage ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+							title: t("Administration"),
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "edit",
+								tone: "accent",
+								title: t("Edit info"),
+								subtitle: t("Title, description and photo."),
+								chevron: true,
+								onClick: editInfo
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "shield",
+								tone: "warn",
+								title: t("Member permissions"),
+								subtitle: t("Who can post, invite and pin."),
+								chevron: true,
+								onClick: () => ui.toast(t("Member permissions are managed by the host in the MVP."))
+							})]
+						}) : null,
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "trash",
+							tone: "error",
+							title: destructiveLabel,
+							subtitle: t("Removes the conversation from this device."),
+							danger: true,
+							onClick: confirmDestructive
+						}) })
+					]
+				})
+			});
+		}
+		// src/client/im/media-viewer.tsx
+		/**
+		* Full-screen media viewer overlay: one gradient/emoji media slide per item,
+		* counter, previous/next navigation (buttons and arrow keys), a purely visual
+		* video play toggle, the message caption and a local "more" menu that confirms
+		* save/share/forward through shell toasts.
+		*
+		* The overlay is rendered by the shell outside the navigation stack, so it only
+		* receives the request and a close callback; the current slide index is local
+		* state. Media is mocked as content gradients, never as binary assets.
+		* @module
+		*/
+		/** Clamp a requested slide index into the item range. */
+		function clampIndex$1(value, length) {
+			if (length <= 0) return 0;
+			return Math.min(Math.max(0, Math.round(value)), length - 1);
+		}
+		/** Glyph standing in for a media slide that carries no emoji. */
+		function mediaGlyph(kind) {
+			return kind === "video" ? "🎬" : "🖼️";
+		}
+		/** Full-screen photo/video viewer. */
+		function MediaViewer({ request, onClose }) {
+			const { t, ui } = useImApp();
+			const items = request.items;
+			const [index, setIndex] = (0, react.useState)(() => clampIndex$1(request.index, items.length));
+			const [playing, setPlaying] = (0, react.useState)(false);
+			const [menuOpen, setMenuOpen] = (0, react.useState)(false);
+			const closeRef = (0, react.useRef)(null);
+			const media = items[index];
+			const total = items.length;
+			(0, react.useEffect)(() => {
+				closeRef.current?.focus();
+			}, []);
+			(0, react.useEffect)(() => {
+				const onKeyDown = (event) => {
+					if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+					event.preventDefault();
+					setIndex((current) => clampIndex$1(current + (event.key === "ArrowRight" ? 1 : -1), items.length));
+				};
+				window.addEventListener("keydown", onKeyDown);
+				return () => window.removeEventListener("keydown", onKeyDown);
+			}, [items.length]);
+			(0, react.useEffect)(() => {
+				setPlaying(false);
+				setMenuOpen(false);
+			}, [index]);
+			const go = (delta) => {
+				setIndex((current) => clampIndex$1(current + delta, items.length));
+			};
+			const title = request.title ?? t("Media");
+			const subtitle = media === void 0 ? "" : `${media.kind === "video" ? t("Video") : t("Photo")}${media.label === void 0 ? "" : ` · ${media.label}`}`;
+			const actions = [
+				{
+					icon: "download",
+					label: t("Save to device"),
+					toast: t("Saved to device")
+				},
+				{
+					icon: "share",
+					label: t("Share"),
+					toast: t("Link copied")
+				},
+				{
+					icon: "forward",
+					label: t("Forward"),
+					toast: t("Forwarded")
+				}
+			];
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-overlay dshc-im-overlay--dark dshc-im-mediaview",
+				role: "dialog",
+				"aria-modal": "true",
+				"aria-label": title,
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-overlay__top",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+								ref: closeRef,
+								type: "button",
+								className: "dshc-im-overlay__close",
+								"aria-label": t("Close"),
+								title: t("Close"),
+								onClick: onClose,
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+									name: "close",
+									size: 20
+								})
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+								className: "dshc-im-overlay__title",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-mediaview__heading",
+									children: title
+								}), subtitle === "" ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-overlay__subtitle",
+									children: subtitle
+								})]
+							}),
+							total > 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-mediaview__count",
+								children: t("{current} / {total}", {
+									current: index + 1,
+									total
+								})
+							}) : null,
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+								type: "button",
+								className: "dshc-im-mediaview__btn",
+								"aria-label": t("More"),
+								title: t("More"),
+								"aria-expanded": menuOpen,
+								"aria-haspopup": "menu",
+								onClick: () => setMenuOpen((open) => !open),
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+									name: "more",
+									size: 20
+								})
+							})
+						]
+					}),
+					menuOpen ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-mediaview__menu",
+						role: "menu",
+						"aria-label": t("Media actions"),
+						children: actions.map((action) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+							type: "button",
+							role: "menuitem",
+							className: "dshc-im-mediaview__menu-item",
+							onClick: () => {
+								setMenuOpen(false);
+								ui.toast(action.toast);
+							},
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+								name: action.icon,
+								size: 18
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: action.label })]
+						}, action.icon))
+					}) : null,
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-overlay__body dshc-im-mediaview__stage",
+						children: media === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-mediaview__empty",
+							role: "status",
+							children: [
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-mediaview__empty-glyph",
+									"aria-hidden": "true",
+									children: "🖼️"
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+									className: "dshc-im-mediaview__empty-title",
+									children: t("Nothing to show")
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+									className: "dshc-im-mediaview__empty-text",
+									children: t("This message has no media.")
+								})
+							]
+						}) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+							total > 1 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+								type: "button",
+								className: "dshc-im-mediaview__nav dshc-im-mediaview__nav--prev",
+								"aria-label": t("Previous"),
+								title: t("Previous"),
+								disabled: index === 0,
+								onClick: () => go(-1),
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+									name: "chevron-left",
+									size: 24
+								})
+							}) : null,
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "dshc-im-mediaview__canvas",
+								style: { background: gradientCss(media.gradient) },
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-mediaview__emoji",
+									"aria-hidden": "true",
+									children: media.emoji ?? mediaGlyph(media.kind)
+								}), media.kind === "video" ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+									type: "button",
+									className: "dshc-im-mediaview__play",
+									"aria-label": playing ? t("Pause") : t("Play"),
+									"aria-pressed": playing,
+									onClick: () => setPlaying((value) => !value),
+									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+										name: playing ? "pause" : "play",
+										size: 26
+									})
+								}), media.durationSec === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-mediaview__badge",
+									children: formatDuration(media.durationSec)
+								})] }) : null]
+							}),
+							total > 1 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+								type: "button",
+								className: "dshc-im-mediaview__nav dshc-im-mediaview__nav--next",
+								"aria-label": t("Next"),
+								title: t("Next"),
+								disabled: index === total - 1,
+								onClick: () => go(1),
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+									name: "chevron-right",
+									size: 24
+								})
+							}) : null
+						] })
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-mediaview__footer",
+						children: [total > 1 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-im-mediaview__strip",
+							role: "tablist",
+							"aria-label": t("Media items"),
+							children: items.map((item, itemIndex) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+								type: "button",
+								role: "tab",
+								"aria-selected": itemIndex === index,
+								"aria-label": t("Item {index}", { index: itemIndex + 1 }),
+								className: itemIndex === index ? "dshc-im-mediaview__thumb dshc-im-mediaview__thumb--on" : "dshc-im-mediaview__thumb",
+								style: { background: gradientCss(item.gradient) },
+								onClick: () => setIndex(itemIndex),
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									"aria-hidden": "true",
+									children: item.emoji ?? mediaGlyph(item.kind)
+								})
+							}, item.id))
+						}) : null, request.caption === void 0 || request.caption === "" ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+							className: "dshc-im-mediaview__caption",
+							children: request.caption
+						})]
+					})
+				]
+			});
+		}
+		// src/client/im/profile-screen.tsx
+		/** Profile tab root. */
+		function ProfileScreen() {
+			const { t, state, dispatch, ui } = useImApp();
+			const me = state.me;
+			const story = myStory(state);
+			const addStory = () => {
+				ui.sheet({
+					title: t("Add to my story"),
+					subtitle: t("Story slides are local to the MVP."),
+					items: CONTENT_EMOJI.slice(0, 6).map((emoji, index) => ({
+						id: `${emoji}-${index}`,
+						emoji,
+						label: t("Photo"),
+						onSelect: () => {
+							const gradient = STORY_GRADIENTS[index % STORY_GRADIENTS.length] ?? ["#667eea", "#764ba2"];
+							dispatch({
+								type: "add-story",
+								item: {
+									id: localId("story-item"),
+									gradient: [gradient[0], gradient[1]],
+									emoji,
+									createdAt: nowIso(),
+									viewers: 0,
+									seen: false
+								}
+							});
+							ui.toast(t("Story added"), emoji);
+						}
+					}))
+				});
+			};
+			const openStory = () => {
+				if (story === void 0) {
+					addStory();
+					return;
+				}
+				ui.openStory({ storyId: story.id });
+			};
+			const entries = [
+				{
+					id: "account",
+					icon: "profile",
+					tone: "accent",
+					title: t("Account"),
+					subtitle: me.username === "" ? t("Not set") : `@${me.username}`,
+					page: "edit-profile"
+				},
+				{
+					id: "notifications",
+					icon: "bell",
+					tone: "success",
+					title: t("Notifications"),
+					subtitle: t("Messages, groups and channels"),
+					page: "notifications"
+				},
+				{
+					id: "privacy",
+					icon: "lock",
+					tone: "warn",
+					title: t("Privacy"),
+					subtitle: t("Blocked users, last seen"),
+					page: "privacy"
+				},
+				{
+					id: "data",
+					icon: "data",
+					tone: "idle",
+					title: t("Data and storage"),
+					subtitle: t("Storage and downloads"),
+					page: "data"
+				},
+				{
+					id: "appearance",
+					icon: "palette",
+					tone: "accent",
+					title: t("Appearance"),
+					subtitle: t("Theme, text size, wallpaper"),
+					page: "appearance"
+				},
+				{
+					id: "folders",
+					icon: "folder",
+					tone: "success",
+					title: t("Chat folders"),
+					subtitle: t("{count} folders", { count: state.folders.length }),
+					page: "folders"
+				},
+				{
+					id: "devices",
+					icon: "devices",
+					tone: "neutral",
+					title: t("Devices"),
+					subtitle: t("Active sessions"),
+					page: "devices"
+				},
+				{
+					id: "language",
+					icon: "language",
+					tone: "idle",
+					title: t("Language"),
+					subtitle: t("Interface language"),
+					page: "language"
+				},
+				{
+					id: "stickers",
+					icon: "sticker",
+					tone: "warn",
+					title: t("Stickers"),
+					subtitle: t("{count} packs", { count: state.stickerPacks.length }),
+					page: "stickers"
+				},
+				{
+					id: "commons",
+					icon: "sparkle",
+					tone: "accent",
+					title: t("Commons"),
+					subtitle: t("Capabilities and nodes"),
+					page: "commons"
+				},
+				{
+					id: "about",
+					icon: "info",
+					tone: "neutral",
+					title: t("About"),
+					subtitle: t("Version and licenses"),
+					page: "about"
+				}
+			];
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabHeader, {
+					title: t("Profile"),
+					subtitle: t("Your account and preferences."),
+					actions: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+						icon: "settings",
+						label: t("Settings"),
+						onClick: () => ui.push({ name: "settings" })
+					})
+				}),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-pane",
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Hero, {
+							name: me.name,
+							color: me.color,
+							online: true,
+							title: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(react_jsx_runtime.Fragment, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: me.name }) }),
+							meta: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+								me.username === "" ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", { children: ["@", me.username] }),
+								me.phone === "" ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", { children: [
+									t("Phone"),
+									": ",
+									me.phone
+								] }),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("online") })
+							] }),
+							description: me.bio === "" ? t("Add a short bio in Edit profile.") : me.bio
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(QuickActions, { actions: [{
+							id: "edit",
+							icon: "edit",
+							label: t("Edit profile"),
+							onClick: () => ui.push({
+								name: "settings",
+								page: "edit-profile"
+							})
+						}, {
+							id: "story",
+							icon: "camera",
+							label: story === void 0 ? t("Add story") : t("My story"),
+							onClick: openStory
+						}] }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilityLinks, {}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+							title: t("Settings"),
+							children: entries.map((entry) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: entry.icon,
+								tone: entry.tone,
+								title: entry.title,
+								subtitle: entry.subtitle,
+								chevron: true,
+								onClick: () => ui.push({
+									name: "settings",
+									page: entry.page
+								})
+							}, entry.id))
+						})
+					]
+				})
+			});
+		}
+		/** Other-user profile drill-in. */
+		function UserProfileScreen({ userId }) {
+			const { t, state, dispatch, ui } = useImApp();
+			const user = userById(state, userId);
+			if (user === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Profile"),
+					onBack: () => ui.back()
+				}),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					icon: "profile",
+					title: t("This profile is not available."),
+					text: t("The user may have left the community.")
+				})
+			});
+			const blocked = state.blockedUsers.includes(user.id);
+			const story = storyOfUser(state, user.id);
+			const ring = story === void 0 ? "none" : story.items.every((item) => item.seen) ? "seen" : "unseen";
+			const dm = state.chats.find((chat) => (chat.kind === "dm" || chat.kind === "bot") && chat.userId === user.id);
+			const media = dm === void 0 ? [] : sharedMedia(state, dm.id);
+			const mutual = state.chats.filter((chat) => (chat.kind === "group" || chat.kind === "community") && (chat.memberIds ?? []).includes(state.me.id) && (chat.memberIds ?? []).includes(user.id));
+			const openChat = () => {
+				if (dm !== void 0) {
+					ui.push({
+						name: "chat",
+						chatId: dm.id
+					});
+					return;
+				}
+				const chatId = localId("chat");
+				dispatch({
+					type: "create-chat",
+					chat: {
+						id: chatId,
+						kind: "dm",
+						userId: user.id,
+						color: user.color
+					}
+				});
+				ui.push({
+					name: "chat",
+					chatId
+				});
+			};
+			const call = (kind) => {
+				ui.startCall({
+					userId: user.id,
+					kind
+				});
+			};
+			const toggleBlock = () => {
+				dispatch({
+					type: "block-user",
+					userId: user.id,
+					blocked: !blocked
+				});
+				ui.toast(blocked ? t("User unblocked") : t("User blocked"));
+			};
+			const openMore = () => {
+				ui.sheet({
+					title: t("More actions"),
+					items: [
+						{
+							id: "block",
+							label: blocked ? t("Unblock {name}", { name: user.name }) : t("Block {name}", { name: user.name }),
+							icon: "lock",
+							danger: !blocked,
+							onSelect: toggleBlock
+						},
+						{
+							id: "report",
+							label: t("Report {name}", { name: user.name }),
+							icon: "warning",
+							danger: true,
+							onSelect: () => ui.toast(t("Report sent"))
+						},
+						{
+							id: "share",
+							label: t("Share profile"),
+							icon: "share",
+							onSelect: () => ui.toast(t("Profile link copied"), "🔗")
+						}
+					]
+				});
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: user.name,
+					onBack: () => ui.back(),
+					actions: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+						icon: "more",
+						label: t("More actions"),
+						onClick: openMore
+					})
+				}),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-pane",
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Hero, {
+							name: user.name,
+							color: user.color,
+							ring,
+							online: user.online,
+							title: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: user.name }), user.verified === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(VerifiedBadge, { title: t("Verified") }) : null] }),
+							meta: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: presenceText(user, t) }),
+							badges: blocked ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-badge dshc-im-badge--accent",
+								children: t("Blocked")
+							}) : void 0,
+							description: user.bio
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(QuickActions, { actions: [
+							{
+								id: "message",
+								icon: "chats",
+								label: t("Message"),
+								onClick: openChat
+							},
+							{
+								id: "call",
+								icon: "phone",
+								label: t("Call"),
+								onClick: () => call("voice")
+							},
+							{
+								id: "video",
+								icon: "video",
+								label: t("Video"),
+								onClick: () => call("video")
+							},
+							{
+								id: "mute",
+								icon: "bell-off",
+								label: t("Mute"),
+								onClick: () => ui.toast(t("Notifications muted for {name}", { name: user.name }))
+							},
+							{
+								id: "more",
+								icon: "more",
+								label: t("More"),
+								onClick: openMore
+							}
+						] }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
+								label: t("Username"),
+								value: user.username === void 0 ? t("Not set") : `@${user.username}`
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
+								label: t("Phone"),
+								value: user.phone ?? t("Hidden")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
+								label: t("Last seen"),
+								value: presenceText(user, t)
+							})
+						] }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+							title: t("Shared media"),
+							children: media.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+								className: "dshc-im-pad",
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+									icon: "image",
+									title: t("No shared media yet."),
+									text: dm === void 0 ? t("Start a private chat to see shared media.") : t("Photos and videos shared in this chat will appear here.")
+								})
+							}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MediaGrid, {
+								rows: media,
+								chatId: dm?.id ?? ""
+							})
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+							title: t("Mutual groups"),
+							children: mutual.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+								className: "dshc-im-emptyinline",
+								children: t("No mutual groups.")
+							}) : mutual.map((chat) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatRow, { chat }, chat.id))
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "lock",
+							tone: "error",
+							danger: true,
+							title: blocked ? t("Unblock {name}", { name: user.name }) : t("Block {name}", { name: user.name }),
+							subtitle: t("Blocked users cannot call or message you."),
+							onClick: toggleBlock
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "warning",
+							tone: "warn",
+							title: t("Report {name}", { name: user.name }),
+							subtitle: t("Reports are local to the MVP."),
+							onClick: () => ui.toast(t("Report sent"))
+						})] })
+					]
+				})
+			});
+		}
+		// src/client/im/search-screen.tsx
+		/**
+		* Global search: recent searches, filter chips and result groups for chats,
+		* contacts and message content.
+		*
+		* The screen is stateless beyond the query and the active filter: every result
+		* row is derived from the shared client state through the pure `model.ts`
+		* selectors, and opening a result first records the query in the search history.
+		* @module
+		*/
+		/** Filter-specific one-line summary of a message body. */
+		function contentSummary(state, content, t) {
+			switch (content.type) {
+				case "text": return content.text;
+				case "photo": return content.caption ?? t("Photo");
+				case "video": return content.caption ?? t("Video");
+				case "voice": return `${t("Voice message")} · ${formatDuration(content.durationSec)}`;
+				case "audio": return `${content.title} · ${formatDuration(content.durationSec)}`;
+				case "file": return `${content.name} · ${formatBytes(content.sizeBytes)}`;
+				case "link": return `${content.title} · ${content.site}`;
+				case "location": return `${content.title} · ${content.address}`;
+				case "sticker": return `${content.emoji} ${t("Sticker")}`;
+				case "gif": return `${content.emoji} ${t("GIF")}`;
+				case "poll": return t("Poll");
+				case "contact": return `${t("Contact")} · ${userName(state, content.userId)}`;
+				case "service": return content.text;
+				default: return "";
+			}
+		}
+		/** One chat result row. */
+		function ChatResultRow({ chat, onOpen }) {
+			const { t, state } = useImApp();
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+				type: "button",
+				className: "dshc-im-row",
+				onClick: onOpen,
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+						name: chatTitle(state, chat),
+						color: chatColor(state, chat),
+						size: "md"
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+						className: "dshc-im-row__body",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-row__title",
+							children: chatTitle(state, chat)
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-row__subtitle",
+							children: chatKindLabel(chat.kind, t)
+						})]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-row__value",
+						children: formatListTime(chatLastAt(state, chat), t)
+					})
+				]
+			});
+		}
+		/** One contact result row. */
+		function UserResultRow({ user, onOpen }) {
+			const { t } = useImApp();
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+				type: "button",
+				className: "dshc-im-row",
+				onClick: onOpen,
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+					name: user.name,
+					color: user.color,
+					online: user.online,
+					size: "md"
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+					className: "dshc-im-row__body",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-row__title",
+						children: user.name
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-row__subtitle",
+						children: user.username === void 0 ? t("Contact") : `@${user.username}`
+					})]
+				})]
+			});
+		}
+		/** One message hit inside a chat group. */
+		function HitRow({ hit, onOpen }) {
+			const { t, state } = useImApp();
+			const chat = state.chats.find((entry) => entry.id === hit.chatId);
+			const message = messageById(state, hit.chatId, hit.messageId);
+			const sender = senderName(state, hit, message, t);
+			const senderUser = message === void 0 || message.senderId === "" ? void 0 : state.users.find((user) => user.id === message.senderId);
+			const summary = message === void 0 ? hit.text : contentSummary(state, message.content, t);
+			const snippet = summary === "" ? hit.text : summary;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+				type: "button",
+				className: "dshc-im-hit",
+				onClick: onOpen,
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+					name: sender,
+					color: senderUser?.color ?? (chat === void 0 ? void 0 : chatColor(state, chat)),
+					size: "sm"
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+					className: "dshc-im-hit__body",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+						className: "dshc-im-hit__top",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-hit__sender",
+							children: sender
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-hit__time",
+							children: formatListTime(hit.createdAt, t)
+						})]
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-hit__snippet",
+						children: snippet
+					})]
+				})]
+			});
+		}
+		/** Display name of a hit sender, tolerating channel posts without a sender. */
+		function senderName(state, hit, message, t) {
+			if (message !== void 0 && message.senderId === "") return t("Channel");
+			if (hit.senderName !== "") return hit.senderName;
+			const chat = state.chats.find((entry) => entry.id === hit.chatId);
+			return chat === void 0 ? t("Channel") : chatTitle(state, chat);
+		}
+		/** Global search screen. */
+		function SearchScreen(props) {
+			const { t, state, dispatch, ui } = useImApp();
+			const [query, setQuery] = (0, react.useState)("");
+			const [tab, setTab] = (0, react.useState)(props.filter ?? "all");
+			const trimmed = query.trim();
+			const options = [
+				{
+					value: "all",
+					label: t("All")
+				},
+				{
+					value: "chats",
+					label: t("Chats")
+				},
+				{
+					value: "messages",
+					label: t("Messages")
+				},
+				{
+					value: "media",
+					label: t("Media")
+				},
+				{
+					value: "files",
+					label: t("Files")
+				},
+				{
+					value: "links",
+					label: t("Links")
+				},
+				{
+					value: "music",
+					label: t("Music")
+				},
+				{
+					value: "voice",
+					label: t("Voice")
+				}
+			];
+			const chatResults = (0, react.useMemo)(() => {
+				if (trimmed === "" || tab !== "all" && tab !== "chats") return [];
+				return searchChats(state, trimmed);
+			}, [
+				state,
+				trimmed,
+				tab
+			]);
+			const userResults = (0, react.useMemo)(() => {
+				if (trimmed === "" || tab !== "all" && tab !== "chats") return [];
+				return searchUsers(state, trimmed);
+			}, [
+				state,
+				trimmed,
+				tab
+			]);
+			const hits = (0, react.useMemo)(() => {
+				if (trimmed === "" || tab === "chats") return [];
+				const found = tab === "all" ? searchMessages(state, trimmed, "messages") : searchMessages(state, trimmed, tab);
+				return tab === "all" ? found.slice(0, 8) : found;
+			}, [
+				state,
+				trimmed,
+				tab
+			]);
+			const groups = (0, react.useMemo)(() => {
+				const byChat = /* @__PURE__ */ new Map();
+				for (const hit of hits) {
+					const bucket = byChat.get(hit.chatId);
+					if (bucket === void 0) byChat.set(hit.chatId, [hit]);
+					else bucket.push(hit);
+				}
+				return [...byChat.entries()].map(([chatId, chatHits]) => ({
+					chatId,
+					hits: chatHits
+				}));
+			}, [hits]);
+			const remember = () => {
+				if (trimmed === "") return;
+				dispatch({
+					type: "remember-search",
+					query: trimmed
+				});
+			};
+			const openChat = (chatId) => {
+				remember();
+				ui.push({
+					name: "chat",
+					chatId
+				});
+			};
+			const openUser = (userId) => {
+				remember();
+				ui.push({
+					name: "user",
+					userId
+				});
+			};
+			const openHit = (hit) => {
+				remember();
+				ui.push({
+					name: "chat",
+					chatId: hit.chatId,
+					messageId: hit.messageId
+				});
+			};
+			const hasResults = chatResults.length + userResults.length + hits.length > 0;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-searchhead",
+					onKeyDown: (event) => {
+						if (event.key === "Enter") remember();
+					},
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SearchField, {
+						value: query,
+						onChange: setQuery,
+						placeholder: t("Search"),
+						autoFocus: true,
+						onBack: () => ui.back()
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-searchchips",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChipTabs, {
+							value: tab,
+							options,
+							onChange: setTab,
+							label: t("Search filters")
+						})
+					})]
+				}),
+				children: trimmed === "" ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("section", {
+					className: "dshc-im-searchblock",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("header", {
+						className: "dshc-im-searchblock__head",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h3", {
+							className: "dshc-im-searchblock__title",
+							children: t("Recent searches")
+						}), state.recentSearches.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+							label: t("Clear"),
+							onClick: () => dispatch({ type: "clear-search-history" })
+						})]
+					}), state.recentSearches.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-im-note",
+						children: t("No recent searches yet.")
+					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-recent",
+						children: state.recentSearches.map((entry) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+							type: "button",
+							className: "dshc-im-row",
+							onClick: () => setQuery(entry),
+							children: [
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-row__tile dshc-im-row__tile--neutral",
+									"aria-hidden": "true",
+									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+										name: "clock",
+										size: 18
+									})
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-row__body",
+									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-row__title",
+										children: entry
+									})
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-row__chevron",
+									"aria-hidden": "true",
+									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+										name: "arrow-up-right",
+										size: 16
+									})
+								})
+							]
+						}, entry))
+					})]
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+					title: t("Search tips"),
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "search",
+							tone: "accent",
+							title: t("Search by name, @username or message text")
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "funnel",
+							tone: "idle",
+							title: t("Filter results to media, files, links or voice")
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "arrow-up-right",
+							tone: "success",
+							title: t("Results jump straight to the message in its chat")
+						})
+					]
+				})] }) : hasResults ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+					chatResults.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Chats"),
+						children: chatResults.map((chat) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatResultRow, {
+							chat,
+							onOpen: () => openChat(chat.id)
+						}, chat.id))
+					}),
+					userResults.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Contacts"),
+						children: userResults.map((user) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(UserResultRow, {
+							user,
+							onOpen: () => openUser(user.id)
+						}, user.id))
+					}),
+					groups.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-hits",
+						children: groups.map((group) => {
+							const chat = state.chats.find((entry) => entry.id === group.chatId);
+							return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "dshc-im-hitgroup",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+									className: "dshc-im-hitgroup__title",
+									children: [chat === void 0 ? t("Messages") : chatTitle(state, chat), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-hitgroup__count",
+										children: group.hits.length
+									})]
+								}), group.hits.map((hit) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(HitRow, {
+									hit,
+									onOpen: () => openHit(hit)
+								}, hit.messageId))]
+							}, group.chatId);
+						})
+					})
+				] }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					icon: "search",
+					title: t("No results"),
+					text: t("Nothing matches {query}.", { query: trimmed })
+				})
+			});
+		}
+		// src/client/im/settings/content-pages.tsx
+		/** Derive the storage page numbers from the live message lists. */
+		function usageSummary(state) {
+			const summary = {
+				messages: 0,
+				media: 0,
+				files: 0,
+				fileBytes: 0,
+				voice: 0
+			};
+			for (const messages of Object.values(state.messages)) for (const message of messages) {
+				summary.messages += 1;
+				const content = message.content;
+				switch (content.type) {
+					case "photo":
+						summary.media += content.media.length;
+						break;
+					case "video":
+						summary.media += 1;
+						break;
+					case "file":
+						summary.files += 1;
+						summary.fileBytes += content.sizeBytes;
+						break;
+					case "voice":
+					case "audio": summary.voice += 1;
+				}
+			}
+			return summary;
+		}
+		/** Data and storage: derived usage, auto-download choice, cache action. */
+		function DataPage() {
+			const { t, state, dispatch, ui } = useImApp();
+			const usage = usageSummary(state);
+			const tracked = usage.media + usage.files + usage.voice;
+			const mediaShare = usage.messages === 0 ? 0 : Math.round(tracked / usage.messages * 100);
+			const autoOptions = [
+				{
+					value: "always",
+					label: t("Always")
+				},
+				{
+					value: "wifi",
+					label: t("Wi-Fi only")
+				},
+				{
+					value: "never",
+					label: t("Never")
+				}
+			];
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(SettingsPageShell, {
+				title: t("Data and storage"),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						title: t("Storage"),
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "dshc-im-storage",
+								children: [
+									/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+										className: "dshc-im-storage__head",
+										children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Used storage") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+											className: "dshc-im-storage__value",
+											children: formatBytes(usage.fileBytes)
+										})]
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ProgressBar, {
+										value: mediaShare,
+										label: t("Media and files")
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-storage__legend",
+										children: t("{count} of {total} messages carry media, files or voice", {
+											count: tracked,
+											total: usage.messages
+										})
+									})
+								]
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
+								label: t("Messages"),
+								value: usage.messages
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
+								label: t("Media"),
+								value: usage.media
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
+								label: t("Files"),
+								value: usage.files
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
+								label: t("Voice messages"),
+								value: usage.voice
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						title: t("Auto-download"),
+						footnote: t("Applies to incoming media on this client."),
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-im-chiprow",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChipTabs, {
+								value: state.settings.autoDownload,
+								options: autoOptions,
+								onChange: (next) => dispatch({
+									type: "set-setting",
+									key: "autoDownload",
+									value: next
+								}),
+								label: t("Auto-download")
+							})
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToggleRow, {
+							title: t("Save to gallery"),
+							subtitle: t("Keep received photos and videos in the gallery"),
+							checked: state.settings.saveToGallery,
+							onChange: (next) => dispatch({
+								type: "set-setting",
+								key: "saveToGallery",
+								value: next
+							})
+						})]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Cache"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "trash",
+							tone: "error",
+							title: t("Clear cache"),
+							subtitle: t("Remove cached media from this client"),
+							chevron: true,
+							onClick: () => ui.toast(t("Cache cleared"))
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("The MVP keeps everything in memory, so all storage counters cover this session only.") })
+				]
+			});
+		}
+		/** Appearance: text scale, wallpaper and message corner presets. */
+		function AppearancePage() {
+			const { t, state, dispatch } = useImApp();
+			const wallpaperOptions = [
+				{
+					value: "plain",
+					label: t("Plain")
+				},
+				{
+					value: "dots",
+					label: t("Dots")
+				},
+				{
+					value: "grid",
+					label: t("Grid")
+				}
+			];
+			const cornerOptions = [
+				{
+					value: "default",
+					label: t("Default")
+				},
+				{
+					value: "round",
+					label: t("Round")
+				},
+				{
+					value: "square",
+					label: t("Square")
+				}
+			];
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(SettingsPageShell, {
+				title: t("Appearance"),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Text size"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-range",
+							children: [
+								/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+									className: "dshc-im-range__row",
+									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Chat text size") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-range__value",
+										children: `${state.settings.textSize}%`
+									})]
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+									type: "range",
+									className: "dshc-im-range__input",
+									min: 85,
+									max: 130,
+									step: 1,
+									value: state.settings.textSize,
+									"aria-label": t("Chat text size"),
+									onChange: (event) => dispatch({
+										type: "set-setting",
+										key: "textSize",
+										value: Number(event.currentTarget.value)
+									})
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-range__hint",
+									children: t("Smaller or larger message text in every chat")
+								})
+							]
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Chat wallpaper"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-im-chiprow",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChipTabs, {
+								value: state.settings.wallpaper,
+								options: wallpaperOptions,
+								onChange: (next) => dispatch({
+									type: "set-setting",
+									key: "wallpaper",
+									value: next
+								}),
+								label: t("Chat wallpaper")
+							})
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Message corners"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-im-chiprow",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChipTabs, {
+								value: state.settings.corners,
+								options: cornerOptions,
+								onChange: (next) => dispatch({
+									type: "set-setting",
+									key: "corners",
+									value: next
+								}),
+								label: t("Message corners")
+							})
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("Theme and language follow the DSH host; only the text size and chat surface are set here.") })
+				]
+			});
+		}
+		/** Chat-folder list: edit custom folders, show built-ins as read-only. */
+		function FoldersPage() {
+			const { t, state, dispatch, ui } = useImApp();
+			const countFor = (folder) => state.chats.filter((chat) => chatInFolder(state, chat, folder)).length;
+			const confirmDelete = (folder) => {
+				ui.sheet({
+					title: t("Delete folder?"),
+					subtitle: folder.name,
+					items: [{
+						id: "delete",
+						label: t("Delete folder"),
+						icon: "trash",
+						danger: true,
+						onSelect: () => {
+							dispatch({
+								type: "delete-folder",
+								folderId: folder.id
+							});
+							ui.toast(t("Folder deleted"));
+						}
+					}]
+				});
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(SettingsPageShell, {
+				title: t("Chat folders"),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Folders"),
+						footnote: t("Built-in folders cannot be renamed or deleted."),
+						children: state.folders.map((folder) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-folderrow",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+								type: "button",
+								className: "dshc-im-folderrow__main",
+								disabled: folder.builtin === true,
+								onClick: () => ui.push({
+									name: "create",
+									kind: "folder",
+									folderId: folder.id
+								}),
+								children: [
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-folderrow__emoji",
+										"aria-hidden": "true",
+										children: folder.emoji === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+											name: "folder",
+											size: 18
+										}) : folder.emoji
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+										className: "dshc-im-folderrow__body",
+										children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+											className: "dshc-im-folderrow__name",
+											children: folder.name
+										}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+											className: "dshc-im-folderrow__count",
+											children: t("{count} chats", { count: countFor(folder) })
+										})]
+									}),
+									folder.builtin === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-badge",
+										children: t("Built-in")
+									}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-row__chevron",
+										"aria-hidden": "true",
+										children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+											name: "chevron-right",
+											size: 18
+										})
+									})
+								]
+							}), folder.builtin === true ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+								icon: "trash",
+								label: t("Delete folder"),
+								size: "sm",
+								tone: "danger",
+								onClick: () => confirmDelete(folder)
+							})]
+						}, folder.id))
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-pad",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							label: t("Add folder"),
+							onClick: () => ui.push({
+								name: "create",
+								kind: "folder"
+							})
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("Folders filter the chat list by kind, unread state or both.") })
+				]
+			});
+		}
+		/** Sticker packs and GIF picker content. */
+		function StickersPage() {
+			const { t, state } = useImApp();
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(SettingsPageShell, {
+				title: t("Stickers and emoji"),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Sticker packs"),
+						children: state.stickerPacks.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+							icon: "sticker",
+							title: t("No sticker packs yet"),
+							text: t("Packs will appear here once you add one.")
+						}) : state.stickerPacks.map((pack) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-stickerpack",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "dshc-im-stickerpack__head",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: pack.name }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-stickerpack__count",
+									children: t("{count} stickers", { count: pack.emoji.length })
+								})]
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+								className: "dshc-im-stickergrid",
+								children: pack.emoji.map((glyph, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-stickercell",
+									"aria-hidden": "true",
+									children: glyph
+								}, `${pack.id}-${index}`))
+							})]
+						}, pack.id))
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("GIFs"),
+						children: state.gifs.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+							icon: "play",
+							title: t("No GIFs yet"),
+							text: t("Saved GIFs will appear here.")
+						}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-im-gifgrid",
+							children: state.gifs.map((gif) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+								className: "dshc-im-gifcard",
+								style: { background: gradientCss(gif.gradient) },
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-gifcard__emoji",
+									"aria-hidden": "true",
+									children: gif.emoji
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-gifcard__label",
+									children: gif.label
+								})]
+							}, gif.id))
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("Sticker and GIF content is provided by the community payload.") })
+				]
+			});
+		}
+		/** About page: product, protocol, version and license status. */
+		function AboutPage() {
+			const { t, capability, state } = useImApp();
+			const status = capability.status.data;
+			const version = status?.version ?? t("not configured");
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(SettingsPageShell, {
+				title: t("About"),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-abouthero",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+								name: state.me.name,
+								color: state.me.color,
+								size: "xl"
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h2", {
+								className: "dshc-im-abouthero__title",
+								children: t("Commons Messenger")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-abouthero__meta",
+								children: version
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						title: t("Product"),
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "sparkle",
+								tone: "accent",
+								title: t("Community messenger for the capability plane"),
+								subtitle: t("Chats, communities and capabilities in one panel.")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
+								label: t("Version"),
+								value: version
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
+								label: t("Node"),
+								value: status?.node?.alias ?? t("not configured")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
+								label: t("Configured"),
+								value: status?.configured === true ? t("Yes") : t("No")
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						title: t("Protocol"),
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+							className: "dshc-im-note",
+							children: t("Independent nodes sign envelopes and call each other directly; there is no central service.")
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
+							label: t("License"),
+							value: t("To be decided")
+						})]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-pad",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							label: t("Refresh"),
+							onClick: () => capability.refresh()
+						})
+					}),
+					capability.status.error === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-errorbox",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-errorbox__code",
+							children: capability.status.error.code
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+							className: "dshc-im-errorbox__message",
+							children: capability.status.error.message
+						})]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("The about page reads the live capability status; it falls back to \"not configured\".") })
+				]
+			});
+		}
+		// src/client/im/settings/account-pages.tsx
+		/**
+		* Account-side settings pages: notifications, privacy, devices and language.
+		*
+		* Notification toggles and appearance preferences persist through the reducer's
+		* `set-setting` action (in-memory for the MVP). Privacy visibility switches are
+		* display-only local state, because the community model has no visibility
+		* fields yet; blocked users and the current session do come from shared state
+		* and the capability bridge.
+		* @module
+		*/
+		/** Notification and sound preferences. */
+		function NotificationsPage() {
+			const { t, state, dispatch, ui } = useImApp();
+			const setBoolean = (key, value) => {
+				dispatch({
+					type: "set-setting",
+					key,
+					value
+				});
+			};
+			const rows = [
+				{
+					key: "privateNotifications",
+					title: t("Private chats"),
+					subtitle: t("Messages from people you talk to directly")
+				},
+				{
+					key: "groupNotifications",
+					title: t("Groups"),
+					subtitle: t("Mentions and replies in groups")
+				},
+				{
+					key: "channelNotifications",
+					title: t("Channels"),
+					subtitle: t("New posts in channels you follow")
+				}
+			];
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(SettingsPageShell, {
+				title: t("Notifications and sounds"),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Notifications"),
+						children: rows.map((row) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToggleRow, {
+							title: row.title,
+							subtitle: row.subtitle,
+							checked: state.settings[row.key],
+							onChange: (next) => setBoolean(row.key, next)
+						}, row.key))
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						title: t("In-app"),
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToggleRow, {
+							title: t("Message preview"),
+							subtitle: t("Show message text in the chat list"),
+							checked: state.settings.inAppPreview,
+							onChange: (next) => setBoolean("inAppPreview", next)
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToggleRow, {
+							title: t("Sounds"),
+							subtitle: t("Play a sound for incoming messages"),
+							checked: state.settings.inAppSounds,
+							onChange: (next) => setBoolean("inAppSounds", next)
+						})]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						title: t("Advanced"),
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "bell",
+							tone: "warn",
+							title: t("Exceptions"),
+							subtitle: t("Per-chat notification overrides"),
+							chevron: true,
+							onClick: () => ui.toast(t("Using the default notification rules for every chat."))
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "clock",
+							tone: "idle",
+							title: t("Mute duration"),
+							subtitle: t("How long a muted chat stays silent"),
+							right: t("8 hours"),
+							onClick: () => ui.toast(t("Mute duration is fixed in the MVP."))
+						})]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("Notification preferences are local to this client in the MVP.") })
+				]
+			});
+		}
+		/** Privacy visibility switches plus the blocked-user list and current session. */
+		function PrivacyPage() {
+			const { t, state, dispatch, ui, capability } = useImApp();
+			const [lastSeen, setLastSeen] = (0, react.useState)(true);
+			const [profilePhoto, setProfilePhoto] = (0, react.useState)(true);
+			const [phone, setPhone] = (0, react.useState)(false);
+			const [groupInvites, setGroupInvites] = (0, react.useState)(true);
+			const [readReceipts, setReadReceipts] = (0, react.useState)(true);
+			const blocked = state.blockedUsers.map((userId) => userById(state, userId)).filter((user) => user !== void 0);
+			const status = capability.status.data;
+			const node = status?.node;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(SettingsPageShell, {
+				title: t("Privacy and security"),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						title: t("Who can see my information"),
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToggleRow, {
+								title: t("Last seen"),
+								subtitle: t("Share your last visit time with contacts"),
+								checked: lastSeen,
+								onChange: setLastSeen
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToggleRow, {
+								title: t("Profile photo"),
+								subtitle: t("Show your avatar to other users"),
+								checked: profilePhoto,
+								onChange: setProfilePhoto
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToggleRow, {
+								title: t("Phone number"),
+								subtitle: t("Let contacts discover you by phone"),
+								checked: phone,
+								onChange: setPhone
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToggleRow, {
+								title: t("Group invites"),
+								subtitle: t("Allow members to add you to groups"),
+								checked: groupInvites,
+								onChange: setGroupInvites
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToggleRow, {
+								title: t("Read receipts"),
+								subtitle: t("Send delivery and read marks"),
+								checked: readReceipts,
+								onChange: setReadReceipts
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Blocked users"),
+						children: blocked.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+							className: "dshc-im-note",
+							children: t("No blocked users.")
+						}) : blocked.map((user) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "lock",
+							tone: "error",
+							title: user.name,
+							subtitle: user.username === void 0 ? user.id : `@${user.username}`,
+							right: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+								label: t("Unblock"),
+								onClick: () => {
+									dispatch({
+										type: "block-user",
+										userId: user.id,
+										blocked: false
+									});
+									ui.toast(t("{name} unblocked", { name: user.name }));
+								}
+							})
+						}, user.id))
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						title: t("Active sessions"),
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "devices",
+								tone: "accent",
+								title: t("This DSH session"),
+								subtitle: capability.sessionId ?? t("No session attached"),
+								right: t("Current")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
+								label: t("Node"),
+								value: node?.alias ?? t("not configured")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
+								label: t("Node id"),
+								value: status?.identity?.nodeId ?? t("not configured")
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("Visibility switches are display-only in the MVP; only blocked users are kept in state.") })
+				]
+			});
+		}
+		/** Devices page: the single DSH session known to this panel. */
+		function DevicesPage() {
+			const { t, capability } = useImApp();
+			const status = capability.status.data;
+			const node = status?.node;
+			const identity = status?.identity?.nodeId;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(SettingsPageShell, {
+				title: t("Devices"),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						title: t("This session"),
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "devices",
+								tone: "success",
+								title: t("This DSH session"),
+								subtitle: capability.sessionId ?? t("No session attached"),
+								right: t("Current")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
+								label: t("Node"),
+								value: node?.alias ?? t("not configured")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
+								label: t("Node id"),
+								value: identity ?? t("not configured")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
+								label: t("Subject"),
+								value: status?.subject ?? t("not configured")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
+								label: t("Endpoint"),
+								value: node?.endpoint ?? t("not configured")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
+								label: t("Version"),
+								value: status?.version ?? t("not configured")
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-pad",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							label: t("Refresh"),
+							onClick: () => capability.refresh()
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("The MVP shows the current DSH session only; other devices are not tracked.") })
+				]
+			});
+		}
+		/** Language page: display-only, the DSH host owns the active locale. */
+		function LanguagePage() {
+			const { t } = useImApp();
+			const chinese = t("Contacts") !== "Contacts";
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(SettingsPageShell, {
+				title: t("Language"),
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+					title: t("Display language"),
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+						icon: "language",
+						tone: "accent",
+						title: t("English"),
+						subtitle: t("English interface"),
+						right: chinese ? void 0 : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+							name: "check",
+							size: 18
+						})
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+						icon: "language",
+						tone: "success",
+						title: t("Simplified Chinese"),
+						subtitle: t("Chinese interface"),
+						right: chinese ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+							name: "check",
+							size: 18
+						}) : void 0
+					})]
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("The messenger follows the DSH host language and does not switch it itself.") })]
+			});
+		}
+		// src/client/im/settings/edit-profile.tsx
+		/**
+		* Edit-profile settings page.
+		*
+		* The signed-in account is community state (`state.me`), so edits go through the
+		* reducer's `set-profile` action; the page keeps a local draft while the form is
+		* open and leaves its own screen with `ui.back` after saving.
+		* @module
+		*/
+		/** Editable profile fields with the shared avatar colour palette. */
+		function EditProfilePage() {
+			const { t, state, dispatch, ui } = useImApp();
+			const [name, setName] = (0, react.useState)(state.me.name);
+			const [username, setUsername] = (0, react.useState)(state.me.username);
+			const [bio, setBio] = (0, react.useState)(state.me.bio);
+			const [color, setColor] = (0, react.useState)(state.me.color);
+			const trimmedName = name.trim();
+			const save = () => {
+				if (trimmedName === "") return;
+				dispatch({
+					type: "set-profile",
+					draft: {
+						name: trimmedName,
+						username: username.trim().replace(/^@/, ""),
+						bio: bio.trim(),
+						color
+					}
+				});
+				ui.toast(t("Profile updated"));
+				ui.back();
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(SettingsPageShell, {
+				title: t("Edit profile"),
+				footer: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsFooter, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+					label: t("Save"),
+					disabled: trimmedName === "",
+					onClick: save
+				}) }),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-avatarpreview",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+							name: trimmedName === "" ? state.me.name : trimmedName,
+							color,
+							size: "hero"
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-avatarpreview__hint",
+							children: t("Pick an avatar colour")
+						})]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Avatar colour"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AvatarColorPicker, {
+							value: color,
+							onChange: setColor,
+							label: t("Avatar colour")
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						title: t("Public profile"),
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								label: t("Name"),
+								value: name,
+								onChange: setName,
+								placeholder: t("Name"),
+								maxLength: 64
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								label: t("Username"),
+								value: username,
+								onChange: setUsername,
+								placeholder: t("Username"),
+								hint: t("Letters, digits and underscores."),
+								maxLength: 32
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								label: t("Bio"),
+								value: bio,
+								onChange: setBio,
+								placeholder: t("Bio"),
+								multiline: true,
+								maxLength: 160
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Account"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
+							label: t("Phone"),
+							value: state.me.phone === "" ? t("not configured") : state.me.phone
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("This community client keeps profile edits in memory for the MVP.") })
+				]
+			});
+		}
+		// src/client/im/settings-screen.tsx
+		/** Settings root page. */
+		function SettingsScreen() {
+			const { t, state, ui } = useImApp();
+			const me = state.me;
+			const open = (page) => () => ui.push({
+				name: "settings",
+				page
+			});
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Settings"),
+					onBack: () => ui.back()
+				}),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-settingsme",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+							type: "button",
+							className: "dshc-im-profilecard",
+							onClick: open("edit-profile"),
+							children: [
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+									name: me.name,
+									color: me.color,
+									size: "xl"
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+									className: "dshc-im-profilecard__body",
+									children: [
+										/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+											className: "dshc-im-profilecard__name",
+											children: me.name
+										}),
+										/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+											className: "dshc-im-profilecard__meta",
+											children: `@${me.username}`
+										}),
+										me.phone === "" ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+											className: "dshc-im-profilecard__meta",
+											children: me.phone
+										})
+									]
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-row__chevron",
+									"aria-hidden": "true",
+									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+										name: "chevron-right",
+										size: 18
+									})
+								})
+							]
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						title: t("Account"),
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "edit",
+							tone: "accent",
+							title: t("Edit profile"),
+							subtitle: t("Name, username and avatar"),
+							chevron: true,
+							onClick: open("edit-profile")
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "devices",
+							tone: "success",
+							title: t("Devices"),
+							subtitle: t("This DSH session"),
+							chevron: true,
+							onClick: open("devices")
+						})]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						title: t("Preferences"),
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "bell",
+								tone: "warn",
+								title: t("Notifications and sounds"),
+								chevron: true,
+								onClick: open("notifications")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "lock",
+								tone: "idle",
+								title: t("Privacy and security"),
+								chevron: true,
+								onClick: open("privacy")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "data",
+								tone: "neutral",
+								title: t("Data and storage"),
+								chevron: true,
+								onClick: open("data")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "palette",
+								tone: "accent",
+								title: t("Appearance"),
+								chevron: true,
+								onClick: open("appearance")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "folder",
+								tone: "warn",
+								title: t("Chat folders"),
+								chevron: true,
+								onClick: open("folders")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "language",
+								tone: "success",
+								title: t("Language"),
+								chevron: true,
+								onClick: open("language")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "sticker",
+								tone: "idle",
+								title: t("Stickers and emoji"),
+								chevron: true,
+								onClick: open("stickers")
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Commons"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "sparkle",
+							tone: "accent",
+							title: t("Commons"),
+							subtitle: t("Capability channels, tools and administration"),
+							chevron: true,
+							onClick: open("commons")
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("About"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "info",
+							tone: "neutral",
+							title: t("About"),
+							subtitle: t("Version, protocol and license"),
+							chevron: true,
+							onClick: open("about")
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("Settings are local to this client in the MVP.") })
+				]
+			});
+		}
+		/** One settings sub-page. */
+		function SettingsPageScreen({ page }) {
+			const { t, ui } = useImApp();
+			switch (page) {
+				case "edit-profile": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EditProfilePage, {});
+				case "notifications": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(NotificationsPage, {});
+				case "privacy": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrivacyPage, {});
+				case "data": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DataPage, {});
+				case "appearance": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AppearancePage, {});
+				case "folders": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(FoldersPage, {});
+				case "devices": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DevicesPage, {});
+				case "language": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(LanguagePage, {});
+				case "stickers": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(StickersPage, {});
+				case "about": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AboutPage, {});
+				default: return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+					header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+						title: t("Settings"),
+						onBack: () => ui.back()
+					}),
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+						icon: "warning",
+						title: t("This settings page is unavailable."),
+						text: page
+					})
+				});
+			}
+		}
+		// src/client/im/story-viewer.tsx
+		/**
+		* Full-screen story viewer.
+		*
+		* The shell opens it with one story id; the viewer owns the slide index, the
+		* segmented progress and the reply draft. Slides advance automatically every
+		* five seconds (progress ticked at 90 ms so the bar stays smooth), by tapping
+		* the left/right zones, and close when the last slide ends. Viewed slides are
+		* persisted through `see-story` so the story ring reflects them.
+		* @module
+		*/
+		/** One slide lasts five seconds. */
+		const SLIDE_MS = 5e3;
+		/** Progress tick; small enough to look continuous without animating CSS. */
+		const TICK_MS = 90;
+		/** Progress percent added per tick. */
+		const STEP = TICK_MS / SLIDE_MS * 100;
+		/** Clamp a slide index into `[0, max]`. */
+		function clampIndex(value, max) {
+			if (!Number.isFinite(value)) return 0;
+			return Math.min(Math.max(0, Math.round(value)), Math.max(0, max));
+		}
+		/** Story viewer overlay. */
+		function StoryViewer({ request, onClose }) {
+			const { t, state, dispatch, ui } = useImApp();
+			const story = state.stories.find((entry) => entry.id === request.storyId);
+			const items = story?.items ?? [];
+			const [index, setIndex] = (0, react.useState)(() => clampIndex(request.index ?? 0, items.length - 1));
+			const [progress, setProgress] = (0, react.useState)(0);
+			const [draft, setDraft] = (0, react.useState)("");
+			const closedRef = (0, react.useRef)(false);
+			const missingRef = (0, react.useRef)(false);
+			const emptyRef = (0, react.useRef)(false);
+			const closeOnce = (0, react.useCallback)(() => {
+				if (closedRef.current) return;
+				closedRef.current = true;
+				onClose();
+			}, [onClose]);
+			const finish = (0, react.useCallback)(() => {
+				if (story !== void 0) dispatch({
+					type: "see-story",
+					storyId: story.id
+				});
+				closeOnce();
+			}, [
+				closeOnce,
+				dispatch,
+				story
+			]);
+			const current = Math.min(index, Math.max(0, items.length - 1));
+			const item = items[current];
+			(0, react.useEffect)(() => {
+				if (story !== void 0 || missingRef.current) return;
+				missingRef.current = true;
+				ui.toast(t("This story is no longer available."));
+				closeOnce();
+			}, [
+				closeOnce,
+				story,
+				t,
+				ui
+			]);
+			(0, react.useEffect)(() => {
+				if (story === void 0 || items.length > 0 || emptyRef.current) return;
+				emptyRef.current = true;
+				ui.toast(t("This story has no slides."));
+				closeOnce();
+			}, [
+				closeOnce,
+				items.length,
+				story,
+				t,
+				ui
+			]);
+			(0, react.useEffect)(() => {
+				if (story === void 0 || item === void 0 || item.seen) return;
+				dispatch({
+					type: "see-story",
+					storyId: story.id,
+					itemId: item.id
+				});
+			}, [
+				dispatch,
+				item,
+				story
+			]);
+			(0, react.useEffect)(() => {
+				if (story === void 0 || items.length === 0) return;
+				const interval = window.setInterval(() => {
+					setProgress((value) => Math.min(100, value + STEP));
+				}, TICK_MS);
+				return () => window.clearInterval(interval);
+			}, [
+				current,
+				items.length,
+				story
+			]);
+			(0, react.useEffect)(() => {
+				if (progress < 100 || items.length === 0) return;
+				if (current + 1 < items.length) {
+					setProgress(0);
+					setIndex(current + 1);
+					return;
+				}
+				finish();
+			}, [
+				current,
+				finish,
+				items.length,
+				progress
+			]);
+			const goPrev = () => {
+				setProgress(0);
+				if (current > 0) setIndex(current - 1);
+			};
+			const goNext = () => {
+				if (current + 1 < items.length) {
+					setProgress(0);
+					setIndex(current + 1);
+					return;
+				}
+				finish();
+			};
+			const submitReply = (event) => {
+				event.preventDefault();
+				if (draft.trim() === "") return;
+				setDraft("");
+				ui.toast(t("Reply sent"), "💬");
+			};
+			if (story === void 0 || item === void 0) return null;
+			const owner = story.userId === state.me.id ? void 0 : userById(state, story.userId);
+			const ownerName = story.userId === state.me.id ? state.me.name : owner?.name ?? story.userId;
+			const ownerColor = story.userId === state.me.id ? state.me.color : owner?.color;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-overlay dshc-im-overlay--dark dshc-im-storyview",
+				role: "dialog",
+				"aria-modal": "true",
+				"aria-label": t("Stories from {name}", { name: ownerName }),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-storyview__bars",
+						children: items.map((entry, position) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-storyview__bar",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-storyview__fill",
+								style: { width: `${position < current ? 100 : position === current ? progress : 0}%` }
+							})
+						}, entry.id))
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-storyview__top",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+								name: ownerName,
+								color: ownerColor,
+								size: "sm",
+								online: owner?.online === true
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+								className: "dshc-im-storyview__who",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-storyview__name",
+									children: ownerName
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-storyview__time",
+									children: formatRelative(item.createdAt, t)
+								})]
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+								type: "button",
+								className: "dshc-im-overlay__close",
+								onClick: finish,
+								"aria-label": t("Close story"),
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+									name: "close",
+									size: 20
+								})
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-storyview__stage",
+						style: { backgroundImage: gradientCss(item.gradient) },
+						children: [
+							item.emoji === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-storyview__emoji",
+								"aria-hidden": "true",
+								children: item.emoji
+							}),
+							item.caption === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+								className: "dshc-im-storyview__caption",
+								children: item.caption
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+								type: "button",
+								className: "dshc-im-storyview__nav dshc-im-storyview__nav--prev",
+								onClick: goPrev,
+								"aria-label": t("Previous slide")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+								type: "button",
+								className: "dshc-im-storyview__nav dshc-im-storyview__nav--next",
+								onClick: goNext,
+								"aria-label": t("Next slide")
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-storyview__bottom",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+							className: "dshc-im-storyview__views",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+								name: "eye",
+								size: 15
+							}), t("{count} views", { count: item.viewers })]
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("form", {
+							className: "dshc-im-storyview__reply",
+							onSubmit: submitReply,
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+								type: "text",
+								value: draft,
+								placeholder: t("Reply to story"),
+								"aria-label": t("Reply to story"),
+								spellCheck: false,
+								onChange: (event) => setDraft(event.target.value)
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+								type: "submit",
+								className: "dshc-im-storyview__send",
+								"aria-label": t("Send reply"),
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+									name: "send",
+									size: 18
+								})
+							})]
+						})]
+					})
+				]
+			});
+		}
+		// src/client/im/app.tsx
+		/**
+		* Community-IM app shell.
+		*
+		* Owns the reducer, the navigation stack, the bottom tab bar and every overlay
+		* (action sheet, toast, media viewer, story viewer, call). Screens read the
+		* shell through `ImAppContext`; the Host capability data comes in as one
+		* `CapabilityBridge` so capability channels, tools, invocation and admin stay
+		* reachable without any screen knowing about Host routes.
+		*
+		* The panel renders this component for both worlds: a preview with a mock
+		* `community` payload and a real DSH panel without one. Missing community data
+		* degrades to empty lists plus the capability channels from the catalog.
+		* @module
+		*/
+		/** The root four-tab navigation. */
+		function tabRoute(tab) {
+			return {
+				name: "tabs",
+				tab
+			};
+		}
+		/** Bottom navigation item. */
+		function TabItem({ tab, label, icon, active, badge, dot, onSelect }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+				type: "button",
+				className: active ? "dshc-im-tabbar__item dshc-im-tabbar__item--active" : "dshc-im-tabbar__item",
+				onClick: () => onSelect(tab),
+				"aria-label": label,
+				"aria-current": active ? "page" : void 0,
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+					className: "dshc-im-tabbar__icon",
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+							name: icon,
+							size: 22
+						}),
+						badge === void 0 || badge <= 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-tabbar__badge",
+							children: badge > 99 ? "99+" : badge
+						}),
+						dot === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-tabbar__dot",
+							"aria-hidden": "true"
+						}) : null
+					]
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-tabbar__label",
+					children: label
+				})]
+			});
+		}
+		/** One overlay: backdrop plus a bottom action sheet. */
+		function SheetHost({ config, t, onClose }) {
+			const sheetRef = (0, react.useRef)(null);
+			(0, react.useEffect)(() => {
+				sheetRef.current?.focus();
+			}, []);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-im-backdrop",
+				role: "presentation",
+				onClick: onClose,
+				onKeyDown: (event) => {
+					if (event.key === "Escape") onClose();
+				},
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-sheet",
+					role: "dialog",
+					"aria-modal": "true",
+					"aria-label": config.title ?? t("Actions"),
+					tabIndex: -1,
+					ref: sheetRef,
+					onClick: (event) => event.stopPropagation(),
+					children: [
+						config.title === void 0 && config.subtitle === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-sheet__header",
+							children: [config.title === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-sheet__title",
+								children: config.title
+							}), config.subtitle === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-sheet__subtitle",
+								children: config.subtitle
+							})]
+						}),
+						config.items.map((item, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+							type: "button",
+							className: item.danger === true ? "dshc-im-sheet__item dshc-im-sheet__item--danger" : "dshc-im-sheet__item",
+							disabled: item.disabled === true,
+							onClick: () => {
+								onClose();
+								item.onSelect?.();
+							},
+							children: [
+								item.icon === void 0 && item.emoji === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-sheet__icon",
+									"aria-hidden": "true",
+									children: item.emoji ?? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+										name: item.icon ?? "info",
+										size: 18
+									})
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+									className: "dshc-im-sheet__labels",
+									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-sheet__label",
+										children: item.label
+									}), item.hint === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-sheet__hint",
+										children: item.hint
+									})]
+								}),
+								item.checked === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-sheet__check",
+									"aria-hidden": "true",
+									children: item.checked ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+										name: "check",
+										size: 18
+									}) : null
+								})
+							]
+						}, item.id ?? `${item.label}-${index}`)),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+							type: "button",
+							className: "dshc-im-sheet__cancel",
+							onClick: onClose,
+							children: config.cancelLabel ?? t("Cancel")
+						})
+					]
+				})
+			});
+		}
+		/** Toast column. */
+		function ToastHost({ toasts }) {
+			if (toasts.length === 0) return null;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-im-toasts",
+				role: "status",
+				"aria-live": "polite",
+				children: toasts.map((toast) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+					className: "dshc-im-toast",
+					children: [toast.emoji === void 0 ? null : `${toast.emoji} `, toast.text]
+				}, toast.id))
+			});
+		}
+		/** Community-IM application shell. */
+		function ImApp({ t, bootstrap, capability, me }) {
+			const [state, dispatch] = (0, react.useReducer)(imReducer, void 0, () => createImState(bootstrap ?? null, me));
+			const [stack, setStack] = (0, react.useState)([{
+				name: "tabs",
+				tab: "chats"
+			}]);
+			const [tab, setTab] = (0, react.useState)("chats");
+			const [folderId, setFolderId] = (0, react.useState)("all");
+			const [expandedCommunities, setExpandedCommunities] = (0, react.useState)([]);
+			const [sheet, setSheet] = (0, react.useState)(null);
+			const [toasts, setToasts] = (0, react.useState)([]);
+			const [media, setMedia] = (0, react.useState)(null);
+			const [story, setStory] = (0, react.useState)(null);
+			const [call, setCall] = (0, react.useState)(null);
+			const toastId = (0, react.useRef)(0);
+			const route = stack[stack.length - 1] ?? tabRoute(tab);
+			const push = (0, react.useCallback)((next) => {
+				setStack((current) => [...current, next]);
+				if (next.name === "tabs") setTab(next.tab);
+			}, []);
+			const back = (0, react.useCallback)(() => {
+				setStack((current) => current.length > 1 ? current.slice(0, -1) : current);
+			}, []);
+			const reset = (0, react.useCallback)((nextTab) => {
+				setTab(nextTab);
+				setStack([{
+					name: "tabs",
+					tab: nextTab
+				}]);
+			}, []);
+			const toast = (0, react.useCallback)((text, emoji) => {
+				toastId.current += 1;
+				const id = toastId.current;
+				setToasts((current) => [...current, {
+					id,
+					text,
+					emoji
+				}]);
+				setTimeout(() => {
+					setToasts((current) => current.filter((row) => row.id !== id));
+				}, 2200);
+			}, []);
+			const toggleCommunity = (0, react.useCallback)((communityId) => {
+				setExpandedCommunities((current) => current.includes(communityId) ? current.filter((id) => id !== communityId) : [...current, communityId]);
+			}, []);
+			const ui = (0, react.useMemo)(() => ({
+				push,
+				back,
+				reset,
+				sheet: setSheet,
+				toast,
+				openMedia: setMedia,
+				openStory: setStory,
+				startCall: setCall,
+				compose: () => {
+					setSheet({
+						title: t("New message"),
+						items: [
+							{
+								id: "group",
+								icon: "users",
+								label: t("New group"),
+								onSelect: () => push({
+									name: "create",
+									kind: "group"
+								})
+							},
+							{
+								id: "channel",
+								icon: "channel",
+								label: t("New channel"),
+								onSelect: () => push({
+									name: "create",
+									kind: "channel"
+								})
+							},
+							{
+								id: "community",
+								icon: "community",
+								label: t("New community"),
+								onSelect: () => push({
+									name: "create",
+									kind: "community"
+								})
+							},
+							{
+								id: "contact",
+								icon: "add-user",
+								label: t("New contact"),
+								onSelect: () => push({
+									name: "create",
+									kind: "contact"
+								})
+							}
+						]
+					});
+				},
+				setFolder: setFolderId,
+				toggleCommunity
+			}), [
+				push,
+				back,
+				reset,
+				t,
+				toast,
+				toggleCommunity
+			]);
+			(0, react.useEffect)(() => {
+				if (route.name !== "chat") return;
+				if (route.chatId.startsWith("cap:")) return;
+				dispatch({
+					type: "read",
+					chatId: route.chatId
+				});
+			}, [route]);
+			(0, react.useEffect)(() => {
+				const onKeyDown = (event) => {
+					if (event.key !== "Escape") return;
+					if (call !== null) {
+						setCall(null);
+						return;
+					}
+					if (story !== null) {
+						setStory(null);
+						return;
+					}
+					if (media !== null) {
+						setMedia(null);
+						return;
+					}
+					if (sheet !== null) {
+						setSheet(null);
+						return;
+					}
+					if (stack.length > 1) back();
+				};
+				window.addEventListener("keydown", onKeyDown);
+				return () => window.removeEventListener("keydown", onKeyDown);
+			}, [
+				back,
+				call,
+				media,
+				sheet,
+				stack.length,
+				story
+			]);
+			const contextValue = (0, react.useMemo)(() => ({
+				t,
+				state,
+				dispatch,
+				ui,
+				capability,
+				tab,
+				route,
+				folderId,
+				expandedCommunities
+			}), [
+				t,
+				state,
+				ui,
+				capability,
+				tab,
+				route,
+				folderId,
+				expandedCommunities
+			]);
+			const unread = totalUnread(state);
+			const missedCalls = state.calls.filter((entry) => entry.missed === true && entry.direction === "missed").length;
+			const screen = (() => {
+				if (route.name === "chat") {
+					if (route.chatId.startsWith("cap:")) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilityChatScreen, { chatId: route.chatId });
+					return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatScreen, {
+						chatId: route.chatId,
+						highlightMessageId: route.messageId
+					});
+				}
+				if (route.name === "info") {
+					if (route.chatId.startsWith("cap:")) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilityInfoScreen, {
+						chatId: route.chatId,
+						tab: route.tab
+					});
+					return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoScreen, {
+						chatId: route.chatId,
+						tab: route.tab
+					});
+				}
+				if (route.name === "user") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(UserProfileScreen, { userId: route.userId });
+				if (route.name === "community") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityScreen, { communityId: route.communityId });
+				if (route.name === "archived") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ArchivedScreen, {});
+				if (route.name === "search") {
+					if (route.mode === "chat" && route.chatId !== void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatSearchScreen, {
+						chatId: route.chatId,
+						onJump: (messageId) => {
+							setStack((current) => [...current.slice(0, -1), {
+								name: "chat",
+								chatId: route.chatId ?? "",
+								messageId
+							}]);
+						}
+					});
+					return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SearchScreen, {
+						mode: "global",
+						filter: route.filter
+					});
+				}
+				if (route.name === "settings") {
+					if (route.page === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsScreen, {});
+					if (route.page === "commons") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommonsSettingsScreen, {});
+					return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsPageScreen, { page: route.page });
+				}
+				if (route.name === "create") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CreateScreen, {
+					kind: route.kind,
+					folderId: route.folderId
+				});
+				if (route.name === "tools") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToolsScreen, {});
+				if (route.name === "invoke") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InvokeScreen, {});
+				if (route.name === "admin" || route.name === "secrets") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminScreen, {});
+				if (route.tab === "contacts") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ContactsScreen, {});
+				if (route.tab === "calls") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CallsScreen, {});
+				if (route.tab === "profile") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ProfileScreen, {});
+				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatsScreen, {});
+			})();
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ImAppContext.Provider, {
+				value: contextValue,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-app",
+					"data-wallpaper": state.settings.wallpaper,
+					"data-corners": state.settings.corners,
+					style: { ["--dshc-im-text-scale"]: `${state.settings.textSize / 100}` },
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-shell",
+							children: [
+								screen,
+								route.name === "tabs" ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("nav", {
+									className: "dshc-im-tabbar",
+									"aria-label": t("Main navigation"),
+									children: [
+										/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabItem, {
+											tab: "contacts",
+											icon: "contacts",
+											label: t("Contacts"),
+											active: tab === "contacts",
+											onSelect: reset
+										}),
+										/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabItem, {
+											tab: "calls",
+											icon: "calls",
+											label: t("Calls"),
+											active: tab === "calls",
+											dot: missedCalls > 0,
+											onSelect: reset
+										}),
+										/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabItem, {
+											tab: "chats",
+											icon: "chats",
+											label: t("Chats"),
+											active: tab === "chats",
+											badge: unread,
+											onSelect: reset
+										}),
+										/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabItem, {
+											tab: "profile",
+											icon: "profile",
+											label: t("Profile"),
+											active: tab === "profile",
+											onSelect: reset
+										})
+									]
+								}) : null,
+								sheet === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SheetHost, {
+									config: sheet,
+									t,
+									onClose: () => setSheet(null)
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToastHost, { toasts })
+							]
+						}),
+						media === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MediaViewer, {
+							request: media,
+							onClose: () => setMedia(null)
+						}),
+						story === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(StoryViewer, {
+							request: story,
+							onClose: () => setStory(null)
+						}),
+						call === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CallOverlay, {
+							request: call,
+							onClose: () => setCall(null)
+						})
+					]
+				})
+			});
+		}
+		// src/client/components/status.tsx
+		/** Unconfigured startup: the Host explains what is missing, the rest stays usable. */
+		function SetupBanner({ t, failure, onRetry }) {
+			const details = failure.details;
+			const issues = Array.isArray(details?.issues) ? details.issues : [];
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-u-banner",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-u-subtitle",
+						children: t("Commons is not configured yet")
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-u-errorcode",
+						children: failure.code
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-u-muted",
+						children: failure.message
+					}),
+					issues.map((issue, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-u-code",
+						children: String(issue)
+					}, `issue-${index}`)),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-u-muted",
+						children: t("Add a config block to your profile cordis.patch.yml and reload DSH:")
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("pre", {
+						className: "dshc-u-json",
+						children: CONFIG_EXAMPLE
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-u-muted",
+						children: t("The panel stays empty until the configuration is valid.")
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
+						small: true,
+						label: t("Retry"),
+						onClick: onRetry
+					})
+				]
+			});
+		}
+		// src/client/components/panel.tsx
+		/**
+		* The Commons tab body: a community-IM client for this capability network.
+		*
+		* The panel is a data loader and a bootstrap surface. It keeps the existing
+		* Host-route calls (status, catalog, tools, invoke, admin) and hands them to
+		* `ImApp` as one `CapabilityBridge`; the app itself is the Telegram-style
+		* community shell with capability channels folded into the conversation list.
+		*
+		* The community dataset (conversations, communities, stories, calls) arrives as
+		* the optional `StatusPayload.community` field. The developer preview's mock
+		* transport is the only producer in the MVP, so a real Host shows the same shell
+		* with empty community lists and the capability channels from the catalog.
+		* @module
+		*/
+		/** The right-sidebar panel: bootstrap states plus the community shell. */
 		function CommonsPanel(props) {
 			const t = typeof props.t === "function" ? props.t : (key) => key;
 			const sessionId = typeof props.sessionId === "string" && props.sessionId !== "" ? props.sessionId : void 0;
@@ -4335,15 +14205,10 @@ window.__ModuleLoader__.load({
 			const [catalog, runCatalog] = useRequest();
 			const [detail, runDetail] = useRequest();
 			const [tools, runTools] = useRequest();
-			const [view, setView] = (0, react.useState)("catalog");
-			const requestedTarget = typeof props.target === "string" && props.target !== "" ? props.target : void 0;
-			const [selectedNode, setSelectedNode] = (0, react.useState)(requestedTarget ?? "");
-			const [search, setSearch] = (0, react.useState)("");
-			const [selected, setSelected] = (0, react.useState)(null);
-			const [detailOpen, setDetailOpen] = (0, react.useState)(false);
-			const [detailTab, setDetailTab] = (0, react.useState)("members");
 			const [busy, setBusy] = (0, react.useState)("");
 			const [actionError, setActionError] = (0, react.useState)(null);
+			const requestedTarget = typeof props.target === "string" && props.target !== "" ? props.target : void 0;
+			const [selectedNode, setSelectedNode] = (0, react.useState)(requestedTarget ?? "");
 			const refreshStatus = (0, react.useCallback)(() => void runStatus(() => getJson("status")), [runStatus]);
 			(0, react.useEffect)(() => {
 				refreshStatus();
@@ -4364,8 +14229,6 @@ window.__ModuleLoader__.load({
 				})) : [];
 				return [...local, ...peers];
 			}, [configured, statusData]);
-			const peers = nodes.filter((node) => node.local === false);
-			const memberCount = nodes.length + 1;
 			const selectedInfo = nodes.find((node) => node.alias === selectedNode) ?? null;
 			(0, react.useEffect)(() => {
 				if (!configured || nodes.length === 0) return;
@@ -4381,8 +14244,6 @@ window.__ModuleLoader__.load({
 			]);
 			const loadCatalog = (0, react.useCallback)(() => {
 				if (selectedInfo === null) return;
-				setSelected(null);
-				setDetailOpen(false);
 				const body = selectedInfo.local === true ? { action: "local" } : {
 					action: "peer",
 					node: selectedInfo.alias
@@ -4418,265 +14279,776 @@ window.__ModuleLoader__.load({
 			const entries = Array.isArray(catalog.data?.entries) ? catalog.data.entries : [];
 			const dropped = Array.isArray(catalog.data?.dropped) ? catalog.data.dropped : [];
 			const enabledTools = Array.isArray(tools.data?.tools) ? tools.data.tools : [];
-			const viewChat = (0, react.useCallback)((entry) => {
-				setSelected(entry);
-				setDetailOpen(false);
-				setDetailTab("members");
-				if (selectedInfo !== null) runDetail(() => postJson("catalog", {
+			const viewManifest = (0, react.useCallback)((entry) => {
+				if (selectedInfo === null) return;
+				runDetail(() => postJson("catalog", {
 					action: "manifest",
 					node: selectedInfo.alias,
 					capabilityId: entry.manifest.id,
 					version: entry.manifest.version
 				}));
 			}, [runDetail, selectedInfo]);
-			const backToList = (0, react.useCallback)(() => {
-				setSelected(null);
-				setDetailOpen(false);
-			}, []);
-			const openDetail = (0, react.useCallback)(() => {
-				setDetailTab("members");
-				setDetailOpen(true);
-			}, []);
-			const closeDetail = (0, react.useCallback)(() => setDetailOpen(false), []);
-			const openChatFromDetail = (0, react.useCallback)(() => setDetailOpen(false), []);
-			const openFunctionTab = (0, react.useCallback)(() => setDetailTab("function"), []);
-			const enable = async (manifest) => {
+			const enable = (0, react.useCallback)((manifest) => {
 				if (sessionId === void 0 || selectedInfo === null) return;
 				setBusy("enable");
 				setActionError(null);
-				try {
-					await postJson("tools", {
-						action: "enable",
-						sessionId,
-						node: selectedInfo.alias,
-						capabilityId: manifest.id,
-						version: manifest.version
-					});
-					loadTools();
-				} catch (error) {
-					setActionError(failureOf(error));
-				} finally {
-					setBusy("");
-				}
-			};
-			const disable = async (toolName) => {
+				(async () => {
+					try {
+						await postJson("tools", {
+							action: "enable",
+							sessionId,
+							node: selectedInfo.alias,
+							capabilityId: manifest.id,
+							version: manifest.version
+						});
+						loadTools();
+					} catch (error) {
+						setActionError(failureOf(error));
+					} finally {
+						setBusy("");
+					}
+				})();
+			}, [
+				selectedInfo,
+				sessionId,
+				loadTools
+			]);
+			const disable = (0, react.useCallback)((toolName) => {
 				if (sessionId === void 0) return;
 				setBusy("disable");
 				setActionError(null);
-				try {
-					await postJson("tools", {
-						action: "disable",
-						sessionId,
-						toolName
-					});
-					loadTools();
-				} catch (error) {
-					setActionError(failureOf(error));
-				} finally {
-					setBusy("");
-				}
-			};
-			const globalNotices = !(actionError !== null || configured === false && statusData !== null && statusData !== void 0 || status.phase === "error" && status.error !== null || sessionId === void 0) ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-u-global",
-				children: [
-					actionError === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
-						t,
-						failure: actionError
-					}),
-					configured === false && statusData !== null && statusData !== void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SetupBanner, {
-						t,
-						failure: failureOf(statusData.error),
-						onRetry: refreshStatus
-					}) : null,
-					status.phase === "error" && status.error !== null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+				(async () => {
+					try {
+						await postJson("tools", {
+							action: "disable",
+							sessionId,
+							toolName
+						});
+						loadTools();
+					} catch (error) {
+						setActionError(failureOf(error));
+					} finally {
+						setBusy("");
+					}
+				})();
+			}, [sessionId, loadTools]);
+			const bridge = (0, react.useMemo)(() => ({
+				entries,
+				dropped,
+				nodes,
+				enabledTools,
+				status,
+				catalog,
+				tools,
+				detail,
+				sessionId,
+				busy,
+				actionError,
+				admin,
+				refresh: refreshAll,
+				loadCatalog,
+				viewManifest,
+				enable,
+				disable
+			}), [
+				entries,
+				dropped,
+				nodes,
+				enabledTools,
+				status,
+				catalog,
+				tools,
+				detail,
+				sessionId,
+				busy,
+				actionError,
+				admin,
+				refreshAll,
+				loadCatalog,
+				viewManifest,
+				enable,
+				disable
+			]);
+			const me = (0, react.useMemo)(() => ({
+				name: typeof statusData?.subject === "string" && statusData.subject !== "" ? statusData.subject : "You",
+				username: statusData?.identity?.nodeId ?? "you"
+			}), [statusData]);
+			const shell = (content) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-root",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("style", { dangerouslySetInnerHTML: { __html: PANEL_CSS } }), content]
+			});
+			if (!configured) {
+				if (statusLoading) return shell(/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonCatalog, { t }));
+				if (status.phase === "error" && status.error !== null) return shell(/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-u-global",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
 						t,
 						failure: status.error,
 						onRetry: refreshStatus
-					}) : null,
-					sessionId === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-						className: "dshc-u-muted",
-						children: t("This panel needs a conversation session for session-scoped actions.")
-					}) : null
-				]
-			});
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-root",
-				children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("style", { dangerouslySetInnerHTML: { __html: PANEL_CSS } }),
-					selected === null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AppBar, {
-						t,
-						status,
-						onRefresh: refreshAll
-					}) : detailOpen ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChannelDetailHeader, {
-						t,
-						onBack: closeDetail,
-						onFunction: openFunctionTab
-					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatHeader, {
-						t,
-						entry: selected,
-						memberCount,
-						onBack: backToList,
-						onOpenDetail: openDetail
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Tabs, {
-						className: "dshc-u-tabsroot",
-						value: view,
-						onValueChange: (next) => setView(next),
-						children: [
-							globalNotices,
-							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsContent, {
-								className: selected === null ? "dshc-u-tabpanel dshc-u-tabpanel-flush" : "dshc-u-chatpanel",
-								value: "catalog",
-								children: [
-									configured && selected === null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CatalogSection, {
-										t,
-										catalog,
-										entries,
-										dropped,
-										search,
-										setSearch,
-										refresh: loadCatalog,
-										view: viewChat,
-										enabledTools
-									}) : null,
-									configured && selected !== null && detailOpen ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChannelDetail, {
-										t,
-										entry: selected,
-										detail,
-										nodes,
-										tab: detailTab,
-										onTabChange: setDetailTab,
-										onOpenChat: openChatFromDetail,
-										nodeIsLocal: selectedInfo?.local === true,
-										enable: (manifest) => void enable(manifest),
-										disable: (toolName) => void disable(toolName),
-										busy,
-										enabledTools,
-										sessionId
-									}) : null,
-									configured && selected !== null && !detailOpen ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatView, {
-										t,
-										entry: selected
-									}, `${selected.manifest.id}@${selected.manifest.version}`) : null,
-									configured ? null : statusLoading ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonCatalog, { t }) : null
-								]
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsContent, {
-								className: "dshc-u-tabpanel",
-								value: "tools",
-								children: [configured ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToolsSection, {
-									t,
-									tools,
-									disable: (toolName) => void disable(toolName),
-									sessionActive: sessionId !== void 0
-								}) : null, configured ? null : statusLoading ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
-									t,
-									count: 2
-								}) : null]
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsContent, {
-								className: "dshc-u-tabpanel",
-								value: "invoke",
-								children: [
-									configured && peers.length > 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InvokeSection, {
-										t,
-										peers
-									}) : null,
-									configured && peers.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-										className: "dshc-u-muted",
-										children: t("No peer configured.")
-									}) : null,
-									configured ? null : statusLoading ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
-										t,
-										count: 2
-									}) : null
-								]
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsContent, {
-								className: "dshc-u-tabpanel",
-								value: "admin",
-								children: [
-									configured ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SecretsSection, { t }) : null,
-									configured && admin?.enabled === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminSection, {
-										t,
-										admin
-									}) : null,
-									configured ? null : statusLoading ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
-										t,
-										count: 2
-									}) : null
-								]
-							}),
-							selected === null ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsList, {
-								className: "dshc-u-tabbar",
-								"aria-label": t("Commons views"),
-								children: [
-									/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsTrigger, {
-										className: "dshc-u-tab",
-										value: "catalog",
-										children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-											className: "dshc-u-tabicon",
-											children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChannelsGlyph, {}), entries.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-												className: "dshc-u-tabcount",
-												title: t("{count} channels", { count: entries.length }),
-												children: entries.length
-											})]
-										}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-											className: "dshc-u-tablabel",
-											children: t("Channels")
-										})]
-									}),
-									/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsTrigger, {
-										className: "dshc-u-tab",
-										value: "tools",
-										children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-											className: "dshc-u-tabicon",
-											children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToolsGlyph, {})
-										}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-											className: "dshc-u-tablabel",
-											children: t("Tools")
-										})]
-									}),
-									/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsTrigger, {
-										className: "dshc-u-tab",
-										value: "invoke",
-										children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-											className: "dshc-u-tabicon",
-											children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InvokeGlyph, {})
-										}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-											className: "dshc-u-tablabel",
-											children: t("Invoke")
-										})]
-									}),
-									/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsTrigger, {
-										className: "dshc-u-tab",
-										value: "admin",
-										disabled: !configured,
-										children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-											className: "dshc-u-tabicon",
-											children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ManageGlyph, {})
-										}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-											className: "dshc-u-tablabel",
-											children: t("Manage")
-										})]
-									})
-								]
-							}) : null
-						]
 					})
-				]
-			});
+				}));
+				if (statusData?.configured === false) return shell(/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-u-global",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SetupBanner, {
+						t,
+						failure: failureOf(statusData.error),
+						onRetry: refreshStatus
+					})
+				}));
+				if (statusData?.error !== void 0) return shell(/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-u-global",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+						t,
+						failure: failureOf(statusData.error),
+						onRetry: refreshStatus
+					})
+				}));
+				return shell(/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-u-global",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SetupBanner, {
+						t,
+						failure: failureOf(void 0),
+						onRetry: refreshStatus
+					})
+				}));
+			}
+			return shell(/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ImApp, {
+				t,
+				bootstrap: statusData?.community ?? null,
+				capability: bridge,
+				me
+			}));
 		}
-		// src/client/locale.ts
+		// src/client/im/locale/calls.ts
 		/**
-		* Chinese dictionary for the panel.
-		*
-		* English source text doubles as the translation key, so the English dictionary
-		* is empty and `t('some English text')` is already correct before any dictionary
-		* loads. Technical identifiers stay English.
+		* Chinese strings for the call-history tab and the mock call overlay;
+		* merge-only fragment, the English source text stays the key.
 		* @module
 		*/
-		/** Translation key to Chinese copy; placeholders are `{name}`. */
+		const IM_CALLS_ZH = {
+			"Call actions": "通话操作",
+			"Call back": "回拨",
+			"Call deleted": "通话记录已删除",
+			"Call filters": "通话筛选",
+			"Call with {name}": "与 {name} 通话",
+			"Calling…": "正在呼叫…",
+			"Calls you miss will appear here.": "未接的通话会显示在这里。",
+			Connected: "已连接",
+			"Delete call": "删除记录",
+			"Hang up": "挂断",
+			Incoming: "呼入",
+			Missed: "未接",
+			"New call": "新通话",
+			"No calls yet": "还没有通话记录",
+			"No contacts yet.": "还没有联系人。",
+			"No missed calls": "没有未接来电",
+			Outgoing: "呼出",
+			Speaker: "扬声器",
+			"Start a call": "发起通话",
+			"Video call": "视频通话",
+			"Voice call": "语音通话",
+			"Your call history will appear here.": "你的通话记录会显示在这里。",
+			"{count} missed calls": "{count} 个未接来电"
+		};
+		// src/client/im/locale/chat.ts
+		/**
+		* Chinese strings owned by the conversation screen.
+		*
+		* English source text stays the translation key; this fragment only carries the
+		* Chinese rendering. Keys already provided by the shell fragment (for example
+		* `Mute`, `Close`, `Saved Messages`, `Channel details`) are intentionally not
+		* repeated here.
+		* @module
+		*/
+		const IM_CHAT_ZH = {
+			"Chat not found": "会话不存在",
+			"This conversation is no longer available.": "该会话已不存在。",
+			"Contact info": "联系人信息",
+			"Group info": "群组信息",
+			"Search in chat": "在会话中搜索",
+			"Clear history": "清空历史",
+			"Clear history?": "清空历史记录？",
+			"This removes every message in this chat.": "将删除此会话中的全部消息。",
+			"History cleared": "历史已清空",
+			"Delete chat": "删除会话",
+			"Leave group": "退出群组",
+			"Leave channel": "退出频道",
+			"Leave community": "退出社区",
+			"This chat will be removed from your list.": "该会话将从列表中移除。",
+			"Select messages": "选择消息",
+			"Voice call": "语音通话",
+			"Voice calls are available in private chats only.": "语音通话仅在私聊中可用。",
+			"This contact is not available.": "该联系人不可用。",
+			"Call a member": "呼叫成员",
+			"No members to call.": "没有可呼叫的成员。",
+			"typing…": "正在输入…",
+			Verified: "已验证",
+			"{count} messages": "{count} 条消息",
+			"Pinned message": "置顶消息",
+			"Unread messages": "未读消息",
+			Messages: "消息",
+			"Jump to latest": "跳到最新",
+			"Jump to message": "跳到原消息",
+			"No messages here yet": "暂无消息",
+			"Send a message to start the chat.": "发送消息开始聊天。",
+			"Message actions": "消息操作",
+			Reply: "回复",
+			Forward: "转发",
+			Copy: "复制",
+			Copied: "已复制",
+			"Copy failed": "复制失败",
+			Pin: "置顶",
+			Unpin: "取消置顶",
+			Pinned: "已置顶",
+			Unpinned: "已取消置顶",
+			Edit: "编辑",
+			Delete: "删除",
+			Deleted: "已删除",
+			"Delete message?": "删除消息？",
+			"Delete {count} messages?": "删除 {count} 条消息？",
+			"This message will be deleted for you.": "此消息将从你的会话中删除。",
+			"These messages will be deleted for you.": "这些消息将从你的会话中删除。",
+			"Forward to…": "转发到…",
+			Forwarded: "已转发",
+			"No other chats to forward to.": "没有其他可转发的会话。",
+			"Forwarded from {name}": "转发自 {name}",
+			"React with {emoji}": "用 {emoji} 回应",
+			"Reveal spoiler": "显示剧透",
+			edited: "已编辑",
+			Sent: "已发送",
+			Delivered: "已送达",
+			Read: "已读",
+			"{count} views": "{count} 次浏览",
+			"{count} selected": "已选择 {count} 条",
+			"Photo {index}": "图片 {index}",
+			"Open video": "打开视频",
+			"Play voice message": "播放语音",
+			"Pause voice message": "暂停语音",
+			"Play audio": "播放音频",
+			"Pause audio": "暂停音频",
+			"Unknown artist": "未知艺术家",
+			"Open profile": "打开资料",
+			"Open location": "打开位置",
+			"Map preview is not available in the MVP.": "MVP 中暂不提供地图预览。",
+			"Poll unavailable": "投票不可用",
+			"Poll closed": "投票已结束",
+			"Anonymous poll": "匿名投票",
+			"Multiple answers": "多选",
+			Quiz: "测验",
+			"{count} votes": "{count} 票",
+			"Understood, {name}.": "{name}，我收到了。"
+		};
+		// src/client/im/locale/chats.ts
+		/**
+		* Chinese strings for the chats area: the root tab header, folder capsules,
+		* story strip, conversation rows, archive, context sheets and the capability
+		* channel block. English source text stays the key; this fragment only adds the
+		* Chinese rendering.
+		* @module
+		*/
+		const IM_CHATS_ZH = {
+			Settings: "设置",
+			"Search messages and chats": "搜索消息和聊天",
+			"All caught up": "全部已读",
+			"{count} unread": "{count} 条未读",
+			"{count} online": "{count} 人在线",
+			"Chat folders": "聊天文件夹",
+			"Edit folders": "管理文件夹",
+			"All chats": "全部聊天",
+			"Archived chats": "归档聊天",
+			"Mark all as read": "全部标为已读",
+			"All chats marked as read": "全部聊天已标为已读",
+			"{count} chats": "{count} 个会话",
+			"1 chat": "1 个会话",
+			"New chat": "新建聊天",
+			Stories: "故事",
+			"Your story": "你的故事",
+			"Add to my story": "添加到我的故事",
+			"Open your story": "查看你的故事",
+			"Open story of {name}": "查看 {name} 的故事",
+			"Sunset story": "日落故事",
+			"Ocean story": "海浪故事",
+			"Text story": "文字故事",
+			"Golden hour": "黄金时刻",
+			Ocean: "海浪",
+			"Hello from Commons": "来自 Commons 的问候",
+			"Choose a background for the new story.": "为新故事选择一个背景。",
+			"Story added": "故事已发布",
+			"Chat actions": "聊天操作",
+			"Channel actions": "频道操作",
+			"Draft: {text}": "草稿：{text}",
+			Sent: "已发送",
+			Delivered: "已送达",
+			Read: "已读",
+			Verified: "已认证",
+			Pinned: "已置顶",
+			Pin: "置顶",
+			Unpin: "取消置顶",
+			Archive: "归档",
+			Unarchive: "取消归档",
+			"Mark as read": "标为已读",
+			"Mark as unread": "标为未读",
+			"Marked as read": "已标为已读",
+			"Marked as unread": "已标为未读",
+			"Clear history": "清空历史",
+			"Clear history?": "清空历史记录？",
+			"This keeps the chat but removes its messages.": "聊天会保留，但消息将被删除。",
+			"Delete chat": "删除聊天",
+			"Delete chat?": "删除聊天？",
+			"This removes the conversation from this device.": "这会从当前设备移除该会话。",
+			Delete: "删除",
+			"Leave group": "退出群组",
+			"Leave channel": "退出频道",
+			"Leave community": "退出社区",
+			"Chat pinned": "聊天已置顶",
+			"Chat unpinned": "已取消置顶",
+			"Chat archived": "聊天已归档",
+			"Chat unarchived": "聊天已取消归档",
+			"History cleared": "历史已清空",
+			"Chat deleted": "聊天已删除",
+			"You left the chat": "已退出聊天",
+			"Expand community": "展开社区",
+			"Collapse community": "收起社区",
+			"Verified capability channel": "已认证能力频道",
+			"View channel details": "查看频道详情",
+			"Open channel": "打开频道",
+			"No chats yet": "还没有聊天",
+			"Start a conversation or join a community.": "发起会话或加入一个社区。",
+			"No chats in this folder": "此文件夹中没有聊天",
+			"Pick another folder or create a new one.": "换个文件夹，或新建一个。",
+			"No archived chats": "没有归档聊天",
+			"Chats you archive will appear here.": "归档的聊天会显示在这里。"
+		};
+		// src/client/im/locale/composer.ts
+		/**
+		* Chinese strings for the composer area, the in-chat search screen and the
+		* media viewer; merge-only, English source text stays the key.
+		* @module
+		*/
+		const IM_COMPOSER_ZH = {
+			"Write a message": "写消息",
+			Attach: "附件",
+			Photo: "图片",
+			File: "文件",
+			Poll: "投票",
+			Location: "位置",
+			Contact: "联系人",
+			Sticker: "贴纸",
+			GIF: "GIF",
+			Emoji: "表情",
+			Stickers: "贴纸",
+			Close: "关闭",
+			Cancel: "取消",
+			Send: "发送",
+			"Emoji and stickers": "表情与贴纸",
+			"Composer panels": "输入面板",
+			"Insert {emoji}": "插入 {emoji}",
+			"Send sticker": "发送贴纸",
+			"No sticker packs configured.": "未配置贴纸包。",
+			"No GIFs configured.": "未配置 GIF。",
+			"This channel is read-only": "本频道为只读",
+			"No contacts yet": "暂无联系人",
+			"Share contact": "分享联系人",
+			"Community hub": "社区中心",
+			"12 Harbor Lane, Riverside": "河畔区海港路 12 号",
+			"Editing message": "编辑消息",
+			"Replying to {name}": "回复 {name}",
+			"Cancel editing": "取消编辑",
+			"Cancel reply": "取消回复",
+			Channel: "频道",
+			"Record voice message": "录制语音消息",
+			"Recording voice message": "正在录制语音消息",
+			"Cancel recording": "取消录制",
+			"Send voice message": "发送语音消息",
+			"Create poll": "创建投票",
+			"Ask a question": "提出问题",
+			"Poll question": "投票问题",
+			"Option {index}": "选项 {index}",
+			"Remove option {index}": "删除选项 {index}",
+			"Add option": "添加选项",
+			"Multiple answers": "多选",
+			Anonymous: "匿名",
+			"Quiz mode": "测验模式",
+			"Add a question and at least two options.": "请填写问题并至少添加两个选项。",
+			"Search messages": "搜索消息",
+			"{count} results": "{count} 条结果",
+			"Search this chat": "搜索此会话",
+			"Find messages by text, caption or file name.": "按文本、说明或文件名查找消息。",
+			"No messages found": "未找到消息",
+			"Try a different search term.": "换个关键词试试。",
+			"Jump to message from {name}": "跳转到 {name} 的消息",
+			Media: "媒体",
+			Video: "视频",
+			More: "更多",
+			"{current} / {total}": "{current} / {total}",
+			Previous: "上一个",
+			Next: "下一个",
+			Play: "播放",
+			Pause: "暂停",
+			"Media items": "媒体项",
+			"Item {index}": "第 {index} 项",
+			"Media actions": "媒体操作",
+			"Save to device": "保存到设备",
+			Share: "分享",
+			Forward: "转发",
+			"Saved to device": "已保存到设备",
+			"Link copied": "链接已复制",
+			Forwarded: "已转发",
+			"Nothing to show": "没有可显示的内容",
+			"This message has no media.": "此消息不包含媒体。"
+		};
+		// src/client/im/locale/info.ts
+		/**
+		* Chinese strings for the chat-info, profile, community and story areas;
+		* merge-only fragment, the English source text stays the key.
+		* @module
+		*/
+		const IM_INFO_ZH = {
+			"1 day": "1 天",
+			"1 hour": "1 小时",
+			"1 week": "1 周",
+			About: "关于",
+			"Add a short bio in Edit profile.": "在「编辑资料」中添加一段简介。",
+			"Add chat": "添加会话",
+			"Add member": "添加成员",
+			"Add story": "发布故事",
+			"Adding chats is not saved by the host in the MVP.": "MVP 中添加会话不会保存到宿主。",
+			Admin: "管理员",
+			"An admin can add a linked chat from this hub.": "管理员可以在这个枢纽中添加关联会话。",
+			"Block {name}": "拉黑 {name}",
+			Blocked: "已拉黑",
+			"Blocked users cannot call or message you.": "被拉黑的用户无法呼叫或给你发消息。",
+			"Blocked users, last seen": "黑名单、最后上线时间",
+			Call: "通话",
+			"Calls are not available in this chat.": "该会话不支持通话。",
+			"Calls are simulated in the MVP.": "MVP 中通话为模拟。",
+			"Capabilities and nodes": "能力与节点",
+			"Chat detail tabs": "会话详情标签页",
+			"Close story": "关闭故事",
+			"Community chats": "社区会话",
+			"Community controls are in the hub.": "社区控制在社区枢纽中。",
+			"Community management": "社区管理",
+			"Community settings": "社区设置",
+			"Community settings are managed by the host in the MVP.": "MVP 中社区设置由宿主管理。",
+			"Edit info": "编辑信息",
+			"Editing chat info is not saved by the host in the MVP.": "MVP 中编辑会话信息不会保存到宿主。",
+			"Everyone is already a member.": "所有人都已在群里。",
+			Hidden: "已隐藏",
+			Info: "信息",
+			"Interface language": "界面语言",
+			"Invite link": "邀请链接",
+			"Invite link copied": "邀请链接已复制",
+			"Invite link: {link}": "邀请链接：{link}",
+			"It may have been deleted on this device.": "可能已在本机被删除。",
+			"It may have been removed from this device.": "可能已从本机移除。",
+			"Join community": "加入社区",
+			Joined: "已加入",
+			"Joined the community": "已加入社区",
+			Language: "语言",
+			"Leave chat": "退出会话",
+			"Left the community": "已退出社区",
+			"Linked chats open in place.": "关联会话会在原位置打开。",
+			"Linked community": "关联社区",
+			"Member ids arrive with the community payload.": "成员 id 随社区载荷一起下发。",
+			"Member permissions": "成员权限",
+			"Member permissions are managed by the host in the MVP.": "MVP 中成员权限由宿主管理。",
+			Message: "发消息",
+			"Messages, groups and channels": "消息、群组和频道",
+			"More actions": "更多操作",
+			"Mute for {duration}": "静音 {duration}",
+			"Muted for {duration}": "已静音 {duration}",
+			"Mutual groups": "共同群组",
+			"My story": "我的故事",
+			"Next slide": "下一张",
+			"No chats in this community yet.": "该社区还没有会话。",
+			"No invite link is set for this chat.": "该会话未设置邀请链接。",
+			"No members published for this chat.": "该会话没有公开成员。",
+			"No members published for this community.": "该社区没有公开成员。",
+			"No mutual groups.": "没有共同群组。",
+			"No one to call yet.": "还没有可呼叫的成员。",
+			"No shared files yet.": "还没有分享文件。",
+			"No shared links yet.": "还没有分享链接。",
+			"No shared media yet.": "还没有共享媒体。",
+			"No voice messages yet.": "还没有语音消息。",
+			"Not set": "未设置",
+			"Notifications are on": "通知已开启",
+			"Notifications muted for {name}": "已静音 {name} 的通知",
+			On: "开启",
+			"Open media": "打开媒体",
+			"Photos and videos shared in this chat will appear here.": "会话中分享的图片和视频会显示在这里。",
+			"Previous slide": "上一张",
+			Privacy: "隐私",
+			"Profile link copied": "资料链接已复制",
+			"Removes the conversation from this device.": "仅从本机移除该会话。",
+			"Reply sent": "回复已发送",
+			"Reply to story": "回复故事",
+			"Report sent": "举报已提交",
+			"Report {name}": "举报 {name}",
+			"Reports are local to the MVP.": "MVP 中举报仅在本地处理。",
+			"Send reply": "发送回复",
+			"Share profile": "分享资料",
+			"Shared media": "共享媒体",
+			"Start a group call": "发起群组通话",
+			"Start a private chat to see shared media.": "开始私聊后即可查看共享媒体。",
+			"Storage and downloads": "存储与下载",
+			"Stories from {name}": "{name} 的故事",
+			"Story slides are local to the MVP.": "MVP 中故事内容仅保存在本地。",
+			"The user may have left the community.": "该用户可能已离开社区。",
+			"Theme, text size, wallpaper": "主题、字号、壁纸",
+			"This chat cannot be called.": "该会话无法呼叫。",
+			"This chat is no longer available.": "该会话已不存在。",
+			"This community is not available.": "该社区不可用。",
+			"This only changes the local chat list in the MVP.": "MVP 中只会修改本地会话列表。",
+			"This profile is not available.": "该用户资料不可用。",
+			"This story has no slides.": "该故事没有内容。",
+			"This story is no longer available.": "该故事已不存在。",
+			"Title, description and photo.": "标题、描述和头像。",
+			"Unblock {name}": "取消拉黑 {name}",
+			"User blocked": "已拉黑该用户",
+			"User unblocked": "已取消拉黑",
+			"Version and licenses": "版本与许可",
+			"View all members": "查看全部成员",
+			"Who can post, invite and pin.": "谁可以发言、邀请和置顶。",
+			"Your account and preferences.": "你的账号与偏好。",
+			forever: "永久",
+			"{admins} admins · {members} members": "{admins} 位管理员 · {members} 位成员",
+			"{count} folders": "{count} 个文件夹",
+			"{count} packs": "{count} 个贴纸包",
+			"{count} views": "{count} 次浏览",
+			"{name} invited": "已邀请 {name}"
+		};
+		// src/client/im/locale/settings.ts
+		/**
+		* Chinese strings for the contacts, search, settings and creation areas.
+		*
+		* Merge-only fragment: the English source text stays the key, so the UI is
+		* already correct in English before this dictionary loads. Keys shared with the
+		* shell fragment are intentionally not repeated here.
+		* @module
+		*/
+		const IM_SETTINGS_ZH = {
+			"Quick actions": "快捷操作",
+			"Bring people together around a topic": "围绕一个话题把大家聚在一起",
+			"Broadcast updates to subscribers": "向订阅者广播更新",
+			"Group several chats under one hub": "把多个会话归入一个枢纽",
+			"Add someone by name or username": "按名字或用户名添加联系人",
+			"{count} contacts": "{count} 位联系人",
+			"No saved messages yet": "还没有收藏消息",
+			"Forward a message to Saved Messages and it will appear here.": "把消息转发到收藏夹后会显示在这里。",
+			"No contacts yet": "还没有联系人",
+			"Add a contact to start a private conversation.": "添加联系人以开始私聊。",
+			"No nodes configured": "未配置节点",
+			"Refresh to load the capability plane.": "刷新以加载能力平面。",
+			"Nodes are reported by the capability plane, not by the community payload.": "节点信息来自能力平面，而不是社区载荷。",
+			Discover: "发现",
+			"Invite friends": "邀请朋友",
+			"Share this community with someone": "把社区分享给其他人",
+			"People nearby": "附近的人",
+			"Find community members around you": "查找附近的社区成员",
+			"Invites are not available in the MVP yet.": "MVP 中暂不支持邀请。",
+			"People nearby is not available in the MVP yet.": "MVP 中暂不支持附近的人。",
+			Endpoint: "端点",
+			"Node id": "节点 id",
+			Status: "状态",
+			"Last error": "最近错误",
+			All: "全部",
+			Messages: "消息",
+			Media: "媒体",
+			Files: "文件",
+			Links: "链接",
+			Music: "音乐",
+			Voice: "语音",
+			"Search filters": "搜索筛选",
+			"Recent searches": "最近搜索",
+			"No recent searches yet.": "还没有搜索记录。",
+			"Search tips": "搜索提示",
+			"Search by name, @username or message text": "按名字、@用户名或消息内容搜索",
+			"Filter results to media, files, links or voice": "把结果筛选为媒体、文件、链接或语音",
+			"Results jump straight to the message in its chat": "结果会直接跳到会话中的那条消息",
+			"No results": "没有结果",
+			"Nothing matches {query}.": "没有匹配“{query}”的内容。",
+			Settings: "设置",
+			Account: "账号",
+			"Edit profile": "编辑资料",
+			"Name, username and avatar": "名字、用户名和头像",
+			Devices: "设备",
+			"This DSH session": "当前 DSH 会话",
+			Preferences: "偏好设置",
+			"Notifications and sounds": "通知和声音",
+			"Privacy and security": "隐私和安全",
+			"Data and storage": "数据和存储",
+			Appearance: "外观",
+			"Chat folders": "聊天文件夹",
+			"Stickers and emoji": "贴纸和表情",
+			"Capability channels, tools and administration": "能力频道、工具与管理",
+			"Version, protocol and license": "版本、协议与许可",
+			About: "关于",
+			Language: "语言",
+			"Settings are local to this client in the MVP.": "MVP 中设置仅保存在当前客户端。",
+			"Public profile": "公开资料",
+			"Avatar colour": "头像颜色",
+			"Pick an avatar colour": "选择一个头像颜色",
+			Name: "名字",
+			Username: "用户名",
+			Bio: "简介",
+			"Letters, digits and underscores.": "字母、数字和下划线。",
+			Phone: "手机",
+			"Profile updated": "资料已更新",
+			Save: "保存",
+			"This community client keeps profile edits in memory for the MVP.": "MVP 中社区客户端把资料修改保存在内存里。",
+			Notifications: "通知",
+			"Private chats": "私聊",
+			"Messages from people you talk to directly": "来自直接联系人发来的消息",
+			Groups: "群组",
+			"Mentions and replies in groups": "群组中的提及和回复",
+			Channels: "频道",
+			"New posts in channels you follow": "你关注的频道的新帖子",
+			"In-app": "应用内",
+			"Message preview": "消息预览",
+			"Show message text in the chat list": "在聊天列表中显示消息内容",
+			Sounds: "声音",
+			"Play a sound for incoming messages": "收到消息时播放提示音",
+			Advanced: "高级",
+			Exceptions: "例外",
+			"Per-chat notification overrides": "按会话覆盖通知规则",
+			"Mute duration": "静音时长",
+			"How long a muted chat stays silent": "静音会话保持静默的时长",
+			"8 hours": "8 小时",
+			"Using the default notification rules for every chat.": "所有会话都使用默认通知规则。",
+			"Mute duration is fixed in the MVP.": "MVP 中静音时长固定。",
+			"Notification preferences are local to this client in the MVP.": "MVP 中通知偏好仅保存在当前客户端。",
+			"Who can see my information": "谁可以看到我的信息",
+			"Last seen": "最后上线时间",
+			"Share your last visit time with contacts": "向联系人分享你的最后上线时间",
+			"Profile photo": "头像",
+			"Show your avatar to other users": "向其他用户展示你的头像",
+			"Phone number": "手机号",
+			"Let contacts discover you by phone": "允许联系人通过手机号找到你",
+			"Group invites": "群组邀请",
+			"Allow members to add you to groups": "允许成员把你加入群组",
+			"Read receipts": "已读回执",
+			"Send delivery and read marks": "发送送达和已读标记",
+			"Blocked users": "已拉黑用户",
+			"No blocked users.": "没有被拉黑的用户。",
+			Unblock: "解除",
+			"{name} unblocked": "已解除对 {name} 的拉黑",
+			"Active sessions": "活跃会话",
+			"This session": "当前会话",
+			"No session attached": "未附加会话",
+			Current: "当前",
+			Node: "节点",
+			Subject: "主体",
+			Version: "版本",
+			"Visibility switches are display-only in the MVP; only blocked users are kept in state.": "MVP 中可见性开关仅用于展示，只有拉黑列表写入状态。",
+			"The MVP shows the current DSH session only; other devices are not tracked.": "MVP 只展示当前 DSH 会话，不追踪其他设备。",
+			"Display language": "显示语言",
+			English: "English",
+			"English interface": "英文界面",
+			"Simplified Chinese": "简体中文",
+			"Chinese interface": "中文界面",
+			"The messenger follows the DSH host language and does not switch it itself.": "消息界面跟随 DSH 宿主的语言，不会自行切换。",
+			Storage: "存储",
+			"Used storage": "已用存储",
+			"Media and files": "媒体和文件",
+			"{count} of {total} messages carry media, files or voice": "{total} 条消息中有 {count} 条带媒体、文件或语音",
+			"Voice messages": "语音消息",
+			"Auto-download": "自动下载",
+			"Applies to incoming media on this client.": "适用于本客户端收到的媒体。",
+			Always: "总是",
+			"Wi-Fi only": "仅 Wi-Fi",
+			Never: "从不",
+			"Save to gallery": "保存到相册",
+			"Keep received photos and videos in the gallery": "把收到的图片和视频保留在相册",
+			Cache: "缓存",
+			"Clear cache": "清理缓存",
+			"Remove cached media from this client": "清除本客户端的缓存媒体",
+			"Cache cleared": "缓存已清理",
+			"The MVP keeps everything in memory, so all storage counters cover this session only.": "MVP 把所有数据保存在内存中，存储计数只覆盖当前会话。",
+			"Text size": "文字大小",
+			"Chat text size": "聊天文字大小",
+			"Smaller or larger message text in every chat": "调小或调大每个会话的消息文字",
+			"Chat wallpaper": "聊天背景",
+			Plain: "纯色",
+			Dots: "圆点",
+			Grid: "网格",
+			"Message corners": "消息圆角",
+			Default: "默认",
+			Round: "圆角",
+			Square: "直角",
+			"Theme and language follow the DSH host; only the text size and chat surface are set here.": "主题和语言跟随 DSH 宿主，这里只设置文字大小和聊天外观。",
+			Folders: "文件夹",
+			"Built-in folders cannot be renamed or deleted.": "内置文件夹不能重命名或删除。",
+			"{count} chats": "{count} 个会话",
+			"Built-in": "内置",
+			"Delete folder": "删除文件夹",
+			"Delete folder?": "删除文件夹？",
+			"Folder deleted": "文件夹已删除",
+			"Add folder": "添加文件夹",
+			"Folders filter the chat list by kind, unread state or both.": "文件夹按类型、未读状态或两者筛选聊天列表。",
+			"Chat folder": "聊天文件夹",
+			"New folder": "新建文件夹",
+			"Edit folder": "编辑文件夹",
+			"Create folder": "创建文件夹",
+			"Save folder": "保存文件夹",
+			"Folder name": "文件夹名称",
+			"Folder created": "文件夹已创建",
+			"Folder updated": "文件夹已更新",
+			"Built-in folders cannot be edited.": "内置文件夹不能编辑。",
+			Icon: "图标",
+			"Include chats": "包含会话",
+			Bots: "机器人",
+			"Only unread chats": "仅未读会话",
+			"A folder matches chats by kind and unread state.": "文件夹按会话类型和未读状态匹配。",
+			"Sticker packs": "贴纸包",
+			"No sticker packs yet": "还没有贴纸包",
+			"Packs will appear here once you add one.": "添加贴纸包后会显示在这里。",
+			"{count} stickers": "{count} 张贴纸",
+			GIFs: "GIF",
+			"No GIFs yet": "还没有 GIF",
+			"Saved GIFs will appear here.": "保存的 GIF 会显示在这里。",
+			"Sticker and GIF content is provided by the community payload.": "贴纸和 GIF 内容由社区载荷提供。",
+			"Commons Messenger": "Commons 消息",
+			Product: "产品",
+			"Community messenger for the capability plane": "能力平面的社区消息客户端",
+			"Chats, communities and capabilities in one panel.": "在一个面板中承载会话、社区与能力。",
+			Configured: "已配置",
+			Yes: "是",
+			No: "否",
+			Protocol: "协议",
+			"Independent nodes sign envelopes and call each other directly; there is no central service.": "独立节点签署信封并直接互相调用，没有中心服务。",
+			License: "许可",
+			"To be decided": "待定",
+			"The about page reads the live capability status; it falls back to \"not configured\".": "关于页读取实时能力状态；未配置时显示“未配置”。",
+			"Create group": "创建群组",
+			"Create channel": "创建频道",
+			"Create community": "创建社区",
+			"Add contact": "添加联系人",
+			Details: "详情",
+			"Group name": "群组名称",
+			"Channel name": "频道名称",
+			"Community name": "社区名称",
+			Description: "描述",
+			"What is this about?": "这是关于什么的？",
+			"What is this community about?": "这个社区是关于什么的？",
+			"@username": "@用户名",
+			"Optional in the MVP.": "MVP 中为可选项。",
+			Visibility: "可见性",
+			"Public group": "公开群组",
+			"Public channel": "公开频道",
+			"Public visibility is not federated in the MVP; the switch stays local to this form.": "MVP 中公开可见性不会跨节点传播，开关仅作用于当前表单。",
+			"Group created": "群组已创建",
+			"Channel created": "频道已创建",
+			"Community created": "社区已创建",
+			"Contact added": "联系人已添加",
+			"{name} created the group": "{name} 创建了群组",
+			"{name} created the channel": "{name} 创建了频道",
+			"Links chats under one hub": "把多个会话归入一个枢纽",
+			"You become the owner; linked chats can be added from the community page.": "你将成为所有者；可在社区页面添加关联会话。",
+			"The contact is stored in this client; no invitation is sent in the MVP.": "联系人只保存在当前客户端，MVP 不会发送邀请。",
+			"This creation flow is unavailable.": "该创建流程不可用。",
+			"This settings page is unavailable.": "该设置页不可用。"
+		};
+		/** Panel + community-IM Chinese dictionary. */
 		const ZH = {
 			Commons: "Commons",
 			"Discover, enable and invoke Commons capabilities for this session.": "发现、启用并调用本会话的 Commons 能力。",
@@ -4819,7 +15191,108 @@ window.__ModuleLoader__.load({
 			"No other members published for this channel.": "该频道没有发布其他成员。",
 			"No media shared in this channel.": "该频道没有分享媒体。",
 			"No files shared in this channel.": "该频道没有分享文件。",
-			"No links shared in this channel.": "该频道没有分享链接。"
+			"No links shared in this channel.": "该频道没有分享链接。",
+			Actions: "操作",
+			Cancel: "取消",
+			Chats: "聊天",
+			Contacts: "联系人",
+			Calls: "通话",
+			Profile: "我的",
+			"Main navigation": "主导航",
+			Search: "搜索",
+			"New message": "新建消息",
+			"New group": "新建群组",
+			"New channel": "新建频道",
+			"New community": "新建社区",
+			"New contact": "新建联系人",
+			Back: "返回",
+			Close: "关闭",
+			More: "更多",
+			"Channel posts are published by the provider.": "频道帖子由提供方发布。",
+			Commons: "Commons",
+			"Commons capabilities": "Commons 能力",
+			Today: "今天",
+			Yesterday: "昨天",
+			Photo: "图片",
+			Video: "视频",
+			"Voice message": "语音消息",
+			Audio: "音频",
+			File: "文件",
+			Sticker: "贴纸",
+			GIF: "GIF",
+			Poll: "投票",
+			Contact: "联系人",
+			You: "你",
+			Channel: "频道",
+			Group: "群组",
+			Community: "社区",
+			Bot: "机器人",
+			"Private chat": "私聊",
+			"Saved Messages": "收藏夹",
+			online: "在线",
+			offline: "离线",
+			"last seen {time}": "最后在线 {time}",
+			"{count} subscribers": "{count} 位订阅者",
+			"{count} members": "{count} 位成员",
+			"{count} verified channels": "{count} 个已验证频道",
+			"{count} enabled": "{count} 个已启用",
+			"Token configured": "Token 已配置",
+			"Token missing": "Token 未配置",
+			"Not configured": "未配置",
+			"not configured": "未配置",
+			"admin: on": "管理：开",
+			"admin: off": "管理：关",
+			"Capabilities are reachable without leaving the messenger.": "无需离开消息界面即可使用能力。",
+			"Capability channels": "能力频道",
+			"Invoke a peer capability": "调用 peer 能力",
+			"Call a capability with a signed request.": "以签名请求调用一个能力。",
+			Administration: "管理",
+			"Grants, peers, audit and publishing.": "授权、节点、审计与发布。",
+			"Admin token": "管理 token",
+			"This capability channel is no longer published.": "该能力频道已不再发布。",
+			"Refresh the catalog to see the current channels.": "刷新目录以查看当前频道。",
+			"No description published for this capability.": "该能力未发布描述。",
+			Views: "浏览",
+			"Enable for this session": "在本会话启用",
+			"Disable for this session": "在本会话停用",
+			"Enabled for this session": "已在本会话启用",
+			"Enabling registers one tool in this session.": "启用后会在本会话注册一个工具。",
+			"Channel history is provided by the capability catalog in the MVP.": "MVP 中频道历史由能力目录提供。",
+			Provider: "提供方",
+			Owner: "所有者",
+			local: "本机",
+			none: "无",
+			Function: "功能",
+			"Channel details": "频道详情",
+			"Channel detail tabs": "频道详情标签页",
+			"No media shared in this channel.": "该频道没有分享媒体。",
+			"No files shared in this channel.": "该频道没有分享文件。",
+			"No links shared in this channel.": "该频道没有分享链接。",
+			"The capability catalog carries no shared content in the MVP.": "MVP 中能力目录不携带共享内容。",
+			Connection: "连接",
+			"Local node": "本机节点",
+			Peers: "节点",
+			"{count} trusted nodes": "{count} 个受信节点",
+			"Channel catalog": "频道目录",
+			"{count} entries dropped by verification": "{count} 个条目未通过校验被丢弃",
+			Mute: "静音",
+			Unmute: "取消静音",
+			Muted: "已静音",
+			Unmuted: "已取消静音",
+			Tools: "工具",
+			Invoke: "调用",
+			"No peer configured.": "未配置 peer。",
+			Retry: "重试",
+			"Request failed: {message}": "请求失败：{message}",
+			Refresh: "刷新",
+			Loading: "加载中",
+			Clear: "清除",
+			...IM_CHATS_ZH,
+			...IM_CHAT_ZH,
+			...IM_COMPOSER_ZH,
+			...IM_INFO_ZH,
+			...IM_CALLS_ZH,
+			...IM_SETTINGS_ZH
 		};
 		// src/client/index.tsx
 		/**

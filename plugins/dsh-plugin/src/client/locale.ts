@@ -6,9 +6,10 @@
  * loads. Technical identifiers stay English.
  * @module
  */
+import { IM_ZH } from './im/locale/index.js';
 
 /** Translation key to Chinese copy; placeholders are `{name}`. */
-export const ZH: Record<string, string> = {
+const BASE_ZH: Record<string, string> = {
   Commons: 'Commons',
   'Discover, enable and invoke Commons capabilities for this session.':
     '发现、启用并调用本会话的 Commons 能力。',
@@ -162,3 +163,6 @@ export const ZH: Record<string, string> = {
   'No files shared in this channel.': '该频道没有分享文件。',
   'No links shared in this channel.': '该频道没有分享链接。',
 };
+
+/** Panel + community-IM Chinese dictionary. */
+export const ZH: Record<string, string> = { ...BASE_ZH, ...IM_ZH };

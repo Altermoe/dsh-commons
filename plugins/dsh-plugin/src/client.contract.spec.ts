@@ -398,15 +398,20 @@ describe('DSH Commons client bundle contract', () => {
     expect(source).toContain('return module.exports;');
   });
 
-  it('keeps Radix self-contained: no react-dom dependency on the host module table', async () => {
+  it('keeps the bundle self-contained: no react-dom dependency on the host module table', async () => {
     const source = await readFile(CLIENT_PATH, 'utf8');
-    // The host module table supplies react and react/jsx-runtime only. Radix's
-    // flushSync import is answered by the local shim, not by a new host dep.
-    expect(source.match(/require\(["']([^"']+)["']\)/g) ?? []).toEqual(
-      expect.arrayContaining(['require("react")', 'require("react/jsx-runtime")']),
-    );
-    expect(source).not.toMatch(/require\(["']react-dom/);
-    expect(source).toContain('dispatchDiscreteCustomEvent');
+    // The host module table supplies react and react/jsx-runtime only. Any
+    // Radix primitive that reaches for `react-dom` is answered by the local
+    // shim (`scripts/build-client.mjs`), not by a new host dependency.
+    const requires = [
+      ...new Set(
+        [...source.matchAll(/require\(\s*["']([^"']+)["']\s*\)/g)].map((match) => match[1]),
+      ),
+    ];
+    expect(requires).toContain('react');
+    expect(requires).toContain('react/jsx-runtime');
+    expect(requires.filter((id) => id?.startsWith('react-dom'))).toEqual([]);
+    expect(source).not.toMatch(/require\(\s*["']react-dom/);
   });
 
   it('ships the generated atomic CSS scoped to the panel, without a global reset', async () => {
@@ -591,6 +596,44 @@ describe('DSH Commons preview chrome contract', () => {
     }
     // Catch any pv-* marker this test has not learned about yet.
     expect(source).not.toMatch(/\bpv-[a-z0-9]/);
+  });
+});
+
+describe('DSH Commons community-IM surface contract', () => {
+  it('ships the hand-authored, scoped IM stylesheet with the panel', async () => {
+    const source = await readFile(CLIENT_PATH, 'utf8');
+    // Non-vacuous: the IM layer is real CSS in the bundle, not an empty stub.
+    expect(source).toContain('.dshc-im-app');
+    expect(source).toContain('dshc-im-tabbar');
+    expect(source).toContain('dshc-im-sheet');
+    expect(source).toContain('dshc-im-avatar');
+    // The IM layer must obey the same isolation contract as the atomic layer.
+    expect(source).not.toMatch(/:root\s*\{/);
+    expect(source).not.toMatch(/\*,::before,::after\s*\{/);
+  });
+
+  it('keeps every IM screen independent of preview chrome and mock fixtures', async () => {
+    const directory = fileURLToPath(new URL('../src/client/im/', import.meta.url));
+    const files = (await readdir(directory, { recursive: true })).filter(
+      (path) => /\.(?:ts|tsx)$/.test(path) && !path.endsWith('.spec.ts'),
+    );
+    expect(files.length).toBeGreaterThanOrEqual(15);
+    for (const relative of files) {
+      const text = await readFile(join(directory, relative), 'utf8');
+      expect(text, `${relative} imports mock data or preview chrome`).not.toMatch(
+        /from\s+['"]\.\.?\/(?:mock|preview)(?:\/|['"])/,
+      );
+      expect(text, `${relative} carries preview-only pv-* chrome`).not.toMatch(/\bpv-[a-z0-9]/);
+    }
+  });
+
+  it('takes the community bootstrap from the Host payload instead of a mock import', async () => {
+    const panel = await readFile(join(COMPONENTS_DIR, 'panel.tsx'), 'utf8');
+    // The optional field is the MVP's UI-first contract with the Host; the panel
+    // must consume it as data and never import the preview fixtures.
+    expect(panel).toContain('community');
+    expect(panel).toContain('ImApp');
+    expect(panel).not.toMatch(/from\s+['"]\.\.?\/(?:mock|preview)(?:\/|['"])/);
   });
 });
 
