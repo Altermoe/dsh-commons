@@ -25,6 +25,7 @@ applies_to: 当前 main
 | 看某个技术决定和它的代价 | [adr/](adr/) | adr |
 | 看 P0 怎么做的、P1 要做什么 | [plans/p0.md](plans/p0.md)、[plans/p1.md](plans/p1.md) | plan |
 | 看某次验证实际跑了什么命令 | [evidence/p0-verification.md](evidence/p0-verification.md) | evidence |
+| 看社区 IM 面板做了什么、怎么验证 | [evidence/p1-im-ui.md](evidence/p1-im-ui.md) | evidence |
 | 看安全声明逐条对应的实现与测试 | [evidence/security-review.md](evidence/security-review.md) | evidence |
 | 看还有哪些没做、没验证 | [evidence/gaps.md](evidence/gaps.md) | evidence |
 | 改协议字段、错误码或兼容规则 | [spec.md](../specs/001-cross-node-invocation/spec.md) | 契约（`specs/`） |

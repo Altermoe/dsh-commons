@@ -60,13 +60,16 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 
 | 场景 | 复现的状态 |
 | --- | --- |
-| `ready` | 完整数据：本地 + peer 目录、已启用工具、可调用 |
+| `ready` | 完整社区 mock（会话、社区、故事、通话）+ 本地目录与能力频道 |
+| `nocommunity` | 不带 `StatusPayload.community` 的退化形态：只剩能力目录，验证真实 Host 的界面 |
 | `skeleton` | 所有路由挂起，骨架屏（app bar、搜索胶囊、列表行）常驻 |
 | `slow` | 2.4 秒后才返回，先看到骨架再看到数据 |
-| `empty` | 没有能力、没有已启用工具 |
+| `empty` | 没有社区数据、没有能力目录 |
 | `error` | `status` 返回 500，全局错误块 + 重试 |
 | `offline` | peer 全部离线，调用返回 `PEER_UNREACHABLE` |
 | `unconfigured` | `configured:false` + 配置引导横幅 |
+
+社区 IM 面在预览里有完整数据，**仅由 mock transport 提供**：会话列表（文件夹、故事条、置顶、社区折叠）、会话（13 种消息体、回复/转发/反应/投票、长按菜单、选择模式、频道只读）、信息页、用户资料、社区中心、通话记录与通话浮层、故事查看器、全局/会话内搜索、设置与创建流程都可点。数据契约是 `GET api/dsh-commons/status` 响应里可选的 `community` 字段（`ImBootstrap`）；真实 Host 目前不返回它，界面退化为「能力频道 + 空态」，登记在 [gaps.md](../evidence/gaps.md)。交互产生的状态只存在面板内存里，刷新/重挂载即回到 mock 初始态。
 
 - `target` 选择面板展示的节点目录（`local` / `peer-b` / `archive`）。**这是调试开关，不是业务控件**：产品面板里没有节点切换器，`CommonsPanel` 只接受 `target` 属性（缺省本机；Host 半尚未接线，登记在 [gaps.md](../evidence/gaps.md)）；右侧画幅只渲染真实业务会出现的控件。
 - `session` 开关控制是否传入 `sessionId`，用于验证会话级操作被禁用的形态。
@@ -238,6 +241,8 @@ pnpm build
 
 ## 7. 已知限制
 
+- 社区 IM 面是 **UI 先行**：`StatusPayload.community` 目前只有预览 mock transport 实现，真实 Host 尚未接线；消息发送/反应/投票/静音/归档/通话记录只存在面板内存，刷新即丢失，也没有 IM 后端或 Matrix 消息同步。
+- 社区 IM 的频道里，能力频道的内容来自已验证目录（manifest 文本），不是真实频道消息；「频道历史」在 MVP 里是说明文案。
 - 启用状态是进程内内存态；DSH 重启后回到"只注册 `commons_catalog`"。
 - 用户态（无 admin token）看不到 grants 汇总与 audit 列表；需要节点运营者提供，或等待 P1 的用户级 API。
 - 本地节点不能调用自己的 capability（可让目标节点把本节点登记为 peer 作为临时绕法，但不推荐）。

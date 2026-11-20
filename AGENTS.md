@@ -49,10 +49,10 @@ pnpm seed:two-nodes        # 起两个进程内节点并打印可达地址（Ctr
 6. 服务端不 bundle；`nest-cli.json` 不配 webpack/rspack。
 7. `packages/*` 的 `exports.types` 必须排在 `default` 之前。
 8. `packages/dsh-adapter` 与 `plugins/dsh-plugin` **不 import 任何 `@deepseek-ai/*`**：DSH API 用结构化类型声明，运行时兼容性靠活体验证（ADR-0005）。插件 Client 半是 `plugins/dsh-plugin/src/client/` 下的 TSX 源码，由 `scripts/build-client.mjs`（rolldown，oxc 基建）打成 `client.js`：这是构建产物，不参与 `tsc`，`lib/` 里也没有它。产物必须是经典脚本（`window.__ModuleLoader__.load` + CJS 工厂），React、`react/jsx-runtime` 保持 external，其余依赖内联。
-9. **UI 构建链**：`scripts/build-css.mjs` 用 UnoCSS wind4 生成 `src/client/uno.generated.ts`（需提交，`tsc` 依赖它），组件只用 `dshc-u-*` 前缀语义类；脚本会断言所有选择器限定在 `.dshc-root` 且每个 shortcut 可解析。样式一律映射宿主 `--dsw-*` token，禁止自绘主题色、全局 reset 或 `:root` 变量。Radix 按包引入，`react-dom` 必须走 `src/client/shims/react-dom.ts` 精确 alias（宿主模块表没有它），产物不得出现 `require("react-dom")`。
+9. **UI 构建链**：`scripts/build-css.mjs` 用 UnoCSS wind4 生成 `src/client/uno.generated.ts`（需提交，`tsc` 依赖它），组件优先用 `dshc-u-*` 前缀语义类；脚本会断言所有选择器限定在 `.dshc-root` 且每个 shortcut 可解析。社区 IM 面（`src/client/im/`）另有手写结构层 `src/client/im/styles/*`，类前缀 `dshc-im-`，选择器一律 `.dshc-im-*` 且由 `im-css.spec.ts` 断言作用域、无 `:root`/全局 reset/视口媒体查询、动画名带前缀；该层宽度适配仍只写进 `responsive.ts` 的四个容器查询块。两层的样式一律映射宿主 `--dsw-*` token，禁止自绘主题色、全局 reset 或 `:root` 变量；唯一例外是载荷里的内容色（头像、媒体渐变）。Radix 按包引入，`react-dom` 必须走 `src/client/shims/react-dom.ts` 精确 alias（宿主模块表没有它），产物不得出现 `require("react-dom")`。
 10. **体验先行预览**：`pnpm --filter @dsh-commons/dsh-plugin dev:ui` 起独立 UI 开发者预览页的 Vite dev server（左侧状态面板选场景，右侧真实面板；无后端、无 DSH 宿主、mock 数据）。组件改动由 React Refresh 就地更新并保留面板状态；`dshc-u-*` 类或 `uno.config.mjs` 变化会自动重跑 `build-css`；`vite-plugin-inspect` 在该 dev server 上暴露 `/__inspect/`（按模块看组件路径与各插件 transform 结果，仅 serve 生效，不得进入 `client.js`/`preview.js`）；`code-inspector-plugin` 同样只挂 serve：Alt+Shift 悬停/点击在 `文件:行:列` 与编辑器之间跳转，编译期写入的 `data-insp-path` 与插件客户端同样不得进入 `client.js`/`preview.js`，WSL 下用 `plugins/dsh-plugin/.env.local`（不入库）的 `CODE_EDITOR` 指定 Windows 侧编辑器。`dev:ui` 只服务开发；`preview` 是构建后再静态服务，用于预览构建产物（含可 `file://` 打开的单文件 IIFE），`build:preview` 只产出产物。`src/client/mock/`、`src/client/preview.tsx` 与 `src/client/preview/` 不得出现在 `index.tsx` 的依赖图上；`client.js` 里不能含 mock 数据。`client.js` 本身仍由 rolldown 产出，不要改成 Vite 的模块产物。
 11. **响应式只用容器查询**：面板宽度由可拖拽的宿主右栏决定，断点只在 `plugins/dsh-plugin/src/client/layout.ts`，`@container` 规则只在 `plugins/dsh-plugin/src/client/responsive.ts`（`.dshc-root` 的命名容器声明在 `styles.ts`），每条响应式选择器必须以 `.dshc-root` 开头；禁止用视口 `@media`、`:root` 或全局 reset 做布局。预览画幅的尺寸/拖拽状态属于预览页 chrome，只能留在 `src/client/preview/` 与 `preview/index.html`，不得进入 `client.js`。
-12. **右侧视口只放业务控件**：`CommonsPanel` 在宿主右栏渲染的每个控件都必须是真实业务会出现的控件。场景、会话、语言、主题、画幅、目标节点、mock 重置等调试入口只能留在预览页左侧控制台（`src/client/preview/`、`preview/index.html`），不得渲染进 `src/client/components/`，也不得进入 `client.js`；面板的目标节点只来自 `target` 属性（缺省本机；Host 半尚未接线），面板内不提供节点切换，也不得用调试控件补位。新增预览开关一律用 `pv-*` 命名，由客户端契约测试保证不进入产物；产品组件禁止 import `preview/` 或 `mock/`。
+12. **右侧视口只放业务控件**：`CommonsPanel` 在宿主右栏渲染的每个控件都必须是真实业务会出现的控件。场景、会话、语言、主题、画幅、目标节点、mock 重置等调试入口只能留在预览页左侧控制台（`src/client/preview/`、`preview/index.html`），不得渲染进 `src/client/components/`、`src/client/im/`，也不得进入 `client.js`；面板的目标节点只来自 `target` 属性（缺省本机；Host 半尚未接线），面板内不提供节点切换，也不得用调试控件补位。社区 IM 的数据（会话、消息、社区、故事、通话）只来自 `StatusPayload.community`；MVP 只有预览 mock transport 生产它，真实 Host 缺省时界面退化为能力平面 + 空态。新增预览开关一律用 `pv-*` 命名，由客户端契约测试保证不进入产物；产品组件禁止 import `preview/` 或 `mock/`。
 
 ## 4. 目录职责
 
@@ -62,7 +62,7 @@ pnpm seed:two-nodes        # 起两个进程内节点并打印可达地址（Ctr
 | `packages/sdk` | 出站客户端：签名、超时、仅幂等重试、目录校验 |
 | `packages/im-adapter` | IM 端口 + 内存实现 + Matrix CS API 适配器 |
 | `packages/dsh-adapter` | DSH 侧适配：工具命名、schema 投影、描述/渲染、出站网关、启用状态 |
-| `plugins/dsh-plugin` | DSH 原生 bundle：Host 半工具与 `/api` 路由，Client 半右侧面板（`src/client/` TSX → `client.js`） |
+| `plugins/dsh-plugin` | DSH 原生 bundle：Host 半工具与 `/api` 路由，Client 半右侧面板（`src/client/` TSX → `client.js`）；社区 IM 面在 `src/client/im/`，数据契约是 `StatusPayload.community` |
 | `apps/node-server/src/identity` | Ed25519 密钥、nodeId、`/.well-known` |
 | `apps/node-server/src/catalog` | 能力发布、查询、下架、签名目录 |
 | `apps/node-server/src/grants` | 纯函数授权决策 + 仓储 |

@@ -1,0 +1,108 @@
+---
+title: 社区 IM UI 验证记录（P1 MVP）
+type: evidence
+status: current
+audience: [contributor, agent]
+owner: cyrene
+verified: 2026-11-20
+applies_to: 当前 main
+---
+
+# 社区 IM UI 验证记录（P1 MVP，2026-11-20）
+
+P1 MVP 把右侧面板从「能力目录 + 简单会话」推进为一个**社区型 IM 客户端**：数据全部 mock，不新增 Host 路由，能力平面与 IM 面共用一个壳。本文记录这次交付**实际执行过**的验证；没执行的部分在 [gaps.md](gaps.md) 里。
+
+## 1. 范围与结构
+
+| 层 | 位置 | 说明 |
+| --- | --- | --- |
+| 数据模型 / 纯逻辑 | `plugins/dsh-plugin/src/client/im/{types,actions,reducer,model}.ts` | 会话、消息、社区、故事、通话、文件夹、设置；reducer 全本地、无后端 |
+| 壳与导航 | `im/app.tsx`、`im/nav.ts`、`im/context.ts`、`im/primitives.tsx` | 四根导航（联系人 / 通话 / 聊天 / 我的）、导航栈、sheet/toast/媒体/故事/通话浮层 |
+| 屏幕 | `im/{chats,chat,info,profile,community,contacts,calls,search,settings,create}-screen.tsx`、`im/composer.tsx`、`im/{story,media}-viewer.tsx`、`im/call-overlay.tsx` | 列表、会话、信息页、资料、社区、搜索、设置、创建、浮层 |
+| 能力频道 | `im/capability-screens.tsx` | 已验证目录作为只读频道；manifest 信息与启用/停用在「功能」tab；工具/调用/管理在「我的 → Commons」 |
+| 样式层 | `im/styles/*`（`IM_CSS` → `PANEL_CSS`） | 手写 `dshc-im-*` 层，全选择器限定在 IM 根类，颜色只用宿主 token（内容色除外） |
+| 数据契约 | `StatusPayload.community`（`ImBootstrap`） | Host 载荷里的可选字段；MVP 只有预览 mock transport 返回 |
+| mock | `src/client/mock/community.ts`、`community-messages.ts`、`fixtures.ts` | 16 用户 / 14 会话 / 153 条消息 / 2 社区 / 3 故事 / 6 通话 / 5 文件夹；`nocommunity` 场景验证退化 |
+
+产品组件不 import `mock/` 或 `preview/`；`client.js` 不含 mock 数据（由客户端契约测试断言）。
+
+## 2. 验证环境
+
+- WSL2 Ubuntu，Node 26.7.0，pnpm 10.34.9。
+- `pnpm --filter @dsh-commons/dsh-plugin dev:ui`（Vite 8，`127.0.0.1:4173`）。
+- Chromium 154（Playwright 1.63 headless），面板画幅通过预览页 URL 参数设定；驱动脚本在 `/tmp`（临时脚本，不在仓库）。
+- 截图环境额外注入了一份 Noto Color Emoji 作为**截图字体回退**（WSL 未安装 emoji 字体，产品与 `client.js` 不含该注入）。因此截图里的 emoji 比未装字体的机器完整，这只是截图环境差异。
+
+## 3. 命令与门禁
+
+```bash
+pnpm --filter @dsh-commons/dsh-plugin dev:ui     # 预览服务
+pnpm test                                        # unit：数据/交互语义 + 契约
+pnpm test:contract && pnpm test:integration && pnpm test:e2e
+pnpm build                                       # client.js + preview.js
+pnpm lint && pnpm fmt:check && pnpm docs:check
+```
+
+## 4. 结果
+
+### 4.1 场景（8/8）
+
+| 场景 | 结果 |
+| --- | --- |
+| `ready` | 社区 IM 完整渲染：10 个会话行、3 条故事、2 条能力频道；0 console error |
+| `nocommunity` | 只剩 2 条能力频道行与空社区列表，不崩溃；0 console error |
+| `empty` | 空态出现；0 console error |
+| `unconfigured` | 配置引导横幅，不渲染 IM 壳；0 console error |
+| `error` | `status` 500 → 错误块；0 console error |
+| `skeleton` | 骨架屏常驻（19 个骨架节点）；0 console error |
+| `offline` | IM 壳正常，peer 离线由目录/调用路径呈现；0 console error |
+| `slow` | 2.4s 内骨架，之后正常；0 console error |
+
+### 4.2 交互闭环（0 console error / pageerror）
+
+- 四根导航切换；11 条设置入口打开；10 个设置子页逐一打开/返回。
+- 会话：发文本、回复、反应、投票（含 quiz 改投）、编辑、删除（二次确认）、转发、多选、置顶/取消、频道只读提示。
+- 输入区：附件 sheet 7 项、表情/贴纸/GIF 面板、投票创建、麦克风录制与发送、Enter 发送/Shift+Enter 换行。
+- 搜索：全局搜索命中「彩排」并跳转带 messageId 的会话；会话内搜索与高亮跳转。
+- 浮层：媒体查看器、故事查看器（进度/切换/关闭）、全屏通话浮层（挂断后落通话记录）、FAB 新建 sheet。
+- 社区：社区页加入/退出、关联会话跳转、成员列表、管理入口；聊天列表社区行展开/收起。
+- 能力频道：只读频道页与「功能」tab、启用/停用、工具/调用/管理入口可达。
+- 归档页、文件夹筛选、未读/静音/草稿/送达勾、暗色主题逐屏核对。
+
+### 4.3 响应式
+
+画幅 220 / 300 / 390 / 480 / 720 / 1000（另做 1200 审计），明暗主题各测一遍：
+
+- 布局溢出审计（排除横向滚动容器与装饰性故事环）**0 项**；文档级横向滚动 **false**。
+- mini（220px）：底栏退化为纯图标（文字进入无障碍树）、故事条横向滚动、社区行不再挤压标题。
+- wide / expanded：列表与聊天内容居中限宽、底栏为居中胶囊、媒体网格增加一列。
+
+### 4.4 单元 / 契约 / 构建
+
+| 门禁 | 结果 |
+| --- | --- |
+| `plugins/dsh-plugin/src/client/im/model.spec.ts` | 18 项通过 |
+| `plugins/dsh-plugin/src/client/im/reducer.spec.ts` | 22 项通过 |
+| `plugins/dsh-plugin/src/client/im/styles/im-css.spec.ts` | 5 项通过（作用域 / 无 `:root` / 无视口媒体查询 / 动画前缀） |
+| 客户端契约测试 `src/client.contract.spec.ts` | 21 项通过（产物形态、注册面、IM 层、mock/preview 隔离） |
+| 其余既有单测（layout / responsive / scenarios / api 等） | 通过 |
+| `tsc -p tsconfig.client.json` / `build-css` / `build-client` / `build:preview` | 通过 |
+| `oxlint --type-aware` / `oxfmt --check` | 0 error / 0 warning、格式通过 |
+| `client.js` | 经典脚本产物，外部依赖只有 `react` 与 `react/jsx-runtime` |
+
+## 5. 边界（未验证 / 不在 MVP）
+
+- **真实 DSH 宿主体内**的社区 IM 视觉与交互未验证（需要装好 DSH profile，属 P1-08）；预览页不等同实机。
+- 真实 Host 尚未返回 `StatusPayload.community`，所以 DSH 内实际看到的是 `nocommunity` 退化形态；Host 接线待补。
+- IM 后端 / Matrix 消息同步未实现：发送、反应、投票、静音、归档、通话记录只改面板内存，刷新即丢失。
+- 能力频道的「历史消息」来自已验证目录的 manifest 文本，不是真实频道消息。
+- 截图使用注入的 emoji 字体（仅截图环境）；未在该环境下重新验证无 emoji 字体时的降级观感。
+
+截图（预览产物目录，gitignore）：
+
+- [`im-ready-zh.png`](../../plugins/dsh-plugin/preview/im-ready-zh.png)、[`im-chat-zh.png`](../../plugins/dsh-plugin/preview/im-chat-zh.png)、
+- [`im-info-zh.png`](../../plugins/dsh-plugin/preview/im-info-zh.png)、[`im-community-zh.png`](../../plugins/dsh-plugin/preview/im-community-zh.png)、
+- [`im-contacts-zh.png`](../../plugins/dsh-plugin/preview/im-contacts-zh.png)、[`im-settings-zh.png`](../../plugins/dsh-plugin/preview/im-settings-zh.png)、
+- [`im-media-zh.png`](../../plugins/dsh-plugin/preview/im-media-zh.png)、[`im-story-zh.png`](../../plugins/dsh-plugin/preview/im-story-zh.png)、[`im-dark-zh.png`](../../plugins/dsh-plugin/preview/im-dark-zh.png)。
+
+复跑：`pnpm --filter @dsh-commons/dsh-plugin dev:ui`，打开 `http://127.0.0.1:4173/?scene=ready&theme=dark&lang=zh&frame=390&height=844`，按 [guides/dsh-plugin.md](../guides/dsh-plugin.md) §0 的场景与交互说明逐项点。
