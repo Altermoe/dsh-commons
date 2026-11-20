@@ -131,6 +131,7 @@ pnpm --filter @dsh-commons/dsh-plugin dev:ui
 - 场景覆盖骨架屏（所有路由挂起）、慢网络（2.4s 后返回）、空数据、`status` 路由错误、peer 全离线、未配置；开关 `session` 可看无 `sessionId` 时的禁用形态。
 - 骨架屏覆盖 app bar 副标题、搜索胶囊、节点 chip 与列表行，形状与真实行几何一致（mini / compact / wide 均对齐）；`role="status"` 只朗读 `Loading…`，形状对辅助技术隐藏。
 - **画幅可拖拽**：右侧句柄改宽度、下侧句柄改高度、右下角句柄同时改两轴（指针便利，不参与键盘）；右下角双击重置两轴。右/下句柄可聚焦（`role="separator"` + aria 范围语义）：方向键 ±8、Shift ±32、Home/End 到边界、双击重置、拖拽中按 Esc 取消，拖拽时显示实时尺寸/档位徽标。
+- **拖拽跟手**：指针位置直接映射到被拖边缘，再反解舞台的居中布局得到宽高——画幅居中对称增长，所以被拖边缘移动 1px 时尺寸变化 2px；画幅超过舞台可用宽高后自动切到 1:1（锚定在内容起点，不再对称增长）。拖拽期间锁定 resize 光标、面板内容不参与命中测试：调尺寸时控件在指针下方扫过，也不会让光标在 `col-resize` / `pointer` 之间闪烁。
 - 画幅尺寸即面板内容盒宽高：宽 220–1200（默认 390）、高 420–1100（默认 844）；预设 220 / 300 / 390 / 480 / 720 / 1000。档位读数使用预览层的中文名（迷你 / 窄 / 常规 / 宽 / 扩展），与宿主右栏对应：浮动分栏最窄 220px、右侧栏拖拽底线 300px、默认约 45% 视口、最大 70%。
 - 状态同步进 URL，可交付复现链接：`?scene=skeleton&theme=dark&lang=en&frame=320&height=844&session=off`；`frame` 为宽、`height` 为高，非法值回退默认、越界值 clamp；`file://` 下 `history.replaceState` 失败时忽略（仅 URL 不再跟踪状态）。
 - 画幅默认 390×844（贴近参考图，也覆盖 DSH 右侧栏的窄宽约束），拖动或预设可跨过全部档位检查弹性文本。
@@ -146,6 +147,14 @@ pnpm --filter @dsh-commons/dsh-plugin dev:ui
 1. 画幅拖拽：真实指针拖动右/下/右下角句柄改变宽高并同步 URL；右/下句柄的方向键 ±8、Shift ±32、Home/End、双击重置；拖拽中 Esc 取消；各档位（迷你 / 窄 / 常规 / 宽 / 扩展）切换核对；32 项断言通过，无控制台错误。
 2. 布局审计：宽度 220 / 300 / 390 / 480 / 576 / 720 / 1000 × 高度 420 / 844 × 明暗主题 × 中英 × 七个场景 × 四个底部导航视图 / 会话 / 频道详情等组合，共 1736 次测量，0 项溢出、挤压或重叠；mini 错误码换行、短高度下全局提示块内部滚动、expanded 详情限宽 680px、expanded 管理表单两列等修复随之落地。
 
+拖拽跟手与光标（2026-11-20，Playwright / Chromium + 4173 dev server + `build:preview` 产物）：
+
+1. 修复前复现：居中布局用 `margin:auto` 居中，宽高变化被左右/上下平分——拖右句柄指针移动 120px 时画幅右边缘只移动 60px；指针还会逐渐滑出 16px 句柄、扫过面板控件，光标在 `col-resize` 与控件自身的 `pointer` 之间高频切换。
+2. 实现：`outerSizeForEdge`（`preview/scenarios.ts`）反解布局——居中时边缘位于 `(available + size) / 2`，溢出后 auto margin 归零、边缘与尺寸 1:1；拖拽把指针映射到边缘再反解，居中时尺寸变化 2×、溢出后 1:1。舞台 client box 与滚动偏移在每次 pointermove 重读，滚动条在拖拽中进出不会把边缘从指针上挪开。
+3. 断言：1142 项通过——居中/锚定两种布局、宽/高/角三个句柄、拖到 220 / 1200 / 420 / 1100 边界后的光标锁定与 hover 抑制、Esc 取消、方向键 ±8 / Shift ±32 / Home / End、双击重置、URL 同步、预设与场景切换、390px 窄画幅、开启经典滚动条（`--hide-scrollbars` 关闭）复跑；无控制台错误。
+4. 产物：`build:preview` 后的 `file://` 单文件中同样拖拽跟手、光标锁定，无控制台错误。
+5. 已知边界：舞台已滚到可滚动尽头时，浏览器把滚动位置钳在内容底部；朝缩小方向继续拖时底部边缘会被滚动 clamp 暂时钉在视口，尺寸仍与手势一致，内容不再溢出后恢复跟手。这是滚动容器自身的行为，不是映射误差。
+
 **注意**：以上都是**预览页**验证，不是 DSH 宿主体内验证。后者仍是待补项（P1-08），见 `docs/compatibility.md` §6。
 
 ## 6. 测试与门禁
@@ -157,6 +166,8 @@ pnpm --filter @dsh-commons/dsh-plugin dev:ui
 - 预览画幅 chrome（含拖拽句柄的 `pv-*` 标记）不进入 `client.js`；mock 数据与预览外壳的既有断言继续成立。
 
 `plugins/dsh-plugin/src/client/layout.spec.ts`（25 项）锁定断点契约：`panelBand` 在 -1 / 0 / 259 / 260 / 359 / 360 / 479 / 480 / 719 / 720 / 1200 / NaN / ±Infinity 上的档位、0–1300px 逐像素档位不回退、每个断点两侧精确翻转、`PANEL_BREAKPOINTS` 严格递增、`PANEL_BANDS` 与 `panelBand` 输出域一致。
+
+`plugins/dsh-plugin/src/client/preview/scenarios.spec.ts`（5 项）锁定画幅拖拽的布局反解：居中档 `(available + size) / 2`、溢出后 1:1、`edge === available` 边界两段一致、以及指针每步位移等于被拖边缘位移（放大与缩小两个方向各走一遍档位区间）。
 
 `plugins/dsh-plugin/src/client/responsive.spec.ts`（7 项）解析容器查询层：四个精确查询（max 259 / 359px、min 480 / 720px）与 compact→mini→wide→expanded 顺序；每条选择器都以 `.dshc-root ` 开头；层内无 `:root` / `@media` / `html{}` / `body{}`；`PANEL_CSS` 顺序为 STRUCTURAL→UNO→RESPONSIVE，且 `.dshc-root` 声明 `container:dshc-panel / inline-size`。
 
@@ -174,7 +185,7 @@ pnpm test:integration
 pnpm test:e2e
 ```
 
-浏览器半 `src/client/**` 仍不计入 node 覆盖率（`vitest.config.ts` 保持排除），其门禁是客户端契约测试（15 项）+ `layout.spec.ts` / `responsive.spec.ts` 的响应式契约 + `api.spec.ts` 的响应分类断言 + 预览页验证 + DSH 活体验证。
+浏览器半 `src/client/**` 仍不计入 node 覆盖率（`vitest.config.ts` 保持排除），其门禁是客户端契约测试（15 项）+ `layout.spec.ts` / `responsive.spec.ts` 的响应式契约 + `preview/scenarios.spec.ts` 的拖拽映射契约 + `api.spec.ts` 的响应分类断言 + 预览页验证 + DSH 活体验证。
 
 ## 7. 无障碍与交付前检查表
 
