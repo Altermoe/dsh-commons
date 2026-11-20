@@ -29,6 +29,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm fmt:check
       - run: pnpm lint
+      - run: pnpm docs:check --strict
 
   build:
     name: build
@@ -44,6 +45,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - run: pnpm docs:config:check
 
   test:
     name: unit + contract + integration + e2e

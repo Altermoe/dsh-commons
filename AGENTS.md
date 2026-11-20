@@ -26,6 +26,7 @@ pnpm test:coverage         # 覆盖率与阈值
 pnpm fmt                   # oxfmt 全量格式化
 pnpm fmt:check             # CI 门禁
 pnpm docs:check            # 文档元数据/死链/新鲜度（CI 用 --strict）
+pnpm docs:config           # 从 Zod schema 重新生成 reference/configuration.md
 pnpm lint                  # oxlint --type-aware
 
 pnpm db:up                 # docker compose 起 postgres（需要 Docker）
@@ -73,12 +74,12 @@ pnpm seed:two-nodes        # 起两个进程内节点并打印可达地址（Ctr
 - 入口是 [`docs/README.md`](docs/README.md)：按意图选路径；写文档前读「写文档之前」。
 - `specs/` 是协议契约；`docs/reference/` 只做本仓库的实现映射，不复述字段定义。
 - 现状在 `docs/explanation/`，证据在 `docs/evidence/`，未做/未验在 `docs/evidence/gaps.md`，计划在 `docs/plans/`。
-- 文档带 front-matter（`title/type/status/owner/verified`）；`pnpm docs:check` 机检，CI 用 `--strict`。
+- 文档带 front-matter（`title/type/status/owner/verified`）；`pnpm docs:check` 机检，CI 用 `--strict`；`pnpm docs:config` 重新生成配置参考。
 - "已实现"必须带证据指针（测试、源码或 evidence 小节）；拿不出证据就写未实现并登记 gaps。
 
 ## 6. 测试与门禁
 
-- CI 门禁：`fmt:check` → `lint` → `build` → `test` → `test:contract` → `test:integration` → `test:e2e`。
+- CI 门禁：`fmt:check` → `lint` → `docs:check --strict`；`build` → `docs:config:check`；然后 `test` → `test:contract` → `test:integration` → `test:e2e`。
 - 覆盖率硬门槛：全局行覆盖 ≥ 75%；`packages/protocol/src/**` 与 `apps/node-server/src/grants/decision.ts` ≥ 90%。
 - 浏览器半 `plugins/dsh-plugin/src/client/**` 不计入 node 覆盖率（render 需要 DOM 与真实 React，本仓库的 unit 项目没有）。它的门禁是客户端契约测试——产物形态、注册面、释放——加 DSH 活体验证；不要为了覆盖率把 UI 断言写进 node 测试。
 - **不得削弱测试**：不能通过放宽断言、跳过用例、mock 掉待验证行为来让实现通过。做不到就如实报告失败。

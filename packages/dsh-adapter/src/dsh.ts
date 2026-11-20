@@ -5,7 +5,7 @@
  * any `@deepseek-ai/*` package: the shipped host packages are a versioned
  * external dependency, and keeping these declarations local makes the adapter
  * buildable and testable in this repository. Runtime behavior is verified
- * against a live harness; see `docs/compatibility.md`.
+ * against a live harness; see `docs/reference/compatibility.md`.
  */
 
 /** One text block the model reads back as tool output. */

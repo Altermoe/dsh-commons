@@ -221,7 +221,7 @@ async function checkGenerated(sources) {
   }
 }
 
-const files = (await walk(ROOT)).sort();
+const files = (await walk(ROOT)).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 const headings = new Map();
 const texts = new Map();
 
@@ -249,7 +249,7 @@ for (const abs of files) {
     }
   }
 
-  if (/^docs\//.test(name) || /^specs\//.test(name)) {
+  if (name.startsWith('docs/') || name.startsWith('specs/')) {
     const fm = parseFrontMatter(text);
     if (!fm) {
       err(name, '缺少 front-matter');

@@ -33,7 +33,7 @@ const METADATA_KEY = 'org.dsh.commons.metadata';
  * capability catalog message. No SDK dependency, so the adapter stays
  * replaceable and the capability plane never imports Matrix types.
  *
- * Known P0 limits (documented in docs/compatibility.md): encrypted rooms are
+ * Known P0 limits (documented in docs/reference/compatibility.md): encrypted rooms are
  * not supported, and room administration beyond joining as the bot is out of
  * scope.
  */

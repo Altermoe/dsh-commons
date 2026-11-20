@@ -9,6 +9,8 @@
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "docs:check": "node scripts/check-docs.mjs",
+    "docs:config": "node scripts/gen-config-reference.mjs",
+    "docs:config:check": "node scripts/gen-config-reference.mjs --check",
     "test": "vitest run --project unit",
     "test:contract": "vitest run --project contract",
     "test:integration": "vitest run --project integration",

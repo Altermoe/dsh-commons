@@ -16,8 +16,10 @@ applies_to: 当前 main
 
 | 我要…… | 读 | `type` |
 | --- | --- | --- |
+| 从零跑通一个节点（无 Docker） | [getting-started.md](getting-started.md) | tutorial |
 | 安装 DSH 插件、开发右侧面板 | [guides/dsh-plugin.md](guides/dsh-plugin.md) | guide |
 | 把能力目录发到 Matrix 房间 | [guides/matrix.md](guides/matrix.md) | guide |
+| 查环境变量、默认值与跨字段约束 | [reference/configuration.md](reference/configuration.md)（由 schema 生成） | reference |
 | 查错误码、协议版本、时间与平台边界 | [reference/compatibility.md](reference/compatibility.md) | reference |
 | 理解调用链、授权与签名怎么落地 | [explanation/architecture.md](explanation/architecture.md) | explanation |
 | 看某个技术决定和它的代价 | [adr/](adr/) | adr |
@@ -78,6 +80,8 @@ pnpm docs:check --strict # CI：有 error 即失败
 
 检查项：`docs/**`、`specs/**` 必须有 front-matter 且 `type` 与目录一致；相对链接必须能解析；`status: current` 且 `verified` 超过 120 天告警；`AGENTS.md` 超过 150 行告警；不同文件 H1 相同告警；中英 README 标题层级必须一一对应。
 
+`reference/configuration.md` 由 `apps/node-server/src/config/env.ts` 的 Zod schema 生成：改 schema 后运行 `pnpm docs:config`，CI 用 `pnpm docs:config:check` 校验；不要手改生成物。
+
 **不采用**：独立文档站（GitHub 渲染已足够）、`llms.txt`（仓库内 Markdown 本身就是 agent 的接口）、中英逐句同步（成本高于收益）。
 
-迁移理由与诊断记录见 [plans/docs-governance.md](plans/docs-governance.md)。
+迁移理由与诊断记录见 [plans/docs-governance.md](plans/docs-governance.md)（已归档）。

@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ERROR_CODES, ERROR_HTTP_STATUS } from '@dsh-commons/protocol';
 
-const DOC_PATH = resolve(import.meta.dirname, '../../docs/compatibility.md');
+const DOC_PATH = resolve(import.meta.dirname, '../../docs/reference/compatibility.md');
 
 describe('error code contract', () => {
   it('keeps the published code list stable', () => {
@@ -39,7 +39,7 @@ describe('error code contract', () => {
     );
   });
 
-  it('documents every code in docs/compatibility.md', () => {
+  it('documents every code in docs/reference/compatibility.md', () => {
     const doc = readFileSync(DOC_PATH, 'utf8');
     for (const code of ERROR_CODES) {
       expect(doc, `missing documentation for ${code}`).toContain(`\`${code}\``);

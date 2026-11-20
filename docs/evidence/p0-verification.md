@@ -278,3 +278,15 @@ P1 的 MVP 采用体验先行，实现范围与验收见 [`plans/p1.md`](../plan
 预览页中的 `--dsw-*` 变量是**宿主主题垫片**，仅用于脱离 DSH 时模拟宿主环境；真实主题值以 DSH 宿主题包为准，因此预览观感不等于实机观感。预览页不发起任何网络请求，`api/dsh-commons/*` 由内存 transport 应答，故本节不把它计入 Host 路由验证。
 
 新增的构建期约束（不改变宿主契约）：产物外部依赖仍只有 `react` 与 `react/jsx-runtime`；Radix 的 `react-dom` 需求由本地 shim 内联；生成 CSS 只作用于 `.dshc-root`，不含全局 reset 或 `:root` 变量。
+
+## 9. 文档迁移后的上手流程复跑（2026-11-20）
+
+按 [getting-started.md](../getting-started.md) 的步骤实际执行（Node 26.7.0 / pnpm 10.34.9）：
+
+- 单节点：`DSH_DB_DRIVER=pglite DSH_AUTO_MIGRATE=true DSH_ADMIN_TOKEN=dev-admin-token DSH_KEY_FILE=./.data/getting-started/key.json DSH_PUBLIC_BASE_URL=http://127.0.0.1:18090 PORT=18090 node apps/node-server/dist/main.js`
+  - `/health` 200、`/ready` 200 `{"database":"ok"}`、`/.well-known/dsh-commons` 返回 nodeId 与端点；
+  - 发布 `echo.echo@1.0.0`：无 token → `401 UNAUTHENTICATED`，带 token → 201；`GET /v1/catalog/capabilities` 返回带 `signer` / `signature` 的条目。
+- 双节点：`pnpm seed:two-nodes` 输出 `probe   A -> B invocation succeeded`（进程随后 Ctrl+C）。
+- 文档门禁：`pnpm docs:check --strict`、`pnpm docs:config:check` 通过；`pnpm verify`（fmt / lint / build / unit 328 / contract 19 / integration 30 / e2e 89）通过。
+
+这些是**本机**执行结果；Docker、真实 Synapse 与 DSH 实机仍未验证，登记在 [gaps.md](gaps.md)。
