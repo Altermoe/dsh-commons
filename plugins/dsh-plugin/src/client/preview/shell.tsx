@@ -1,31 +1,72 @@
 /**
  * Developer preview shell.
  *
- * The page has two halves: a state inspector and a phone-sized stage. The stage
- * renders the real `CommonsPanel` component tree; the inspector only chooses
- * *which* state that tree is in. Nothing here ships: `preview.tsx` is the entry
- * and `src/client/index.tsx` never imports this directory.
+ * The page has two halves: a state inspector and a resizable stage. The stage
+ * renders the real `CommonsPanel` component tree inside a bezel; the inspector
+ * only chooses *which* state that tree is in and how wide the column is.
+ * Nothing here ships: `preview.tsx` is the entry and `src/client/index.tsx`
+ * never imports this directory.
  *
- * State is mirrored into the query string so a reviewer can hand over an exact
- * reproduction (`?scene=offline&theme=dark&lang=zh&frame=320&session=off`).
+ * The stage is a stand-in for DSH's resizable right column, so its size is the
+ * panel's own content box — the same box the container queries in `layout.ts`
+ * measure. It can be dragged by the right edge (width), the bottom edge
+ * (height) or the bottom-right corner (both), and every change is mirrored into
+ * the query string so a reviewer can hand over an exact reproduction
+ * (`?scene=offline&theme=dark&lang=zh&frame=300&height=900&session=off`).
  * @module
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type {
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
+  ReactNode,
+} from 'react';
 import { setTransport } from '../api.js';
 import { CommonsPanel } from '../components/panel.js';
+import { panelBand } from '../layout.js';
+import type { PanelBand } from '../layout.js';
 import { ZH } from '../locale.js';
 import { createMockTransport, initialState } from '../mock/fixtures.js';
 import type { PreviewScenario } from '../mock/fixtures.js';
 import type { Translate, TranslateParams, Transport } from '../types.js';
-import { FRAME_WIDTHS, SCENARIOS } from './scenarios.js';
-import type { FrameWidth, ScenarioMeta } from './scenarios.js';
+import {
+  FRAME_LIMITS,
+  FRAME_WIDTH_PRESETS,
+  SCENARIOS,
+  clampFrameHeight,
+  clampFrameWidth,
+  readFrameHeight,
+  readFrameWidth,
+} from './scenarios.js';
+import type { ScenarioMeta } from './scenarios.js';
 
 /** Panel language; the inspector stays Chinese either way. */
 type Locale = 'zh' | 'en';
 
 /** Theme applied to the host-token shim and to the inspector. */
 type Theme = 'light' | 'dark';
+
+/** Which borders the current pointer drag is moving. */
+type ResizeAxis = 'width' | 'height' | 'both';
+
+/** One in-flight pointer drag; kept in a ref so moves never read stale state. */
+interface DragSession {
+  axis: ResizeAxis;
+  pointerId: number;
+  startX: number;
+  startY: number;
+  startWidth: number;
+  startHeight: number;
+}
+
+/** Chinese names for the layout bands; preview copy, not product strings. */
+const BAND_LABELS: Record<PanelBand, string> = {
+  mini: '迷你',
+  compact: '窄',
+  regular: '常规',
+  wide: '宽',
+  expanded: '扩展',
+};
 
 /** Read one query parameter; absent and unknown values fall back at the call site. */
 function param(name: string): string | null {
@@ -50,8 +91,8 @@ const INITIAL_THEME: Theme = param('theme') === 'dark' ? 'dark' : 'light';
 const INITIAL_SCENARIO: PreviewScenario =
   SCENARIOS.find((entry) => entry.id === param('scene'))?.id ?? 'ready';
 const INITIAL_SESSION = param('session') !== 'off';
-const INITIAL_WIDTH: FrameWidth =
-  FRAME_WIDTHS.find((width) => String(width) === param('frame')) ?? 390;
+const INITIAL_WIDTH = readFrameWidth(param('frame'));
+const INITIAL_HEIGHT = readFrameHeight(param('height'));
 
 /**
  * Mount the real panel against a mock transport.
@@ -114,15 +155,21 @@ function Segmented<T extends string | number>({
   );
 }
 
-/** The preview page: inspector on the left, one phone frame on the right. */
+/** The preview page: inspector on the left, one resizable panel column on the right. */
 export function PreviewShell(): ReactNode {
   const [scenario, setScenario] = useState<PreviewScenario>(INITIAL_SCENARIO);
   const [locale, setLocale] = useState<Locale>(INITIAL_LOCALE);
   const [theme, setTheme] = useState<Theme>(INITIAL_THEME);
   const [session, setSession] = useState(INITIAL_SESSION);
-  const [width, setWidth] = useState<FrameWidth>(INITIAL_WIDTH);
+  const [width, setWidth] = useState(INITIAL_WIDTH);
+  const [height, setHeight] = useState(INITIAL_HEIGHT);
+  const [resizing, setResizing] = useState<ResizeAxis | null>(null);
   const [runId, setRunId] = useState(0);
   const [resetFlash, setResetFlash] = useState(false);
+  const drag = useRef<DragSession | null>(null);
+
+  const band = panelBand(width);
+  const bandLabel = BAND_LABELS[band];
 
   // Confirm the reset: remounting alone is invisible when the mock is already
   // at its initial state.
@@ -138,25 +185,152 @@ export function PreviewShell(): ReactNode {
     root.lang = locale === 'zh' ? 'zh-CN' : 'en';
   }, [theme, locale]);
 
+  // Escape aborts a drag in flight: snap back to the size the drag started at.
+  useEffect(() => {
+    if (resizing === null) return;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape') return;
+      const session = drag.current;
+      if (session !== null) {
+        setWidth(session.startWidth);
+        setHeight(session.startHeight);
+        drag.current = null;
+      }
+      setResizing(null);
+      event.preventDefault();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [resizing]);
+
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     params.set('scene', scenario);
     params.set('theme', theme);
     params.set('lang', locale);
     params.set('frame', String(width));
+    params.set('height', String(height));
     params.set('session', session ? 'on' : 'off');
     try {
       history.replaceState(null, '', `${location.pathname}?${params.toString()}`);
     } catch {
       // file:// pages refuse replaceState; the URL just stops tracking state.
     }
-  }, [scenario, theme, locale, width, session]);
+  }, [scenario, theme, locale, width, height, session]);
 
   const meta: ScenarioMeta =
     SCENARIOS.find((entry) => entry.id === scenario) ?? (SCENARIOS[0] as ScenarioMeta);
 
+  /** Start a pointer drag on one border handle. */
+  function beginDrag(axis: ResizeAxis, event: ReactPointerEvent<HTMLDivElement>): void {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    event.preventDefault();
+    const handle = event.currentTarget;
+    // Keep the keyboard handle focused even though preventDefault blocks the
+    // compatibility mouse events that would normally focus it.
+    if (handle.tabIndex >= 0) handle.focus();
+    try {
+      handle.setPointerCapture(event.pointerId);
+    } catch {
+      // No capture means no reliable drag; the pointerup below ends the session.
+    }
+    drag.current = {
+      axis,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startWidth: width,
+      startHeight: height,
+    };
+    setResizing(axis);
+  }
+
+  /** Apply the pointer displacement since `beginDrag` to the size state. */
+  function moveDrag(event: ReactPointerEvent<HTMLDivElement>): void {
+    const session = drag.current;
+    if (session === null || session.pointerId !== event.pointerId) return;
+    if (session.axis !== 'height') {
+      setWidth(clampFrameWidth(session.startWidth + (event.clientX - session.startX)));
+    }
+    if (session.axis !== 'width') {
+      setHeight(clampFrameHeight(session.startHeight + (event.clientY - session.startY)));
+    }
+  }
+
+  /** End the pointer drag (pointerup, pointercancel or a lost capture). */
+  function endDrag(event: ReactPointerEvent<HTMLDivElement>): void {
+    const session = drag.current;
+    if (session === null || session.pointerId !== event.pointerId) return;
+    drag.current = null;
+    setResizing(null);
+  }
+
+  /** Reset one axis, or both for the corner handle, to the default size. */
+  function resetAxis(axis: ResizeAxis): void {
+    if (axis !== 'height') setWidth(FRAME_LIMITS.defaultWidth);
+    if (axis !== 'width') setHeight(FRAME_LIMITS.defaultHeight);
+  }
+
+  /** Arrow/Shift/Home/End keyboard resizing for one axis. */
+  function nudge(axis: 'width' | 'height', event: ReactKeyboardEvent<HTMLDivElement>): void {
+    const step = event.shiftKey ? FRAME_LIMITS.largeStep : FRAME_LIMITS.step;
+    const isWidth = axis === 'width';
+    const current = isWidth ? width : height;
+    let next: number | null = null;
+    if (isWidth && event.key === 'ArrowRight') next = current + step;
+    else if (isWidth && event.key === 'ArrowLeft') next = current - step;
+    else if (!isWidth && event.key === 'ArrowDown') next = current + step;
+    else if (!isWidth && event.key === 'ArrowUp') next = current - step;
+    else if (event.key === 'Home') next = isWidth ? FRAME_LIMITS.minWidth : FRAME_LIMITS.minHeight;
+    else if (event.key === 'End') next = isWidth ? FRAME_LIMITS.maxWidth : FRAME_LIMITS.maxHeight;
+    if (next === null) return;
+    event.preventDefault();
+    if (isWidth) setWidth(clampFrameWidth(next));
+    else setHeight(clampFrameHeight(next));
+  }
+
+  /** Props shared by the right and bottom handles: pointer drag + accessible separator. */
+  function separatorProps(axis: 'width' | 'height'): {
+    role: 'separator';
+    'aria-label': string;
+    'aria-orientation': 'vertical' | 'horizontal';
+    'aria-valuemin': number;
+    'aria-valuemax': number;
+    'aria-valuenow': number;
+    'aria-valuetext': string;
+    tabIndex: number;
+    title: string;
+    onPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => void;
+    onPointerMove: (event: ReactPointerEvent<HTMLDivElement>) => void;
+    onPointerUp: (event: ReactPointerEvent<HTMLDivElement>) => void;
+    onPointerCancel: (event: ReactPointerEvent<HTMLDivElement>) => void;
+    onLostPointerCapture: (event: ReactPointerEvent<HTMLDivElement>) => void;
+    onDoubleClick: () => void;
+    onKeyDown: (event: ReactKeyboardEvent<HTMLDivElement>) => void;
+  } {
+    const isWidth = axis === 'width';
+    return {
+      role: 'separator',
+      'aria-label': isWidth ? '画幅宽度' : '画幅高度',
+      'aria-orientation': isWidth ? 'vertical' : 'horizontal',
+      'aria-valuemin': isWidth ? FRAME_LIMITS.minWidth : FRAME_LIMITS.minHeight,
+      'aria-valuemax': isWidth ? FRAME_LIMITS.maxWidth : FRAME_LIMITS.maxHeight,
+      'aria-valuenow': isWidth ? width : height,
+      'aria-valuetext': isWidth ? `${width} 像素 · ${bandLabel}` : `${height} 像素`,
+      tabIndex: 0,
+      title: isWidth ? '拖拽调整宽度；双击重置' : '拖拽调整高度；双击重置',
+      onPointerDown: (event) => beginDrag(axis, event),
+      onPointerMove: moveDrag,
+      onPointerUp: endDrag,
+      onPointerCancel: endDrag,
+      onLostPointerCapture: endDrag,
+      onDoubleClick: () => resetAxis(axis),
+      onKeyDown: (event) => nudge(axis, event),
+    };
+  }
+
   return (
-    <div className="pv-app">
+    <div className="pv-app" data-resizing={resizing ?? undefined}>
       <aside className="pv-inspector" aria-label="UI 状态面板">
         <header className="pv-brand">
           <span className="pv-brandmark" aria-hidden="true">
@@ -238,15 +412,44 @@ export function PreviewShell(): ReactNode {
             ]}
             onChange={setTheme}
           />
-          <Segmented
-            label="画幅宽度"
-            value={width}
-            options={FRAME_WIDTHS.map((option) => ({
-              value: option,
-              label: `${option}`,
-            }))}
-            onChange={setWidth}
-          />
+        </section>
+
+        <section className="pv-section">
+          <h2 className="pv-heading">
+            <span>画幅</span>
+            <span className="pv-eyebrow">FRAME</span>
+          </h2>
+          <div className="pv-field">
+            <span className="pv-fieldlabel">面板内容宽度（预设）</span>
+            <div className="pv-presets" role="group" aria-label="画幅宽度预设">
+              {FRAME_WIDTH_PRESETS.map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  className="pv-preset"
+                  aria-pressed={width === preset}
+                  title={`面板内容宽度 ${preset}px`}
+                  onClick={() => setWidth(preset)}
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="pv-sizeline">
+            <code className="pv-sizedim">
+              {width} × {height}
+            </code>
+            <span className="pv-sizeband">{bandLabel}</span>
+            <button type="button" className="pv-sizereset" onClick={() => resetAxis('both')}>
+              重置画幅
+            </button>
+          </div>
+          <p className="pv-note">
+            拖拽画幅右边框、下边框或右下角可连续调整尺寸。宽度/高度句柄可聚焦：方向键 ±
+            {FRAME_LIMITS.step}、Shift ±{FRAME_LIMITS.largeStep}、Home/End
+            到边界、双击重置、拖拽中按 Esc 取消。
+          </p>
         </section>
 
         <section className="pv-section">
@@ -272,27 +475,72 @@ export function PreviewShell(): ReactNode {
       </aside>
 
       <main className="pv-stage" aria-label="预览画布">
-        <div className="pv-frame" style={{ width }}>
-          <div className="pv-frame-screen">
-            <PanelMount
-              key={`${scenario}:${String(runId)}:${session ? 'on' : 'off'}`}
-              scenario={scenario}
-              runId={runId}
-              locale={locale}
-              session={session}
-            />
+        <div className="pv-stagebox">
+          <div className="pv-frame-wrap">
+            {resizing === null ? null : (
+              // Visual confirmation only: the separator carries the accessible
+              // value, and a live region would announce every pointer frame.
+              <div className="pv-sizebadge" aria-hidden="true">
+                {width} × {height} · {bandLabel}
+              </div>
+            )}
+            <div className="pv-frame">
+              {/* Inline size on the screen, not the bezel: the panel must receive
+                  exactly `width` content pixels for the container-query bands. */}
+              <div className="pv-frame-screen" style={{ width, height }}>
+                <PanelMount
+                  key={`${scenario}:${String(runId)}:${session ? 'on' : 'off'}`}
+                  scenario={scenario}
+                  runId={runId}
+                  locale={locale}
+                  session={session}
+                />
+              </div>
+              <div
+                className="pv-handle pv-handle-x"
+                data-active={resizing === 'width' || resizing === 'both' ? 'true' : undefined}
+                {...separatorProps('width')}
+              >
+                <span className="pv-grip" aria-hidden="true" />
+              </div>
+              <div
+                className="pv-handle pv-handle-y"
+                data-active={resizing === 'height' || resizing === 'both' ? 'true' : undefined}
+                {...separatorProps('height')}
+              >
+                <span className="pv-grip" aria-hidden="true" />
+              </div>
+              {/* Pointer-only convenience handle: resizes both borders at once,
+                  so it stays out of the keyboard tab order on purpose. */}
+              <div
+                className="pv-handle pv-handle-corner"
+                aria-hidden="true"
+                data-active={resizing === 'both' ? 'true' : undefined}
+                onPointerDown={(event) => beginDrag('both', event)}
+                onPointerMove={moveDrag}
+                onPointerUp={endDrag}
+                onPointerCancel={endDrag}
+                onLostPointerCapture={endDrag}
+                onDoubleClick={() => resetAxis('both')}
+              >
+                <span className="pv-grip pv-grip-corner" aria-hidden="true" />
+              </div>
+            </div>
           </div>
+          <p className="pv-caption">
+            <span className="pv-captiondot" aria-hidden="true" />
+            <span>{meta.name}</span>
+            <span className="pv-captionsep">·</span>
+            <span title="画幅内容尺寸（面板实际拿到的宽高）">
+              {width} × {height} · {bandLabel}
+            </span>
+            <span className="pv-captionsep">·</span>
+            <span>
+              {locale === 'zh' ? '中文' : 'English'} · {theme} ·{' '}
+              {session ? 'session' : 'no session'}
+            </span>
+          </p>
         </div>
-        <p className="pv-caption">
-          <span className="pv-captiondot" aria-hidden="true" />
-          <span>{meta.name}</span>
-          <span className="pv-captionsep">·</span>
-          <span title="设计画幅；实际高度随窗口缩放">{width} × 844</span>
-          <span className="pv-captionsep">·</span>
-          <span>
-            {locale === 'zh' ? '中文' : 'English'} · {theme} · {session ? 'session' : 'no session'}
-          </span>
-        </p>
       </main>
     </div>
   );
