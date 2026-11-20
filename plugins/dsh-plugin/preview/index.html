@@ -582,15 +582,41 @@
       .pv-app[data-resizing='both'] {
         cursor: nwse-resize;
       }
-      /* The panel reflows under the pointer while the frame is dragged, so its
-         own cursors (buttons, rows) would strobe between resize and pointer over
-         the controls sweeping below the cursor. Lock the axis cursor on every
+      /* Belt and braces while the drag shield commits (and if it is ever
+         removed): the panel reflows under the pointer, so its own cursors
+         (buttons, rows) would strobe between resize and pointer over the
+         controls sweeping below the cursor. Lock the axis cursor on every
          descendant and take the panel screen out of hit testing for the drag. */
       .pv-app[data-resizing] * {
         cursor: inherit !important;
       }
       .pv-app[data-resizing] .pv-frame-screen {
         pointer-events: none;
+      }
+      /* -- Drag shield ------------------------------------------------------ */
+      /* Transparent full-viewport layer that exists only while a drag is in
+         flight. The handle holds pointer capture, so the shield never handles
+         the gesture; it exists to own the cursor. With the frame reflowing under
+         the pointer, hit testing would otherwise keep re-picking the resize
+         target (panel controls, native scrollbars and form controls included)
+         frame by frame and strobe the cursor. Sitting on top, it also keeps
+         hover/click targets quiet for the duration of the drag. */
+      .pv-dragshield {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      .pv-dragshield[data-axis='width'] {
+        cursor: col-resize;
+      }
+      .pv-dragshield[data-axis='height'] {
+        cursor: row-resize;
+      }
+      .pv-dragshield[data-axis='both'] {
+        cursor: nwse-resize;
       }
       .pv-caption {
         display: flex;

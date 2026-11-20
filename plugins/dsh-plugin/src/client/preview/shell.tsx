@@ -18,9 +18,9 @@
  * pointer to the edge and inverts the stage's centred layout
  * (`outerSizeForEdge`): a centred frame grows symmetrically, which would
  * otherwise move the edge at half speed. While a drag is in flight the page
- * locks the axis cursor and the panel stops being a hover target — content
- * reflowing under the pointer would make the cursor flicker between whatever
- * controls happen to pass below it.
+ * pins the axis cursor on a full-viewport drag shield and takes the panel out
+ * of hit testing — content reflowing under the pointer would otherwise make the
+ * cursor flicker between whatever controls happen to pass below it.
  * @module
  */
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
@@ -306,8 +306,11 @@ export function PreviewShell(): ReactNode {
     try {
       handle.setPointerCapture(event.pointerId);
     } catch {
-      // No capture means no reliable drag; the pointerup below ends the session.
+      // Without capture the drag shield would swallow the pointerup and leave
+      // the page blocked; refuse the drag instead.
+      return;
     }
+    if (!handle.hasPointerCapture(event.pointerId)) return;
     drag.current = session;
     setResizing(axis);
   }
@@ -623,6 +626,22 @@ export function PreviewShell(): ReactNode {
           </p>
         </div>
       </main>
+      {resizing === null ? null : (
+        // Full-viewport shield owning the cursor for the whole drag. The handle
+        // holds pointer capture, so the drag never needs this layer for events;
+        // it exists because the cursor is picked by hit testing — and the frame
+        // reflows under the pointer, which would otherwise let the panel's own
+        // cursors (or native scrollbars and form controls) win on some frames.
+        <div
+          className="pv-dragshield"
+          data-axis={resizing}
+          aria-hidden="true"
+          // Safety net if pointer capture is lost without a
+          // `lostpointercapture`: releasing over the shield must always end it.
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+        />
+      )}
     </div>
   );
 }
