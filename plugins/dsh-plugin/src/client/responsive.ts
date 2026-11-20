@@ -1,0 +1,202 @@
+/**
+ * Responsive layer for the Commons panel.
+ *
+ * Base geometry lives in the atomic shortcuts (`uno.config.mjs`); this module
+ * adapts that geometry to the container's width. Container queries are the
+ * whole mechanism: the panel is a guest in a resizable DSH column, so its
+ * width is independent of the viewport and media queries would answer the
+ * wrong question.
+ *
+ * Every selector starts with `.dshc-root`, so a rule can never restyle the
+ * host page. Breakpoints are interpolated from `layout.ts`; the CSS is
+ * appended after the generated utilities in `PANEL_CSS`, so overrides win on
+ * equal specificity through order as well as through the extra root selector.
+ *
+ * Band boundaries:
+ *   - `mini` gets its own rule *after* `compact`, because both queries match
+ *     below 260px and the mini rule must win the cascade.
+ * @module
+ */
+import { PANEL_BREAKPOINTS } from './layout.js';
+
+const { compact, regular, wide, expanded } = PANEL_BREAKPOINTS;
+
+/** Named container the panel root establishes; every query below targets it. */
+const CONTAINER = 'dshc-panel';
+
+/**
+ * `mini`: a floating pane (host minimum 220px) or a split half. Only the
+ * navigation glyphs, the avatar rail and one text column survive; the
+ * supplementary meta rail and the composer's decorative icons step out.
+ */
+const MINI = `
+@container ${CONTAINER} (max-width:${compact - 1}px){
+  .dshc-root .dshc-u-appbar{padding-inline:8px;gap:6px}
+  .dshc-root .dshc-u-brand{width:28px;height:28px}
+  .dshc-root .dshc-u-appname{font-size:15px}
+  .dshc-root .dshc-u-appsub{font-size:10px}
+  .dshc-root .dshc-u-iconbtn{width:26px;height:26px}
+  .dshc-root .dshc-u-searchwrap{padding-inline:8px}
+  .dshc-root .dshc-u-targetbar{padding-inline:8px;gap:4px}
+  .dshc-root .dshc-u-target{padding-inline:8px;gap:4px}
+  .dshc-root .dshc-u-global{padding-inline:8px}
+  .dshc-root .dshc-u-chatrow{padding-inline:8px;gap:8px}
+  .dshc-root .dshc-u-avatar{width:36px;height:36px;font-size:12px}
+  .dshc-root .dshc-u-list>.dshc-u-chatrow:not(:last-child)::after{left:52px;right:8px}
+  .dshc-root .dshc-u-chattime,.dshc-root .dshc-u-chatmeta .dshc-u-state .dshc-u-muted{display:none}
+  .dshc-root .dshc-u-tabbar{gap:1px;margin-inline:6px;margin-bottom:8px;padding:3px;border-radius:16px}
+  .dshc-root .dshc-u-tab{gap:0;padding-top:2px;padding-bottom:2px}
+  .dshc-root .dshc-u-tabicon{width:26px;height:26px}
+  /* The label leaves the visual layout but stays in the accessibility tree:
+     the icon is decorative, so hiding the text entirely would turn the bottom
+     navigation into four unnamed tabs. */
+  .dshc-root .dshc-u-tablabel{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .dshc-root .dshc-u-tabpanel{padding:8px;gap:8px}
+  .dshc-root .dshc-u-tabpanel-flush{padding:0;gap:0}
+  .dshc-root .dshc-u-liststate{padding-inline:8px}
+  .dshc-root .dshc-u-chathead{padding-inline:6px;gap:1px}
+  .dshc-root .dshc-u-chatheadicon{width:30px;height:30px}
+  .dshc-root .dshc-u-chatheadtitle{padding-inline:4px;gap:1.5px}
+  .dshc-root .dshc-u-chatheadavatar{width:28px;height:28px;font-size:11px}
+  .dshc-root .dshc-u-chatheadname{font-size:13px}
+  .dshc-root .dshc-u-chatscroll{padding:8px;gap:6px}
+  .dshc-root .dshc-u-msgavatar{width:24px;height:24px;font-size:10px}
+  .dshc-root .dshc-u-msgcol{max-width:88%}
+  .dshc-root .dshc-u-msgbubble{padding:6px 10px}
+  .dshc-root .dshc-u-chatcomposer{padding-inline:8px;gap:4px}
+  .dshc-root .dshc-u-composerfield{padding:6px 10px;gap:4px}
+  .dshc-root .dshc-u-composericon{display:none}
+  .dshc-root .dshc-u-composersend{width:32px;height:32px}
+  .dshc-root .dshc-u-skelrow{padding-inline:8px;gap:8px}
+  .dshc-root .dshc-u-skelavatar{width:36px;height:36px}
+  .dshc-root .dshc-u-channelprofile{padding-inline:8px}
+  .dshc-root .dshc-u-channelavatar{width:52px;height:52px;font-size:18px}
+  .dshc-root .dshc-u-channelname{font-size:15px}
+  .dshc-root .dshc-u-channelactions{padding-inline:8px;gap:2px}
+  .dshc-root .dshc-u-channelaction{padding-inline:2px;font-size:10px}
+  .dshc-root .dshc-u-detailtabs{padding-inline:8px;gap:2px}
+  .dshc-root .dshc-u-detailtab{padding-inline:8px}
+  .dshc-root .dshc-u-detail{padding:8px;gap:8px}
+  .dshc-root .dshc-u-member{padding-inline:8px;gap:8px}
+  .dshc-root .dshc-u-memberavatar{width:32px;height:32px;font-size:12px}
+  .dshc-root .dshc-u-form{padding:6px;gap:6px}
+  .dshc-root .dshc-u-json{max-height:160px}
+  .dshc-root .dshc-u-kv{flex-direction:column;gap:1px}
+  .dshc-root .dshc-u-kvlabel{width:auto}
+  .dshc-root .dshc-u-detailappbar{padding-inline:6px}
+  .dshc-root .dshc-u-detailappbar-title{font-size:13px}
+  .dshc-root .dshc-u-channelcount,.dshc-root .dshc-u-warn{font-size:11px}
+}`;
+
+/**
+ * `compact`: the tracked column dragged toward its 300px floor. Paddings and
+ * the avatar rail shrink, key/value rows stack, and the composer keeps only
+ * its functional controls.
+ */
+const COMPACT = `
+@container ${CONTAINER} (max-width:${regular - 1}px){
+  .dshc-root .dshc-u-appbar{padding-inline:12px;gap:8px}
+  .dshc-root .dshc-u-brand{width:32px;height:32px}
+  .dshc-root .dshc-u-appname{font-size:16px}
+  .dshc-root .dshc-u-iconbtn{width:30px;height:30px}
+  .dshc-root .dshc-u-searchwrap{padding-inline:12px}
+  .dshc-root .dshc-u-targetbar{padding-inline:12px;gap:4px}
+  .dshc-root .dshc-u-global{padding-inline:12px}
+  .dshc-root .dshc-u-chatrow{padding-inline:12px;gap:10px}
+  .dshc-root .dshc-u-avatar{width:40px;height:40px;font-size:13px}
+  .dshc-root .dshc-u-list>.dshc-u-chatrow:not(:last-child)::after{left:62px;right:12px}
+  .dshc-root .dshc-u-tabbar{gap:2px;margin-inline:8px;padding:4px;border-radius:18px}
+  .dshc-root .dshc-u-tab{gap:2px}
+  .dshc-root .dshc-u-tablabel{font-size:10px}
+  .dshc-root .dshc-u-tabpanel{padding:12px;gap:12px}
+  .dshc-root .dshc-u-liststate{padding-inline:12px}
+  .dshc-root .dshc-u-chathead{padding-inline:8px}
+  .dshc-root .dshc-u-chatheadavatar{width:32px;height:32px}
+  .dshc-root .dshc-u-chatscroll{padding:12px;gap:8px}
+  .dshc-root .dshc-u-msgcol{max-width:84%}
+  .dshc-root .dshc-u-chatcomposer{padding-inline:12px;gap:6px}
+  .dshc-root .dshc-u-composericon{display:none}
+  .dshc-root .dshc-u-skelrow{padding-inline:12px;gap:10px}
+  .dshc-root .dshc-u-skelavatar{width:40px;height:40px}
+  .dshc-root .dshc-u-channelprofile{padding-inline:12px}
+  .dshc-root .dshc-u-channelavatar{width:56px;height:56px;font-size:18px}
+  .dshc-root .dshc-u-channelactions{padding-inline:12px;gap:4px}
+  .dshc-root .dshc-u-channelaction{padding-inline:4px;font-size:10px}
+  .dshc-root .dshc-u-detailtabs{padding-inline:12px;gap:4px}
+  .dshc-root .dshc-u-detailtab{padding-inline:10px}
+  .dshc-root .dshc-u-detail{padding:12px}
+  .dshc-root .dshc-u-kv{flex-direction:column;gap:1px}
+  .dshc-root .dshc-u-kvlabel{width:auto}
+  .dshc-root .dshc-u-json{max-height:190px}
+}`;
+
+/**
+ * `wide`: the default 45%-of-frame column. Paddings and the avatar rail grow
+ * with the extra room; long-form content keeps a readable measure instead of
+ * stretching, and the bottom navigation becomes a centered capsule.
+ */
+const WIDE = `
+@container ${CONTAINER} (min-width:${wide}px){
+  .dshc-root .dshc-u-appbar{padding-inline:16px;gap:12px}
+  .dshc-root .dshc-u-chatrow{padding-inline:16px;gap:14px}
+  .dshc-root .dshc-u-avatar{width:52px;height:52px}
+  .dshc-root .dshc-u-list>.dshc-u-chatrow:not(:last-child)::after{left:82px;right:16px}
+  .dshc-root .dshc-u-searchwrap{padding-inline:16px}
+  .dshc-root .dshc-u-targetbar{padding-inline:16px;gap:6px}
+  .dshc-root .dshc-u-tabbar{width:min(100% - 32px,440px);margin-inline:auto;margin-bottom:16px;padding:6px;gap:4px}
+  .dshc-root .dshc-u-tabicon{width:34px;height:34px}
+  .dshc-root .dshc-u-tabpanel:not(.dshc-u-tabpanel-flush){padding-block:16px;padding-inline:max(16px,calc((100% - 640px)/2));gap:16px}
+  .dshc-root .dshc-u-global{padding-inline:max(16px,calc((100% - 640px)/2))}
+  .dshc-root .dshc-u-chathead{padding-inline:14px}
+  .dshc-root .dshc-u-chatscroll{padding:16px;gap:10px}
+  .dshc-root .dshc-u-msgcol{max-width:min(72%,460px)}
+  .dshc-root .dshc-u-chatcomposer{padding-inline:max(16px,calc((100% - 640px)/2))}
+  .dshc-root .dshc-u-form>.dshc-u-btn,.dshc-root .dshc-u-banner>.dshc-u-btn,.dshc-root .dshc-u-error>.dshc-u-btn{align-self:flex-start}
+  .dshc-root .dshc-u-channelprofile{padding-block:16px;gap:8px}
+  .dshc-root .dshc-u-channelavatar{width:84px;height:84px;font-size:24px}
+  .dshc-root .dshc-u-channelname{font-size:18px}
+  .dshc-root .dshc-u-channelactions{width:100%;max-width:520px;margin-inline:auto}
+  .dshc-root .dshc-u-detailtabs{justify-content:center;gap:6px}
+  .dshc-root .dshc-u-detailtab{padding-inline:16px}
+  .dshc-root .dshc-u-detail{padding-block:16px;padding-inline:max(16px,calc((100% - 640px)/2))}
+  .dshc-root .dshc-u-member{padding-inline:16px}
+  .dshc-root .dshc-u-skelrow{padding-inline:16px;gap:14px}
+  .dshc-root .dshc-u-skelavatar{width:52px;height:52px}
+  .dshc-root .dshc-u-json{max-height:260px}
+}`;
+
+/**
+ * `expanded`: a dragged-wide or fullscreen panel. Content stops growing at a
+ * readable measure and centers, the catalog keeps conversation-list density
+ * instead of stretching rows edge to edge, and guided admin forms use two
+ * columns.
+ */
+const EXPANDED = `
+@container ${CONTAINER} (min-width:${expanded}px){
+  .dshc-root .dshc-u-appbar{padding-inline:max(16px,calc((100% - 760px)/2))}
+  .dshc-root .dshc-u-chathead{padding-inline:max(14px,calc((100% - 760px)/2))}
+  .dshc-root .dshc-u-tabbar{width:min(100% - 48px,480px);margin-bottom:20px}
+  .dshc-root .dshc-u-tabpanel:not(.dshc-u-tabpanel-flush){padding-block:20px;padding-inline:max(20px,calc((100% - 720px)/2))}
+  .dshc-root .dshc-u-cataloghead>.dshc-u-searchwrap,.dshc-root .dshc-u-cataloghead>.dshc-u-targetbar,.dshc-root .dshc-u-catalog>.dshc-u-list,.dshc-root .dshc-u-catalog>.dshc-u-liststate{width:100%;max-width:860px;margin-inline:auto}
+  .dshc-root .dshc-u-chatscroll{padding-inline:max(20px,calc((100% - 720px)/2));gap:12px}
+  .dshc-root .dshc-u-chatcomposer{padding-inline:max(20px,calc((100% - 720px)/2))}
+  .dshc-root .dshc-u-global{padding-inline:max(20px,calc((100% - 720px)/2))}
+  .dshc-root .dshc-u-msgcol{max-width:min(64%,480px)}
+  .dshc-root .dshc-u-channelprofile,.dshc-root .dshc-u-channelactions,.dshc-root .dshc-u-detailtabs{width:100%;max-width:680px;margin-inline:auto}
+  .dshc-root .dshc-u-detail,.dshc-root .dshc-u-memberlist{width:100%;max-width:680px;margin-inline:auto}
+  .dshc-root .dshc-u-detail{padding-inline:24px}
+  .dshc-root .dshc-u-form>.dshc-u-btn,.dshc-root .dshc-u-banner>.dshc-u-btn,.dshc-root .dshc-u-error>.dshc-u-btn{align-self:flex-start}
+  .dshc-root .dshc-u-formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px}
+  .dshc-root .dshc-u-formgrid>.dshc-u-field-wide,.dshc-root .dshc-u-formgrid>.dshc-u-subtitle,.dshc-root .dshc-u-formgrid>.dshc-u-btn,.dshc-root .dshc-u-formgrid>.dshc-u-actions,.dshc-root .dshc-u-formgrid>.dshc-u-muted{grid-column:1/-1}
+  .dshc-root .dshc-u-formgrid>.dshc-u-btn{justify-self:start}
+  .dshc-root .dshc-u-json{max-height:320px}
+}`;
+
+/**
+ * The responsive layer, ordered from base-side rules outward. `mini` follows
+ * `compact` on purpose: both match under 260px and mini must refine it.
+ */
+export const RESPONSIVE_CSS = `${COMPACT}\n${MINI}\n${WIDE}\n${EXPANDED}\n`;
+
+/** Container name the panel root establishes and this layer queries. */
+export const PANEL_CONTAINER_NAME = CONTAINER;

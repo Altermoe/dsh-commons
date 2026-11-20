@@ -209,10 +209,10 @@ function AdminForm({
     submit(action, body);
   };
   return (
-    <form className="dshc-u-form" onSubmit={onSubmit}>
+    <form className="dshc-u-form dshc-u-formgrid" onSubmit={onSubmit}>
       <h4 className="dshc-u-subtitle">{t(spec.title)}</h4>
       {spec.fields.map(([name, label, multiline]) => (
-        <Field key={name} label={t(label)}>
+        <Field key={name} label={t(label)} wide={multiline === true}>
           {multiline === true ? (
             <TextArea value={formState[name] ?? ''} onChange={bind(name)} />
           ) : (

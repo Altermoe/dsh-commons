@@ -12,7 +12,8 @@
  * No React rendering and no DOM: the panel component is never invoked; only the
  * registrations and their injected faces are inspected.
  */
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { describe, expect, it, vi } from 'vitest';
@@ -21,6 +22,14 @@ const CLIENT_PATH = fileURLToPath(new URL('../client.js', import.meta.url));
 const PLUGIN_ID = '@dsh-commons/dsh-plugin';
 const LOCALE_NS = 'commons';
 const TAB_KIND = 'commons';
+
+/** Preview-only sources: page chrome that must never reach the shipped bundle. */
+const PREVIEW_DIR = fileURLToPath(new URL('../src/client/preview/', import.meta.url));
+const PREVIEW_ENTRY = fileURLToPath(new URL('../src/client/preview.tsx', import.meta.url));
+const PREVIEW_PAGE = fileURLToPath(new URL('../preview/index.html', import.meta.url));
+
+/** Prefix reserved for preview chrome: classes, CSS variables and drag handles. */
+const PREVIEW_MARKER = /\bpv-[a-z0-9]+(?:-[a-z0-9]+)*/g;
 
 /** The plugin record handed to `window.__ModuleLoader__.load`. */
 interface LoadedPlugin {
@@ -142,6 +151,91 @@ function removeFrom<T>(values: T[], value: T): boolean {
   if (index < 0) return false;
   values.splice(index, 1);
   return true;
+}
+
+/** One `@container` block of the shipped stylesheet. */
+interface ContainerBlock {
+  readonly header: string;
+  readonly selectors: readonly string[];
+}
+
+/** Index of the block-opening `{`, skipping `${...}` interpolations in the header. */
+function blockOpen(css: string, from: number): number {
+  for (let index = from; index < css.length; index += 1) {
+    if (css[index] === '{' && css[index - 1] !== '$') return index;
+  }
+  throw new Error('@container block without an opening brace in client.js');
+}
+
+/** Index of the `}` matching the `{` at `openIndex`; container rules do not nest. */
+function closingBrace(css: string, openIndex: number): number {
+  let depth = 0;
+  for (let index = openIndex; index < css.length; index += 1) {
+    const char = css[index];
+    if (char === '{') depth += 1;
+    else if (char === '}') {
+      depth -= 1;
+      if (depth === 0) return index;
+    }
+  }
+  throw new Error('unbalanced @container block in client.js');
+}
+
+/**
+ * Parse every `@container` block of the bundle-rendered stylesheet.
+ *
+ * Callers pass the artifact with CSS comments stripped: a comment carries no
+ * selector and must not be read as one. The artifact keeps the CSS as
+ * interpolated template literals, so breakpoint numbers are not literals there;
+ * the source-level values are pinned by `responsive.spec.ts`. Here the shape
+ * matters: four band queries, each scoped to the panel root, and no unscoped
+ * selector.
+ */
+function containerBlocks(css: string): ContainerBlock[] {
+  const blocks: ContainerBlock[] = [];
+  for (const match of css.matchAll(/@container\b/g)) {
+    const start = match.index ?? 0;
+    const openIndex = blockOpen(css, start);
+    const header = css.slice(start, openIndex + 1).trim();
+    const body = css.slice(openIndex + 1, closingBrace(css, openIndex));
+    const selectors: string[] = [];
+    for (const rule of body.matchAll(/[^{}]+\{[^{}]*\}/g)) {
+      const braceIndex = rule[0].indexOf('{');
+      for (const selector of rule[0].slice(0, braceIndex).split(',')) {
+        const trimmed = selector.trim();
+        if (trimmed === '') throw new Error(`empty selector in ${header}`);
+        selectors.push(trimmed);
+      }
+    }
+    blocks.push({ header, selectors });
+  }
+  return blocks;
+}
+
+/**
+ * Every `pv-*` marker the preview sources currently use.
+ *
+ * Reading the sources instead of pinning a name list lets this contract cover
+ * the frame's drag handles whatever they are finally called: any new preview
+ * class or variable is extracted and must stay out of `client.js`.
+ */
+async function previewMarkers(): Promise<string[]> {
+  const directory = await readdir(PREVIEW_DIR, { recursive: true });
+  const sources = [
+    PREVIEW_PAGE,
+    PREVIEW_ENTRY,
+    ...directory
+      .filter((path) => /\.(?:tsx?|css|html)$/.test(path))
+      .map((path) => join(PREVIEW_DIR, path)),
+  ];
+  const markers = new Set<string>();
+  for (const source of sources) {
+    const text = await readFile(source, 'utf8');
+    for (const [marker] of text.matchAll(PREVIEW_MARKER)) {
+      if (marker !== undefined) markers.add(marker);
+    }
+  }
+  return [...markers];
 }
 
 /** Build the fake Cordis context and its interaction log. */
@@ -433,5 +527,59 @@ describe('DSH Commons client bundle contract', () => {
       log.disposeAll();
     }).not.toThrow();
     expect(log.slots).toHaveLength(0);
+  });
+});
+
+describe('DSH Commons client stylesheet contract', () => {
+  it('ships the container-query layer established by the panel root', async () => {
+    const source = await readFile(CLIENT_PATH, 'utf8');
+    // The stylesheet is assembled from template literals at runtime, so the
+    // artifact carries the container name as a string constant plus the
+    // declarations rather than one flattened query line. Both halves are
+    // asserted: the root establishes `dshc-panel` and four band queries target it.
+    expect(source).toMatch(/["']dshc-panel["']/);
+    // Interpolation braces are part of the template literal in the artifact, so
+    // the value between `:` and `/` is deliberately not constrained.
+    expect(source).toMatch(/container\s*:[^;]{1,160}?\/\s*inline-size/);
+    const css = source.replace(/\/\*[\s\S]*?\*\//g, '');
+    const blocks = containerBlocks(css);
+    expect(blocks).toHaveLength(4);
+    expect(blocks.filter((block) => block.header.includes('(max-width:'))).toHaveLength(2);
+    expect(blocks.filter((block) => block.header.includes('(min-width:'))).toHaveLength(2);
+    const selectors = blocks.flatMap((block) => block.selectors);
+    expect(selectors.length).toBeGreaterThan(40);
+    for (const block of blocks) expect(block.selectors.length).toBeGreaterThan(10);
+    for (const selector of selectors) {
+      // An unscoped selector in any band would restyle the host page.
+      expect(selector.startsWith('.dshc-root ')).toBe(true);
+      expect(selector).not.toContain(':root');
+    }
+  });
+
+  it('answers width questions with the container and never with the viewport', async () => {
+    const source = await readFile(CLIENT_PATH, 'utf8');
+    expect(source).not.toMatch(/@media[^{]*(?:min|max)-width/);
+    // The one media query the panel may ship is the motion opt-out; every
+    // breakpoint above is a container query.
+    const mediaPreludes = [...source.matchAll(/@media([^{]*)\{/g)].map((match) => match[1] ?? '');
+    expect(mediaPreludes.length).toBeGreaterThan(0);
+    for (const prelude of mediaPreludes) expect(prelude).toContain('prefers-reduced-motion');
+    expect(source).not.toMatch(/:root\s*\{/);
+    expect(source).not.toMatch(/\*,::before,::after\s*\{/);
+  });
+});
+
+describe('DSH Commons preview chrome contract', () => {
+  it('keeps the preview frame, including its resize handles, out of client.js', async () => {
+    const source = await readFile(CLIENT_PATH, 'utf8');
+    const markers = await previewMarkers();
+    // Non-vacuous: the preview sources really do carry pv-* chrome, so a rename
+    // or a newly added drag handle cannot make this assertion pass trivially.
+    expect(markers.length).toBeGreaterThan(10);
+    for (const marker of markers) {
+      expect(source, `preview marker "${marker}" leaked into client.js`).not.toContain(marker);
+    }
+    // Catch any pv-* marker this test has not learned about yet.
+    expect(source).not.toMatch(/\bpv-[a-z0-9]/);
   });
 });

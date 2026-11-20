@@ -30,10 +30,19 @@ export function KV({ label, value }: { label: ReactNode; value: ReactNode }): Re
   );
 }
 
-/** Labelled form control. */
-export function Field({ label, children }: { label: ReactNode; children: ReactNode }): ReactNode {
+/** Labelled form control. `wide` spans the full row of a two-column form. */
+export function Field({
+  label,
+  children,
+  wide = false,
+}: {
+  label: ReactNode;
+  children: ReactNode;
+  /** Take the whole row in the expanded two-column admin form layout. */
+  wide?: boolean;
+}): ReactNode {
   return (
-    <label className="dshc-u-field">
+    <label className={wide ? 'dshc-u-field dshc-u-field-wide' : 'dshc-u-field'}>
       <span className="dshc-u-fieldlabel">{label}</span>
       {children}
     </label>

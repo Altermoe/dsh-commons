@@ -80,7 +80,10 @@ export default defineConfig({
     ],
     ['dshc-u-target-on', 'bg-dshc-active border-dshc-selected text-dshc-label font-500'],
     ['dshc-u-targetglyph', 'inline-flex flex-none w-4 h-4 items-center justify-center'],
-    ['dshc-u-global', 'flex flex-none flex-col gap-2 px-3 pt-2'],
+    // Global notices (setup banner, route error, missing-session note) sit above
+    // the tab content. They shrink and scroll on very short panels instead of
+    // pushing the bottom navigation out of the panel root.
+    ['dshc-u-global', 'flex flex-col min-h-0 overflow-y-auto px-3 pt-2 gap-2'],
     ['dshc-u-list', 'flex flex-col min-w-0'],
     ['dshc-u-liststate', 'min-w-0 px-3 py-3'],
     // -- Loading skeleton ----------------------------------------------------
@@ -160,8 +163,12 @@ export default defineConfig({
       'w-full rounded-sm px-2 py-1.5 text-12px text-dshc-label bg-dshc-layer border border-dshc-border outline-none focus-visible:border-dshc-selected focus-visible:ring-1 focus-visible:ring-dshc-selected',
     ],
     ['dshc-u-field', 'dshc-u-col gap-1 min-w-0'],
+    // Full-width field inside the expanded two-column admin form.
+    ['dshc-u-field-wide', 'dshc-u-field'],
     ['dshc-u-fieldlabel', 'text-12px text-dshc-tertiary'],
     ['dshc-u-form', 'dshc-u-col gap-2 p-2 rounded-md bg-dshc-layer'],
+    // Same form, laid out as two columns by the expanded container query.
+    ['dshc-u-formgrid', 'dshc-u-form'],
     ['dshc-u-textarea', 'dshc-u-input min-h-16 resize-y font-mono'],
     ['dshc-u-select', 'dshc-u-input'],
     ['dshc-u-listitem', 'dshc-u-col gap-1 p-2 rounded-sm bg-dshc-layer'],
@@ -190,7 +197,9 @@ export default defineConfig({
     // -- Banner / error ------------------------------------------------------
     ['dshc-u-banner', 'dshc-u-col gap-1.5 p-2.5 rounded-md bg-dshc-layer border border-dshc-warn'],
     ['dshc-u-error', 'dshc-u-col gap-1.5 p-2 rounded-sm bg-dshc-layer'],
-    ['dshc-u-errorcode', 'text-11px font-500 text-dshc-error'],
+    // Error codes are single unbreakable tokens; they must wrap inside a 220px
+    // floating pane instead of pushing the panel root wider than its container.
+    ['dshc-u-errorcode', 'text-11px font-500 text-dshc-error wrap-anywhere'],
     ['dshc-u-state-text', 'm-0 py-2 text-12px text-dshc-tertiary'],
     // -- Bottom navigation (Radix Tabs) -------------------------------------
     // A floating capsule: every item is an icon disc over a short label, and the

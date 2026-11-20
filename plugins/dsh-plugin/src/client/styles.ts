@@ -4,6 +4,7 @@
  * @module
  */
 import type { CSSProperties } from 'react';
+import { PANEL_CONTAINER_NAME, RESPONSIVE_CSS } from './responsive.js';
 import { UNO_CSS } from './uno.generated.js';
 
 /**
@@ -12,7 +13,10 @@ import { UNO_CSS } from './uno.generated.js';
  * `scripts/build-css.mjs`) owns every component-level rule.
  */
 const STRUCTURAL_CSS = `
-.dshc-root{display:flex;flex-direction:column;box-sizing:border-box;height:100%;min-height:0;color:var(--dsw-alias-label-primary);font:var(--dsw-font-s-14);background:var(--dsw-alias-bg-base)}
+/* The panel is a guest in a resizable host column, so it establishes a named
+   inline-size container and adapts through container queries (responsive.ts)
+   instead of viewport media queries. */
+.dshc-root{display:flex;flex-direction:column;box-sizing:border-box;height:100%;min-height:0;color:var(--dsw-alias-label-primary);font:var(--dsw-font-s-14);background:var(--dsw-alias-bg-base);container:${PANEL_CONTAINER_NAME} / inline-size}
 /* Radix marks inactive Tabs.Content with [hidden]. Our generated utilities set
    display:flex with class specificity, which would otherwise beat the UA
    [hidden]{display:none} rule and make all four panels share the flex space. */
@@ -38,8 +42,14 @@ const STRUCTURAL_CSS = `
 @media (prefers-reduced-motion:reduce){.dshc-root *,.dshc-root *::before,.dshc-root *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}}
 `;
 
-/** Full stylesheet injected once by the panel root. */
-export const PANEL_CSS = `${STRUCTURAL_CSS}\n${UNO_CSS}\n`;
+/**
+ * Full stylesheet injected once by the panel root.
+ *
+ * Order is the cascade contract: structural rules first, generated utilities
+ * second, and the container-query layer last so a band can refine a shortcut
+ * without raising specificity.
+ */
+export const PANEL_CSS = `${STRUCTURAL_CSS}\n${UNO_CSS}\n${RESPONSIVE_CSS}`;
 
 /** Header button styling; the panel stylesheet only exists while the tab is open. */
 export const HEADER_BUTTON_STYLE: CSSProperties = {
