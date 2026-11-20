@@ -34,11 +34,22 @@ pnpm --filter @dsh-commons/dsh-plugin dev:ui
 # Vite dev server，打开 http://127.0.0.1:4173/
 # 改 src/client/** 由 React Refresh 就地更新，面板状态保留；
 # 改 dshc-u-* 类或 uno.config.mjs 会自动重跑 build-css 并刷新样式。
+# 启动日志里的 Inspect 行是 http://127.0.0.1:4173/__inspect/：
+# 按模块（含 src/client/components/*.tsx）列出文件路径与各插件的转换结果，
+# 用来核对某个组件实际经过的 transform 链；仅 dev server 提供，构建产物不含它。
+# 页面内定位：按住 Alt+Shift 悬停看组件文件:行:列，点击在编辑器打开（同样只在 dev）。
 
 pnpm --filter @dsh-commons/dsh-plugin preview
 # 生产形态：先 build:preview 产出单文件 IIFE，再起 127.0.0.1:4173 静态服务。
 # 也可直接双击 preview/index.html（需先跑 build:preview）。
 ```
+
+页面内的源码定位由 `code-inspector-plugin` 提供，只挂在 Vite 的 `serve` 上：
+
+- 按住 `Alt+Shift`（macOS 为 `Option+Shift`）移动指针，组件上会浮出「文件:行:列」，点击即交给编辑器打开并定位光标；不按组合键时面板行为不变。
+- 编译期只为 dev 模块的 JSX 元素写入 `data-insp-path`（相对仓库根），`client.js` 与 `preview.js` 都不含该属性，也不含插件客户端。
+- 编辑器由 `launch-ide` 按运行中的进程自动识别。**dev server 跑在 WSL 时，Windows 侧 IDE 不出现在 `ps` 里**，需在 `plugins/dsh-plugin/.env.local`（已 gitignore）指定，例如 `CODE_EDITOR=cursor`；也可写 `CODE_EDITOR=/path/to/bin/code` 指向任意编辑器。该文件按需创建，不影响其他成员。
+- 插件会另起一个本机 HTTP 辅助服务（默认 `5678`），接收页面发来的"打开文件"请求。只在可信的本机开发环境使用，不要把它暴露到共享网络或容器外。
 
 页面分左右两块：
 

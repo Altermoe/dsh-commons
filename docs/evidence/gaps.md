@@ -26,6 +26,7 @@ R4 的落点：文档里每条"已实现"都要有证据指针；拿不出证据
 | 真实 Host 路由替换 mock 的端到端验收（P1-09） | 依赖上一条 | [plans/p1.md](../plans/p1.md) P1-09 |
 | 非 DeepSeek 模型 route 的 mid-conversation 工具变更 | 只在 DeepSeek Messages route 上验证过 | [p0-verification.md](p0-verification.md) §7.4 |
 | DSH Desktop profile | 未在 Desktop 中安装验证 | [p0-verification.md](p0-verification.md) §7.4 |
+| 预览页点击后在真实编辑器窗口打开并定位光标（WSL → Windows IDE） | 无头环境无法观察 GUI；只验证到 `launch-ide` 的 spawn 参数与 `CODE_EDITOR` 解析 | [p0-verification.md](p0-verification.md) §10 |
 
 ## 2. 功能缺口（P0 明确排除，P1 再评估）
 

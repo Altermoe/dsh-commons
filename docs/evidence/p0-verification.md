@@ -290,3 +290,13 @@ P1 的 MVP 采用体验先行，实现范围与验收见 [`plans/p1.md`](../plan
 - 文档门禁：`pnpm docs:check --strict`、`pnpm docs:config:check` 通过；`pnpm verify`（fmt / lint / build / unit 328 / contract 19 / integration 30 / e2e 89）通过。
 
 这些是**本机**执行结果；Docker、真实 Synapse 与 DSH 实机仍未验证，登记在 [gaps.md](gaps.md)。
+
+## 10. 预览页源码定位（code-inspector，2026-11-20）
+
+`dev:ui` 接入 `code-inspector-plugin` 后的实际执行（WSL2 / Ubuntu-26.04，Node 26.7.0，headless Chrome 154 + CDP，端口 4175 避开 4173 上的旧 server）：
+
+- `/preview/?scene=ready` 加载后 `<code-inspector-component>` 已挂载：`lang=zh`、`hotKeys=shiftKey,altKey`、`port=5678`；DOM 中 204 个节点带 `data-insp-path`，值为相对仓库根的 `插件路径:行:列:组件名`。
+- 按住 Alt+Shift 移动指针，overlay 显示 `plugins/dsh-plugin/src/client/components/status.tsx:156:13`；在同一位置按下鼠标，辅助服务收到请求，`launch-ide` 以 `-g -r /home/cyrene/codes/dsh-commons/plugins/dsh-plugin/src/client/components/catalog.tsx:242:13` 拉起编辑器命令（用记录参数的 stub 代替真实编辑器断言）。
+- 插件只在 `serve` 生效：`build:client` 与 `build:preview` 重跑后 `client.js`（228,615 B）与 `preview/preview.js`（472,597 B）与接入前逐字节一致，二者都不含 `code-inspector` / `data-insp-path`。
+- 已知上游行为：Vite 插件仍会往 `<head>` 插入一个空的 module 脚本（`transformIndexHtml` 对固定的 `main.js` 走 `existsSync` 提前返回）；真正的客户端代码随入口模块注入，功能不受影响。
+- 未执行：Windows 侧真实编辑器窗口的打开与光标定位（headless 无法观察 GUI）。本机用 `plugins/dsh-plugin/.env.local` 的 `CODE_EDITOR=cursor` 指向带 Remote-WSL 的 Cursor，登记在 [gaps.md](gaps.md)。
