@@ -243,7 +243,7 @@ dsh-commons/
     └── e2e/
 ```
 
-目录为当前实现与后续规划的组合。`plugins/dsh-plugin` 是一个 bundle（Host + Client 两半），不再拆 `dsh-client` / `dsh-admin` 两个包；用户/管理员视图由配置与权限门控，见 [`docs/dsh-plugin.md`](docs/dsh-plugin.md)。只有模块职责和契约稳定后，才拆分独立 Package。若 DSH 插件构建与发布机制要求独立仓库，可在验证 P1 后调整。
+目录为当前实现与后续规划的组合。`plugins/dsh-plugin` 是一个 bundle（Host + Client 两半），不再拆 `dsh-client` / `dsh-admin` 两个包；用户/管理员视图由配置与权限门控，见 [`docs/guides/dsh-plugin.md`](docs/guides/dsh-plugin.md)。只有模块职责和契约稳定后，才拆分独立 Package。若 DSH 插件构建与发布机制要求独立仓库，可在验证 P1 后调整。
 
 ## 开发原则
 
@@ -262,7 +262,7 @@ Done。AI
 
 ## 路线图
 
-实施计划见 [`docs/p0-plan.md`](docs/p0-plan.md) 与 [`docs/p1-plan.md`](docs/p1-plan.md)（P1 产品化 UI 与 MVP），DSH 插件使用说明见 [`docs/dsh-plugin.md`](docs/dsh-plugin.md)，关键选型记录在 [`docs/adr/`](docs/adr/)。
+实施计划见 [`docs/plans/p0.md`](docs/plans/p0.md) 与 [`docs/plans/p1.md`](docs/plans/p1.md)（P1 产品化 UI 与 MVP），DSH 插件使用说明见 [`docs/guides/dsh-plugin.md`](docs/guides/dsh-plugin.md)，关键选型记录在 [`docs/adr/`](docs/adr/)。
 
 ### P0-A：单节点能力闭环
 
@@ -300,7 +300,7 @@ Done。AI
 
 ### P1：可运营的能力网络
 
-> MVP 实施计划见 [`docs/p1-plan.md`](docs/p1-plan.md)：体验先行，先以 mock 数据验证客户端用户侧体验，不新增后端。
+> MVP 实施计划见 [`docs/plans/p1.md`](docs/plans/p1.md)：体验先行，先以 mock 数据验证客户端用户侧体验，不新增后端。
 
 -   [x] 产品化 UI 底座：Radix primitive + UnoCSS（wind4），样式映射宿主 `--dsw-*` token。
 -   [x] 面板重构为 Telegram 式移动端信息结构（app bar、搜索胶囊、密集列表、底部图标导航与列表到详情下钻），皮肤沿用宿主 token。
@@ -308,7 +308,7 @@ Done。AI
 -   [ ] 能力版本发布、下架、兼容性声明与完整性校验。
 -   [ ] 完善 Peer 管理、密钥轮换、配额、限流和审计。
 -   [ ] 支持远端工具、频道 Agent 与知识服务的标准化 Provider。
--   [x] 提供用户/管理员 DSH 原生插件：右侧面板、只读目录工具与按会话启用的能力工具（活体安装与视觉验证待补，见 [`docs/dsh-plugin.md`](docs/dsh-plugin.md)）。
+-   [x] 提供用户/管理员 DSH 原生插件：右侧面板、只读目录工具与按会话启用的能力工具（活体安装与视觉验证待补，见 [`docs/guides/dsh-plugin.md`](docs/guides/dsh-plugin.md)）。
 -   [ ] 支持多个可选公共目录，并保持无目录时的基本互操作性。
 -   [ ] 增加服务健康状态、可观测性、备份与恢复流程。
 
@@ -323,10 +323,10 @@ Done。AI
 ## 项目状态
 
 -   **阶段**：Pre-alpha，P0 能力平面已实现（单节点、双节点、IM 发现）；DSH 原生插件与右侧面板已落地
--   **DSH 集成**：`plugins/dsh-plugin`（原生 bundle）+ `packages/dsh-adapter`；见 [`docs/dsh-plugin.md`](docs/dsh-plugin.md) 与 [`ADR-0005`](docs/adr/0005-dsh-native-plugin-bundle.md)
--   **验证记录**：[`docs/verification.md`](docs/verification.md)
+-   **DSH 集成**：`plugins/dsh-plugin`（原生 bundle）+ `packages/dsh-adapter`；见 [`docs/guides/dsh-plugin.md`](docs/guides/dsh-plugin.md) 与 [`ADR-0005`](docs/adr/0005-dsh-native-plugin-bundle.md)
+-   **验证记录**：[`docs/evidence/p0-verification.md`](docs/evidence/p0-verification.md)
 -   **已知缺口**：真实 Synapse 与容器化验证待补，见
-    [`docs/compatibility.md`](docs/compatibility.md)
+    [`docs/reference/compatibility.md`](docs/reference/compatibility.md)
 -   **目标用户**：DSH 用户、独立服务主、频道 Agent 与能力 Provider
     开发者
 -   **核心产物**：开放协议、可自托管 Commons Node、DSH 插件、SDK

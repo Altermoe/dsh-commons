@@ -10,7 +10,7 @@ applies_to: P0 + DSH 插件（P1）
 
 # P0 验证记录
 
-> 2026-11-16 · 本文件只记录**实际执行过**的命令与结果。未执行的项单独列在 §5。
+> 本文件只记录**实际执行过**的命令与结果，按日期追加小节，不改写历史结论。今天仍缺什么见 [`gaps.md`](gaps.md)；P0 当时未执行的项单列在 §5。
 
 ## 1. 环境
 
@@ -131,11 +131,11 @@ pnpm verify                      # fmt + lint + build + 四层测试，全部通
 
 | 项 | 原因 | 登记位置 |
 | --- | --- | --- |
-| `pnpm db:up` / `deploy/docker-compose.yml` | 本机无 Docker | `docs/compatibility.md` §4.1 |
+| `pnpm db:up` / `deploy/docker-compose.yml` | 本机无 Docker | `docs/reference/compatibility.md` §4.1 |
 | testcontainers 多连接并发 | 同上 | ADR-0004 |
 | 真实 Synapse 部署与端到端 | 同上；只用了 stub HTTP | ADR-0003、§4.3 |
 | GitHub Actions CI 实跑 | 无远端仓库与 runner；workflow 文件已就绪 | `.github/workflows/ci.yml` |
-| DSH 插件加载格式探针（P0-07） | 需要 DSH 宿主环境 | `docs/compatibility.md` §5 |
+| DSH 插件加载格式探针（P0-07） | 需要 DSH 宿主环境 | `docs/reference/compatibility.md` §5 |
 | 全新机器从零演练（P0-35） | 没有第二台机器；已用干净克隆（无 node_modules/dist/.data）完成 install + verify，见 §3.5 | 本文件 §3.5 |
 
 ## 6. 复现步骤
@@ -260,3 +260,21 @@ POST /api/dsh-commons/catalog                            500 同一错误信封�
 | 右侧面板视觉/交互 | 无浏览器自动化；需用户确认布局、主题、窄栏与浮动面板 |
 | 客户端经真实 `ctx.connection.fetch` 桥 | 自动测试用 fake context 记录路由；活体 bridge 未经过 |
 | Desktop profile | 未在 Desktop 中安装验证 |
+
+## 8. P1 MVP 验证边界（2026-11-18）
+
+> 由 `docs/reference/compatibility.md` §6.1 迁入的当日快照。新增验证追加新小节，不改写本表。
+
+P1 的 MVP 采用体验先行，实现范围与验收见 [`plans/p1.md`](../plans/p1.md)。已实际执行与未执行的边界如下：
+
+| 已执行 | 未执行 |
+| --- | --- |
+| Windows Chrome 157（CDP）下独立预览页的真实渲染与交互：面板挂载、生成 CSS 生效、宿主 token 解析、mock 状态加载、目录/详情下钻、四个 Tab 的真实鼠标切换、明暗主题切换，无控制台错误 | DSH 宿主体内加载新版 `client.js` 的视觉与工具链验收 |
+| Playwright/Chromium 复跑：左侧状态面板切换 7 个 UI 场景（完整 / 骨架屏 / 慢网络 / 空数据 / 状态错误 / 节点离线 / 未配置）、画幅 320–430、URL 状态同步、重置闭环，无控制台错误 | 真实 Commons 节点 + 真实 Host 路由下的面板端到端操作 |
+| 画幅拖拽跟手与光标锁定（2026-11-20）：居中/锚定两段布局的边缘-指针 1:1、全视口蒙层的命中/光标/移除、经典滚动条复跑、边界 clamp、键盘/双击/Esc/URL 回归，1895 项断言通过，`file://` 产物冒烟通过 | DSH 宿主体内右栏拖拽与面板视觉验收（P1-08） |
+| 客户端契约测试 12 项（产物形态、注册面、释放、CSS 作用域、骨架屏、无 `react-dom` 依赖、mock 与预览壳不进产物）+ `api.spec.ts` 3 项响应分类断言 | Synapse 与 DSH Desktop 的活体验证 |
+| `fmt:check` / `lint` / `build` / 单元 / 契约 / 集成 / e2e 门禁 | |
+
+预览页中的 `--dsw-*` 变量是**宿主主题垫片**，仅用于脱离 DSH 时模拟宿主环境；真实主题值以 DSH 宿主题包为准，因此预览观感不等于实机观感。预览页不发起任何网络请求，`api/dsh-commons/*` 由内存 transport 应答，故本节不把它计入 Host 路由验证。
+
+新增的构建期约束（不改变宿主契约）：产物外部依赖仍只有 `react` 与 `react/jsx-runtime`；Radix 的 `react-dom` 需求由本地 shim 内联；生成 CSS 只作用于 `.dshc-root`，不含全局 reset 或 `:root` 变量。

@@ -10,7 +10,7 @@ applies_to: 当前 main
 
 # 架构（P0 已实现部分）
 
-> 2026-11-16 · 只描述本仓库中可运行、可测试的实现；未实现的路线图内容见 `docs/p0-plan.md`。
+> 只描述本仓库中可运行、可测试的实现；未实现的路线图内容见 [`plans/p0.md`](../plans/p0.md)。
 
 ## 1. 总览
 
@@ -115,7 +115,7 @@ DSH Host plugin (ctx.connection.fetch 路由, owner-only)
         └── agent.ctx.tools.register('commons__…')            （按会话，显式启用）
 ```
 
-- 适配层不 import 任何 `@deepseek-ai/*` 包，DSH API 以结构化类型声明；兼容性由活体验证与 `docs/compatibility.md` §5 记录。
+- 适配层不 import 任何 `@deepseek-ai/*` 包，DSH API 以结构化类型声明；兼容性由活体验证与 [`reference/compatibility.md`](../reference/compatibility.md) §5 记录。
 - 默认只注册一个只读目录工具；能力工具必须由用户在面板中按会话启用，关闭即释放。
 - 面板数据只走 Host 路由，私钥与管理 token 不进入浏览器。
 - 管理操作有独立开关（`admin.enabled` + credentials），不以模型工具形式暴露。
@@ -126,4 +126,4 @@ DSH Host plugin (ctx.connection.fetch 路由, owner-only)
 - 单节点限流、配额、密钥轮换自动化、目录分页未实现。
 - PGlite 是单连接，集成测试的"并发"是串行化竞争；多连接并发需 Docker + testcontainers。
 - Matrix 不支持加密房间，`/messages` 只取最近 N 条。
-- 详细差异见 `docs/compatibility.md`。
+- 详细差异见 [`reference/compatibility.md`](../reference/compatibility.md)。

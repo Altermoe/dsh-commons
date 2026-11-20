@@ -11,7 +11,7 @@ applies_to: tests/integration、tests/e2e
 # ADR-0004：集成测试使用 PGlite 而非 testcontainers
 
 > 状态：已接受（P0 环境约束）· 2026-11-16
-> 关联：`docs/p0-plan.md` §2、§5.1、R8
+> 关联：`docs/plans/p0.md` §2、§5.1、R8
 
 ## 背景
 

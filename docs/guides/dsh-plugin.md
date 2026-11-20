@@ -10,8 +10,7 @@ applies_to: DSH 0.2.2-rc.2
 
 # DSH Commons 插件
 
-> 状态：随 `plugins/dsh-plugin` 实现更新 · 2026-11-20
-> 关联：[`ADR-0005`](adr/0005-dsh-native-plugin-bundle.md) · [`compatibility.md`](compatibility.md) · [`specs/001`](../specs/001-cross-node-invocation/spec.md)
+> 关联：[`ADR-0005`](../adr/0005-dsh-native-plugin-bundle.md) · [`兼容性与限制`](../reference/compatibility.md) · [`specs/001`](../../specs/001-cross-node-invocation/spec.md) · [`plans/p1.md`](../plans/p1.md)
 
 DSH Commons 插件把 Commons 能力平面接进 DSH：一个常驻的只读目录工具、按会话显式启用的能力工具，以及一个右侧栏面板（用户视图 + 管理视图）。
 
@@ -66,13 +65,13 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 - mock 有状态：启用/停用工具、发起调用写入审计、创建/撤销 grant 都会影响后续响应；错误路径也可复现（离线节点 `PEER_UNREACHABLE`、无授权 `NO_GRANT`、签名校验丢弃条目）。
 - 页面里的 `--dsw-*` 变量是**宿主主题垫片**，不是产品皮肤；真实主题由 DSH 宿主题包提供。
 
-实施范围、验收与未补项见 [`docs/p1-plan.md`](p1-plan.md)。
+实施范围与验收见 [`plans/p1.md`](../plans/p1.md)；未补项见 [`evidence/gaps.md`](../evidence/gaps.md)。
 
 ## 1. 安装
 
 前置：
 
-- DSH 0.2.2-rc.2（当前验证版本，见 `docs/compatibility.md` §5）；
+- DSH 0.2.2-rc.2（当前验证版本，见 [`reference/compatibility.md`](../reference/compatibility.md) §5）；
 - 本仓库已 `pnpm install && pnpm build`；
 - 一个 Commons 节点身份（`pnpm node:keygen` 生成，或复用已运行节点的 key 文件）。
 
@@ -182,12 +181,15 @@ pnpm build
 
 | 区域 | 内容 |
 | --- | --- |
-| 状态 | identity nodeId、subject、本地节点/peer 健康、admin 徽标、刷新 |
-| 目录 | 节点选择、搜索、能力列表、manifest 详情、丢弃条目提示 |
-| 启用工具 | 当前会话已启用能力；启用/关闭；自动生成工具名 |
-| 调用 | peer 能力的 JSON 输入 + 可选幂等键；展示 status/code/requestId/duration |
-| 管理（可选） | grants / peers / audit / 能力发布与下架 / IM 发布 |
-| 设置 | 配置摘要、管理 token 状态与写入 |
+| 状态栏 | identity nodeId、subject、本地节点健康、peer 数量、admin 开关徽标、刷新 |
+| 目标 | 本地节点与每个已配置 peer 及其在线状态 |
+| 频道 | 搜索所选节点的已验证目录；点行进入该频道的 IM 会话，从会话顶部进入频道详情，其中「功能」tab 展示 manifest（provider、scopes、输入 schema、生成的工具名）与本会话的启用/停用 |
+| 调用 peer 能力 | 选 peer 与能力，编辑 JSON 输入，可选幂等键，查看 status/code、requestId、尝试次数、耗时与输出 |
+| 本会话已启用的工具 | 只读目录工具与所有已启用的能力工具，均可停用 |
+| 管理（可选） | grants / peers / audit / 能力发布与下架 / IM 发布，走 owner-only 管理路由 |
+| 管理 token | 已配置/缺失状态 + 只写表单，token 值永不读回或显示 |
+
+错误以稳定 `code`、`message` 与可选 `details` 呈现；加载与空状态都有明确提示。签名或 manifest 校验失败的目录条目只以 `dropped` 提示出现，不渲染为能力。
 
 所有数据都经 Host 的 `/api/dsh-commons/*` 路由；浏览器不直连 Commons 节点，也拿不到私钥或 token。远程 manifest 文本只按纯文本渲染，不执行 Markdown/HTML。
 
@@ -210,7 +212,7 @@ pnpm build
 { "error": { "code": "NO_GRANT", "message": "…", "details": {} } }
 ```
 
-协议错误码原样透出；插件本地错误码见 `docs/compatibility.md` §2.3。
+协议错误码原样透出；插件本地错误码见 [`reference/compatibility.md`](../reference/compatibility.md) §2.2。
 
 ## 6. 安全边界
 
@@ -236,7 +238,7 @@ pnpm build
 
 ## 8. 验证状态
 
-自动测试、活体进程检查与 DSH 安装已执行，结果见 `docs/verification.md` §7：
+自动测试、活体进程检查与 DSH 安装已执行，结果见 [`evidence/p0-verification.md`](../evidence/p0-verification.md) §7：
 
 - 适配器单测 144 个、适配器 e2e 19 个、插件 Host e2e 32 个、Client bundle 契约测试 7 个，全部通过；
 - 适配器对真实双节点进程的目录/调用/管理链路通过；

@@ -1,0 +1,83 @@
+---
+title: 文档地图
+type: index
+status: current
+audience: [user, operator, contributor, agent]
+owner: cyrene
+verified: 2026-11-20
+applies_to: 当前 main
+---
+
+# 文档地图
+
+三分钟读完。根目录 [`README.md`](../README.md) 回答"这是什么"，[`AGENTS.md`](../AGENTS.md) 是可执行约束；本文回答"我要做的事该读哪一篇"，以及写文档前必须遵守的规则。
+
+## 1. 按意图选路径
+
+| 我要…… | 读 | `type` |
+| --- | --- | --- |
+| 安装 DSH 插件、开发右侧面板 | [guides/dsh-plugin.md](guides/dsh-plugin.md) | guide |
+| 把能力目录发到 Matrix 房间 | [guides/matrix.md](guides/matrix.md) | guide |
+| 查错误码、协议版本、时间与平台边界 | [reference/compatibility.md](reference/compatibility.md) | reference |
+| 理解调用链、授权与签名怎么落地 | [explanation/architecture.md](explanation/architecture.md) | explanation |
+| 看某个技术决定和它的代价 | [adr/](adr/) | adr |
+| 看 P0 怎么做的、P1 要做什么 | [plans/p0.md](plans/p0.md)、[plans/p1.md](plans/p1.md) | plan |
+| 看某次验证实际跑了什么命令 | [evidence/p0-verification.md](evidence/p0-verification.md) | evidence |
+| 看安全声明逐条对应的实现与测试 | [evidence/security-review.md](evidence/security-review.md) | evidence |
+| 看还有哪些没做、没验证 | [evidence/gaps.md](evidence/gaps.md) | evidence |
+| 改协议字段、错误码或兼容规则 | [spec.md](../specs/001-cross-node-invocation/spec.md) | 契约（`specs/`） |
+
+`specs/` 是协议对外承诺（字段、错误码语义、兼容规则），可冻结、可被别的实现引用；`docs/reference/` 只写**本仓库**怎么落地这些字段（路径、表名、函数名、默认值），不复述定义。
+
+## 2. 目录即类型
+
+| 目录 | 读者 | `type` | 写作要求 |
+| --- | --- | --- | --- |
+| `getting-started.md` | 新用户 | `tutorial` | 从零到跑通，每条命令可复制 |
+| `guides/` | 运维、贡献者 | `guide` | 完成一件事；步骤与验收写全 |
+| `reference/` | 所有人 | `reference` | 精确事实；只做映射，不叙事 |
+| `explanation/` | 贡献者 | `explanation` | 为什么这样设计，以及代价 |
+| `adr/` | 贡献者 | `adr` | 一次写定；只追加"何时重新评估" |
+| `plans/` | 贡献者 | `plan` | 有期限；进行中 `current`，完成即 `archived` |
+| `evidence/` | 贡献者 | `evidence` | 某日快照；按日期追加小节，不改写历史结论 |
+
+例外：`evidence/gaps.md` 是活清单，关闭一项就删行并把证据写进对应的验证文档，不在表里留历史。
+
+## 3. 写文档之前
+
+**R1 一个事实只有一个家。** 根 README 只写"是什么 / 为什么 / 怎么开始"，细节一律链接。禁止在文档里贴代码文件全文——写路径与用途，代码本身是唯一源。
+
+**R2 时态写进路径与 `status`。** `plans/` 完成即改 `archived`；`evidence/` 只追加新日期小节；`adr/` 写定后只追加"何时重新评估"。`status` 只取 `draft` / `current` / `deprecated` / `archived`。
+
+**R3 每份 `docs/**` 与 `specs/**` 文档带 front-matter。** 机读字段给 AI 与 CI 用：
+
+```yaml
+---
+title: 兼容性与限制
+type: reference        # tutorial|guide|reference|explanation|adr|plan|evidence|index
+status: current        # draft|current|deprecated|archived
+audience: [operator, contributor, agent]
+owner: cyrene
+verified: 2026-11-20   # 最后一次与代码核对
+applies_to: 当前 main
+---
+```
+
+**R4 每条"已实现"必须带证据指针。** 指向测试文件、源码路径或 `evidence/` 的具体小节；拿不出证据就写"未实现"，并登记进 [`evidence/gaps.md`](evidence/gaps.md)。
+
+## 4. 双语规则
+
+根 `README.md` 是对外 canonical，`docs/` 中文是对内 canonical；`README.zh.md` 是译文，章节增删必须与英文同步（CI 只校验标题结构，不校验逐句对应）。中文译文顶部标注"滞后以英文为准"。
+
+## 5. 门禁
+
+```bash
+pnpm docs:check          # 报告模式：元数据、死链、新鲜度、体量、重复标题
+pnpm docs:check --strict # CI：有 error 即失败
+```
+
+检查项：`docs/**`、`specs/**` 必须有 front-matter 且 `type` 与目录一致；相对链接必须能解析；`status: current` 且 `verified` 超过 120 天告警；`AGENTS.md` 超过 150 行告警；不同文件 H1 相同告警；中英 README 标题层级必须一一对应。
+
+**不采用**：独立文档站（GitHub 渲染已足够）、`llms.txt`（仓库内 Markdown 本身就是 agent 的接口）、中英逐句同步（成本高于收益）。
+
+迁移理由与诊断记录见 [plans/docs-governance.md](plans/docs-governance.md)。

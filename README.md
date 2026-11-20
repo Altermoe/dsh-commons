@@ -126,7 +126,7 @@ its own authorization decision.
 
 ## Roadmap
 
-Implementation plans: [`docs/p0-plan.md`](docs/p0-plan.md) and [`docs/p1-plan.md`](docs/p1-plan.md) (in Chinese). Architecture decisions are recorded in [`docs/adr/`](docs/adr/).
+Implementation plans: [`docs/plans/p0.md`](docs/plans/p0.md) and [`docs/plans/p1.md`](docs/plans/p1.md) (in Chinese). Architecture decisions are recorded in [`docs/adr/`](docs/adr/).
 
 **P0-A --- Single-node capability flow**
 
@@ -160,7 +160,7 @@ Implementation plans: [`docs/p0-plan.md`](docs/p0-plan.md) and [`docs/p1-plan.md
     services.
 -   Native user and administrator DSH plugin with a right-side panel and
     opt-in, session-scoped capability tools (see
-    [`docs/dsh-plugin.md`](docs/dsh-plugin.md)).
+    [`docs/guides/dsh-plugin.md`](docs/guides/dsh-plugin.md)).
 -   Optional directories without mandatory central dependencies.
 -   Observability, backup, and recovery.
 
@@ -188,11 +188,11 @@ Implementation plans: [`docs/p0-plan.md`](docs/p0-plan.md) and [`docs/p1-plan.md
     (single node, two nodes, IM discovery); native DSH plugin and
     right-side panel landed
 -   **DSH integration:** `plugins/dsh-plugin` (native bundle) and
-    `packages/dsh-adapter`; see [`docs/dsh-plugin.md`](docs/dsh-plugin.md)
+    `packages/dsh-adapter`; see [`docs/guides/dsh-plugin.md`](docs/guides/dsh-plugin.md)
     and [`ADR-0005`](docs/adr/0005-dsh-native-plugin-bundle.md)
--   **Verification:** [`docs/verification.md`](docs/verification.md)
+-   **Verification:** [`docs/evidence/p0-verification.md`](docs/evidence/p0-verification.md)
 -   **Known gaps:** real Synapse and container validation pending
-    (see [`docs/compatibility.md`](docs/compatibility.md))
+    (see [`docs/reference/compatibility.md`](docs/reference/compatibility.md))
 -   **Audience:** DSH users, independent operators, channel agents, and
     capability providers
 -   **Core deliverables:** open protocol, self-hostable Commons Node,

@@ -10,8 +10,8 @@ applies_to: 当前 main
 
 # 兼容性与限制
 
-> 更新：2026-11-16 · 对应 P0 实现
-> 关联：[`specs/001-cross-node-invocation/spec.md`](../specs/001-cross-node-invocation/spec.md)
+> 本文只写**当前版本仍成立**的精确事实；未实现与未验证项统一在 [`evidence/gaps.md`](../evidence/gaps.md)。
+> 关联：[`specs/001`](../../specs/001-cross-node-invocation/spec.md) · [`architecture.md`](../explanation/architecture.md)
 
 ## 1. 协议版本
 
@@ -143,7 +143,7 @@ applies_to: 当前 main
 | Host 依赖 | 仅 `@dsh-commons/dsh-adapter` + Node 内置 + `zod` | 不 import `@deepseek-ai/*`；DSH API 用结构化类型声明 |
 | 面板数据通路 | `ctx.connection.fetch.register` → `/api/dsh-commons/*` | 仅 owner peer；浏览器不直连节点 |
 | 默认工具 | `commons_catalog` | 能力工具必须在面板显式启用（会话级，内存态） |
-| 安装方式 | 本地目录 / `link:` | 未发布 npm；见 `docs/dsh-plugin.md` §1 |
+| 安装方式 | 本地目录 / `link:` | 未发布 npm；见 [`guides/dsh-plugin.md`](../guides/dsh-plugin.md) §1 |
 
 已知限制：
 
@@ -151,33 +151,9 @@ applies_to: 当前 main
 - 本地节点不能调用自己的 capability（协议要求 issuer 是已登记 peer）。
 - 无 admin token 时看不到 grants/audit 汇总；用户级节点 API 尚未实现。
 - 不做自动密钥生成；插件复用 node-server 的 key 文件或 `DSH_PRIVATE_KEY_JWK`。
-- bundle 已安装到 web profile（`link:`）且 Host 行 `fiberPhase=active`，状态路由在真实 `/api` bridge 上可达；配置追加后的工具链、面板视觉与 Desktop 仍未验证。自动测试使用真实节点 HTTP + fake DSH context，见 `docs/verification.md` §7。
+- bundle 已安装到 web profile（`link:`）且 Host 行 `fiberPhase=active`，状态路由在真实 `/api` bridge 上可达；配置追加后的工具链、面板视觉与 Desktop 仍未验证。自动测试使用真实节点 HTTP + fake DSH context，见 [`evidence/p0-verification.md`](../evidence/p0-verification.md) §7。
 
-## 6. 待补项（P1）
+## 6. 缺口索引
 
-| 项 | 原因 |
-| --- | --- |
-| 真实 Synapse 端到端 | 本环境无 Docker，只有 stub 验证 |
-| testcontainers 多连接并发 | 同上 |
-| DSH 宿主体内的面板视觉与完整工具链验证 | 见下方 §6.1：MVP 已在独立预览页验证，但实机未执行 |
-| 非 DeepSeek 模型 route 的 mid-conversation 工具变更 | 仅在 DeepSeek Messages route 上验证过 |
-| 用户级节点 API（grant/audit 按 subject 查询） | 需要用户鉴权模型 |
-| 限流与配额 | P0 明确排除 |
-| 密钥轮换自动化 | P0 只支持显式替换密钥与 peer 撤销 |
-| 以真实 Host 路由替换 mock 的端到端体验验收 | MVP 阶段数据全部来自内存 mock，未接真实节点 |
+未实现与未验证项（真实 Synapse、testcontainers 多连接并发、DSH 实机面板与完整工具链、用户级 API、限流与配额、密钥轮换、审计留存、出站白名单、目录分页等）不在本文维护，统一登记在 [`evidence/gaps.md`](../evidence/gaps.md)。本文只保留当前版本仍成立的限制与取舍，避免"事实"和"待办"混在一处。
 
-### 6.1 P1 MVP 的验证边界（2026-11-18）
-
-P1 的 MVP 采用体验先行，实现范围与验收见 [`p1-plan.md`](p1-plan.md)。已实际执行与未执行的边界如下：
-
-| 已执行 | 未执行 |
-| --- | --- |
-| Windows Chrome 157（CDP）下独立预览页的真实渲染与交互：面板挂载、生成 CSS 生效、宿主 token 解析、mock 状态加载、目录/详情下钻、四个 Tab 的真实鼠标切换、明暗主题切换，无控制台错误 | DSH 宿主体内加载新版 `client.js` 的视觉与工具链验收 |
-| Playwright/Chromium 复跑：左侧状态面板切换 7 个 UI 场景（完整 / 骨架屏 / 慢网络 / 空数据 / 状态错误 / 节点离线 / 未配置）、画幅 320–430、URL 状态同步、重置闭环，无控制台错误 | 真实 Commons 节点 + 真实 Host 路由下的面板端到端操作 |
-| 画幅拖拽跟手与光标锁定（2026-11-20）：居中/锚定两段布局的边缘-指针 1:1、全视口蒙层的命中/光标/移除、经典滚动条复跑、边界 clamp、键盘/双击/Esc/URL 回归，1895 项断言通过，`file://` 产物冒烟通过 | DSH 宿主体内右栏拖拽与面板视觉验收（P1-08） |
-| 客户端契约测试 12 项（产物形态、注册面、释放、CSS 作用域、骨架屏、无 `react-dom` 依赖、mock 与预览壳不进产物）+ `api.spec.ts` 3 项响应分类断言 | Synapse 与 DSH Desktop 的活体验证 |
-| `fmt:check` / `lint` / `build` / 单元 / 契约 / 集成 / e2e 门禁 | |
-
-预览页中的 `--dsw-*` 变量是**宿主主题垫片**，仅用于脱离 DSH 时模拟宿主环境；真实主题值以 DSH 宿主题包为准，因此预览观感不等于实机观感。预览页不发起任何网络请求，`api/dsh-commons/*` 由内存 transport 应答，故本节不把它计入 Host 路由验证。
-
-新增的构建期约束（不改变宿主契约）：产物外部依赖仍只有 `react` 与 `react/jsx-runtime`；Radix 的 `react-dom` 需求由本地 shim 内联；生成 CSS 只作用于 `.dshc-root`，不含全局 reset 或 `:root` 变量。

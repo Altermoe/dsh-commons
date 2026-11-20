@@ -11,7 +11,7 @@ applies_to: DSH 0.2.2-rc.2
 # ADR-0005：DSH 侧使用原生插件 bundle，而不是 MCP 桥
 
 > 状态：已接受 · 2026-11-16
-> 关联：`README.md` 路线图 P1、`docs/dsh-plugin.md`、`docs/compatibility.md` §5
+> 关联：`README.md` 路线图 P1、`docs/guides/dsh-plugin.md`、`docs/reference/compatibility.md` §5
 
 ## 背景
 
@@ -64,7 +64,7 @@ P0 收口时，为了验证"DSH 能否调用远端 Commons 能力"，在 `.data/
 
 负面/限制：
 
-- 绑定 DSH 0.2.x 的 bundle 与槽位格式；上游变更需要跟随（版本记录在 `docs/compatibility.md`）；
+- 绑定 DSH 0.2.x 的 bundle 与槽位格式；上游变更需要跟随（版本记录在 `docs/reference/compatibility.md`）；
 - Host 半零 `@deepseek-ai/*` 依赖意味着没有编译期 API 校验，只能靠活体验证与结构化测试兜底；
 - 启用状态是进程内内存态，DSH 重启后能力工具回到默认关闭；
 - 本地节点不能自己调用自己（协议要求 issuer 是已登记 peer），面板只允许调用 peer；

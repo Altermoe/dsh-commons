@@ -10,11 +10,12 @@ applies_to: dsh.envelope/1
 
 # 场景规格 001 — 跨节点能力调用（v0，冻结）
 
+> 这是**契约**，不是计划：本文冻结对外承诺，计划与进度见 [`docs/plans/`](../../docs/plans/)。
 > 状态：v0 冻结 · 2026-11-16
 > 适用范围：P0-A / P0-B / P0-C
-> 关联：[`docs/p0-plan.md`](../p0-plan.md) · [`docs/compatibility.md`](../compatibility.md)
+> 关联：[`plans/p0.md`](../../docs/plans/p0.md) · [`reference/compatibility.md`](../../docs/reference/compatibility.md)
 
-本文件是 P0 的协议契约。实现必须先满足本规格，再讨论扩展；P0 内只允许新增可选字段，不允许改变既有字段语义（见 p0-plan R6）。
+本文件是 P0 的协议契约。实现必须先满足本规格，再讨论扩展；P0 内只允许新增可选字段，不允许改变既有字段语义（见 plans/p0.md R6）。字段在本仓库的落地方式（文件、表、函数）见 [`docs/reference/`](../../docs/reference/)，本文不复述实现细节。
 
 ## 1. 参与者与术语
 

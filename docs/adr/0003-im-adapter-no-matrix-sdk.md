@@ -11,11 +11,11 @@ applies_to: packages/im-adapter
 # ADR-0003：IM 适配器不引入 Matrix SDK
 
 > 状态：已接受（P0-C）· 2026-11-16
-> 关联：`packages/im-adapter`、`docs/p0-plan.md` P0-29 / Q2
+> 关联：`packages/im-adapter`、`docs/plans/p0.md` P0-29 / Q2
 
 ## 背景
 
-P0-C 只需要一件事：把某个节点的能力目录作为一条消息发到 Matrix 房间，用于验证"频道可发现能力，但授权与调用不依赖 IM"。`docs/p0-plan.md` 的 Q2 提出两个候选：`matrix-js-sdk`（ESM）与 `matrix-bot-sdk`（CJS）。
+P0-C 只需要一件事：把某个节点的能力目录作为一条消息发到 Matrix 房间，用于验证"频道可发现能力，但授权与调用不依赖 IM"。`docs/plans/p0.md` 的 Q2 提出两个候选：`matrix-js-sdk`（ESM）与 `matrix-bot-sdk`（CJS）。
 
 约束与事实：
 
@@ -39,7 +39,7 @@ P0-C 只需要一件事：把某个节点的能力目录作为一条消息发到
 
 正面：依赖树小、启动快、测试确定、端口边界清晰。
 
-负面与限制（已登记到 `docs/compatibility.md` §4.3）：
+负面与限制（已登记到 `docs/reference/compatibility.md` §4.3）：
 
 - 不支持加密房间（E2EE）；
 - 不支持以非 bot 身份加入房间，成员管理需用户自己的客户端；
