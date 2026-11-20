@@ -53,7 +53,7 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 
 页面分左右两块：
 
-- **左侧状态面板**（预览页 chrome，不属于产品 UI）：场景、会话、面板语言、主题、画幅（宽度预设 + 当前「宽 × 高 · 档位」读数 + 重置画幅）、重置 mock 数据。
+- **左侧状态面板**（预览页 chrome，不属于产品 UI）：场景、目标节点、会话、面板语言、主题、画幅（宽度预设 + 当前「宽 × 高 · 档位」读数 + 重置画幅）、重置 mock 数据。
 - **右侧画幅**：就是真实的 `CommonsPanel` 组件树；只在挂载前把网络边界换成内存 transport（`api.ts` 的 `setTransport`），`client.js` 不含任何 mock 数据。画幅内容盒宽高即面板实际拿到的内容尺寸，可用右 / 下 / 右下角三个句柄拖拽调整，或从预设切换（仅预览 chrome，`client.js` 不含这些标记）。
 
 场景（`scene`）覆盖各种 UI 状态：
@@ -61,18 +61,19 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 | 场景 | 复现的状态 |
 | --- | --- |
 | `ready` | 完整数据：本地 + peer 目录、已启用工具、可调用 |
-| `skeleton` | 所有路由挂起，骨架屏（app bar、搜索胶囊、节点 chip、列表行）常驻 |
+| `skeleton` | 所有路由挂起，骨架屏（app bar、搜索胶囊、列表行）常驻 |
 | `slow` | 2.4 秒后才返回，先看到骨架再看到数据 |
 | `empty` | 没有能力、没有已启用工具 |
 | `error` | `status` 返回 500，全局错误块 + 重试 |
 | `offline` | peer 全部离线，调用返回 `PEER_UNREACHABLE` |
 | `unconfigured` | `configured:false` + 配置引导横幅 |
 
+- `target` 选择面板展示的节点目录（`local` / `peer-b` / `archive`）。**这是调试开关，不是业务控件**：产品面板里没有节点切换器，`CommonsPanel` 只接受 `target` 属性（缺省本机；Host 半尚未接线，登记在 [gaps.md](../evidence/gaps.md)）；右侧画幅只渲染真实业务会出现的控件。
 - `session` 开关控制是否传入 `sessionId`，用于验证会话级操作被禁用的形态。
 - 画幅可拖拽：右句柄改宽、下句柄改高、右下角句柄同时改两轴（指针便利，不参与键盘）；右/下句柄可聚焦，方向键 ±8、Shift ±32、Home/End 到边界、双击重置、拖拽中 Esc 取消，拖拽时显示实时尺寸/档位徽标。宽 220–1200（默认 390）、高 420–1100（默认 844），预设 220 / 300 / 390 / 480 / 720 / 1000。
 - 拖拽时被拖边缘始终贴着指针：画幅居中对称增长，被拖边缘移动 1px 时宽高变化 2px；画幅超过舞台可用宽高后改为 1:1（锚定在内容起点）。拖拽期间覆盖一层全视口透明蒙层接管光标，面板内容退出命中测试，控件与原生滚动条在指针下方扫过也不会让光标闪烁。
 - 档位读数（迷你 / 窄 / 常规 / 宽 / 扩展）只在预览层出现，对应宿主右栏：浮动分栏最窄 220px、右侧栏拖拽底线 300px、默认约 45% 视口、最大 70%。
-- 状态同步进 URL，可直接交付复现链接：`?scene=skeleton&theme=dark&lang=en&frame=320&height=844&session=off`；`frame` 为宽、`height` 为高，非法值回退默认、越界值 clamp（`file://` 下 `replaceState` 失败时忽略）。
+- 状态同步进 URL，可直接交付复现链接：`?scene=skeleton&theme=dark&lang=en&frame=320&height=844&session=off&target=peer-b`；`frame` 为宽、`height` 为高、`target` 为节点别名，非法值回退默认、越界值 clamp（`file://` 下 `replaceState` 失败时忽略）。
 - mock 有状态：启用/停用工具、发起调用写入审计、创建/撤销 grant 都会影响后续响应；错误路径也可复现（离线节点 `PEER_UNREACHABLE`、无授权 `NO_GRANT`、签名校验丢弃条目）。
 - 页面里的 `--dsw-*` 变量是**宿主主题垫片**，不是产品皮肤；真实主题由 DSH 宿主题包提供。
 

@@ -300,3 +300,16 @@ P1 的 MVP 采用体验先行，实现范围与验收见 [`plans/p1.md`](../plan
 - 插件只在 `serve` 生效：`build:client` 与 `build:preview` 重跑后 `client.js`（228,615 B）与 `preview/preview.js`（472,597 B）与接入前逐字节一致，二者都不含 `code-inspector` / `data-insp-path`。
 - 已知上游行为：Vite 插件仍会往 `<head>` 插入一个空的 module 脚本（`transformIndexHtml` 对固定的 `main.js` 走 `existsSync` 提前返回）；真正的客户端代码随入口模块注入，功能不受影响。
 - 未执行：Windows 侧真实编辑器窗口的打开与光标定位（headless 无法观察 GUI）。本机用 `plugins/dsh-plugin/.env.local` 的 `CODE_EDITOR=cursor` 指向带 Remote-WSL 的 Cursor，登记在 [gaps.md](gaps.md)。
+
+## 11. 右侧视口只放业务控件：目标节点迁到预览控制台（2026-11-20）
+
+`TargetPicker` 从 `components/status.tsx` 和面板目录头移除：`CommonsPanel` 只接收 `target` 输入（缺省本机；Host 半尚未接线），预览页左侧控制台负责演示切换，节点选择不再出现在产品面板里。
+
+实际执行（WSL2 / Ubuntu-26.04，Node 26.7.0，headless Chrome 154 + CDP，4173 dev server，1400×1000）：
+
+- 左侧控制台出现「目标节点」分段控件（本机 / `peer-b` / `archive`）；右侧 `.dshc-root` 内没有 `.dshc-u-targetbar`，也没有任何 `dshc-u-target*` 按钮。
+- 真实指针点击切换：本机目录 2 行 → peer 目录 4 行 → `archive` 的 `PEER_UNREACHABLE` 错误块 → 切回本机恢复正常；URL 同步为 `?scene=ready&target=peer-b&theme=light&lang=zh&frame=390&height=844&session=on`；无控制台错误。
+- `build:preview` 后的单文件 IIFE 以 `file://` 打开复跑：目标控件、目录切换与无控制台错误均通过（`file://` 下 URL 不跟踪状态属既有行为）。
+- 门禁：`pnpm test`（unit 328 → 334，含新增 3 项面板表面契约与 3 项目标解析断言）、`pnpm fmt:check`、`pnpm lint`、`pnpm build` 通过。
+- 产物：`client.js` 221,954 B（移除节点 rail 及其各档响应式规则）；`preview/preview.js` 469,160 B。
+- 未执行：真实 DSH 宿主传入 `target` 的绑定与视觉验收，仍归 P1-08，见 [gaps.md](gaps.md) §1。

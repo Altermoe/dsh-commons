@@ -24,6 +24,7 @@ R4 的落点：文档里每条"已实现"都要有证据指针；拿不出证据
 | GitHub Actions CI 实跑 | 无远端仓库与 runner | `.github/workflows/ci.yml` 已就绪，未触发 |
 | DSH 宿主体内的面板视觉与完整工具链 | 需要装好 DSH 的 profile 由用户确认 | 预览页验证见 [p0-verification.md](p0-verification.md) §8；预览页不等于实机 |
 | 真实 Host 路由替换 mock 的端到端验收（P1-09） | 依赖上一条 | [plans/p1.md](../plans/p1.md) P1-09 |
+| 产品面板按 Host 绑定的 peer 目录展示（`CommonsPanelProps.target`） | Host 半没有接线，产品面板缺省只显示本机目录；目前只有预览控制台能切换 | 属性与预览切换已验（[p0-verification.md](p0-verification.md) §11），Host 接线待 P1-08 |
 | 非 DeepSeek 模型 route 的 mid-conversation 工具变更 | 只在 DeepSeek Messages route 上验证过 | [p0-verification.md](p0-verification.md) §7.4 |
 | DSH Desktop profile | 未在 Desktop 中安装验证 | [p0-verification.md](p0-verification.md) §7.4 |
 | 预览页点击后在真实编辑器窗口打开并定位光标（WSL → Windows IDE） | 无头环境无法观察 GUI；只验证到 `launch-ide` 的 spawn 参数与 `CODE_EDITOR` 解析 | [p0-verification.md](p0-verification.md) §10 |
