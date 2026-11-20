@@ -1,6 +1,6 @@
 # DSH Commons 插件
 
-> 状态：随 `plugins/dsh-plugin` 实现更新 · 2026-11-16
+> 状态：随 `plugins/dsh-plugin` 实现更新 · 2026-11-20
 > 关联：[`ADR-0005`](adr/0005-dsh-native-plugin-bundle.md) · [`compatibility.md`](compatibility.md) · [`specs/001`](../specs/001-cross-node-invocation/spec.md)
 
 DSH Commons 插件把 Commons 能力平面接进 DSH：一个常驻的只读目录工具、按会话显式启用的能力工具，以及一个右侧栏面板（用户视图 + 管理视图）。
@@ -33,8 +33,8 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 
 页面分左右两块：
 
-- **左侧状态面板**（预览页 chrome，不属于产品 UI）：场景、会话、面板语言、主题、画幅宽度、重置 mock 数据。
-- **右侧画幅**：就是真实的 `CommonsPanel` 组件树；只在挂载前把网络边界换成内存 transport（`api.ts` 的 `setTransport`），`client.js` 不含任何 mock 数据。
+- **左侧状态面板**（预览页 chrome，不属于产品 UI）：场景、会话、面板语言、主题、画幅（宽度预设 + 当前「宽 × 高 · 档位」读数 + 重置画幅）、重置 mock 数据。
+- **右侧画幅**：就是真实的 `CommonsPanel` 组件树；只在挂载前把网络边界换成内存 transport（`api.ts` 的 `setTransport`），`client.js` 不含任何 mock 数据。画幅内容盒宽高即面板实际拿到的内容尺寸，可用右 / 下 / 右下角三个句柄拖拽调整，或从预设切换（仅预览 chrome，`client.js` 不含这些标记）。
 
 场景（`scene`）覆盖各种 UI 状态：
 
@@ -49,7 +49,9 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 | `unconfigured` | `configured:false` + 配置引导横幅 |
 
 - `session` 开关控制是否传入 `sessionId`，用于验证会话级操作被禁用的形态。
-- 状态同步进 URL，可直接交付复现链接：`?scene=skeleton&theme=dark&lang=en&frame=320&session=off`。
+- 画幅可拖拽：右句柄改宽、下句柄改高、右下角句柄同时改两轴（指针便利，不参与键盘）；右/下句柄可聚焦，方向键 ±8、Shift ±32、Home/End 到边界、双击重置、拖拽中 Esc 取消，拖拽时显示实时尺寸/档位徽标。宽 220–1200（默认 390）、高 420–1100（默认 844），预设 220 / 300 / 390 / 480 / 720 / 1000。
+- 档位读数（迷你 / 窄 / 常规 / 宽 / 扩展）只在预览层出现，对应宿主右栏：浮动分栏最窄 220px、右侧栏拖拽底线 300px、默认约 45% 视口、最大 70%。
+- 状态同步进 URL，可直接交付复现链接：`?scene=skeleton&theme=dark&lang=en&frame=320&height=844&session=off`；`frame` 为宽、`height` 为高，非法值回退默认、越界值 clamp（`file://` 下 `replaceState` 失败时忽略）。
 - mock 有状态：启用/停用工具、发起调用写入审计、创建/撤销 grant 都会影响后续响应；错误路径也可复现（离线节点 `PEER_UNREACHABLE`、无授权 `NO_GRANT`、签名校验丢弃条目）。
 - 页面里的 `--dsw-*` 变量是**宿主主题垫片**，不是产品皮肤；真实主题由 DSH 宿主题包提供。
 
@@ -163,6 +165,8 @@ pnpm build
 - 右侧栏"+"→ 指南页中的 **Commons**（`sidebarRightTabs.guide`）；
 - 会话标题旁的 **Commons** 按钮（`conversation.session.header.actions`）。
 
+面板是宿主右栏里的访客：`.dshc-root` 声明命名容器 `container: dshc-panel / inline-size`，宽度跟随可拖拽的右栏（浮动分栏最窄 220px，右侧栏拖拽底线 300px、默认约 45% 视口、最大 70%），按容器宽度切 mini / compact / regular / wide / expanded 五档密度，不使用视口媒体查询。
+
 面板按会话工作：
 
 | 区域 | 内容 |
@@ -230,5 +234,7 @@ pnpm build
 
 **尚未执行**：追加配置后的完整工具链、右侧面板视觉与交互、Desktop profile。这些由用户在实际 DSH 中确认；未确认前不声称通过。
 
-Client 半在 2026-11-17 改写为 TSX + rolldown 构建（判定逻辑与注册面保持不变，契约测试增至 8 个并全部通过）。这次改动之后还没有在运行中的 DSH 里重新安装验证，面板交互与视觉仍沿用上面的"尚未执行"结论。
+Client 半在 2026-11-17 改写为 TSX + rolldown 构建（判定逻辑与注册面保持不变，契约测试增至 8 个并全部通过；P1 后续扩至 12 项，响应式改造后为 15 项）。这次改动之后还没有在运行中的 DSH 里重新安装验证，面板交互与视觉仍沿用上面的"尚未执行"结论。
+
+2026-11-20 完成响应式断点体系与预览画幅拖拽：Client bundle 契约测试 15 项、`layout.spec.ts` / `responsive.spec.ts` 响应式单测 32 项通过；预览页真实浏览器验证已执行（画幅拖拽与键盘/双击/Esc、各档宽度布局审计）。这些仍是**预览页**验证；DSH 宿主体内的面板视觉与交互（P1-08）仍未执行。
 

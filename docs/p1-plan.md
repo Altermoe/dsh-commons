@@ -1,6 +1,6 @@
 # P1 实施计划：产品化 UI 与 MVP
 
-> 状态：草案 v0.1 · 2026-11-18
+> 状态：草案 v0.2 · 2026-11-20
 > 范围：P1 的 **MVP 阶段**（体验先行）。其余 P1 条目见 [README 路线图](../README.zh.md#p1可运营的能力网络)。
 > 关联：[`docs/p0-plan.md`](p0-plan.md)、[`docs/dsh-plugin.md`](dsh-plugin.md)、[`docs/adr/0005-dsh-native-plugin-bundle.md`](adr/0005-dsh-native-plugin-bundle.md)、[`docs/compatibility.md`](compatibility.md)
 > 前置：P0 能力平面与 DSH 原生插件已落地；协议语义不变。
@@ -47,6 +47,7 @@ P1 的方向是「可运营的能力网络」，但 MVP 阶段只回答一个问
 | 交互原语 | `@radix-ui/react-tabs`、`@radix-ui/react-collapsible`（按包引入） | headless，只提供键盘导航 / ARIA / 焦点管理，不自带视觉；不引入全量组件包 |
 | 样式引擎 | UnoCSS 66 + `@unocss/preset-wind4` | 构建期按需生成原子 CSS；与 oxc / rolldown 技术栈一致 |
 | 样式交付 | `scripts/build-css.mjs` 生成 `src/client/uno.generated.ts` 字符串常量 | DSH 页面只加载一个经典脚本，没有 CSS 入口；样式随 `PANEL_CSS` 注入单个 `<style>` |
+| 响应式布局 | 命名容器 + 容器查询（`container: dshc-panel / inline-size`） | DSH 右侧栏可拖拽，面板宽度与视口无关；媒体查询答错问题。断点集中在 `src/client/layout.ts`，规则集中在 `src/client/responsive.ts` |
 | 客户端打包 | rolldown（保持 CJS 工厂产物） | 不改变 `__ModuleLoader__` 契约 |
 | 预览打包 | rolldown IIFE，内联 React / ReactDOM | 独立 HTML 无宿主模块表，需自带运行时 |
 | 预览开发服务器 | Vite 8 + `@vitejs/plugin-react` | React Refresh 保留面板状态；只在 dev 使用，交付物仍由 rolldown 产出 |
@@ -73,6 +74,8 @@ plugins/dsh-plugin/
 ├── src/client/
 │   ├── uno.generated.ts            # 生成物（需提交，tsc 依赖）
 │   ├── styles.ts                   # 结构性规则 + 合并生成 CSS
+│   ├── layout.ts                   # 断点单一来源 + panelBand
+│   ├── responsive.ts               # 容器查询层（只在 .dshc-root 内）
 │   ├── api.ts                      # setTransport 注入点
 │   ├── components/
 │   │   ├── chat-row.tsx            # 密集列表行、状态标记、相对时间
@@ -86,8 +89,8 @@ plugins/dsh-plugin/
 │   │   └── status.tsx              # app bar 状态 / 节点切换 rail
 │   ├── mock/fixtures.ts            # 有状态的内存 Host 路由 + 场景开关
 │   ├── preview/
-│   │   ├── shell.tsx               # 预览页外壳：状态面板 + 画幅
-│   │   └── scenarios.ts            # 场景清单与画幅宽度
+│   │   ├── shell.tsx               # 预览页外壳：状态面板 + 可拖拽画幅（仅预览 chrome）
+│   │   └── scenarios.ts            # 场景清单 + 画幅约束/预设/clamp
 │   └── preview.tsx                 # 独立挂载入口（不进 client.js）
 └── preview/index.html              # 页面布局、宿主主题垫片、预览页配色
 ```
@@ -104,10 +107,12 @@ plugins/dsh-plugin/
 | P1-04 | 面板重构为 Telegram 信息结构 | `panel.tsx` / `chat-row.tsx` / `catalog.tsx` / `status.tsx` | 已完成 |
 | P1-05 | 独立预览页与体验验证 | `preview/index.html`、真实浏览器验证 | 已完成 |
 | P1-06 | 无障碍与反模式修复 | 状态形状+文字、焦点态、reduced-motion、弹性文本 | 已完成 |
-| P1-07 | 扩充客户端契约测试 | 12 项断言，覆盖新约束 | 已完成 |
+| P1-07 | 扩充客户端契约测试 | 12 项断言覆盖新约束（响应式后 15 项，见 §6） | 已完成 |
 | P1-08 | 真实 DSH 宿主体内视觉与工具链验收 | 需在装好 DSH 的环境人工执行 | **待补** |
 | P1-09 | 以真实 Host 路由替换 mock 完成端到端验收 | 复用 `docs/verification.md` §7 | **待补** |
 | P1-10 | UI 开发者预览页：独立状态面板 + 骨架屏 | `preview/shell.tsx`、`preview/scenarios.ts`、`components/skeleton.tsx` | 已完成 |
+| P1-11 | 右侧栏 220–1000px 响应式断点体系 | `src/client/layout.ts`、`src/client/responsive.ts`、`.dshc-root` 容器查询四档 | 已完成 |
+| P1-12 | 预览画幅拖拽调整尺寸 | `preview/shell.tsx` 右/下/右下角句柄 + 键盘/双击/Esc + URL `frame`/`height` | 已完成 |
 
 ## 5. 体验验证方式
 
@@ -122,11 +127,13 @@ pnpm --filter @dsh-commons/dsh-plugin dev:ui
 - 数据在内存中，无 Commons 节点、无 DSH 宿主、无后端、无网络请求。
 - mock 是**有状态**的：启用/停用工具、发起调用写入审计、创建/撤销 grant 都会改变后续响应，可走完整闭环。
 - 错误路径可复现：`archive` 节点离线返回 `PEER_UNREACHABLE`，`echo.secret` 返回 `NO_GRANT`，目录含一条签名校验失败被丢弃的条目。
-- 顶部状态栏已取消，改为**左侧独立状态面板**：场景、会话开关、面板语言、主题、画幅宽度（320 / 390 / 430）、重置 mock 数据。
+- 顶部状态栏已取消，改为**左侧独立状态面板**：场景、会话开关、面板语言、主题、画幅（宽度预设 + 当前「宽 × 高 · 档位」读数 + 重置画幅）、重置 mock 数据。
 - 场景覆盖骨架屏（所有路由挂起）、慢网络（2.4s 后返回）、空数据、`status` 路由错误、peer 全离线、未配置；开关 `session` 可看无 `sessionId` 时的禁用形态。
-- 骨架屏覆盖 app bar 副标题、搜索胶囊、节点 chip 与列表行，形状对齐真实行高；`role="status"` 只朗读 `Loading…`，形状对辅助技术隐藏。
-- 状态同步进 URL，可交付复现链接：`?scene=skeleton&theme=dark&lang=en&frame=320&session=off`。
-- 画幅默认 390px（贴近参考图，也覆盖 DSH 右侧栏的窄宽约束），可在面板内切到 320 / 430 检查弹性文本。
+- 骨架屏覆盖 app bar 副标题、搜索胶囊、节点 chip 与列表行，形状与真实行几何一致（mini / compact / wide 均对齐）；`role="status"` 只朗读 `Loading…`，形状对辅助技术隐藏。
+- **画幅可拖拽**：右侧句柄改宽度、下侧句柄改高度、右下角句柄同时改两轴（指针便利，不参与键盘）；右下角双击重置两轴。右/下句柄可聚焦（`role="separator"` + aria 范围语义）：方向键 ±8、Shift ±32、Home/End 到边界、双击重置、拖拽中按 Esc 取消，拖拽时显示实时尺寸/档位徽标。
+- 画幅尺寸即面板内容盒宽高：宽 220–1200（默认 390）、高 420–1100（默认 844）；预设 220 / 300 / 390 / 480 / 720 / 1000。档位读数使用预览层的中文名（迷你 / 窄 / 常规 / 宽 / 扩展），与宿主右栏对应：浮动分栏最窄 220px、右侧栏拖拽底线 300px、默认约 45% 视口、最大 70%。
+- 状态同步进 URL，可交付复现链接：`?scene=skeleton&theme=dark&lang=en&frame=320&height=844&session=off`；`frame` 为宽、`height` 为高，非法值回退默认、越界值 clamp；`file://` 下 `history.replaceState` 失败时忽略（仅 URL 不再跟踪状态）。
+- 画幅默认 390×844（贴近参考图，也覆盖 DSH 右侧栏的窄宽约束），拖动或预设可跨过全部档位检查弹性文本。
 
 已执行的验证（2026-11-18）：
 
@@ -134,16 +141,24 @@ pnpm --filter @dsh-commons/dsh-plugin dev:ui
 2. Playwright / Chromium（WSL，`file://` 打开）：七个场景逐一截图核对；详情下钻与返回、底部导航切换、画幅 320 / 390 / 430、明暗主题、中英切换、URL 状态同步；控制台无错误。
 3. Windows Edge 157（agent-browser）：频道行点击进入 IM 会话、会话顶部进入频道详情、「功能」tab 的 manifest 信息与滚动、消息本地 echo 与自动滚动、详情返回会话、暗色主题 + 320px 画幅；布局无溢出。
 
-**注意**：这是**预览页**验证，不是 DSH 宿主体内验证。后者仍是待补项（P1-08），见 `docs/compatibility.md` §6。
+响应式与画幅（2026-11-20，Playwright / Chromium + 4173 dev server）：
+
+1. 画幅拖拽：真实指针拖动右/下/右下角句柄改变宽高并同步 URL；右/下句柄的方向键 ±8、Shift ±32、Home/End、双击重置；拖拽中 Esc 取消；各档位（迷你 / 窄 / 常规 / 宽 / 扩展）切换核对；32 项断言通过，无控制台错误。
+2. 布局审计：宽度 220 / 300 / 390 / 480 / 576 / 720 / 1000 × 高度 420 / 844 × 明暗主题 × 中英 × 七个场景 × 四个底部导航视图 / 会话 / 频道详情等组合，共 1736 次测量，0 项溢出、挤压或重叠；mini 错误码换行、短高度下全局提示块内部滚动、expanded 详情限宽 680px、expanded 管理表单两列等修复随之落地。
+
+**注意**：以上都是**预览页**验证，不是 DSH 宿主体内验证。后者仍是待补项（P1-08），见 `docs/compatibility.md` §6。
 
 ## 6. 测试与门禁
 
-客户端契约测试（`plugins/dsh-plugin/src/client.contract.spec.ts`）保持原有 8 项注册面 / 产物形态 / 释放断言，新增 4 项：
+客户端契约测试（`plugins/dsh-plugin/src/client.contract.spec.ts`）保持原有 12 项注册面 / 产物形态 / 释放断言，新增 3 项响应式契约（当前共 15 项）：
 
-- 产物只依赖宿主模块表已有的 `react` / `react/jsx-runtime`，不含 `react-dom`；
-- 生成 CSS 已注入、作用域为 `.dshc-root`、无 `:root` 与全局 reset；
-- 骨架屏与其动效优化随面板一起发布（`dshc-u-skelrow`、`dshc-skeleton-pulse`、`prefers-reduced-motion`）；
-- mock 数据、预览页外壳未进入 `client.js`（`createMockTransport`、`pv-app`）。
+- 产物携带 `.dshc-root` 命名容器（`container:dshc-panel / inline-size`）与四个 `@container` 档位块；块内选择器全部以 `.dshc-root ` 开头；
+- 产物只用容器查询回答宽度：无带宽度的视口 `@media`（唯一媒体查询是 `prefers-reduced-motion`），无 `:root` 与全局 reset；
+- 预览画幅 chrome（含拖拽句柄的 `pv-*` 标记）不进入 `client.js`；mock 数据与预览外壳的既有断言继续成立。
+
+`plugins/dsh-plugin/src/client/layout.spec.ts`（25 项）锁定断点契约：`panelBand` 在 -1 / 0 / 259 / 260 / 359 / 360 / 479 / 480 / 719 / 720 / 1200 / NaN / ±Infinity 上的档位、0–1300px 逐像素档位不回退、每个断点两侧精确翻转、`PANEL_BREAKPOINTS` 严格递增、`PANEL_BANDS` 与 `panelBand` 输出域一致。
+
+`plugins/dsh-plugin/src/client/responsive.spec.ts`（7 项）解析容器查询层：四个精确查询（max 259 / 359px、min 480 / 720px）与 compact→mini→wide→expanded 顺序；每条选择器都以 `.dshc-root ` 开头；层内无 `:root` / `@media` / `html{}` / `body{}`；`PANEL_CSS` 顺序为 STRUCTURAL→UNO→RESPONSIVE，且 `.dshc-root` 声明 `container:dshc-panel / inline-size`。
 
 `plugins/dsh-plugin/src/client/api.spec.ts` 另有 3 项响应分类断言：2xx 且 body 带 `error` 视为数据（未配置横幅依赖它）、非 2xx 抛 Host 错误信封、无信封时回退 `HTTP_<status>`。
 
@@ -153,13 +168,13 @@ fake React 补齐了 Radix 在模块求值期使用的 `forwardRef` / `createCon
 pnpm fmt:check
 pnpm lint
 pnpm build
-pnpm test              # 含客户端契约测试
+pnpm test              # 含客户端契约测试与响应式单测
 pnpm test:contract
 pnpm test:integration
 pnpm test:e2e
 ```
 
-浏览器半 `src/client/**` 仍不计入 node 覆盖率（`vitest.config.ts` 保持排除），其门禁是客户端契约测试 + `api.spec.ts` 的响应分类断言 + 预览页验证 + DSH 活体验证。
+浏览器半 `src/client/**` 仍不计入 node 覆盖率（`vitest.config.ts` 保持排除），其门禁是客户端契约测试（15 项）+ `layout.spec.ts` / `responsive.spec.ts` 的响应式契约 + `api.spec.ts` 的响应分类断言 + 预览页验证 + DSH 活体验证。
 
 ## 7. 无障碍与交付前检查表
 
@@ -172,7 +187,9 @@ pnpm test:e2e
 | 骨架屏语义 | 形状 `aria-hidden`；容器 `role="status"` + `sr-only` 文案，进度只朗读一次 |
 | 必要文本不截断 | 能力标题 `wrap-anywhere`；摘要截断时 `title` 保留全文；nodeId 的 `title` 保留完整值 |
 | Chip 不溢出 | 超过 3 个以 `+n` 披露，完整列表放 `title` |
-| 语义化与 ARIA | 行为按钮用 `<button>`，Radix Tabs 提供 `role=tab` / `tabpanel`，列表行有无障碍标签 |
+| 语义化与 ARIA | 行为按钮用 `<button>`，Radix Tabs 提供 `role=tab` / `tabpanel`，列表行有无障碍标签；mini 档底部导航只显示图标，文字视觉隐藏但保留在无障碍树中，Tab 仍有可读名称 |
+| 响应式隔离 | 所有响应式选择器限定在 `.dshc-root` 内，只用容器查询；无 `:root` / 视口断点 `@media` 污染 |
+| 拖拽可访问 | 画幅句柄有键盘路径（方向键 / Shift / Home / End / 双击重置 / Esc 取消）与 aria 范围语义（`role=separator` + aria-orientation / valuenow / valuemin / valuemax / valuetext） |
 | 反模式 | 无自绘主题、无 `:root` 污染、无硬编码主色、无全局 reset |
 
 对比度依赖宿主主题 token；宿主主题需满足 ≥ 4.5:1。预览页的垫片值仅用于视觉核对，不作为产品对比度承诺。
@@ -186,6 +203,7 @@ pnpm test:e2e
 | `client.js` 体积从约 77KB 增至约 165KB | 加载变慢 | 只按包引入 2 个 Radix primitive；后续可评估按需加载 |
 | 预览页主题垫片与真实宿主 token 不完全一致 | 预览与实机观感差异 | 明确标注垫片性质；P1-08 以真实宿主为准 |
 | mock 与真实 Host 路由形状漂移 | 体验验证失真 | mock 以 `tests/e2e/dsh-plugin.spec.ts` 的响应形状为准；P1-09 用真实路由复验 |
+| 容器查询需 Chromium 105+ / Safari 16+ | 旧浏览器上各档规则不生效 | 目标 DSH Web 版本满足；不支持时退回 base（regular）布局，功能不损、仅密度变化 |
 
 **未决**：P1 后续是否分裂出独立 Web 控制台（`dsh-admin`）。`README.zh.md` 的既有结论是「模块职责和契约稳定后再拆独立 Package」，MVP 阶段维持该结论，不新建应用。
 
