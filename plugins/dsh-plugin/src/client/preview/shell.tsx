@@ -13,9 +13,17 @@
  * (height) or the bottom-right corner (both), and every change is mirrored into
  * the query string so a reviewer can hand over an exact reproduction
  * (`?scene=offline&theme=dark&lang=zh&frame=300&height=900&session=off`).
+ *
+ * The grabbed edge must stay exactly under the pointer, so the drag maps the
+ * pointer to the edge and inverts the stage's centred layout
+ * (`outerSizeForEdge`): a centred frame grows symmetrically, which would
+ * otherwise move the edge at half speed. While a drag is in flight the page
+ * locks the axis cursor and the panel stops being a hover target — content
+ * reflowing under the pointer would make the cursor flicker between whatever
+ * controls happen to pass below it.
  * @module
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
@@ -35,6 +43,7 @@ import {
   SCENARIOS,
   clampFrameHeight,
   clampFrameWidth,
+  outerSizeForEdge,
   readFrameHeight,
   readFrameWidth,
 } from './scenarios.js';
@@ -53,8 +62,22 @@ type ResizeAxis = 'width' | 'height' | 'both';
 interface DragSession {
   axis: ResizeAxis;
   pointerId: number;
-  startX: number;
-  startY: number;
+  /** Pointer offset from the frame's right/bottom outer edge at pointerdown. */
+  grabX: number;
+  grabY: number;
+  /** Outer frame size minus the inline content size: the decorative bezel. */
+  bezelW: number;
+  bezelH: number;
+  /** Caption band under the frame; part of the centred box's vertical extent. */
+  band: number;
+  /** Stage padding totals and the content-origin position on screen. */
+  padX: number;
+  padY: number;
+  originX: number;
+  originY: number;
+  /** Live scroll container: its client box shrinks when a scrollbar appears. */
+  stage: HTMLElement;
+  /** Size at pointerdown, restored when Esc cancels the drag. */
   startWidth: number;
   startHeight: number;
 }
@@ -94,6 +117,17 @@ const INITIAL_SESSION = param('session') !== 'off';
 const INITIAL_WIDTH = readFrameWidth(param('frame'));
 const INITIAL_HEIGHT = readFrameHeight(param('height'));
 
+/** The panel body, memoized: its props are stable while a drag only moves pixels. */
+const StablePanel = memo(function StablePanel({
+  t,
+  sessionId,
+}: {
+  t: Translate;
+  sessionId: string | undefined;
+}) {
+  return <CommonsPanel t={t} sessionId={sessionId} />;
+});
+
 /**
  * Mount the real panel against a mock transport.
  *
@@ -120,7 +154,7 @@ function PanelMount({
     setTransport(installed.current.transport);
   }
   const t = useMemo(() => translate(locale === 'zh'), [locale]);
-  return <CommonsPanel t={t} sessionId={session ? 'preview-session' : undefined} />;
+  return <StablePanel t={t} sessionId={session ? 'preview-session' : undefined} />;
 }
 
 /** Segmented radio group used by every small choice in the inspector. */
@@ -167,6 +201,9 @@ export function PreviewShell(): ReactNode {
   const [runId, setRunId] = useState(0);
   const [resetFlash, setResetFlash] = useState(false);
   const drag = useRef<DragSession | null>(null);
+  const stageRef = useRef<HTMLElement | null>(null);
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const frameRef = useRef<HTMLDivElement | null>(null);
 
   const band = panelBand(width);
   const bandLabel = BAND_LABELS[band];
@@ -221,10 +258,47 @@ export function PreviewShell(): ReactNode {
   const meta: ScenarioMeta =
     SCENARIOS.find((entry) => entry.id === scenario) ?? (SCENARIOS[0] as ScenarioMeta);
 
+  /**
+   * Snapshot the geometry a drag needs. Everything that can change while the
+   * pointer moves (stage client box, scroll offset) is re-read in `moveDrag`.
+   */
+  function measureDrag(
+    axis: ResizeAxis,
+    event: ReactPointerEvent<HTMLDivElement>,
+  ): DragSession | null {
+    const stage = stageRef.current;
+    const box = boxRef.current;
+    const frame = frameRef.current;
+    if (stage === null || box === null || frame === null) return null;
+    const stageRect = stage.getBoundingClientRect();
+    const frameRect = frame.getBoundingClientRect();
+    const style = getComputedStyle(stage);
+    const padLeft = parseFloat(style.paddingLeft);
+    const padTop = parseFloat(style.paddingTop);
+    return {
+      axis,
+      pointerId: event.pointerId,
+      grabX: event.clientX - frameRect.right,
+      grabY: event.clientY - frameRect.bottom,
+      bezelW: frameRect.width - width,
+      bezelH: frameRect.height - height,
+      band: box.getBoundingClientRect().height - frameRect.height,
+      padX: padLeft + parseFloat(style.paddingRight),
+      padY: padTop + parseFloat(style.paddingBottom),
+      originX: stageRect.left + stage.clientLeft + padLeft,
+      originY: stageRect.top + stage.clientTop + padTop,
+      stage,
+      startWidth: width,
+      startHeight: height,
+    };
+  }
+
   /** Start a pointer drag on one border handle. */
   function beginDrag(axis: ResizeAxis, event: ReactPointerEvent<HTMLDivElement>): void {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     event.preventDefault();
+    const session = measureDrag(axis, event);
+    if (session === null) return;
     const handle = event.currentTarget;
     // Keep the keyboard handle focused even though preventDefault blocks the
     // compatibility mouse events that would normally focus it.
@@ -234,26 +308,33 @@ export function PreviewShell(): ReactNode {
     } catch {
       // No capture means no reliable drag; the pointerup below ends the session.
     }
-    drag.current = {
-      axis,
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      startWidth: width,
-      startHeight: height,
-    };
+    drag.current = session;
     setResizing(axis);
   }
 
-  /** Apply the pointer displacement since `beginDrag` to the size state. */
+  /**
+   * Keep the grabbed edge under the pointer: map the pointer to the edge, then
+   * invert the stage's centred layout back to a size. The inversion is what
+   * makes the pointer travel equal the edge travel; a centred frame otherwise
+   * splits every size change across both edges and the grabbed one lags.
+   */
   function moveDrag(event: ReactPointerEvent<HTMLDivElement>): void {
     const session = drag.current;
     if (session === null || session.pointerId !== event.pointerId) return;
+    const { stage } = session;
+    // Re-read the live scroll container: a scrollbar appearing mid-drag shrinks
+    // its client box and must not shift the grabbed edge off the pointer.
+    const contentLeft = session.originX - stage.scrollLeft;
+    const contentTop = session.originY - stage.scrollTop;
     if (session.axis !== 'height') {
-      setWidth(clampFrameWidth(session.startWidth + (event.clientX - session.startX)));
+      const available = stage.clientWidth - session.padX;
+      const edge = event.clientX - session.grabX - contentLeft;
+      setWidth(clampFrameWidth(outerSizeForEdge(edge, available) - session.bezelW));
     }
     if (session.axis !== 'width') {
-      setHeight(clampFrameHeight(session.startHeight + (event.clientY - session.startY)));
+      const available = stage.clientHeight - session.padY - session.band;
+      const edge = event.clientY - session.grabY - contentTop;
+      setHeight(clampFrameHeight(outerSizeForEdge(edge, available) - session.bezelH));
     }
   }
 
@@ -474,8 +555,8 @@ export function PreviewShell(): ReactNode {
         </footer>
       </aside>
 
-      <main className="pv-stage" aria-label="预览画布">
-        <div className="pv-stagebox">
+      <main className="pv-stage" aria-label="预览画布" ref={stageRef}>
+        <div className="pv-stagebox" ref={boxRef}>
           <div className="pv-frame-wrap">
             {resizing === null ? null : (
               // Visual confirmation only: the separator carries the accessible
@@ -484,7 +565,7 @@ export function PreviewShell(): ReactNode {
                 {width} × {height} · {bandLabel}
               </div>
             )}
-            <div className="pv-frame">
+            <div className="pv-frame" ref={frameRef}>
               {/* Inline size on the screen, not the bezel: the panel must receive
                   exactly `width` content pixels for the container-query bands. */}
               <div className="pv-frame-screen" style={{ width, height }}>

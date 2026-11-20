@@ -582,6 +582,16 @@
       .pv-app[data-resizing='both'] {
         cursor: nwse-resize;
       }
+      /* The panel reflows under the pointer while the frame is dragged, so its
+         own cursors (buttons, rows) would strobe between resize and pointer over
+         the controls sweeping below the cursor. Lock the axis cursor on every
+         descendant and take the panel screen out of hit testing for the drag. */
+      .pv-app[data-resizing] * {
+        cursor: inherit !important;
+      }
+      .pv-app[data-resizing] .pv-frame-screen {
+        pointer-events: none;
+      }
       .pv-caption {
         display: flex;
         flex-wrap: wrap;

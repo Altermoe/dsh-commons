@@ -78,6 +78,24 @@ export function readFrameHeight(raw: string | null): number {
   return readDimension(raw, FRAME_LIMITS.defaultHeight, clampFrameHeight);
 }
 
+/**
+ * Invert the stage's centred layout: map one grabbed edge's offset from the
+ * stage's content origin back to the frame's outer size.
+ *
+ * The stage centres the frame while it fits (`margin:auto`), so the frame grows
+ * symmetrically: the grabbed edge sits at `(available + size) / 2` and a size
+ * change of `d` moves it by only `d / 2`. Once the frame outgrows the available
+ * extent the auto margins collapse, the frame is anchored at the content origin
+ * and the edge moves 1:1. Inverting both regimes is what keeps the grabbed edge
+ * exactly under the pointer for the whole drag; the size therefore changes
+ * twice as fast as the pointer while the frame still fits, and 1:1 after it
+ * overflows. `available` is measured per pointer move, so a scrollbar appearing
+ * mid-drag cannot shift the edge away from the pointer.
+ */
+export function outerSizeForEdge(edgeOffset: number, available: number): number {
+  return edgeOffset <= available ? 2 * edgeOffset - available : edgeOffset;
+}
+
 /** Round to whole CSS pixels and keep the value inside the inclusive range. */
 function clampDimension(value: number, min: number, max: number): number {
   if (!Number.isFinite(value)) return min;
