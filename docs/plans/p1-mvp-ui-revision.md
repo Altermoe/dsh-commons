@@ -61,7 +61,7 @@ A 先接通已有的社区和房间创建、加入或退出及群内发言路径
 | 故事、搜索、文件夹和设置 | 移除定向「回复故事」输入框和发送成功提示，保留故事浏览。清理私聊与 bot 的会话、消息种子、搜索结果、转发候选、文件夹选项、专属自动回复及中英文文案。移除 `privateNotifications`，保留群组与频道通知 |
 | 通话 | 移除底部通话 tab 和未接角标，收起资料页语音/视频、聊天页和信息页呼叫、群内选人呼叫、记录与回拨入口。预览不生成通话记录，旧载荷中的通话记录不触发浮层。本轮不引入群通话模型 |
 
-对应入口见 [新建菜单与导航](../../plugins/dsh-plugin/src/client/im/app.tsx#L275)、[故事回复](../../plugins/dsh-plugin/src/client/im/story-viewer.tsx#L119)、[资料页行动](../../plugins/dsh-plugin/src/client/im/profile-screen.tsx#L379) 和 [会话信息页呼叫](../../plugins/dsh-plugin/src/client/im/info-screen.tsx#L166)。bot 延后针对社区客户端的交互会话，P0 的 Matrix 目录发布账号继续执行原有发现流程。
+里程碑 A 的入口调整与验收见 [社区 IM 验证记录](../evidence/p1-im-ui.md)。bot 延后针对社区客户端的交互会话，P0 的 Matrix 目录发布账号继续执行原有发现流程。
 
 ### 3.4 A 的验收
 

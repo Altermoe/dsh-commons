@@ -98,12 +98,12 @@ pnpm lint && pnpm fmt:check && pnpm docs:check
 - 能力频道的「历史消息」来自已验证目录的 manifest 文本，不是真实频道消息。
 - 截图使用注入的 emoji 字体（仅截图环境）；未在该环境下重新验证无 emoji 字体时的降级观感。
 
-截图（预览产物目录，gitignore）：
+当时的截图保存在本机预览产物目录 `plugins/dsh-plugin/preview/`，文件名如下。
 
-- [`im-ready-zh.png`](../../plugins/dsh-plugin/preview/im-ready-zh.png)、[`im-chat-zh.png`](../../plugins/dsh-plugin/preview/im-chat-zh.png)、
-- [`im-info-zh.png`](../../plugins/dsh-plugin/preview/im-info-zh.png)、[`im-community-zh.png`](../../plugins/dsh-plugin/preview/im-community-zh.png)、
-- [`im-contacts-zh.png`](../../plugins/dsh-plugin/preview/im-contacts-zh.png)、[`im-settings-zh.png`](../../plugins/dsh-plugin/preview/im-settings-zh.png)、
-- [`im-media-zh.png`](../../plugins/dsh-plugin/preview/im-media-zh.png)、[`im-story-zh.png`](../../plugins/dsh-plugin/preview/im-story-zh.png)、[`im-dark-zh.png`](../../plugins/dsh-plugin/preview/im-dark-zh.png)。
+- `im-ready-zh.png`、`im-chat-zh.png`
+- `im-info-zh.png`、`im-community-zh.png`
+- `im-contacts-zh.png`、`im-settings-zh.png`
+- `im-media-zh.png`、`im-story-zh.png`、`im-dark-zh.png`
 
 复跑：`pnpm --filter @dsh-commons/dsh-plugin dev:ui`，打开 `http://127.0.0.1:4173/?scene=ready&theme=dark&lang=zh&frame=390&height=844`，按 [guides/dsh-plugin.md](../guides/dsh-plugin.md) §0 的场景与交互说明逐项点。
 
