@@ -47,6 +47,8 @@ R4 的落点：文档里每条"已实现"都要有证据指针；拿不出证据
 | 目录分页与条目上限 | 恶意 peer 可返回大量条目消耗内存 | 分页 + 条目上限；见 [compatibility.md](../reference/compatibility.md) §3 |
 | 能力市场 UI、自动节点发现、多 IM 适配、Workflow | 非 P0/P1 MVP 范围 | 路线图见根 `README.md` |
 | IM 数据的持久化与服务端同步（草稿、已读、静音、归档、反应） | 草稿、已读与反应保留在面板内存，静音与个人归档保留在本轮 mock 状态 | MVP 有意做 UI 先行；P2 随 IM 适配器接线 |
+| 社区发现与加入的节点及 Host 接线 | 名片核验、来源订阅、站内登录和邀请兑换使用预览内存状态 | 后续验证 HTTPS 名片签名、发布与邀请管理、索引出站限制、持久化成员、Passkey 恢复和跨安装回读。 [P1.1 改进计划](../plans/p1.1-community-discovery-and-join.md) |
+| 账号头像上传与通行密钥配置 | 头像页可预览裁剪，通行密钥页可切换创建和恢复示例 | 头像文件读取与保存、通行密钥注册与恢复待接线。 [账号页](../../plugins/dsh-plugin/src/client/im/settings/account.tsx) |
 
 ## 3. 口径
 

@@ -60,8 +60,9 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 
 | 场景 | 复现的状态 |
 | --- | --- |
-| `ready` | 社区、会话、成员和故事，含本地目录与能力频道 |
-| `nocommunity` | 社区空态、能力频道和 Commons 节点入口，复现真实 Host 当前载荷 |
+| `ready` | 社区、会话和成员，含本地目录与能力频道 |
+| `discovery` | 无创建权的新人可通过域名、邀请和多源索引发现社区，并在另一份 DSH 登录后读回成员关系 |
+| `nocommunity` | 当前 Host 尚未提供社区服务，能力频道和 Commons 节点入口可用 |
 | `operator` | 可新建会话，对综合讨论有运营权限，在求助答疑是普通成员 |
 | `nonoperator` | 普通成员可参与会话，并管理自己的视图 |
 | `skeleton` | 所有路由挂起，骨架屏（app bar、搜索胶囊、列表行）常驻 |
@@ -73,7 +74,11 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 
 底栏有「成员」「聊天」「我的」。成员资料用共同群组和频道进入会话。聊天页可展开社区并按群组、频道或未读筛选。选 `operator` 后，从「聊天 → 社区详情 → 频道运营」查看该社区可管理的会话和授权审计。会话信息页可进入该会话的「运营管理」。已加入的成员可在社区详情底部退出。个人会话菜单和运营确认框会标明影响范围。 [社区 IM 验证记录](../evidence/p1-im-ui.md)
 
+「我的」顶部可编辑公开资料。「设置 → 账号」可查看头像裁剪和通行密钥配置示例。Commons 分组提供会话工具、运行能力、节点管理和管理令牌四个入口。 [社区 IM 验证记录](../evidence/p1-im-ui.md)
+
 预览把当前身份可见的数据放在 `GET api/dsh-commons/status` 的 `community` 字段中。共享写入、审计和个人会话操作保留在同一份内存状态中，切换场景或使用「重置 mock 数据」可重新加载种子。 [预览 transport 测试](../../plugins/dsh-plugin/src/client/mock/im-transport.spec.ts)
+
+打开 `?scene=discovery`，从聊天页点「加入第一个社区」。左侧可复制站点地址、一次性邀请和索引地址。用邀请创建站内账号并确认加入，再从左侧切换「公司 DSH」，按域名浏览并登录已有账号，点「查看我加入的社区」回到聊天页。在「社区来源」预览并订阅两份索引，切换左侧的校友会索引响应后刷新该来源，即可查看缓存提示或空清单撤回。 [发现与加入验证](../evidence/p1-im-ui.md)
 
 - `target` 选择面板展示的节点目录（`local` / `peer-b` / `archive`）。**这是调试开关，不是业务控件**：产品面板里没有节点切换器，`CommonsPanel` 只接受 `target` 属性（缺省本机；Host 半尚未接线，登记在 [gaps.md](../evidence/gaps.md)）；右侧画幅只渲染真实业务会出现的控件。
 - `session` 开关控制是否传入 `sessionId`，用于验证会话级操作被禁用的形态。

@@ -133,3 +133,21 @@ Playwright 用 Chromium 打开独立预览产物。在 `ready`、`nocommunity`�
 - Playwright 在 1200px 英文预览中从社区详情进入「频道运营」，核对当前社区的授权会话、创建时预选社区、删除后返回运营列表，以及 Commons 设置页的入口调整。
 - 在 220px 中文预览中，普通成员滚动到底部可退出社区，并可再次加入。在 390px 英文预览中，新社区的所有者可进入空运营列表并新建会话。
 - 构建、预览构建、格式、Lint 和严格文档检查通过，395 项单元测试通过。选择器与 transport 用例覆盖分社区的权限和授权删除审计。 [选择器测试](../../plugins/dsh-plugin/src/client/im/model.spec.ts) · [预览 transport 测试](../../plugins/dsh-plugin/src/client/mock/im-transport.spec.ts)
+
+## 8. 2026-11-23 · P1.1 社区发现与加入独立预览
+
+`discovery` 场景从没有社区、来源和创建权限的新人开始。从聊天页进入「加入第一个社区」，可按域名查看公开目录、粘贴邀请查看名片，以及预览并订阅多个静态索引。候选和来源按可选的 `StatusPayload.community.discovery` 投影，聊天列表按当前会话读回的成员关系展示社区。左侧的两份 DSH 会话绑定同一预览账号。 [场景与复跑入口](../guides/dsh-plugin.md) · [数据模型](../../plugins/dsh-plugin/src/client/im/discovery.ts)
+
+- 用 Playwright Chromium 打开独立构建产物。390px 浅色中文完成域名浏览、邀请预览、注册与加入，并切换到公司 DSH 按域名登录原账号，从聊天页读回观星小组。加入后的社区显示欢迎频道，私密观测计划仍不可见。
+- 在 220px 深色英文、480px 深色中文和 1200px 浅色英文走查来源预览、同地址合并、来源筛选、标签搜索、合法别名合并、身份不符拒绝、刷新超时、合法空清单和移除来源。`nocommunity` 在 220px 深色英文显示 Host 社区服务缺省提示，仍可打开能力频道。上述走查的控制台错误、未处理异常和外部 HTTP 请求均为 0。
+- 内存 transport 用例验证最后一个名额只能兑换一次、重提同一个加入请求、状态回读和独立房间授权。还验证了过期与撤销邀请、不可核验地址、站点离线、坏 JSON、未知索引版本、缓存读回时的 24 小时有效期以及订阅隔离。 [发现与加入 transport 测试](../../plugins/dsh-plugin/src/client/mock/discovery-transport.spec.ts)
+- `pnpm verify` 通过，含 401 项单元测试、19 项契约测试、30 项 PGlite 集成测试和 89 项 e2e 测试。独立预览构建通过。客户端产物检查含场景控件、样例站点、索引和邀请凭据隔离。 [客户端产物测试](../../plugins/dsh-plugin/src/client.contract.spec.ts)
+
+本轮的站点身份校验、账号登录和邀请兑换在共享内存中模拟。真实节点和 Host 验证条件见缺口清单。 [P1.1 改进计划](../plans/p1.1-community-discovery-and-join.md) · [缺口清单](gaps.md)
+
+## 9. 2026-11-23 · 「我的」与 Commons 操作页
+
+- Playwright Chromium 打开独立预览，在 390px 浅色中文画幅编辑公开资料，验证资料卡片的入口与旧设置和故事入口的移除。在「账号」用示例图缩放预览裁剪，检查通行密钥的创建和恢复界面及三个提供方。实际文件上传与密钥操作待接线。 [账号页](../../plugins/dsh-plugin/src/client/im/settings/account.tsx) · [缺口清单](gaps.md)
+- 同一场景验证会话工具停用和重新启用，使用普通字段和 JSON 调用能力，并检查无授权、非法 JSON、远程节点离线时的提示。保存、确认移除再设置预览令牌，回到节点管理验证新增和撤销授权，查看信任节点、调用记录和发布表单。 [Commons 入口](../../plugins/dsh-plugin/src/client/im/capability-screens.tsx)
+- 在 220px 深色英文的 `nocommunity` 无会话场景检查「我的」、账号和 Commons 四页，在 1200px 深色英文画幅复验调用表单、关于和语言。上述检查未出现横向溢出、浏览器异常或外部 HTTP 请求。 [预览指南](../guides/dsh-plugin.md)
+- `pnpm verify` 通过，含 400 项单元测试、19 项契约测试、30 项 PGlite 集成测试和 89 项 e2e 测试。经典脚本与独立预览均已重建。真实 DSH 宿主验收仍待执行。 [客户端产物测试](../../plugins/dsh-plugin/src/client.contract.spec.ts) · [缺口清单](gaps.md)

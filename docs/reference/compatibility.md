@@ -105,6 +105,24 @@ applies_to: 当前 main
 | `IM_ROOM_ARCHIVED` | 409 | 尝试在共享归档的会话中发送消息或发布公告 |
 | `IM_SLOWMODE` | 429 | 普通成员在慢速间隔内再次发送或转发，`details.seconds` 给出剩余秒数 |
 
+发现与加入的预览命令也使用同一响应格式。名片上的准入问题在 `community.discovery.communityPreview.issue` 中携带错误码。已订阅来源刷新失败时，状态在 `community.discovery.sources[].error` 中可读。 [发现与加入 transport 测试](../../plugins/dsh-plugin/src/client/mock/discovery-transport.spec.ts)
+
+| 错误码 | HTTP | 触发条件 |
+| --- | --- | --- |
+| `IM_COMMUNITY_UNVERIFIED` | 422 | 预览无法确认站点身份，或站点与规范地址的社区身份不一致 |
+| `IM_COMMUNITY_OFFLINE` | 503 | 目标社区站点离线 |
+| `IM_COMMUNITY_NOT_LISTED` | 404 | 尝试从目录加入已关闭公开收录的社区 |
+| `IM_COMMUNITY_SIGN_IN_REQUIRED` | 401 | 当前 DSH 客户端在目标站没有会话 |
+| `IM_COMMUNITY_ACCOUNT_EXISTS` | 409 | 当前预览身份已在该站开户 |
+| `IM_COMMUNITY_ACCOUNT_NOT_FOUND` | 404 | 当前预览身份在该站没有已有账号 |
+| `IM_INVITE_REQUIRED` | 403 | 首次加入需要邀请，且未提供邀请 |
+| `IM_INVITE_EXPIRED` | 410 | 邀请有效期已到 |
+| `IM_INVITE_REVOKED` | 410 | 邀请已撤销 |
+| `IM_INVITE_EXHAUSTED` | 409 | 邀请的使用名额已用完 |
+| `IM_SOURCE_UNREACHABLE` | 504 | 社区索引拉取超时或地址不可达 |
+| `IM_SOURCE_INVALID` | 422 | 社区索引 JSON、清单结构或有效条目校验失败 |
+| `IM_SOURCE_VERSION_UNSUPPORTED` | 422 | 社区索引的格式版本不受支持 |
+
 ## 3. 时间与容量边界
 
 | 项 | 默认 | 配置 |
