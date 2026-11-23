@@ -23,8 +23,9 @@ applies_to: 当前 main
 | 查错误码、协议版本、时间与平台边界 | [reference/compatibility.md](reference/compatibility.md) | reference |
 | 理解调用链、授权与签名怎么落地 | [explanation/architecture.md](explanation/architecture.md) | explanation |
 | 看某个技术决定和它的代价 | [adr/](adr/) | adr |
-| 看 P0 怎么做的、P1 要做什么 | [plans/p0.md](plans/p0.md)、[plans/p1.md](plans/p1.md)、[P1 MVP 界面修改计划](plans/p1-mvp-ui-revision.md) | plan |
+| 看 P1 与社区发现的后续工作 | [P1 实施计划](plans/p1.md)、[P1.1 社区发现与加入](plans/p1.1-community-discovery-and-join.md) | plan |
 | 从 MVP 开始实现可自托管的社区服务包 | [服务包设计与首发验收](plans/p1-service-package.md)、[站内身份与房间映射决策](adr/0006-community-service-identity-and-rooms.md) | plan / adr |
+| 查已完成的计划 | [P0](plans/archive/p0.md)、[P1 MVP 界面修订](plans/archive/p1-mvp-ui-revision.md)、[文档治理迁移](plans/archive/docs-governance.md) | plan |
 | 看某次验证实际跑了什么命令 | [evidence/p0-verification.md](evidence/p0-verification.md) | evidence |
 | 看社区 IM 面板做了什么、怎么验证 | [evidence/p1-im-ui.md](evidence/p1-im-ui.md) | evidence |
 | 看安全声明逐条对应的实现与测试 | [evidence/security-review.md](evidence/security-review.md) | evidence |
@@ -42,7 +43,8 @@ applies_to: 当前 main
 | `reference/` | 所有人 | `reference` | 精确事实；只做映射，不叙事 |
 | `explanation/` | 贡献者 | `explanation` | 为什么这样设计，以及代价 |
 | `adr/` | 贡献者 | `adr` | 一次写定；只追加"何时重新评估" |
-| `plans/` | 贡献者 | `plan` | 有期限；进行中 `current`，完成即 `archived` |
+| `plans/` | 贡献者 | `plan` | 有期限，写明范围和验收条件，进行中用 `current` |
+| `plans/archive/` | 贡献者 | `plan` | 保存已完成计划的历史记录，使用 `archived` |
 | `evidence/` | 贡献者 | `evidence` | 某日快照；按日期追加小节，不改写历史结论 |
 
 例外：`evidence/gaps.md` 是活清单，关闭一项就删行并把证据写进对应的验证文档，不在表里留历史。
@@ -51,7 +53,7 @@ applies_to: 当前 main
 
 **R1 一个事实只有一个家。** 根 README 只写"是什么 / 为什么 / 怎么开始"，细节一律链接。禁止在文档里贴代码文件全文——写路径与用途，代码本身是唯一源。
 
-**R2 时态写进路径与 `status`。** `plans/` 完成即改 `archived`；`evidence/` 只追加新日期小节；`adr/` 写定后只追加"何时重新评估"。`status` 只取 `draft` / `current` / `deprecated` / `archived`。
+**R2 时态写进路径与 `status`。** 计划完成后，在同一变更中附上验收证据、移入 `plans/archive/`、设为 `status: archived` 并更新引用。`evidence/` 只追加新日期小节。`adr/` 写定后只追加「何时重新评估」。`status` 只取 `draft` / `current` / `deprecated` / `archived`。
 
 **R3 每份 `docs/**` 与 `specs/**` 文档带 front-matter。** 机读字段给 AI 与 CI 用：
 
@@ -76,14 +78,12 @@ applies_to: 当前 main
 ## 5. 门禁
 
 ```bash
-pnpm docs:check          # 报告模式：元数据、死链、新鲜度、体量、重复标题
+pnpm docs:check          # 报告模式
 pnpm docs:check --strict # CI：有 error 即失败
 ```
 
-检查项：`docs/**`、`specs/**` 必须有 front-matter 且 `type` 与目录一致；相对链接必须能解析；`status: current` 且 `verified` 超过 120 天告警；`AGENTS.md` 超过 150 行告警；不同文件 H1 相同告警；中英 README 标题层级必须一一对应。
+`docs/**` 与 `specs/**` 须有 front-matter，且 `type` 须符合目录。归档路径与状态不一致、根目录 `AGENTS.md` 超过 150 行、相对链接失效或中英 README 标题结构不一致均报错。`status: current` 且 `verified` 超过 120 天，以及不同文件的 H1 重复，均告警。
 
 `reference/configuration.md` 由 `apps/node-server/src/config/env.ts` 的 Zod schema 生成：改 schema 后运行 `pnpm docs:config`，CI 用 `pnpm docs:config:check` 校验；不要手改生成物。
 
 **不采用**：独立文档站（GitHub 渲染已足够）、`llms.txt`（仓库内 Markdown 本身就是 agent 的接口）、中英逐句同步（成本高于收益）。
-
-迁移理由与诊断记录见 [plans/docs-governance.md](plans/docs-governance.md)（已归档）。

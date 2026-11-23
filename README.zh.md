@@ -77,7 +77,7 @@ DSH Commons 不是由项目维护者运营的中央社区平台。它提供一�
 
 ## 路线图
 
--   **P0 —— 能力平面（已完成）：** 单节点调用、双节点互操作与 IM 发现；计划与验证记录见 [`docs/plans/p0.md`](docs/plans/p0.md) 与 [`docs/evidence/p0-verification.md`](docs/evidence/p0-verification.md)。
+-   **P0 —— 能力平面（已完成）：** 单节点调用、双节点互操作与 IM 发现；计划与验证记录见 [`docs/plans/archive/p0.md`](docs/plans/archive/p0.md) 与 [`docs/evidence/p0-verification.md`](docs/evidence/p0-verification.md)。
 -   **P1 —— 可运营的能力网络（进行中）：** 先做产品化 UI 与 DSH 原生插件，再做版本化、配额与密钥轮换；见 [`docs/plans/p1.md`](docs/plans/p1.md)。MVP 面板是一个社区型 IM 客户端（会话列表、会话、社区、故事、通话、搜索、设置），数据为 mock；见 [`docs/evidence/p1-im-ui.md`](docs/evidence/p1-im-ui.md)。
 -   **P2 —— 更丰富的联邦协作：** 受控任务委托、可选目录与更多 IM 适配器。
 

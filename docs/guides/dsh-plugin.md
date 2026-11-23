@@ -89,7 +89,7 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 - mock 有状态：启用/停用工具、发起调用写入审计、创建/撤销 grant 都会影响后续响应；错误路径也可复现（离线节点 `PEER_UNREACHABLE`、无授权 `NO_GRANT`、签名校验丢弃条目）。
 - 页面里的 `--dsw-*` 变量是**宿主主题垫片**，不是产品皮肤；真实主题由 DSH 宿主题包提供。
 
-实施范围与验收见 [P1 MVP 界面修改计划](../plans/p1-mvp-ui-revision.md) 和 [验证记录](../evidence/p1-im-ui.md)。
+实施范围与验收见 [P1 MVP 界面修改计划](../plans/archive/p1-mvp-ui-revision.md) 和 [验证记录](../evidence/p1-im-ui.md)。
 
 ## 1. 安装
 

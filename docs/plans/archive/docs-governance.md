@@ -5,14 +5,14 @@ status: archived
 audience: [contributor, agent]
 owner: cyrene
 verified: 2026-11-20
-applies_to: 当前 main
+applies_to: 2026-11-20 文档迁移
 ---
 
 # 文档治理方案
 
 > 本文是**计划**，不是现状。它描述文档该长什么样、怎么迁过去。
 >
-> **执行状态（2026-11-20）：四步已全部落地。** 目录规则与写文档约束已转写进 [`docs/README.md`](../README.md)；本文转为归档记录，不再更新。实际产出与下方估算的差异（新增 `getting-started.md`、`configuration.md`、`gaps.md`，插件 `docs/` 目录整体删除）属于执行中的必要调整。
+> **执行状态（2026-11-20）：四步已全部落地。** 目录规则与写文档约束已转写进 [`docs/README.md`](../../README.md)；本文转为归档记录，不再更新。实际产出与下方估算的差异（新增 `getting-started.md`、`configuration.md`、`gaps.md`，插件 `docs/` 目录整体删除）属于执行中的必要调整。 [迁移后复跑记录 §9](../../evidence/p0-verification.md)
 
 ## 1. 诊断：问题不在"散"，在"没有时态"
 

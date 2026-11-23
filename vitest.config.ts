@@ -43,6 +43,7 @@ export default defineConfig({
             'packages/*/src/**/*.spec.ts',
             'apps/*/src/**/*.spec.ts',
             'plugins/*/src/**/*.spec.ts',
+            'scripts/*.spec.mjs',
           ],
           globals: true,
           environment: 'node',

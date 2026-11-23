@@ -12,7 +12,7 @@ applies_to: 当前 main
 
 > 状态：已接受 · 日期：2026-11-16
 > 决策者：项目维护者
-> 关联：ADR-0002（测试与构建工具链）、[`plans/p0.md`](../plans/p0.md)
+> 关联：ADR-0002（测试与构建工具链）、[`plans/archive/p0.md`](../plans/archive/p0.md)
 
 ## 背景
 

@@ -126,7 +126,7 @@ Playwright 用 Chromium 打开独立预览产物。在 `ready`、`nocommunity`�
 | `pnpm test` | 394 项通过，含客户端产物隔离、IM 样式、列表、reducer、权限与审计 |
 | `pnpm test:contract`、`pnpm test:integration`、`pnpm test:e2e` | 分别 19、30、89 项通过 |
 
-运行环境为 Node.js 26.7.0、pnpm 10.34.9、PGlite 与本机 Matrix HTTP stub。预览复跑入口和角色场景见插件指南。真实 Host 和 Matrix 接线对应里程碑 C。 [插件指南](../guides/dsh-plugin.md) · [缺口清单](gaps.md) · [MVP 界面修改计划](../plans/p1-mvp-ui-revision.md)
+运行环境为 Node.js 26.7.0、pnpm 10.34.9、PGlite 与本机 Matrix HTTP stub。预览复跑入口和角色场景见插件指南。真实 Host 和 Matrix 接线对应里程碑 C。 [插件指南](../guides/dsh-plugin.md) · [缺口清单](gaps.md) · [MVP 界面修改计划](../plans/archive/p1-mvp-ui-revision.md)
 
 ## 7. 2026-11-23 · 社区详情导航复验
 

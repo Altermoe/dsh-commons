@@ -1,17 +1,18 @@
 ---
 title: P1 MVP UI 修改计划：模型收敛、运营模块与移除私聊
 type: plan
-status: current
+status: archived
 audience: [contributor, agent]
 owner: cyrene
 verified: 2026-11-23
-applies_to: 当前 main
+applies_to: P1 MVP 界面修订的独立预览（A、B）
 ---
 
 # P1 MVP UI 修改计划：模型收敛、运营模块与移除私聊
 
-> 本轮按 A、B 两个里程碑交付。A 收敛社区模型和用户入口，B 在独立预览中完成频道运营。真实 Host 与节点接线单列为后续里程碑 C。
-> 本文记录 2026-11-23 确认的产品范围和待实现的验收条件。基础计划与既有验证见 [P1 实施计划](p1.md)、[P0 计划](p0.md) 和 [社区 IM 验证记录](../evidence/p1-im-ui.md)。
+> A、B 已完成独立预览验收。真实 Host 与节点接线由后续里程碑 C 承接。 [验收记录 §6–7](../../evidence/p1-im-ui.md#6-2026-11-23--mvp-界面修订验收) · [社区服务包设计](../p1-service-package.md)
+>
+> 本文保留 2026-11-23 确认的产品范围和验收条件。 [P1 实施计划](../p1.md) · [P0 计划](p0.md)
 
 ## 1. 本轮产品范围
 
@@ -26,11 +27,11 @@ P1 移除私聊。通话和 bot 会话延后，本轮导航收敛为「成员 / 
 
 | 当前行为 | 实现依据 |
 | --- | --- |
-| 首页从会话数组生成社区行，再隐藏属于社区的子会话。只把两条社区代理会话改成群组，预览中两个首页社区入口就都消失。种子里的「综合讨论」已是独立群 | [列表选择器](../../plugins/dsh-plugin/src/client/im/chats/rows.ts#L46)、[创建社区的 reducer](../../plugins/dsh-plugin/src/client/im/reducer.ts#L439)、[社区与群组种子](../../plugins/dsh-plugin/src/client/mock/community.ts#L237) |
-| 当前 7 个群或频道的 `memberIds` 都没有本人，资料页却要求本人和对方同时在其中。成员角色存在全局用户上 | [资料页筛选](../../plugins/dsh-plugin/src/client/im/profile-screen.tsx#L286)、[成员种子](../../plugins/dsh-plugin/src/client/mock/community.ts#L263)、[角色模型](../../plugins/dsh-plugin/src/client/im/types.ts#L24) |
-| 面板 reducer 创建的频道只在当前视图可见。同一 mock 再读 `status` 会重新生成种子，`ImApp` 只在初始化时消费载荷 | [mock 状态响应](../../plugins/dsh-plugin/src/client/mock/fixtures.ts#L388)、[面板初始化](../../plugins/dsh-plugin/src/client/im/app.tsx#L220) |
-| 消息长按可直接置顶，会话菜单可以清空历史。「删除聊天」的确认文案承诺仅从本机移除 | [消息菜单](../../plugins/dsh-plugin/src/client/im/chat/context-menu.tsx#L158)、[会话菜单](../../plugins/dsh-plugin/src/client/im/chats/sheets.ts#L95) |
-| 真实 Host 的状态只提供能力平面信息。节点现有 IM 路由用于发布目录、读消息和读成员。`im.publish` 接收 `channelId`、`peerNodeId` 后生成能力目录摘要 | [Host 状态](../../plugins/dsh-plugin/src/index.ts#L249)、[节点 IM 路由](../../apps/node-server/src/im/im.controller.ts)、[目录发布实现](../../apps/node-server/src/im/channel-catalog.service.ts#L24) |
+| 首页从会话数组生成社区行，再隐藏属于社区的子会话。只把两条社区代理会话改成群组，预览中两个首页社区入口就都消失。种子里的「综合讨论」已是独立群 | [列表选择器](../../../plugins/dsh-plugin/src/client/im/chats/rows.ts#L46)、[创建社区的 reducer](../../../plugins/dsh-plugin/src/client/im/reducer.ts#L439)、[社区与群组种子](../../../plugins/dsh-plugin/src/client/mock/community.ts#L237) |
+| 当前 7 个群或频道的 `memberIds` 都没有本人，资料页却要求本人和对方同时在其中。成员角色存在全局用户上 | [资料页筛选](../../../plugins/dsh-plugin/src/client/im/profile-screen.tsx#L286)、[成员种子](../../../plugins/dsh-plugin/src/client/mock/community.ts#L263)、[角色模型](../../../plugins/dsh-plugin/src/client/im/types.ts#L24) |
+| 面板 reducer 创建的频道只在当前视图可见。同一 mock 再读 `status` 会重新生成种子，`ImApp` 只在初始化时消费载荷 | [mock 状态响应](../../../plugins/dsh-plugin/src/client/mock/fixtures.ts#L388)、[面板初始化](../../../plugins/dsh-plugin/src/client/im/app.tsx#L220) |
+| 消息长按可直接置顶，会话菜单可以清空历史。「删除聊天」的确认文案承诺仅从本机移除 | [消息菜单](../../../plugins/dsh-plugin/src/client/im/chat/context-menu.tsx#L158)、[会话菜单](../../../plugins/dsh-plugin/src/client/im/chats/sheets.ts#L95) |
+| 真实 Host 的状态只提供能力平面信息。节点现有 IM 路由用于发布目录、读消息和读成员。`im.publish` 接收 `channelId`、`peerNodeId` 后生成能力目录摘要 | [Host 状态](../../../plugins/dsh-plugin/src/index.ts#L249)、[节点 IM 路由](../../../apps/node-server/src/im/im.controller.ts)、[目录发布实现](../../../apps/node-server/src/im/channel-catalog.service.ts#L24) |
 
 ## 3. 里程碑 A · 社区、会话与成员
 
@@ -38,7 +39,7 @@ P1 移除私聊。通话和 bot 会话延后，本轮导航收敛为「成员 / 
 
 - `ImChatKind` 收敛为 `group | channel | saved`。每个 `ImCommunity` 自己生成一个可打开、可展开的社区行。`ImCommunity.chatIds` 保存有序的子会话 ID，一个群或频道最多归属一个社区。`ImChat.communityId` 如需用于查找，从这份关系派生。创建空社区只插入社区实体。
 - 「全部」展示空社区和独立会话。挂入社区的会话只在对应社区下展示一次。群组、频道与未读文件夹按符合条件的子会话展示社区。社区的未读数汇总当前用户可见且未归档的子会话，展开与收起得到相同的计数。
-- 迁移 mock 时移除 `chat-community`、`chat-ai-hub` 两条代理行及其专用摘要，保留 `chat-general`、`chat-ai` 等真实讨论区的 ID 和历史。同步清理消失会话在文件夹、消息索引、搜索和转发目标中的引用。[摘要与讨论区种子](../../plugins/dsh-plugin/src/client/mock/community-messages.ts#L82)
+- 迁移 mock 时移除 `chat-community`、`chat-ai-hub` 两条代理行及其专用摘要，保留 `chat-general`、`chat-ai` 等真实讨论区的 ID 和历史。同步清理消失会话在文件夹、消息索引、搜索和转发目标中的引用。[摘要与讨论区种子](../../../plugins/dsh-plugin/src/client/mock/community-messages.ts#L82)
 - 成员关系按「会话 ID、用户 ID」记录角色，含当前用户。`memberIds`、`myRole` 和各房间的管理员名单从关系派生。成员页聚合本人已加入且可见的群组和频道中的已知成员，排除本人并按用户 ID 去重。资料页用双方有效成员关系的交集展示共同群组和频道。成员或订阅者总数可大于已公布的名录人数。
 
 ### 3.2 创建权限与已有入口
@@ -61,7 +62,7 @@ A 先接通已有的社区和房间创建、加入或退出及群内发言路径
 | 故事、搜索、文件夹和设置 | 移除定向「回复故事」输入框和发送成功提示，保留故事浏览。清理私聊与 bot 的会话、消息种子、搜索结果、转发候选、文件夹选项、专属自动回复及中英文文案。移除 `privateNotifications`，保留群组与频道通知 |
 | 通话 | 移除底部通话 tab 和未接角标，收起资料页语音/视频、聊天页和信息页呼叫、群内选人呼叫、记录与回拨入口。预览不生成通话记录，旧载荷中的通话记录不触发浮层。本轮不引入群通话模型 |
 
-里程碑 A 当时保留了故事浏览。后续 MVP 调整移除了发布和浏览入口。bot 延后针对社区客户端的交互会话，P0 的 Matrix 目录发布账号继续执行原有发现流程。 [社区 IM 验证记录](../evidence/p1-im-ui.md)
+里程碑 A 当时保留了故事浏览。后续 MVP 调整移除了发布和浏览入口。bot 延后针对社区客户端的交互会话，P0 的 Matrix 目录发布账号继续执行原有发现流程。 [社区 IM 验证记录](../../evidence/p1-im-ui.md)
 
 ### 3.4 A 的验收
 
@@ -97,7 +98,7 @@ A 先接通已有的社区和房间创建、加入或退出及群内发言路径
 
 B 的 mock 写动作包括 `im.channel` 下的 `create/update/archive/delete/slowmode`、`im.members` 下的 `add/remove/role/ban` 和 `im.messages` 下的 `announce/pin/delete/clear`。成员列表与运营审计通过同一份按权限裁剪的快照读取。
 
-左侧控制台的 `operator` 场景让本人有创建权，在甲房为 admin、乙房为普通成员。`nonoperator` 场景只给普通成员关系。产品面板通过现有 transport 注入点加载数据。运营屏放在 `src/client/im/ops/`，复用 IM 原语和宿主 token。新增 IM 样式并入 `IM_CSS` 后由作用域测试覆盖，宽度适配继续放在 `responsive.ts`。[预览注入点](../../plugins/dsh-plugin/src/client/api.ts#L79)、[样式汇总](../../plugins/dsh-plugin/src/client/im/styles/index.ts)、[样式作用域测试](../../plugins/dsh-plugin/src/client/im/styles/im-css.spec.ts#L111)
+左侧控制台的 `operator` 场景让本人有创建权，在甲房为 admin、乙房为普通成员。`nonoperator` 场景只给普通成员关系。产品面板通过现有 transport 注入点加载数据。运营屏放在 `src/client/im/ops/`，复用 IM 原语和宿主 token。新增 IM 样式并入 `IM_CSS` 后由作用域测试覆盖，宽度适配继续放在 `responsive.ts`。[预览注入点](../../../plugins/dsh-plugin/src/client/api.ts#L79)、[样式汇总](../../../plugins/dsh-plugin/src/client/im/styles/index.ts)、[样式作用域测试](../../../plugins/dsh-plugin/src/client/im/styles/im-css.spec.ts#L111)
 
 ### 4.3 B 的验收
 
@@ -116,12 +117,12 @@ B 的 mock 写动作包括 `im.channel` 下的 `create/update/archive/delete/slo
 
 - 实施 A、B 时各自运行 `pnpm fmt:check`、`pnpm lint`、`pnpm docs:check --strict`、`pnpm build` 和 `pnpm test`。客户端契约与 IM 样式测试检查经典脚本、样式作用域，以及 mock 和预览 `pv-*` 控件与产品包的隔离。
 - A 用 Playwright 走查既有 8 个场景，B 再加两个角色场景。覆盖 220–1200px 画幅的窄、中、宽档、明暗主题和中英文。检查 `nocommunity` 的实际降级，各场景应无意外控制台错误或未处理异常。B 的证据应含成员视角的读回、权限拒绝与审计。
-- 实施后追加验证证据，登记「运营闭环仅 mock」及真实 Host 接线缺口，同步架构术语。适配器的 channel 表示 IM 房间，Matrix 使用 `room_id`，产品中的频道与群组是两种发言模式。[P1 IM 验证记录](../evidence/p1-im-ui.md)、[缺口清单](../evidence/gaps.md)、[架构说明](../explanation/architecture.md)
+- 实施后追加验证证据，登记「运营闭环仅 mock」及真实 Host 接线缺口，同步架构术语。适配器的 channel 表示 IM 房间，Matrix 使用 `room_id`，产品中的频道与群组是两种发言模式。[P1 IM 验证记录](../../evidence/p1-im-ui.md)、[缺口清单](../../evidence/gaps.md)、[架构说明](../../explanation/architecture.md)
 
 ## 6. 后续里程碑 C · 真实 Host 与节点接线
 
-C 单独立项、单独 PR。A、B 完成预览验收即可交付。C 的部署、读写契约与逐阶段验收已展开为[社区服务包设计](p1-service-package.md)。
+C 单独立项、单独 PR。A、B 完成预览验收即可交付。C 的部署、读写契约与逐阶段验收已展开为[社区服务包设计](../p1-service-package.md)。
 
-1. **身份与资源。** IM 操作者身份、凭证、撤权及服务包、社区、客户端会话 ID 与实际房间 ID 的映射见 ADR-0006。节点按操作验证相应服务包、会话和社区的权限，并对映射后的房间执行操作。`cap:` 标识专用于能力目录导航。[身份与房间映射决策](../adr/0006-community-service-identity-and-rooms.md) · [能力频道标识](../../plugins/dsh-plugin/src/client/im/capability-screens.tsx#L35)
+1. **身份与资源。** IM 操作者身份、凭证、撤权及服务包、社区、客户端会话 ID 与实际房间 ID 的映射见 ADR-0006。节点按操作验证相应服务包、会话和社区的权限，并对映射后的房间执行操作。`cap:` 标识专用于能力目录导航。[身份与房间映射决策](../../adr/0006-community-service-identity-and-rooms.md) · [能力频道标识](../../../plugins/dsh-plugin/src/client/im/capability-screens.tsx#L35)
 2. **读取与写入。** 节点先提供可创建范围、可管理房间、成员角色与权限的查询，Host 把结果投影到 `StatusPayload.community`。再对接房间生命周期、成员与内容运营、公告和审计，按需扩展 `ImAdapter`。公告走独立契约，目录发布继续兼容 P0 的请求、回包和目录元数据。
-3. **验收。** 通过真实 Host 列出授权频道 → 执行运营操作 → 另一名成员读回 → 运营者查询审计。覆盖跨房间、无凭证及撤权后的拒绝，回归 `im.publish` 与 IM 单向发现。新增错误路径应有稳定错误码、兼容表登记和对应测试。除基础门禁外显式运行 `pnpm test:contract`、`pnpm test:integration` 和 `pnpm test:e2e`，记录真实环境与适配器的验证结果。[兼容表](../reference/compatibility.md)
+3. **验收。** 通过真实 Host 列出授权频道 → 执行运营操作 → 另一名成员读回 → 运营者查询审计。覆盖跨房间、无凭证及撤权后的拒绝，回归 `im.publish` 与 IM 单向发现。新增错误路径应有稳定错误码、兼容表登记和对应测试。除基础门禁外显式运行 `pnpm test:contract`、`pnpm test:integration` 和 `pnpm test:e2e`，记录真实环境与适配器的验证结果。[兼容表](../../reference/compatibility.md)

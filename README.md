@@ -128,7 +128,7 @@ its own authorization decision.
 
 -   **P0 — Capability plane (done):** single-node invocation, two-node
     interoperability, and IM discovery; see
-    [`docs/plans/p0.md`](docs/plans/p0.md) and
+    [`docs/plans/archive/p0.md`](docs/plans/archive/p0.md) and
     [`docs/evidence/p0-verification.md`](docs/evidence/p0-verification.md).
 -   **P1 — Operable capability network (in progress):** product UI and the
     native DSH plugin first, then versioning, quotas, and key rotation; see

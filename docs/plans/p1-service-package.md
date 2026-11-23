@@ -24,7 +24,7 @@ applies_to: P1-C 真实 Host 与社区节点，承接 P1.1 发现与加入
 | 房间管理员发公告、置顶、调整角色、封禁、共享归档或删除。成员只清空自己的视图 | 节点按目标资源复核权限，区分共享状态和账号私有记录。房间删除后包所属人仍能读到运营审计 | [运营台](../../plugins/dsh-plugin/src/client/im/ops/screen.tsx) · [A、B 验收](../evidence/p1-im-ui.md) |
 | 在「我的 → Commons」启用工具、运行能力、管理节点或发布能力目录 | 服务主注册 Provider 并发布 Manifest，调用方从已验证目录选择版本、按 DSH 会话启用，目标节点凭 peer、签名和 grant 判权。社区成员资格只管社区 | [能力操作页](../../plugins/dsh-plugin/src/client/im/capability-screens.tsx) · [跨节点契约](../../specs/001-cross-node-invocation/spec.md) · [IM 独立性回归](../../tests/e2e/im-independence.spec.ts) |
 
-最新预览的入口是「成员 / 聊天 / 我的」。私聊、故事、通话和 bot 会话已从本轮范围移出。当前插件 Host 提供状态、目录、工具、调用、管理与凭证路由，`StatusPayload.community` 的生产者在预览里。节点旧 IM 控制器的三个接口均受节点 admin guard 保护。数据基线以当前入口和最近的验证记录为准。[MVP 修订](p1-mvp-ui-revision.md) · [最近的预览证据](../evidence/p1-im-ui.md) · [Host 路由](../../plugins/dsh-plugin/src/routes.ts) · [节点 IM 路由](../../apps/node-server/src/im/im.controller.ts)
+最新预览的入口是「成员 / 聊天 / 我的」。私聊、故事、通话和 bot 会话已从本轮范围移出。当前插件 Host 提供状态、目录、工具、调用、管理与凭证路由，`StatusPayload.community` 的生产者在预览里。节点旧 IM 控制器的三个接口均受节点 admin guard 保护。数据基线以当前入口和最近的验证记录为准。[MVP 修订](archive/p1-mvp-ui-revision.md) · [最近的预览证据](../evidence/p1-im-ui.md) · [Host 路由](../../plugins/dsh-plugin/src/routes.ts) · [节点 IM 路由](../../apps/node-server/src/im/im.controller.ts)
 
 ## 2. 谁部署什么
 

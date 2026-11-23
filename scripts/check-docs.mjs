@@ -6,7 +6,7 @@
  *   node scripts/check-docs.mjs --strict   # 有 error 时退出 1（接进 CI 用）
  *
  * 零第三方依赖：只用 node: 内置模块，避免为文档检查引入构建链。
- * 规则与迁移计划见 docs/plans/docs-governance.md。
+ * 规则见 docs/README.md。
  */
 import { readdir, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -34,6 +34,8 @@ const VALID_STATUS = new Set(['draft', 'current', 'deprecated', 'archived']);
 const REQUIRED_KEYS = ['title', 'type', 'status', 'owner', 'verified'];
 const STALE_DAYS = 120;
 const AGENTS_MAX_LINES = 150;
+const PLANS_DIR = 'docs/plans/';
+const PLAN_ARCHIVE_DIR = `${PLANS_DIR}archive/`;
 
 /** 译文与原文不是两份 canonical，但标题结构必须一一对应。 */
 const BILINGUAL_PAIRS = [['README.md', 'README.zh.md']];
@@ -237,7 +239,6 @@ for (const abs of files) {
   const fenced = codeFenceLines(text);
   texts.set(name, { text, fenced });
 
-  const lines = text.split('\n').length;
   const heading = firstHeading(text, fenced);
   if (heading) {
     const key = heading.replace(/\s+/g, ' ').toLowerCase();
@@ -262,9 +263,18 @@ for (const abs of files) {
 
       const parts = name.split('/');
       const dir = parts[parts.length - 2];
-      const expected = name === 'docs/README.md' ? 'index' : DIR_TYPE[dir];
+      const inPlans = name.startsWith(PLANS_DIR);
+      const expected = name === 'docs/README.md' ? 'index' : DIR_TYPE[inPlans ? 'plans' : dir];
       if (expected && fm.type && fm.type !== expected) {
         err(name, `type 与目录不符：目录要求 ${expected}，文件写 ${fm.type}`);
+      }
+
+      const inArchive = name.startsWith(PLAN_ARCHIVE_DIR);
+      if (inArchive && fm.status !== 'archived') {
+        err(name, '归档计划必须标记 status: archived');
+      }
+      if (inPlans && !inArchive && fm.status === 'archived') {
+        err(name, `已归档的计划必须移入 ${PLAN_ARCHIVE_DIR}`);
       }
 
       if (fm.verified) {
@@ -277,8 +287,14 @@ for (const abs of files) {
     }
   }
 
-  if (name === 'AGENTS.md' && lines > AGENTS_MAX_LINES) {
-    warn(name, `${lines} 行，超过 ${AGENTS_MAX_LINES} 行上限，应改为导航而非百科`);
+  if (name === 'AGENTS.md') {
+    const lines = text.split('\n').length - Number(text.endsWith('\n'));
+    if (lines > AGENTS_MAX_LINES) {
+      err(
+        name,
+        `${lines} 行，超过 ${AGENTS_MAX_LINES} 行上限，请把可从代码或配置查到的内容改为链接`,
+      );
+    }
   }
 
   checkLinks(abs, text, fenced);
