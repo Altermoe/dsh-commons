@@ -23,7 +23,7 @@ applies_to: 当前 main
 | 查错误码、协议版本、时间与平台边界 | [reference/compatibility.md](reference/compatibility.md) | reference |
 | 理解调用链、授权与签名怎么落地 | [explanation/architecture.md](explanation/architecture.md) | explanation |
 | 看某个技术决定和它的代价 | [adr/](adr/) | adr |
-| 看 P0 怎么做的、P1 要做什么 | [plans/p0.md](plans/p0.md)、[plans/p1.md](plans/p1.md) | plan |
+| 看 P0 怎么做的、P1 要做什么 | [plans/p0.md](plans/p0.md)、[plans/p1.md](plans/p1.md)、[P1 MVP 界面修改计划](plans/p1-mvp-ui-revision.md) | plan |
 | 看某次验证实际跑了什么命令 | [evidence/p0-verification.md](evidence/p0-verification.md) | evidence |
 | 看社区 IM 面板做了什么、怎么验证 | [evidence/p1-im-ui.md](evidence/p1-im-ui.md) | evidence |
 | 看安全声明逐条对应的实现与测试 | [evidence/security-review.md](evidence/security-review.md) | evidence |

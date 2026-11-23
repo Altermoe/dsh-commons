@@ -4,7 +4,7 @@ type: evidence
 status: current
 audience: [contributor, agent]
 owner: cyrene
-verified: 2026-11-20
+verified: 2026-11-23
 applies_to: 当前 main
 ---
 
@@ -106,3 +106,30 @@ pnpm lint && pnpm fmt:check && pnpm docs:check
 - [`im-media-zh.png`](../../plugins/dsh-plugin/preview/im-media-zh.png)、[`im-story-zh.png`](../../plugins/dsh-plugin/preview/im-story-zh.png)、[`im-dark-zh.png`](../../plugins/dsh-plugin/preview/im-dark-zh.png)。
 
 复跑：`pnpm --filter @dsh-commons/dsh-plugin dev:ui`，打开 `http://127.0.0.1:4173/?scene=ready&theme=dark&lang=zh&frame=390&height=844`，按 [guides/dsh-plugin.md](../guides/dsh-plugin.md) §0 的场景与交互说明逐项点。
+
+## 6. 2026-11-23 · MVP 界面修订验收
+
+本轮验收覆盖社区、会话与成员（A）以及频道运营（B）。社区列表从社区实体生成，成员名录与共同会话从有效成员关系计算。频道的共享写入、个人会话操作和运营审计由同一份预览内存状态提供。 [列表选择器](../../plugins/dsh-plugin/src/client/im/chats/rows.ts) · [成员与回读测试](../../plugins/dsh-plugin/src/client/im/model.spec.ts) · [预览 transport 测试](../../plugins/dsh-plugin/src/client/mock/im-transport.spec.ts)
+
+Playwright 用 Chromium 打开独立预览产物。在 `ready`、`nocommunity`、`skeleton`、`slow`、`empty`、`error`、`offline`、`unconfigured`、`operator`、`nonoperator` 十个场景中，分别检查 220、480、1200px 三档画幅、明暗主题和中英文，共 120 个组合。检查了画幅尺寸、底栏或场景预期的占位和错误形态。浏览器控制台错误和未处理异常均为 0。
+
+- A 的走查覆盖两个种子社区、空社区的打开与展开、群组、频道和未读筛选、独立群组的创建、发言、编辑、转发至收藏夹、成员资料中的共同群组和频道以及故事浏览。`nocommunity` 可进入能力频道和 Commons 节点，社区显示空态。
+- B 的走查从「我的 → Commons → 频道运营」建频道，挂入社区、加成员、发公告、置顶并共享归档。在归档中读到公告和频道署名，房间审计显示该流程的 6 条成功记录。通过会话开关重新挂载面板后仍可读回，重置 mock 后恢复种子。另检查了 220px 暗色中文的运营表单。
+- 在 `operator` 的求助答疑群和 `nonoperator` 的综合讨论群，信息页、置顶条、更多菜单及多选删除按本会话角色显示操作。普通成员可清空自己的视图。共用同一 mock 实例的两个身份读回公告与置顶，成员的个人清空保留他人的历史，权限拒绝保持状态和成功审计原样。 [预览 transport 测试](../../plugins/dsh-plugin/src/client/mock/im-transport.spec.ts)
+- 在 Vite 预览中，公告提交成功后模拟一次状态读取失败。使用「重新读取社区数据」只发送一次读取请求，公告和审计各一条，成员能读到正文和频道署名。
+- 在 Vite 预览中让第一次状态读取晚于第二次返回，面板保留第二次结果。在发送请求尚未返回时切换到 `nonoperator`，上一场景的消息和反馈均未出现在新场景。
+
+| 门禁 | 实际结果 |
+| --- | --- |
+| `pnpm fmt:check`、`pnpm lint`、`pnpm docs:check --strict`、`pnpm docs:config:check` | 通过 |
+| `pnpm build`、`pnpm --filter @dsh-commons/dsh-plugin build:preview` | 通过，重建经典脚本和独立预览 |
+| `pnpm test` | 394 项通过，含客户端产物隔离、IM 样式、列表、reducer、权限与审计 |
+| `pnpm test:contract`、`pnpm test:integration`、`pnpm test:e2e` | 分别 19、30、89 项通过 |
+
+运行环境为 Node.js 26.7.0、pnpm 10.34.9、PGlite 与本机 Matrix HTTP stub。预览复跑入口和角色场景见插件指南。真实 Host 和 Matrix 接线对应里程碑 C。 [插件指南](../guides/dsh-plugin.md) · [缺口清单](gaps.md) · [MVP 界面修改计划](../plans/p1-mvp-ui-revision.md)
+
+## 7. 2026-11-23 · 社区详情导航复验
+
+- Playwright 在 1200px 英文预览中从社区详情进入「频道运营」，核对当前社区的授权会话、创建时预选社区、删除后返回运营列表，以及 Commons 设置页的入口调整。
+- 在 220px 中文预览中，普通成员滚动到底部可退出社区，并可再次加入。在 390px 英文预览中，新社区的所有者可进入空运营列表并新建会话。
+- 构建、预览构建、格式、Lint 和严格文档检查通过，395 项单元测试通过。选择器与 transport 用例覆盖分社区的权限和授权删除审计。 [选择器测试](../../plugins/dsh-plugin/src/client/im/model.spec.ts) · [预览 transport 测试](../../plugins/dsh-plugin/src/client/mock/im-transport.spec.ts)

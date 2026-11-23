@@ -4,7 +4,7 @@ type: reference
 status: current
 audience: [contributor, agent, operator]
 owner: cyrene
-verified: 2026-11-20
+verified: 2026-11-23
 applies_to: 当前 main
 ---
 
@@ -91,6 +91,19 @@ applies_to: 当前 main
 | `COMMONS_PLUGIN_SESSION_NOT_LIVE` | 409 | 启用工具时该会话没有 live agent | 打开该会话后重试 |
 | `COMMONS_PLUGIN_TOOL_UNKNOWN` | 404 | 关闭一个未启用的工具 | 刷新启用列表 |
 | `COMMONS_PLUGIN_PANEL_UNAVAILABLE` | 503 | 宿主没有 `connection` 服务（非 Web profile） | 只用工具，或改用 Web profile |
+
+### 2.3 社区 IM 预览错误码
+
+预览的 `POST im/command` 在写入前校验当前身份、作用域和输入。拒绝时保留原状态与审计。 [预览 transport 测试](../../plugins/dsh-plugin/src/client/mock/im-transport.spec.ts)
+
+| 错误码 | HTTP | 触发条件 |
+| --- | --- | --- |
+| `IM_FORBIDDEN` | 403 | 当前身份缺少 IM 凭证、资源授权或所需的成员关系，或预览未提供社区服务 |
+| `IM_NOT_FOUND` | 404 | 会话、社区、成员或消息已不存在，或消息不在请求指定的会话中 |
+| `IM_INVALID_INPUT` | 400 | 动作、请求体或消息内容未通过校验 |
+| `IM_CONFLICT` | 409 | 动作与当前资源状态冲突，例如重复添加成员或尝试退出自己拥有的会话 |
+| `IM_ROOM_ARCHIVED` | 409 | 尝试在共享归档的会话中发送消息或发布公告 |
+| `IM_SLOWMODE` | 429 | 普通成员在慢速间隔内再次发送或转发，`details.seconds` 给出剩余秒数 |
 
 ## 3. 时间与容量边界
 

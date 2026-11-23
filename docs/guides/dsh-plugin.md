@@ -4,7 +4,7 @@ type: guide
 status: current
 audience: [user, operator, agent]
 owner: cyrene
-verified: 2026-11-20
+verified: 2026-11-23
 applies_to: DSH 0.2.2-rc.2
 ---
 
@@ -60,8 +60,10 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 
 | 场景 | 复现的状态 |
 | --- | --- |
-| `ready` | 完整社区 mock（会话、社区、故事、通话）+ 本地目录与能力频道 |
-| `nocommunity` | 不带 `StatusPayload.community` 的退化形态：只剩能力目录，验证真实 Host 的界面 |
+| `ready` | 社区、会话、成员和故事，含本地目录与能力频道 |
+| `nocommunity` | 社区空态、能力频道和 Commons 节点入口，复现真实 Host 当前载荷 |
+| `operator` | 可新建会话，对综合讨论有运营权限，在求助答疑是普通成员 |
+| `nonoperator` | 普通成员可参与会话，并管理自己的视图 |
 | `skeleton` | 所有路由挂起，骨架屏（app bar、搜索胶囊、列表行）常驻 |
 | `slow` | 2.4 秒后才返回，先看到骨架再看到数据 |
 | `empty` | 没有社区数据、没有能力目录 |
@@ -69,7 +71,9 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 | `offline` | peer 全部离线，调用返回 `PEER_UNREACHABLE` |
 | `unconfigured` | `configured:false` + 配置引导横幅 |
 
-社区 IM 面在预览里有完整数据，**仅由 mock transport 提供**：会话列表（文件夹、故事条、置顶、社区折叠）、会话（13 种消息体、回复/转发/反应/投票、长按菜单、选择模式、频道只读）、信息页、用户资料、社区中心、通话记录与通话浮层、故事查看器、全局/会话内搜索、设置与创建流程都可点。数据契约是 `GET api/dsh-commons/status` 响应里可选的 `community` 字段（`ImBootstrap`）；真实 Host 目前不返回它，界面退化为「能力频道 + 空态」，登记在 [gaps.md](../evidence/gaps.md)。交互产生的状态只存在面板内存里，刷新/重挂载即回到 mock 初始态。
+底栏有「成员」「聊天」「我的」。成员资料用共同群组和频道进入会话。聊天页可展开社区并按群组、频道或未读筛选。选 `operator` 后，从「聊天 → 社区详情 → 频道运营」查看该社区可管理的会话和授权审计。会话信息页可进入该会话的「运营管理」。已加入的成员可在社区详情底部退出。个人会话菜单和运营确认框会标明影响范围。 [社区 IM 验证记录](../evidence/p1-im-ui.md)
+
+预览把当前身份可见的数据放在 `GET api/dsh-commons/status` 的 `community` 字段中。共享写入、审计和个人会话操作保留在同一份内存状态中，切换场景或使用「重置 mock 数据」可重新加载种子。 [预览 transport 测试](../../plugins/dsh-plugin/src/client/mock/im-transport.spec.ts)
 
 - `target` 选择面板展示的节点目录（`local` / `peer-b` / `archive`）。**这是调试开关，不是业务控件**：产品面板里没有节点切换器，`CommonsPanel` 只接受 `target` 属性（缺省本机；Host 半尚未接线，登记在 [gaps.md](../evidence/gaps.md)）；右侧画幅只渲染真实业务会出现的控件。
 - `session` 开关控制是否传入 `sessionId`，用于验证会话级操作被禁用的形态。
@@ -80,7 +84,7 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 - mock 有状态：启用/停用工具、发起调用写入审计、创建/撤销 grant 都会影响后续响应；错误路径也可复现（离线节点 `PEER_UNREACHABLE`、无授权 `NO_GRANT`、签名校验丢弃条目）。
 - 页面里的 `--dsw-*` 变量是**宿主主题垫片**，不是产品皮肤；真实主题由 DSH 宿主题包提供。
 
-实施范围与验收见 [`plans/p1.md`](../plans/p1.md)；未补项见 [`evidence/gaps.md`](../evidence/gaps.md)。
+实施范围与验收见 [P1 MVP 界面修改计划](../plans/p1-mvp-ui-revision.md) 和 [验证记录](../evidence/p1-im-ui.md)。
 
 ## 1. 安装
 
@@ -241,7 +245,7 @@ pnpm build
 
 ## 7. 已知限制
 
-- 社区 IM 面是 **UI 先行**：`StatusPayload.community` 目前只有预览 mock transport 实现，真实 Host 尚未接线；消息发送/反应/投票/静音/归档/通话记录只存在面板内存，刷新即丢失，也没有 IM 后端或 Matrix 消息同步。
+- 社区 IM 读写与频道运营当前由预览 mock 提供。真实 Host 的社区载荷和 Matrix 消息同步属于后续接线。 [缺口清单](../evidence/gaps.md)
 - 社区 IM 的频道里，能力频道的内容来自已验证目录（manifest 文本），不是真实频道消息；「频道历史」在 MVP 里是说明文案。
 - 启用状态是进程内内存态；DSH 重启后回到"只注册 `commons_catalog`"。
 - 用户态（无 admin token）看不到 grants 汇总与 audit 列表；需要节点运营者提供，或等待 P1 的用户级 API。
