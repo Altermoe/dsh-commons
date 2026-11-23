@@ -9,6 +9,7 @@
  */
 
 import type { ChangeEvent, CSSProperties, ReactNode } from 'react';
+import { useImApp } from './context.js';
 import { Icon } from './icons.js';
 import type { IconName } from './icons.js';
 
@@ -88,6 +89,7 @@ export interface IconButtonProps {
   size?: 'sm' | 'md';
   tone?: 'default' | 'accent' | 'danger';
   active?: boolean;
+  disabled?: boolean;
   /** Extra class names for placement (e.g. history-more buttons). */
   className?: string;
 }
@@ -100,6 +102,7 @@ export function IconButton({
   size = 'md',
   tone = 'default',
   active = false,
+  disabled = false,
   className,
 }: IconButtonProps): ReactNode {
   const classes = ['dshc-im-iconbtn', `dshc-im-iconbtn--${size}`, `dshc-im-iconbtn--${tone}`];
@@ -110,6 +113,7 @@ export function IconButton({
       type="button"
       className={classes.join(' ')}
       onClick={onClick}
+      disabled={disabled}
       aria-label={label}
       aria-pressed={active ? true : undefined}
       title={label}
@@ -422,6 +426,40 @@ export function TextField({
   );
 }
 
+/** Labelled choice field used by room forms. */
+export function SelectField({
+  label,
+  options,
+  value,
+  onChange,
+  disabled,
+}: {
+  label: string;
+  options: readonly { id: string; title: string }[];
+  value: string;
+  onChange: (id: string) => void;
+  disabled?: boolean;
+}): ReactNode {
+  return (
+    <label className="dshc-im-field">
+      <span className="dshc-im-field__label">{label}</span>
+      <select
+        className="dshc-im-field__input"
+        aria-label={label}
+        value={value}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        {options.map((option) => (
+          <option key={option.id} value={option.id}>
+            {option.title}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 /** Props of `<PrimaryButton>`. */
 export interface PrimaryButtonProps {
   label: string;
@@ -547,6 +585,7 @@ export function ScreenHeader({
   large = false,
   className,
 }: ScreenHeaderProps): ReactNode {
+  const { t } = useImApp();
   const classes = ['dshc-im-header'];
   if (large) classes.push('dshc-im-header--large');
   if (center) classes.push('dshc-im-header--center');
@@ -564,7 +603,7 @@ export function ScreenHeader({
   );
   return (
     <header className={classes.join(' ')}>
-      {onBack === undefined ? null : <IconButton icon="back" label="Back" onClick={onBack} />}
+      {onBack === undefined ? null : <IconButton icon="back" label={t('Back')} onClick={onBack} />}
       {onTitleClick === undefined ? (
         <div className="dshc-im-header__identity">{identity}</div>
       ) : (

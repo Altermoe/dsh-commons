@@ -1,20 +1,10 @@
-/**
- * Creation flows for groups, channels, communities, contacts and folders.
- *
- * Each flow owns a local form draft and commits one reducer action when the form
- * is valid. Ids and timestamps come from `model.ts`, so the reducer stays pure.
- * Group/channel/community creation returns to the chat list and opens the new
- * chat; contact and folder creation return to the page that opened the form.
- * @module
- */
-
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { AVATAR_COLORS } from './content.js';
 import { useImApp } from './context.js';
-import { localId, newMessage, nowIso } from './model.js';
+import { canCreateRoom, localId } from './model.js';
 import type { ImCreateKind } from './nav.js';
-import type { ImChat, ImChatKind, ImCommunity, ImFolder, ImUser } from './types.js';
+import type { ImChatKind, ImFolder } from './types.js';
 import {
   Avatar,
   CheckRow,
@@ -23,14 +13,15 @@ import {
   Screen,
   ScreenHeader,
   Section,
+  SelectField,
   TextField,
 } from './primitives.js';
 import { AvatarColorPicker, InfoNote, SettingsFooter } from './settings/shared.js';
 
-/** Props of the creation screen. */
 export interface CreateScreenProps {
   kind: ImCreateKind;
   folderId?: string;
+  communityId?: string;
 }
 
 /** Folder glyph choices; picker content, not payload data. */
@@ -47,249 +38,130 @@ const FOLDER_EMOJI: readonly string[] = [
   '🎮',
 ];
 
-/** First palette colour, tolerating an empty palette at the type level. */
-function defaultColor(fallback: string): string {
-  return AVATAR_COLORS[0] ?? fallback;
-}
-
-/** Group and channel creation share one form; only the copy and counters differ. */
-function ChatCreatePage({ kind }: { kind: 'group' | 'channel' }): ReactNode {
-  const { t, state, dispatch, ui } = useImApp();
+function SharedCreatePage({
+  kind,
+  communityId,
+}: {
+  kind: Exclude<ImCreateKind, 'folder'>;
+  communityId?: string;
+}): ReactNode {
+  const { t, state, ui, commands } = useImApp();
+  const packages = state.permissions.createPackages;
+  const [packageId, setPackageId] = useState(packages[0]?.id ?? '');
+  const [linkedCommunityId, setLinkedCommunityId] = useState(communityId ?? '');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [color, setColor] = useState(defaultColor(state.me.color));
+  const [color, setColor] = useState(AVATAR_COLORS[0] ?? state.me.color);
   const [isPublic, setIsPublic] = useState(false);
-  const group = kind === 'group';
-  const trimmed = title.trim();
-  const heading = group ? t('New group') : t('New channel');
-  const create = (): void => {
-    if (trimmed === '') return;
-    const id = localId('chat');
-    const at = nowIso();
-    const chat: ImChat = {
-      id,
-      kind,
-      title: trimmed,
-      description: description.trim() === '' ? undefined : description.trim(),
-      color,
-      memberIds: [state.me.id],
-      memberCount: 1,
-      createdAt: at,
-      ...(kind === 'channel' ? { subscriberCount: 1 } : {}),
-    };
-    const welcome = newMessage({
-      chatId: id,
-      senderId: '',
-      at,
-      content: {
-        type: 'service',
-        text: group
-          ? t('{name} created the group', { name: state.me.name })
-          : t('{name} created the channel', { name: state.me.name }),
-        emoji: group ? '👥' : '📣',
-      },
-    });
-    dispatch({ type: 'create-chat', chat, welcome });
-    ui.toast(group ? t('Group created') : t('Channel created'));
-    ui.reset('chats');
-    ui.push({ name: 'chat', chatId: id });
+  const allowedCommunities = state.communities.filter((entry) => canCreateRoom(state, entry));
+  const target = allowedCommunities.find(({ id }) => id === linkedCommunityId);
+  const selectedPackage = target?.packageId ?? packageId;
+  const allowed =
+    canCreateRoom(state) &&
+    (linkedCommunityId === '' || target !== undefined) &&
+    packages.some(({ id }) => id === selectedPackage);
+  const heading =
+    kind === 'group' ? t('New group') : kind === 'channel' ? t('New channel') : t('New community');
+  const label =
+    kind === 'group'
+      ? t('Group name')
+      : kind === 'channel'
+        ? t('Channel name')
+        : t('Community name');
+  const submitLabel =
+    kind === 'group'
+      ? t('Create group')
+      : kind === 'channel'
+        ? t('Create channel')
+        : t('Create community');
+
+  const create = async () => {
+    if (!allowed || title.trim() === '') return;
+    const fields = { packageId: selectedPackage, title, description, color };
+    const result = await commands.submit(
+      kind === 'community'
+        ? { action: 'im.community.create', ...fields }
+        : { action: 'im.channel.create', ...fields, kind, isPublic, communityId: target?.id },
+    );
+    if (result?.id === undefined) return;
+    ui.toast(
+      kind === 'group'
+        ? t('Group created')
+        : kind === 'channel'
+          ? t('Channel created')
+          : t('Community created'),
+    );
+    ui.replace(
+      kind === 'community'
+        ? { name: 'community', communityId: result.id }
+        : { name: 'chat', chatId: result.id },
+    );
   };
+
+  const header = <ScreenHeader title={heading} onBack={ui.back} />;
+  if (!canCreateRoom(state)) {
+    return (
+      <Screen header={header}>
+        <EmptyState
+          icon="lock"
+          title={t('You do not have permission for this community action.')}
+        />
+      </Screen>
+    );
+  }
   return (
     <Screen
-      header={<ScreenHeader title={heading} onBack={() => ui.back()} />}
+      header={header}
       footer={
         <SettingsFooter>
           <PrimaryButton
-            label={group ? t('Create group') : t('Create channel')}
-            disabled={trimmed === ''}
-            onClick={create}
+            label={submitLabel}
+            onClick={() => void create()}
+            disabled={!allowed || title.trim() === '' || commands.busy}
           />
         </SettingsFooter>
       }
     >
       <div className="dshc-im-createpreview">
-        <Avatar name={trimmed === '' ? heading : trimmed} color={color} size="hero" />
-        <h2 className="dshc-im-createpreview__title">{trimmed === '' ? heading : trimmed}</h2>
-        <span className="dshc-im-createpreview__meta">{group ? t('Group') : t('Channel')}</span>
+        <Avatar name={title.trim() || heading} color={color} size="hero" />
       </div>
       <Section title={t('Details')}>
-        <TextField
-          label={group ? t('Group name') : t('Channel name')}
-          value={title}
-          onChange={setTitle}
-          placeholder={group ? t('Group name') : t('Channel name')}
-          maxLength={80}
-        />
+        <TextField label={label} value={title} onChange={setTitle} maxLength={80} />
         <TextField
           label={t('Description')}
           value={description}
           onChange={setDescription}
-          placeholder={t('What is this about?')}
           multiline
           maxLength={200}
         />
-      </Section>
-      <Section title={t('Avatar colour')}>
-        <AvatarColorPicker value={color} onChange={setColor} label={t('Avatar colour')} />
-      </Section>
-      <Section title={t('Visibility')}>
-        <CheckRow
-          title={group ? t('Public group') : t('Public channel')}
-          checked={isPublic}
-          onChange={setIsPublic}
-        />
-      </Section>
-      <InfoNote>
-        {t('Public visibility is not federated in the MVP; the switch stays local to this form.')}
-      </InfoNote>
-    </Screen>
-  );
-}
-
-/** Community creation: a hub that groups several chats. */
-function CommunityCreatePage(): ReactNode {
-  const { t, state, dispatch, ui } = useImApp();
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [color, setColor] = useState(defaultColor(state.me.color));
-  const trimmed = title.trim();
-  const create = (): void => {
-    if (trimmed === '') return;
-    const community: ImCommunity = {
-      id: localId('community'),
-      title: trimmed,
-      description: description.trim(),
-      color,
-      memberCount: 1,
-      ownerId: state.me.id,
-      chatIds: [],
-      isMember: true,
-      canAddChats: true,
-    };
-    dispatch({ type: 'create-community', community });
-    ui.toast(t('Community created'));
-    ui.reset('chats');
-    ui.push({ name: 'community', communityId: community.id });
-  };
-  return (
-    <Screen
-      header={<ScreenHeader title={t('New community')} onBack={() => ui.back()} />}
-      footer={
-        <SettingsFooter>
-          <PrimaryButton label={t('Create community')} disabled={trimmed === ''} onClick={create} />
-        </SettingsFooter>
-      }
-    >
-      <div className="dshc-im-createpreview">
-        <Avatar name={trimmed === '' ? t('New community') : trimmed} color={color} size="hero" />
-        <h2 className="dshc-im-createpreview__title">
-          {trimmed === '' ? t('New community') : trimmed}
-        </h2>
-        <span className="dshc-im-createpreview__meta">{t('Links chats under one hub')}</span>
-      </div>
-      <Section title={t('Details')}>
-        <TextField
-          label={t('Community name')}
-          value={title}
-          onChange={setTitle}
-          placeholder={t('Community name')}
-          maxLength={80}
-        />
-        <TextField
-          label={t('Description')}
-          value={description}
-          onChange={setDescription}
-          placeholder={t('What is this community about?')}
-          multiline
-          maxLength={200}
+        {kind !== 'community' && allowedCommunities.length > 0 ? (
+          <SelectField
+            label={t('Community')}
+            value={linkedCommunityId}
+            onChange={setLinkedCommunityId}
+            options={[{ id: '', title: t('No community') }, ...allowedCommunities]}
+          />
+        ) : null}
+        <SelectField
+          label={t('Service package')}
+          value={selectedPackage}
+          onChange={setPackageId}
+          options={packages}
+          disabled={target !== undefined || packages.length === 1}
         />
       </Section>
       <Section title={t('Avatar colour')}>
         <AvatarColorPicker value={color} onChange={setColor} label={t('Avatar colour')} />
       </Section>
-      <InfoNote>
-        {t('You become the owner; linked chats can be added from the community page.')}
-      </InfoNote>
-    </Screen>
-  );
-}
-
-/** Contact creation: a local address-book row. */
-function ContactCreatePage(): ReactNode {
-  const { t, state, dispatch, ui } = useImApp();
-  const [name, setName] = useState('');
-  const [username, setUsername] = useState('');
-  const [phone, setPhone] = useState('');
-  const [color, setColor] = useState(defaultColor(state.me.color));
-  const trimmedName = name.trim();
-  const create = (): void => {
-    if (trimmedName === '') return;
-    const handle = username.trim().replace(/^@/, '');
-    const number = phone.trim();
-    const user: ImUser = {
-      id: localId('user'),
-      name: trimmedName,
-      color,
-      online: false,
-      isContact: true,
-      ...(handle === '' ? {} : { username: handle }),
-      ...(number === '' ? {} : { phone: number }),
-    };
-    dispatch({ type: 'add-user', user });
-    ui.toast(t('Contact added'));
-    ui.back();
-  };
-  return (
-    <Screen
-      header={<ScreenHeader title={t('New contact')} onBack={() => ui.back()} />}
-      footer={
-        <SettingsFooter>
-          <PrimaryButton label={t('Add contact')} disabled={trimmedName === ''} onClick={create} />
-        </SettingsFooter>
-      }
-    >
-      <div className="dshc-im-createpreview">
-        <Avatar
-          name={trimmedName === '' ? t('New contact') : trimmedName}
-          color={color}
-          size="hero"
-        />
-        <h2 className="dshc-im-createpreview__title">
-          {trimmedName === '' ? t('New contact') : trimmedName}
-        </h2>
-        <span className="dshc-im-createpreview__meta">{t('Contact')}</span>
-      </div>
-      <Section title={t('Details')}>
-        <TextField
-          label={t('Name')}
-          value={name}
-          onChange={setName}
-          placeholder={t('Name')}
-          maxLength={64}
-        />
-        <TextField
-          label={t('Username')}
-          value={username}
-          onChange={setUsername}
-          placeholder={t('@username')}
-          hint={t('Optional in the MVP.')}
-          maxLength={32}
-        />
-        <TextField
-          label={t('Phone')}
-          value={phone}
-          onChange={setPhone}
-          placeholder={t('Phone number')}
-          hint={t('Optional in the MVP.')}
-          maxLength={32}
-        />
-      </Section>
-      <Section title={t('Avatar colour')}>
-        <AvatarColorPicker value={color} onChange={setColor} label={t('Avatar colour')} />
-      </Section>
-      <InfoNote>
-        {t('The contact is stored in this client; no invitation is sent in the MVP.')}
-      </InfoNote>
+      {kind === 'community' ? null : (
+        <Section title={t('Visibility')}>
+          <CheckRow
+            title={kind === 'group' ? t('Public group') : t('Public channel')}
+            checked={isPublic}
+            onChange={setIsPublic}
+          />
+        </Section>
+      )}
     </Screen>
   );
 }
@@ -301,8 +173,7 @@ function folderKindOptions(
   return [
     { kind: 'group', label: t('Groups') },
     { kind: 'channel', label: t('Channels') },
-    { kind: 'bot', label: t('Bots') },
-    { kind: 'dm', label: t('Private chats') },
+    { kind: 'saved', label: t('Saved Messages') },
   ];
 }
 
@@ -414,25 +285,10 @@ function FolderCreatePage({ folderId }: { folderId?: string }): ReactNode {
   );
 }
 
-/** Creation drill-in: dispatches to the flow for the requested kind. */
-export function CreateScreen({ kind, folderId }: CreateScreenProps): ReactNode {
-  const { t, ui } = useImApp();
-  switch (kind) {
-    case 'group':
-      return <ChatCreatePage kind="group" />;
-    case 'channel':
-      return <ChatCreatePage kind="channel" />;
-    case 'community':
-      return <CommunityCreatePage />;
-    case 'contact':
-      return <ContactCreatePage />;
-    case 'folder':
-      return <FolderCreatePage folderId={folderId} />;
-    default:
-      return (
-        <Screen header={<ScreenHeader title={t('New message')} onBack={() => ui.back()} />}>
-          <EmptyState icon="warning" title={t('This creation flow is unavailable.')} />
-        </Screen>
-      );
-  }
+export function CreateScreen({ kind, folderId, communityId }: CreateScreenProps): ReactNode {
+  return kind === 'folder' ? (
+    <FolderCreatePage folderId={folderId} />
+  ) : (
+    <SharedCreatePage key={kind} kind={kind} communityId={communityId} />
+  );
 }

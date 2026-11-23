@@ -19,7 +19,6 @@ import { InfoNote, SettingsPageShell } from './shared.js';
 
 /** Settings keys that hold a plain boolean. */
 type BooleanSettingKey =
-  | 'privateNotifications'
   | 'groupNotifications'
   | 'channelNotifications'
   | 'inAppPreview'
@@ -40,11 +39,6 @@ export function NotificationsPage(): ReactNode {
     dispatch({ type: 'set-setting', key, value });
   };
   const rows: NotificationRow[] = [
-    {
-      key: 'privateNotifications',
-      title: t('Private chats'),
-      subtitle: t('Messages from people you talk to directly'),
-    },
     {
       key: 'groupNotifications',
       title: t('Groups'),
@@ -111,7 +105,6 @@ export function PrivacyPage(): ReactNode {
   const { t, state, dispatch, ui, capability } = useImApp();
   const [lastSeen, setLastSeen] = useState(true);
   const [profilePhoto, setProfilePhoto] = useState(true);
-  const [phone, setPhone] = useState(false);
   const [groupInvites, setGroupInvites] = useState(true);
   const [readReceipts, setReadReceipts] = useState(true);
   const blocked = state.blockedUsers
@@ -124,7 +117,7 @@ export function PrivacyPage(): ReactNode {
       <Section title={t('Who can see my information')}>
         <ToggleRow
           title={t('Last seen')}
-          subtitle={t('Share your last visit time with contacts')}
+          subtitle={t('Share your last visit time with members')}
           checked={lastSeen}
           onChange={setLastSeen}
         />
@@ -133,12 +126,6 @@ export function PrivacyPage(): ReactNode {
           subtitle={t('Show your avatar to other users')}
           checked={profilePhoto}
           onChange={setProfilePhoto}
-        />
-        <ToggleRow
-          title={t('Phone number')}
-          subtitle={t('Let contacts discover you by phone')}
-          checked={phone}
-          onChange={setPhone}
         />
         <ToggleRow
           title={t('Group invites')}
@@ -232,7 +219,7 @@ export function DevicesPage(): ReactNode {
 /** Language page: display-only, the DSH host owns the active locale. */
 export function LanguagePage(): ReactNode {
   const { t } = useImApp();
-  const chinese = t('Contacts') !== 'Contacts';
+  const chinese = t('Members') !== 'Members';
   return (
     <SettingsPageShell title={t('Language')}>
       <Section title={t('Display language')}>

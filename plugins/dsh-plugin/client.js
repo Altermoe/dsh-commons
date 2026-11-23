@@ -135,6 +135,7 @@ window.__ModuleLoader__.load({
 }
 .dshc-im-iconbtn:hover{background:var(--dsw-alias-interactive-bg-hover)}
 .dshc-im-iconbtn:active{background:var(--dsw-alias-interactive-bg-active)}
+.dshc-im-iconbtn:disabled{cursor:default;opacity:.5}
 .dshc-im-iconbtn--sm{width:32px;height:32px}
 .dshc-im-iconbtn--accent{color:var(--dshc-im-accent)}
 .dshc-im-iconbtn--danger{color:var(--dshc-im-danger)}
@@ -326,7 +327,7 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
 
 .dshc-im-shell{position:relative;display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
 
-/* -- Bottom navigation: floating pill, four tabs ------------------------- */
+/* -- Bottom navigation: floating pill, three tabs ------------------------- */
 .dshc-im-tabbar{
   display:flex;flex:none;align-items:stretch;gap:2px;margin:6px 12px 10px;
   padding:4px;border-radius:24px;background:var(--dsw-alias-bg-layer-1);
@@ -350,9 +351,11 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
   background:var(--dshc-im-accent);color:var(--dshc-im-accent-fg);
   font-size:10px;font-weight:700;line-height:16px;text-align:center;
 }
-.dshc-im-tabbar__dot{
-  position:absolute;top:0;right:0;width:8px;height:8px;border-radius:50%;
-  background:var(--dshc-im-danger);border:1.5px solid var(--dsw-alias-bg-layer-1);
+/* -- Community request feedback ----------------------------------------- */
+.dshc-im-command-feedback{
+  display:flex;flex:none;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:6px 12px;
+  border-bottom:1px solid var(--dsw-alias-border-l3);background:var(--dsw-alias-bg-layer-1);
+  color:var(--dsw-alias-label-primary);font-size:12px;overflow-wrap:anywhere;
 }
 
 /* -- Floating action button ---------------------------------------------- */
@@ -412,7 +415,7 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
   animation:dshc-im-slideup .16s ease-out;
 }
 
-/* -- Generic overlay (media / story / call viewers) ---------------------- */
+/* -- Generic overlay (media / story viewers) ---------------------- */
 .dshc-im-overlay{
   position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;
   background:var(--dsw-alias-bg-base);animation:dshc-im-fade .16s ease-out;
@@ -1481,85 +1484,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
   font-size:10px;font-variant-numeric:tabular-nums;
 }
 
-/* -- Call history --------------------------------------------------------- */
-.dshc-im-callgroup{display:flex;flex-direction:column;gap:5px;padding:8px 12px 0}
-.dshc-im-callgroup__label{
-  padding:0 4px;font-size:12px;font-weight:600;letter-spacing:.02em;
-  color:var(--dshc-im-accent);text-transform:uppercase;
-}
-.dshc-im-callgroup__body{
-  display:flex;flex-direction:column;overflow:hidden;border-radius:14px;
-  background:var(--dsw-alias-bg-layer-1);
-}
-.dshc-im-callgroup__body>.dshc-im-callrow+.dshc-im-callrow{border-top:1px solid var(--dshc-im-hairline)}
-.dshc-im-callrow{display:flex;align-items:center;gap:2px;padding-right:2px}
-.dshc-im-callrow__main{
-  display:flex;flex:1;min-width:0;align-items:center;gap:12px;
-  padding:9px 2px 9px 14px;border:0;background:transparent;color:inherit;
-  text-align:left;font:inherit;cursor:pointer;
-}
-.dshc-im-callrow__main:hover{background:var(--dsw-alias-interactive-bg-hover)}
-.dshc-im-callrow__icon{
-  display:inline-flex;flex:none;align-items:center;justify-content:center;
-  width:34px;height:34px;border-radius:50%;
-  background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);
-}
-.dshc-im-callrow__icon--incoming{color:var(--dshc-im-success)}
-.dshc-im-callrow__icon--outgoing{color:var(--dshc-im-accent)}
-.dshc-im-callrow__icon--missed{color:var(--dshc-im-danger)}
-.dshc-im-callrow__body{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
-.dshc-im-callrow__name{
-  font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.dshc-im-callrow__meta{
-  display:flex;align-items:center;gap:4px;font-size:12px;color:var(--dsw-alias-label-tertiary);
-  font-variant-numeric:tabular-nums;
-}
-.dshc-im-callrow__meta--missed{color:var(--dshc-im-danger)}
-.dshc-im-callrow__trail{display:inline-flex;flex:none;align-items:center;color:var(--dsw-alias-label-tertiary)}
-
-/* -- Call overlay --------------------------------------------------------- */
-.dshc-im-calloverlay{
-  align-items:center;justify-content:space-between;gap:12px;padding:24px 18px 28px;text-align:center;
-}
-.dshc-im-calloverlay__who{
-  display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:8vh;
-}
-.dshc-im-calloverlay__name{font-size:22px;font-weight:700;overflow-wrap:anywhere}
-.dshc-im-calloverlay__status{
-  font-size:13px;opacity:.72;font-variant-numeric:tabular-nums;letter-spacing:.01em;
-}
-.dshc-im-calloverlay__video{
-  display:flex;flex:1;width:100%;max-width:300px;min-height:140px;max-height:46vh;
-  align-items:center;justify-content:center;border-radius:20px;
-  color:var(--dsw-alias-label-primary-foreground);background-size:cover;
-}
-.dshc-im-calloverlay__spacer{flex:1;min-height:40px}
-.dshc-im-calloverlay__controls{
-  display:flex;flex:none;align-items:flex-start;justify-content:center;flex-wrap:wrap;gap:14px;
-  width:100%;padding-top:12px;
-}
-.dshc-im-callctl{
-  display:inline-flex;flex-direction:column;align-items:center;gap:5px;width:58px;
-  padding:0;border:0;background:transparent;color:inherit;font:inherit;font-size:11px;
-  cursor:pointer;
-}
-.dshc-im-callctl__icon{
-  display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;
-  border-radius:50%;background:color-mix(in srgb, currentColor 16%, transparent);
-  color:inherit;
-}
-.dshc-im-callctl:hover .dshc-im-callctl__icon{
-  background:color-mix(in srgb, currentColor 26%, transparent);
-}
-.dshc-im-callctl--on .dshc-im-callctl__icon{
-  background:color-mix(in srgb, currentColor 34%, transparent);
-}
-.dshc-im-callctl--hangup .dshc-im-callctl__icon{
-  background:var(--dshc-im-danger);color:var(--dsw-alias-label-primary-foreground);
-}
-.dshc-im-callctl__label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
 /* -- Story viewer --------------------------------------------------------- */
 .dshc-im-storyview{
   align-items:stretch;justify-content:flex-start;gap:8px;padding:10px 10px 12px;
@@ -1598,21 +1522,15 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
   display:inline-flex;flex:none;align-items:center;gap:4px;font-size:12px;opacity:.8;
   font-variant-numeric:tabular-nums;
 }
-.dshc-im-storyview__reply{
-  display:flex;flex:1;min-width:0;align-items:center;gap:6px;min-height:40px;
-  padding:0 6px 0 12px;border-radius:20px;
-  background:color-mix(in srgb, currentColor 12%, transparent);
+
+
+
+.dshc-im-ops-audit{list-style:none;margin:0;padding:0}
+.dshc-im-ops-audit__entry{
+  display:grid;gap:3px;padding:10px 12px;border-bottom:1px solid var(--dshc-im-hairline);
+  color:var(--dsw-alias-label-secondary);font-size:12px;overflow-wrap:anywhere;
 }
-.dshc-im-storyview__reply input{
-  flex:1;min-width:0;height:36px;border:0;outline:none;background:transparent;
-  color:inherit;font:inherit;font-size:13px;
-}
-.dshc-im-storyview__reply input::placeholder{color:inherit;opacity:.65}
-.dshc-im-storyview__send{
-  display:inline-flex;flex:none;align-items:center;justify-content:center;width:32px;height:32px;
-  border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;
-}
-.dshc-im-storyview__send:hover{background:color-mix(in srgb, currentColor 16%, transparent)}
+.dshc-im-ops-audit__entry strong{color:var(--dsw-alias-label-primary);font-weight:600}
 
 
 /* -- Contacts ------------------------------------------------------------- */
@@ -2049,7 +1967,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
   .dshc-root .dshc-im-composer{padding-inline:max(20px,calc((100% - 860px)/2))}
   .dshc-root .dshc-im-fab{right:max(20px,calc((100% - 980px)/2))}
   .dshc-root .dshc-im-album{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .dshc-root .dshc-im-calloverlay__who{padding-top:56px}
 }
 `}\n`;
 		/**
@@ -2264,6 +2181,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				return textOf(value);
 			}
 		}
+		/** Capture the current transport generation before starting an asynchronous operation. */
+		function transportIsCurrent() {
+			return () => true;
+		}
 		/** One Host route call; a JSON error envelope becomes an Error carrying its code. */
 		async function request(path, init) {
 			const options = init === void 0 ? {} : init;
@@ -2311,14 +2232,20 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				body: JSON.stringify(body)
 			});
 		}
+		async function submitImCommand(command) {
+			const result = await postJson("im/command", command);
+			if (result?.ok !== true) throw new Error("Invalid community command response.");
+			return result;
+		}
 		/** Load one Host route and expose its loading/ready/error phase. */
-		function useRequest() {
+		function useRequest(retainData = false) {
 			const [state, setState] = (0, react.useState)({
 				phase: "idle",
 				data: null,
 				error: null
 			});
 			const alive = (0, react.useRef)(true);
+			const latest = (0, react.useRef)(0);
 			(0, react.useEffect)(() => {
 				alive.current = true;
 				return () => {
@@ -2326,28 +2253,32 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				};
 			}, []);
 			return [state, (0, react.useCallback)(async (task) => {
-				setState({
+				const id = ++latest.current;
+				const sameTransport = transportIsCurrent();
+				const current = () => alive.current && id === latest.current && sameTransport();
+				setState((previous) => ({
 					phase: "loading",
-					data: null,
+					data: retainData ? previous.data : null,
 					error: null
-				});
+				}));
 				try {
 					const data = await task();
-					if (alive.current) setState({
+					if (!current()) return null;
+					setState({
 						phase: "ready",
 						data,
 						error: null
 					});
 					return data;
 				} catch (error) {
-					if (alive.current) setState({
+					if (current()) setState((previous) => ({
 						phase: "error",
-						data: null,
+						data: retainData ? previous.data : null,
 						error: failureOf(error)
-					});
+					}));
 					return null;
 				}
-			}, [])];
+			}, [retainData])];
 		}
 		// src/client/components/chat-row.tsx
 		/** Compact chip. Text is mandatory; colour is decorative only. */
@@ -3533,7 +3464,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				"M9 12h6",
 				"M9 16h4"
 			],
-			calls: ["M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4 6.2 2 2 0 0 1 6 4v-1Z"],
 			profile: ["M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z", "M4 21a8 8 0 0 1 16 0"],
 			users: [
 				"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",
@@ -3546,12 +3476,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				"M12 3 3 8l9 5 9-5-9-5Z",
 				"M3 12l9 5 9-5",
 				"M3 16l9 5 9-5"
-			],
-			bot: [
-				"M7 8h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z",
-				"M12 4v4",
-				"M9.5 13h.01",
-				"M14.5 13h.01"
 			],
 			saved: ["M6 3h12v18l-6-4-6 4V3Z"],
 			add: ["M12 5v14", "M5 12h14"],
@@ -3681,17 +3605,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			play: ["M8 5v14l11-7L8 5Z"],
 			pause: ["M8 5v14", "M16 5v14"],
 			video: ["M3 6h12v12H3V6Z", "m15 10 6-3v10l-6-3"],
-			phone: ["M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4 6.2 2 2 0 0 1 6 4v-1Z"],
-			"phone-off": [
-				"M2 2l20 20",
-				"M6.5 3.5 9 4l2 5-2.5 1.5c.5 1.2 1.2 2.3 2 3.2",
-				"M14 13l5 2v3a2 2 0 0 1-2.2 2A17 17 0 0 1 6.2 9"
-			],
-			speaker: [
-				"M4 9h3l5-4v14l-5-4H4V9Z",
-				"M16 8a6 6 0 0 1 0 8",
-				"M18.5 5.5a10 10 0 0 1 0 13"
-			],
 			heart: ["M12 20s-8-4.8-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.2-8 10-8 10Z"],
 			eye: ["M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z", "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"],
 			star: ["m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"],
@@ -3748,7 +3661,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 		}
 		// src/client/im/model.ts
-		/** One millisecond in seconds, used by the voice/call formatters. */
+		/** Milliseconds per minute. */
 		const MINUTE_MS = 6e4;
 		/** One day in milliseconds. */
 		const DAY_MS = 864e5;
@@ -3781,35 +3694,58 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		/** Look up one chat. */
 		function chatById(state, chatId) {
-			return state.chats.find((chat) => chat.id === chatId);
+			return state.chats.find((chat) => chat.id === chatId && chat.hidden !== true);
+		}
+		function visibleChats(state) {
+			return state.chats.filter((chat) => chat.hidden !== true);
 		}
 		/** Look up one community. */
 		function communityById(state, id) {
 			return state.communities.find((community) => community.id === id);
 		}
-		/** Peer user of a direct/bot chat. */
-		function chatPeer(state, chat) {
-			return userById(state, chat.userId);
+		/** The sole source of community ownership is its ordered child list. */
+		function communityForChat(state, chatId) {
+			return state.communities.find((community) => community.chatIds.includes(chatId));
+		}
+		function canCreateRoom(state, community) {
+			if (!state.permissions.credentialValid) return false;
+			const packages = state.permissions.createPackages;
+			return community === void 0 ? packages.length > 0 : community.canAddChats && packages.some(({ id }) => id === community.packageId);
+		}
+		function canManageChat(state, chat) {
+			return state.permissions.credentialValid && chat.kind !== "saved" && (chat.myRole === "owner" || chat.myRole === "admin");
+		}
+		/** The community's rooms and authorized history, including rooms removed from the list. */
+		function communityOperations(state, communityId) {
+			const community = communityById(state, communityId);
+			if (community === void 0 || !state.permissions.credentialValid) return null;
+			const roomsById = new Map(state.chats.map((chat) => [chat.id, chat]));
+			const linkedIds = new Set(community.chatIds);
+			const managed = community.chatIds.flatMap((id) => {
+				const chat = roomsById.get(id);
+				return chat !== void 0 && canManageChat(state, chat) ? [chat] : [];
+			});
+			const audit = state.audit.filter((entry) => entry.communityId === community.id || linkedIds.has(entry.chatId) || entry.communityId === void 0 && entry.packageId === community.packageId && !roomsById.has(entry.chatId));
+			const canCreate = canCreateRoom(state, community);
+			if (!canCreate && managed.length === 0 && audit.length === 0) return null;
+			return {
+				community,
+				canCreate,
+				managed,
+				audit
+			};
+		}
+		function canWriteChat(chat) {
+			return chat.kind !== "channel" && chat.myRole !== void 0 && chat.sharedArchived !== true;
 		}
 		/** Display title of a chat. */
-		function chatTitle(state, chat) {
-			if (chat.kind === "saved") return chat.title ?? "Saved Messages";
-			if (chat.kind === "dm" || chat.kind === "bot") {
-				const peer = chatPeer(state, chat);
-				if (peer !== void 0) return peer.name;
-				return chat.title ?? chat.userId ?? "Chat";
-			}
-			return chat.title ?? chat.id;
+		function chatTitle(chat) {
+			return chat.title ?? (chat.kind === "saved" ? "Saved Messages" : chat.id);
 		}
-		/** Avatar colour of a chat. */
-		function chatColor(state, chat) {
-			if (chat.kind === "dm" || chat.kind === "bot") return chatPeer(state, chat)?.color ?? chat.color;
-			return chat.color;
-		}
-		/** Avatar label of a chat: the peer's name or the group/channel title. */
-		function chatAvatarLabel(state, chat) {
+		/** Avatar label for a room or the saved folder. */
+		function chatAvatarLabel(chat) {
 			if (chat.kind === "saved") return "★";
-			return initials(chatTitle(state, chat));
+			return initials(chatTitle(chat));
 		}
 		/** Look up one message. */
 		function messageById(state, chatId, messageId) {
@@ -3842,45 +3778,41 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return Number.isNaN(parsed) ? 0 : parsed;
 		}
 		/** Unread count of a chat; marked-unread chats report at least one. */
-		function chatUnread$1(state, chat) {
+		function chatUnread(state, chat) {
 			const count = chat.unreadCount ?? 0;
 			if (count > 0) return count;
 			return chat.manuallyUnread === true ? 1 : 0;
 		}
 		/** Total unread count across the non-archived chat list. */
 		function totalUnread(state) {
-			return state.chats.filter((chat) => chat.archived !== true).reduce((sum, chat) => sum + chatUnread$1(state, chat), 0);
+			return visibleChats(state).filter((chat) => chat.archived !== true).reduce((sum, chat) => sum + chatUnread(state, chat), 0);
 		}
 		/** Total unread grouped by community, for the collapsed community row. */
 		function communityUnread(state, community) {
 			return community.chatIds.reduce((sum, id) => {
 				const chat = chatById(state, id);
-				return chat === void 0 ? sum : sum + chatUnread$1(state, chat);
+				return chat === void 0 || chat.archived === true ? sum : sum + chatUnread(state, chat);
 			}, 0);
 		}
 		/** A chat belongs to a folder when its kind and unread state match. */
 		function chatInFolder(state, chat, folder) {
 			if (folder === void 0 || folder.id === "all") return true;
-			if (folder.unreadOnly === true && chatUnread$1(state, chat) === 0) return false;
+			if (folder.unreadOnly === true && chatUnread(state, chat) === 0) return false;
 			const kinds = folder.kinds;
 			if (kinds !== void 0 && kinds.length > 0 && !kinds.includes(chat.kind)) return false;
 			return true;
 		}
-		/** Custom folders that restrict kinds, plus the built-in All folder. */
+		/** All selectable folders, including Unread. */
 		function visibleFolders(state) {
-			return state.folders.filter((folder) => folder.builtin !== true || folder.id === "all");
+			return state.folders;
 		}
-		/** Search chats by title, username, or member name. Requires a lower-case query. */
+		/** Search visible rooms by title or description. */
 		function searchChats(state, query) {
 			const needle = query.trim().toLowerCase();
 			if (needle === "") return [];
-			return state.chats.filter((chat) => {
-				if (chatTitle(state, chat).toLowerCase().includes(needle)) return true;
+			return visibleChats(state).filter((chat) => {
+				if (chatTitle(chat).toLowerCase().includes(needle)) return true;
 				if (chat.description !== void 0 && chat.description.toLowerCase().includes(needle)) return true;
-				if (chat.kind === "dm" || chat.kind === "bot") {
-					const username = chatPeer(state, chat)?.username;
-					return username !== void 0 && username.toLowerCase().includes(needle);
-				}
 				return false;
 			});
 		}
@@ -3898,7 +3830,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				case "poll": return `📊 ${t("Poll")}`;
 				case "link": return `🔗 ${content.title}`;
 				case "location": return `📍 ${content.title}`;
-				case "contact": return `👤 ${t("Contact")}`;
+				case "contact": return `👤 ${t("Member")}`;
 				case "service": return content.text;
 				default: return "";
 			}
@@ -3910,7 +3842,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const body = excerptOf(message.content, t);
 			if (message.senderId === "") return body;
 			if (message.senderId === state.me.id) return `${t("You")}: ${body}`;
-			if (chat.kind === "group" || chat.kind === "community") return `${userName(state, message.senderId)}: ${body}`;
+			if (chat.kind === "group") return `${userName(state, message.senderId)}: ${body}`;
 			return body;
 		}
 		/** Pinned chat row: pinned chats come first, then recency. */
@@ -3931,18 +3863,30 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			for (const chat of communityChats(state, community)) for (const id of chat.memberIds ?? []) ids.add(id);
 			return [...ids].map((id) => userById(state, id)).filter((user) => user !== void 0);
 		}
-		/** Members of a chat, owner/admin first, then alphabetical. */
+		/** Members and their role in this room, owner and admins first. */
 		function chatMembers(state, chat) {
-			return (chat.memberIds ?? []).map((id) => userById(state, id)).filter((user) => user !== void 0).sort((left, right) => {
-				const rank = (user) => {
-					if (user.role === "owner") return 0;
-					if (user.role === "admin") return 1;
-					if (user.role === "bot") return 3;
-					return 2;
-				};
-				const difference = rank(left) - rank(right);
-				return difference !== 0 ? difference : left.name.localeCompare(right.name);
-			});
+			const rank = {
+				owner: 0,
+				admin: 1,
+				member: 2
+			};
+			return state.memberships.filter((entry) => entry.chatId === chat.id).flatMap(({ userId, role }) => {
+				const user = userId === state.me.id ? {
+					...state.me,
+					online: true
+				} : userById(state, userId);
+				return user === void 0 ? [] : [{
+					...user,
+					role
+				}];
+			}).sort((left, right) => rank[left.role] - rank[right.role] || left.name.localeCompare(right.name));
+		}
+		function mutualChats(state, userId) {
+			return visibleChats(state).filter((chat) => chat.kind !== "saved" && chat.myRole !== void 0 && chat.memberIds?.includes(userId));
+		}
+		function memberDirectory(state) {
+			const ids = new Set(visibleChats(state).flatMap((chat) => chat.kind !== "saved" && chat.myRole !== void 0 ? chat.memberIds ?? [] : []));
+			return state.users.filter((user) => user.id !== state.me.id && ids.delete(user.id));
 		}
 		/** Pinned message of a chat, if any. */
 		function pinnedMessage(state, chatId) {
@@ -4032,16 +3976,11 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		/** Chat header subtitle: presence, member count or subscriber count. */
 		function chatPresence(state, chat, t) {
-			if (chat.kind === "dm" || chat.kind === "bot") {
-				const peer = chatPeer(state, chat);
-				if (peer?.online === true) return t("online");
-				return presenceText(peer, t);
-			}
 			if (chat.kind === "channel") return t("{count} subscribers", { count: chat.subscriberCount ?? chat.memberCount ?? 0 });
-			if (chat.kind === "group" || chat.kind === "community") return t("{count} members", { count: chat.memberCount ?? chat.memberIds?.length ?? 0 });
+			if (chat.kind === "group") return t("{count} members", { count: chat.memberCount ?? chat.memberIds?.length ?? 0 });
 			return "";
 		}
-		/** mm:ss duration for voice messages and calls. */
+		/** mm:ss duration for media. */
 		function formatDuration(seconds) {
 			const safe = Math.max(0, Math.round(seconds));
 			return `${Math.floor(safe / 60)}:${(safe % 60).toString().padStart(2, "0")}`;
@@ -4235,7 +4174,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		function searchUsers(state, query) {
 			const needle = query.trim().toLowerCase();
 			if (needle === "") return [];
-			return state.users.filter((user) => user.name.toLowerCase().includes(needle) || user.username !== void 0 && user.username.toLowerCase().includes(needle));
+			return memberDirectory(state).filter((user) => user.name.toLowerCase().includes(needle) || user.username !== void 0 && user.username.toLowerCase().includes(needle));
 		}
 		/** Group contact users into A–Z sections, plus a `#` bucket for other scripts. */
 		function groupUsersByLetter(users) {
@@ -4279,39 +4218,11 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		/** Kind label of a chat used by contact/creation sheets. */
 		function chatKindLabel(kind, t) {
 			switch (kind) {
-				case "dm": return t("Private chat");
-				case "bot": return t("Bot");
 				case "group": return t("Group");
 				case "channel": return t("Channel");
-				case "community": return t("Community");
 				case "saved": return t("Saved Messages");
 				default: return kind;
 			}
-		}
-		/** Build a new outgoing message with a deterministic id supplied by the caller. */
-		function newMessage(params) {
-			return {
-				id: params.id ?? localId("msg"),
-				chatId: params.chatId,
-				senderId: params.senderId,
-				createdAt: params.at ?? nowIso(),
-				content: params.content,
-				...params.replyToId === void 0 ? {} : { replyToId: params.replyToId },
-				...params.forwardedFrom === void 0 ? {} : { forwardedFrom: params.forwardedFrom },
-				...params.delivery === void 0 ? {} : { delivery: params.delivery }
-			};
-		}
-		/** Build a forwarded copy of a message for another chat. */
-		function forwardedCopy(state, message, toChatId) {
-			const chat = chatById(state, message.chatId);
-			const origin = message.forwardedFrom ?? (message.senderId === "" ? chat === void 0 ? "Channel" : chatTitle(state, chat) : userName(state, message.senderId));
-			return newMessage({
-				chatId: toChatId,
-				senderId: state.me.id,
-				content: message.content,
-				forwardedFrom: origin,
-				delivery: "sent"
-			});
 		}
 		// src/client/im/primitives.tsx
 		/** Avatar glyph: two Latin letters, or the single leading CJK character. */
@@ -4347,7 +4258,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 		}
 		/** Round, transparent icon button used by every header and bubble row. */
-		function IconButton({ icon, label, onClick, size = "md", tone = "default", active = false, className }) {
+		function IconButton({ icon, label, onClick, size = "md", tone = "default", active = false, disabled = false, className }) {
 			const classes = [
 				"dshc-im-iconbtn",
 				`dshc-im-iconbtn--${size}`,
@@ -4359,6 +4270,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				type: "button",
 				className: classes.join(" "),
 				onClick,
+				disabled,
 				"aria-label": label,
 				"aria-pressed": active ? true : void 0,
 				title: label,
@@ -4595,6 +4507,26 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				]
 			});
 		}
+		/** Labelled choice field used by room forms. */
+		function SelectField({ label, options, value, onChange, disabled }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("label", {
+				className: "dshc-im-field",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-field__label",
+					children: label
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("select", {
+					className: "dshc-im-field__input",
+					"aria-label": label,
+					value,
+					disabled,
+					onChange: (event) => onChange(event.target.value),
+					children: options.map((option) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("option", {
+						value: option.id,
+						children: option.title
+					}, option.id))
+				})]
+			});
+		}
 		/** Filled call-to-action button. */
 		function PrimaryButton({ label, onClick, disabled = false, tone = "accent", type = "button" }) {
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
@@ -4636,6 +4568,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		/** Standard drill-in header: back, optional avatar, title/subtitle, actions. */
 		function ScreenHeader({ title, subtitle, onBack, avatar, onTitleClick, actions, center = false, large = false, className }) {
+			const { t } = useImApp();
 			const classes = ["dshc-im-header"];
 			if (large) classes.push("dshc-im-header--large");
 			if (center) classes.push("dshc-im-header--center");
@@ -4655,7 +4588,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				children: [
 					onBack === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
 						icon: "back",
-						label: "Back",
+						label: t("Back"),
 						onClick: onBack
 					}),
 					onTitleClick === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
@@ -5280,73 +5213,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				})
 			});
 		}
-		// src/client/im/chats/rows.ts
-		/**
-		* Row model of the conversation list.
-		*
-		* The chats screen shows a filtered, sorted projection of client state: chats
-		* of the selected folder, minus the conversations that belong to a community
-		* hub (those appear nested under the hub once it is expanded). Communities and
-		* folders are product structures, but the list arithmetic stays here so the
-		* screen component only renders.
-		*
-		* A visual Host sends no community payload at all, so every lookup tolerates
-		* missing rows and returns `undefined` instead of assuming a join succeeds.
-		* @module
-		*/
-		/** The selected folder record; an unknown id behaves like "All chats". */
-		function folderById(state, folderId) {
-			return state.folders.find((folder) => folder.id === folderId);
-		}
-		/** Whether a chat belongs to the selected folder. */
-		function chatIsInFolder(state, chat, folderId) {
-			const folder = folderById(state, folderId);
-			if (folder === void 0 || folder.id === "all") return true;
-			if (chatInFolder(state, chat, folder)) return true;
-			return (chat.folderIds ?? []).includes(folder.id);
-		}
-		/**
-		* The community a `community`-kind chat stands for.
-		*
-		* The bootstrap may link the hub chat with `communityId` or reuse the community
-		* id as the chat id; both layouts resolve here.
-		*/
-		function communityOfChat(state, chat) {
-			if (chat.kind !== "community") return void 0;
-			if (chat.communityId !== void 0) {
-				const linked = communityById(state, chat.communityId);
-				if (linked !== void 0) return linked;
-			}
-			return communityById(state, chat.id);
-		}
-		/** A chat shown only inside its expanded community row. */
-		function isCommunityChild(state, chat) {
-			if (chat.kind === "community") return false;
-			if (chat.communityId === void 0) return false;
-			return communityById(state, chat.communityId) !== void 0;
-		}
-		/** Unread count of a top-level row; a community hub aggregates its chats. */
-		function rowUnread(state, chat) {
-			const community = communityOfChat(state, chat);
-			if (community === void 0) return chatUnread$1(state, chat);
-			return chatUnread$1(state, chat) + communityUnread(state, community);
-		}
-		/** Top-level rows of one folder: archived and community-nested chats excluded. */
-		function topLevelChats(state, folderId) {
-			return sortChats(state, state.chats.filter((chat) => chat.archived !== true && !isCommunityChild(state, chat) && chatIsInFolder(state, chat, folderId)));
-		}
-		/** Chats nested under one expanded community, in hub order, archived excluded. */
-		function communityChildChats(state, community) {
-			return community.chatIds.map((id) => chatById(state, id)).filter((chat) => chat !== void 0 && chat.archived !== true);
-		}
-		/** Unread total of one folder's visible rows, used by the capsule badges. */
-		function folderUnread(state, folder) {
-			return topLevelChats(state, folder.id).reduce((sum, chat) => sum + rowUnread(state, chat), 0);
-		}
-		/** Chats of the archive, pinned first then by recency. */
-		function archivedChats(state) {
-			return sortChats(state, state.chats.filter((chat) => chat.archived === true));
-		}
 		// src/client/im/chats/sheets.ts
 		/** Open a confirmation sheet; the confirm item is styled as destructive. */
 		function confirmAction(app, options) {
@@ -5362,178 +5228,159 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}]
 			});
 		}
-		/** Open the conversation behind a chat row: community hubs open their hub page. */
 		function openChat(app, chat) {
-			const community = communityOfChat(app.state, chat);
-			if (community !== void 0) {
-				app.ui.push({
-					name: "community",
-					communityId: community.id
-				});
-				return;
-			}
 			app.ui.push({
 				name: "chat",
 				chatId: chat.id
 			});
 		}
-		/** Full context menu of one conversation row. */
-		function openChatMenu(app, chat) {
-			const { t, dispatch, ui } = app;
+		function personalCommand(app, command, message) {
+			app.commands.submit(command).then((receipt) => {
+				if (receipt !== null) app.ui.toast(message);
+			});
+		}
+		function leaveRoomItem(app, chat) {
+			if (chat.kind === "saved" || chat.myRole === void 0 || chat.myRole === "owner") return;
+			const { t } = app;
+			const label = chat.kind === "channel" ? t("Leave channel") : t("Leave group");
+			return {
+				id: "leave",
+				icon: "back",
+				label,
+				danger: true,
+				disabled: app.commands.busy,
+				onSelect: () => confirmAction(app, {
+					title: chatTitle(chat),
+					subtitle: t("Leaving ends your membership in this room."),
+					label,
+					icon: "back",
+					onConfirm: () => personalCommand(app, {
+						action: "im.members.leave",
+						chatId: chat.id
+					}, t("You left the chat"))
+				})
+			};
+		}
+		function personalChatItems(app, chat) {
+			const { t, dispatch, commands } = app;
+			const chatId = chat.id;
+			const action = "im.personal.update";
 			const pinned = chat.pinned === true;
 			const muted = chat.muted === true;
 			const archived = chat.archived === true;
-			const unread = chatUnread$1(app.state, chat);
+			const unread = chatUnread(app.state, chat);
 			const items = [
 				{
 					id: "pin",
 					icon: "pin",
-					label: pinned ? t("Unpin") : t("Pin"),
-					onSelect: () => {
-						dispatch({
-							type: "toggle-pin",
-							chatId: chat.id
-						});
-						ui.toast(pinned ? t("Chat unpinned") : t("Chat pinned"));
-					}
+					label: pinned ? t("Unpin for me") : t("Pin for me"),
+					disabled: commands.busy,
+					onSelect: () => personalCommand(app, {
+						action,
+						chatId,
+						operation: "pin",
+						value: !pinned
+					}, pinned ? t("Chat unpinned") : t("Chat pinned"))
 				},
 				{
 					id: "mute",
 					icon: muted ? "bell" : "bell-off",
-					label: muted ? t("Unmute") : t("Mute"),
-					onSelect: () => {
-						dispatch({
-							type: "toggle-mute",
-							chatId: chat.id
-						});
-						ui.toast(muted ? t("Unmuted") : t("Muted"));
-					}
+					label: muted ? t("Unmute for me") : t("Mute for me"),
+					disabled: commands.busy,
+					onSelect: () => personalCommand(app, {
+						action,
+						chatId,
+						operation: "mute",
+						value: !muted
+					}, muted ? t("Unmuted") : t("Muted"))
 				},
 				{
 					id: "read",
 					icon: unread > 0 ? "check" : "eye",
 					label: unread > 0 ? t("Mark as read") : t("Mark as unread"),
-					onSelect: () => {
-						if (unread > 0) {
-							dispatch({
-								type: "read",
-								chatId: chat.id
-							});
-							ui.toast(t("Marked as read"));
-						} else {
-							dispatch({
-								type: "mark-unread",
-								chatId: chat.id
-							});
-							ui.toast(t("Marked as unread"));
-						}
-					}
-				},
-				{
-					id: "archive",
-					icon: "archive",
-					label: archived ? t("Unarchive") : t("Archive"),
-					onSelect: () => {
-						dispatch({
-							type: "toggle-archive",
-							chatId: chat.id
-						});
-						ui.toast(archived ? t("Chat unarchived") : t("Chat archived"));
-					}
-				},
-				{
-					id: "clear",
-					icon: "close",
-					label: t("Clear history"),
-					onSelect: () => confirmAction(app, {
-						title: t("Clear history?"),
-						subtitle: t("This keeps the chat but removes its messages."),
-						label: t("Clear history"),
-						icon: "close",
-						onConfirm: () => {
-							dispatch({
-								type: "clear-history",
-								chatId: chat.id
-							});
-							ui.toast(t("History cleared"));
-						}
-					})
-				},
-				{
-					id: "delete",
-					icon: "trash",
-					label: t("Delete chat"),
-					danger: true,
-					onSelect: () => confirmAction(app, {
-						title: t("Delete chat?"),
-						subtitle: t("This removes the conversation from this device."),
-						label: t("Delete"),
-						onConfirm: () => {
-							dispatch({
-								type: "delete-chat",
-								chatId: chat.id
-							});
-							ui.toast(t("Chat deleted"));
-						}
+					onSelect: () => dispatch({
+						type: unread > 0 ? "read" : "mark-unread",
+						chatId
 					})
 				}
 			];
-			if (chat.kind === "group" || chat.kind === "channel" || chat.kind === "community") {
-				const leaveLabel = chat.kind === "channel" ? t("Leave channel") : chat.kind === "community" ? t("Leave community") : t("Leave group");
-				items.push({
-					id: "leave",
-					icon: "back",
-					label: leaveLabel,
-					danger: true,
-					onSelect: () => {
-						dispatch({
-							type: "delete-chat",
-							chatId: chat.id
-						});
-						ui.toast(t("You left the chat"));
-					}
-				});
-			}
-			ui.sheet({
-				title: chatTitle(app.state, chat),
+			if (chat.sharedArchived !== true) items.push({
+				id: "archive",
+				icon: "archive",
+				label: archived ? t("Unarchive for me") : t("Archive for me"),
+				disabled: commands.busy,
+				onSelect: () => personalCommand(app, {
+					action,
+					chatId,
+					operation: "archive",
+					value: !archived
+				}, archived ? t("Chat unarchived") : t("Chat archived"))
+			});
+			if (chat.myRole !== void 0) items.push({
+				id: "clear",
+				icon: "trash",
+				label: t("Clear history for me"),
+				disabled: commands.busy,
+				onSelect: () => confirmAction(app, {
+					title: chatTitle(chat),
+					subtitle: t("This clears the current history from your view."),
+					label: t("Clear history for me"),
+					onConfirm: () => personalCommand(app, {
+						action,
+						chatId,
+						operation: "clear"
+					}, t("History cleared"))
+				})
+			});
+			items.push({
+				id: "delete",
+				icon: "trash",
+				label: t("Remove chat for me"),
+				danger: true,
+				disabled: commands.busy,
+				onSelect: () => confirmAction(app, {
+					title: chatTitle(chat),
+					subtitle: t("This removes the chat from your view."),
+					label: t("Remove chat for me"),
+					onConfirm: () => personalCommand(app, {
+						action,
+						chatId,
+						operation: "hide"
+					}, t("Chat deleted"))
+				})
+			});
+			return items;
+		}
+		function openChatMenu(app, chat) {
+			const items = personalChatItems(app, chat);
+			const leave = leaveRoomItem(app, chat);
+			if (leave !== void 0) items.push(leave);
+			app.ui.sheet({
+				title: chatTitle(chat),
 				items
 			});
 		}
-		/** Context menu of an archived row: unarchive or delete. */
-		function openArchivedMenu(app, chat) {
-			const { t, dispatch, ui } = app;
-			ui.sheet({
-				title: chatTitle(app.state, chat),
-				items: [{
-					id: "unarchive",
-					icon: "archive",
-					label: t("Unarchive"),
-					onSelect: () => {
-						dispatch({
-							type: "toggle-archive",
+		function clearSharedHistoryItem(app, chat) {
+			const { t, commands } = app;
+			return {
+				id: "clear-shared",
+				icon: "trash",
+				label: t("Clear history for everyone"),
+				danger: true,
+				disabled: commands.busy,
+				onSelect: () => {
+					if (!canManageChat(app.state, chat)) return;
+					confirmAction(app, {
+						title: chatTitle(chat),
+						subtitle: t("This permanently clears the message history for all members."),
+						label: t("Clear history for everyone"),
+						onConfirm: () => personalCommand(app, {
+							action: "im.messages.clear",
 							chatId: chat.id
-						});
-						ui.toast(t("Chat unarchived"));
-					}
-				}, {
-					id: "delete",
-					icon: "trash",
-					label: t("Delete chat"),
-					danger: true,
-					onSelect: () => confirmAction(app, {
-						title: t("Delete chat?"),
-						subtitle: t("This removes the conversation from this device."),
-						label: t("Delete"),
-						onConfirm: () => {
-							dispatch({
-								type: "delete-chat",
-								chatId: chat.id
-							});
-							ui.toast(t("Chat deleted"));
-						}
-					})
-				}]
-			});
+						}, t("History cleared"))
+					});
+				}
+			};
 		}
 		/** Context menu of a verified capability channel row. */
 		function openCapabilityMenu(app, entry) {
@@ -5764,13 +5611,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 		}
 		// src/client/im/chats/chat-row.tsx
-		/** Story ring state of a user, if the user has an active story. */
-		function storyRing(state, userId) {
-			if (userId === void 0) return "none";
-			const story = storyOfUser(state, userId);
-			if (story === void 0) return "none";
-			return story.items.every((item) => item.seen) ? "seen" : "unseen";
-		}
 		/** Delivery tick glyph of the last outgoing message. */
 		function deliveryMark(message, t) {
 			if (message === void 0 || message.delivery === void 0) return void 0;
@@ -5791,10 +5631,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		function ChatRow$1({ chat, variant = "list" }) {
 			const app = useImApp();
 			const { t, state } = app;
-			const title = chatTitle(state, chat);
-			const peer = chatPeer(state, chat);
-			const ring = storyRing(state, peer?.id);
-			const unread = variant === "archived" ? 0 : chatUnread$1(state, chat);
+			const title = chat.kind === "saved" ? t("Saved Messages") : chatTitle(chat);
+			const unread = variant === "archived" ? 0 : chatUnread(state, chat);
 			const muted = chat.muted === true;
 			const draft = (state.drafts[chat.id] ?? "").trim();
 			const last = lastMessage(state, chat.id);
@@ -5804,28 +5642,23 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			if (variant !== "list") classes.push(`dshc-im-chatrow--${variant}`);
 			if (unread > 0) classes.push("dshc-im-chatrow--unread");
 			const open = () => openChat(app, chat);
-			const openMenu = () => {
-				if (variant === "archived") openArchivedMenu(app, chat);
-				else openChatMenu(app, chat);
-			};
+			const openMenu = () => openChatMenu(app, chat);
 			const { pressHandlers, consumeClick } = useLongPress(openMenu);
 			const avatarSize = variant === "sub" ? "sm" : "lg";
 			const avatar = chat.kind === "saved" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
 				name: title,
-				color: chatColor(state, chat),
+				color: chat.color,
 				size: avatarSize,
-				emoji: chatAvatarLabel(state, chat)
+				emoji: chatAvatarLabel(chat)
 			}) : chat.kind === "channel" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
 				name: title,
-				color: chatColor(state, chat),
+				color: chat.color,
 				size: avatarSize,
 				icon: "channel"
 			}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
 				name: title,
-				color: chatColor(state, chat),
-				size: avatarSize,
-				online: peer?.online === true,
-				ring
+				color: chat.color,
+				size: avatarSize
 			});
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 				className: classes.join(" "),
@@ -5913,12 +5746,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		// src/client/im/chats/community-row.tsx
 		/** One community hub row with its expand/collapse chevron. */
-		function CommunityRow({ chat, community, expanded }) {
+		function CommunityRow({ children, unread, community, expanded }) {
 			const { t, state, ui } = useImApp();
-			const time = formatListTime(chatLastAt(state, chat), t);
-			const unread = rowUnread(state, chat);
-			const muted = chat.muted === true;
-			const chatCount = community.chatIds.length;
+			const time = formatListTime(children.map((chat) => chatLastAt(state, chat) ?? "").sort().at(-1), t);
+			const chatCount = children.length;
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 				className: "dshc-im-chatrow dshc-im-chatrow--community",
 				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
@@ -5962,10 +5793,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 									className: "dshc-im-chatrow__text",
 									children: chatCount === 1 ? t("1 chat") : t("{count} chats", { count: chatCount })
 								})]
-							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(UnreadBadge, {
-								count: unread,
-								muted
-							})]
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(UnreadBadge, { count: unread })]
 						})]
 					})]
 				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
@@ -5981,6 +5809,52 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					})
 				})]
 			});
+		}
+		// src/client/im/chats/rows.ts
+		/** An unknown folder behaves like All. */
+		function folderById(state, folderId) {
+			return state.folders.find((folder) => folder.id === folderId);
+		}
+		function matchesFolder(state, chat, folder) {
+			if (chat.archived === true) return false;
+			return chatInFolder(state, chat, folder) || folder !== void 0 && folder.builtin !== true && chat.folderIds?.includes(folder.id) === true;
+		}
+		function listRows(state, folderId) {
+			const folder = folderById(state, folderId);
+			const byActivity = [];
+			for (const community of state.communities) {
+				const children = communityChats(state, community).filter((chat) => matchesFolder(state, chat, folder));
+				if (folder !== void 0 && folder.id !== "all" && children.length === 0) continue;
+				byActivity.push({
+					row: {
+						kind: "community",
+						community,
+						children,
+						unread: communityUnread(state, community)
+					},
+					at: Math.max(0, ...children.map((chat) => chatSortKey(state, chat))),
+					pinned: children.some((chat) => chat.pinned === true)
+				});
+			}
+			for (const chat of visibleChats(state)) {
+				if (communityForChat(state, chat.id) !== void 0 || !matchesFolder(state, chat, folder)) continue;
+				byActivity.push({
+					row: {
+						kind: "chat",
+						chat
+					},
+					at: chatSortKey(state, chat),
+					pinned: chat.pinned === true
+				});
+			}
+			return byActivity.sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.at - a.at).map(({ row }) => row);
+		}
+		/** Count matching conversations once, independently of expansion. */
+		function folderUnread(state, folder) {
+			return visibleChats(state).filter((chat) => matchesFolder(state, chat, folder)).reduce((sum, chat) => sum + chatUnread(state, chat), 0);
+		}
+		function archivedChats(state) {
+			return sortChats(state, visibleChats(state).filter((chat) => chat.archived === true));
 		}
 		// src/client/im/chats/folder-bar.tsx
 		/** Folder filter capsules plus the manage-folder action. */
@@ -6299,26 +6173,23 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		/** Conversation list root tab (the app's default page). */
 		function ChatsScreen() {
-			const { t, state, dispatch, ui, capability, folderId, expandedCommunities } = useImApp();
+			const { t, state, dispatch, ui, folderId, expandedCommunities } = useImApp();
 			const folder = folderById(state, folderId);
-			const rows = topLevelChats(state, folderId);
+			const rows = listRows(state, folderId);
 			const archived = archivedChats(state);
 			const unread = totalUnread(state);
 			const online = state.users.filter((user) => user.online && user.id !== state.me.id).length;
 			const summary = [unread > 0 ? t("{count} unread", { count: unread }) : t("All caught up")];
 			if (online > 0) summary.push(t("{count} online", { count: online }));
 			const showCapability = showsCapabilityChannels(folder);
-			const catalogPhase = capability.catalog.phase;
-			const catalogLoading = showCapability && (catalogPhase === "loading" || catalogPhase === "idle");
-			const capabilityEntries = showCapability ? capability.entries : [];
-			const empty = rows.length === 0 && !catalogLoading && capabilityEntries.length === 0;
-			const hasVisibleChats = state.chats.some((chat) => chat.archived !== true);
+			const hasVisibleChats = visibleChats(state).some((chat) => chat.archived !== true) || state.communities.length > 0;
+			const canCreate = canCreateRoom(state);
 			const openSearch = () => ui.push({
 				name: "search",
 				mode: "global"
 			});
 			const markAllRead = () => {
-				for (const chat of state.chats) if (chatUnread$1(state, chat) > 0) dispatch({
+				for (const chat of visibleChats(state)) if (chatUnread(state, chat) > 0) dispatch({
 					type: "read",
 					chatId: chat.id
 				});
@@ -6335,33 +6206,12 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							hint: t("{count} chats", { count: archived.length }),
 							onSelect: () => ui.push({ name: "archived" })
 						},
-						{
-							id: "group",
-							icon: "users",
-							label: t("New group"),
-							onSelect: () => ui.push({
-								name: "create",
-								kind: "group"
-							})
-						},
-						{
-							id: "channel",
-							icon: "channel",
-							label: t("New channel"),
-							onSelect: () => ui.push({
-								name: "create",
-								kind: "channel"
-							})
-						},
-						{
-							id: "community",
-							icon: "community",
-							label: t("New community"),
-							onSelect: () => ui.push({
-								name: "create",
-								kind: "community"
-							})
-						},
+						...canCreate ? [{
+							id: "create",
+							icon: "compose",
+							label: t("Create"),
+							onSelect: () => ui.compose()
+						}] : [],
 						{
 							id: "read-all",
 							icon: "checks",
@@ -6415,22 +6265,23 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StoryStrip, {}),
 						rows.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 							className: "dshc-im-chatlist",
-							children: rows.map((chat) => {
-								const community = communityOfChat(state, chat);
-								if (community === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatRow$1, { chat }, chat.id);
+							children: rows.map((row) => {
+								if (row.kind === "chat") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatRow$1, { chat: row.chat }, row.chat.id);
+								const { community, children, unread } = row;
 								const expanded = expandedCommunities.includes(community.id);
 								return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityRow, {
-									chat,
 									community,
+									children,
+									unread,
 									expanded
-								}), expanded ? communityChildChats(state, community).map((child) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatRow$1, {
+								}), expanded ? children.map((child) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatRow$1, {
 									chat: child,
 									variant: "sub"
-								}, child.id)) : null] }, chat.id);
+								}, child.id)) : null] }, community.id);
 							})
 						}),
 						showCapability ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilitySection, {}) : null,
-						empty ? hasVisibleChats ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+						rows.length === 0 ? hasVisibleChats ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 							icon: "folder",
 							title: t("No chats in this folder"),
 							text: t("Pick another folder or create a new one."),
@@ -6444,25 +6295,25 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 							icon: "chats",
 							title: t("No chats yet"),
-							text: t("Start a conversation or join a community."),
-							action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							text: t("Groups and channels appear here when available."),
+							action: canCreate ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
 								label: t("New chat"),
 								onClick: () => ui.compose()
-							})
+							}) : void 0
 						}) : null
 					]
 				})
-			}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+			}), canCreate ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
 				type: "button",
 				className: "dshc-im-fab",
 				onClick: () => ui.compose(),
 				"aria-label": t("New chat"),
-				title: t("New message"),
+				title: t("Create"),
 				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
 					name: "compose",
 					size: 24
 				})
-			})] });
+			}) : null] });
 		}
 		/** Archived-chats drill-in screen. */
 		function ArchivedScreen() {
@@ -6488,373 +6339,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						}, chat.id))
 					})
 				})
-			});
-		}
-		// src/client/im/call-overlay.tsx
-		/**
-		* Mock voice/video call overlay.
-		*
-		* There is no telephony in the MVP: the overlay simulates the ring/connect
-		* states, keeps a local talk timer and writes the finished call into the local
-		* call history before closing. The shell owns mounting and Escape, so `onClose`
-		* is the only way out and is guarded to run once.
-		* @module
-		*/
-		/** Content gradient of the mock video feed; a payload colour, not a theme one. */
-		const VIDEO_GRADIENT = STORY_GRADIENTS[5] ?? ["#667eea", "#764ba2"];
-		/** One circular control under the call identity. */
-		function CallControl({ icon, label, active, danger = false, onClick }) {
-			const classes = ["dshc-im-callctl"];
-			if (active === true) classes.push("dshc-im-callctl--on");
-			if (danger) classes.push("dshc-im-callctl--hangup");
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
-				type: "button",
-				className: classes.join(" "),
-				onClick,
-				"aria-pressed": active === void 0 ? void 0 : active,
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-					className: "dshc-im-callctl__icon",
-					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
-						name: icon,
-						size: 22
-					})
-				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-					className: "dshc-im-callctl__label",
-					children: label
-				})]
-			});
-		}
-		/** Mock call overlay. */
-		function CallOverlay({ request, onClose }) {
-			const { t, state, dispatch } = useImApp();
-			const user = userById(state, request.userId);
-			const [connected, setConnected] = (0, react.useState)(false);
-			const [elapsed, setElapsed] = (0, react.useState)(0);
-			const [muted, setMuted] = (0, react.useState)(false);
-			const [speaker, setSpeaker] = (0, react.useState)(true);
-			const [videoOn, setVideoOn] = (0, react.useState)(request.kind === "video");
-			const connectedRef = (0, react.useRef)(false);
-			const elapsedRef = (0, react.useRef)(0);
-			const closedRef = (0, react.useRef)(false);
-			(0, react.useEffect)(() => {
-				const timeout = window.setTimeout(() => {
-					connectedRef.current = true;
-					setConnected(true);
-				}, 2e3);
-				return () => window.clearTimeout(timeout);
-			}, []);
-			(0, react.useEffect)(() => {
-				if (!connected) return;
-				const interval = window.setInterval(() => {
-					elapsedRef.current += 1;
-					setElapsed(elapsedRef.current);
-				}, 1e3);
-				return () => window.clearInterval(interval);
-			}, [connected]);
-			const logCall = (0, react.useCallback)((durationSec) => {
-				dispatch({
-					type: "add-call",
-					call: {
-						id: localId("call"),
-						userId: request.userId,
-						kind: request.kind,
-						direction: "outgoing",
-						at: nowIso(),
-						durationSec
-					}
-				});
-			}, [
-				dispatch,
-				request.kind,
-				request.userId
-			]);
-			const hangUp = (0, react.useCallback)(() => {
-				if (closedRef.current) return;
-				closedRef.current = true;
-				logCall(connectedRef.current ? elapsedRef.current : 0);
-				onClose();
-			}, [logCall, onClose]);
-			(0, react.useEffect)(() => {
-				return () => {
-					if (closedRef.current || !connectedRef.current) return;
-					closedRef.current = true;
-					logCall(elapsedRef.current);
-				};
-			}, [logCall]);
-			const name = user === void 0 ? userName(state, request.userId) : user.name;
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-im-overlay dshc-im-overlay--dark dshc-im-calloverlay",
-				role: "dialog",
-				"aria-modal": "true",
-				"aria-label": t("Call with {name}", { name }),
-				children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: "dshc-im-calloverlay__who",
-						children: [
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
-								name,
-								color: user?.color,
-								size: "hero",
-								online: connected
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-im-calloverlay__name",
-								children: name
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-im-calloverlay__status",
-								children: connected ? `${t("Connected")} · ${formatDuration(elapsed)}` : t("Calling…")
-							})
-						]
-					}),
-					videoOn ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-im-calloverlay__video",
-						style: { backgroundImage: gradientCss(VIDEO_GRADIENT) },
-						"aria-hidden": "true",
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
-							name: "video",
-							size: 28
-						})
-					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-im-calloverlay__spacer",
-						"aria-hidden": "true"
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: "dshc-im-calloverlay__controls",
-						children: [
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CallControl, {
-								icon: "mic",
-								label: muted ? t("Unmute") : t("Mute"),
-								active: muted,
-								onClick: () => setMuted((current) => !current)
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CallControl, {
-								icon: "speaker",
-								label: t("Speaker"),
-								active: speaker,
-								onClick: () => setSpeaker((current) => !current)
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CallControl, {
-								icon: "video",
-								label: t("Video"),
-								active: videoOn,
-								onClick: () => setVideoOn((current) => !current)
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CallControl, {
-								icon: "phone-off",
-								label: t("Hang up"),
-								danger: true,
-								onClick: hangUp
-							})
-						]
-					})
-				]
-			});
-		}
-		// src/client/im/calls-screen.tsx
-		/**
-		* Calls root tab: call history grouped by day.
-		*
-		* The list is a local call log (there is no telephony in the MVP): rows can be
-		* redialed, removed locally and filtered down to missed calls. The day grouping
-		* uses the shared `formatDayLabel` selector so dates read the same as the chat
-		* list.
-		* @module
-		*/
-		/** Whether a call row counts as missed. */
-		function isMissed(call) {
-			return call.missed === true || call.direction === "missed";
-		}
-		/** Direction icon of one call row. */
-		function directionIcon(call) {
-			if (isMissed(call)) return "phone-off";
-			if (call.direction === "incoming") return "calls";
-			return "arrow-up-right";
-		}
-		/** Direction label of one call row. */
-		function directionLabel(call, t) {
-			if (isMissed(call)) return t("Missed");
-			if (call.direction === "incoming") return t("Incoming");
-			return t("Outgoing");
-		}
-		/** One call-history row: redial on tap, actions on the trailing button. */
-		function CallRow({ call, onDelete }) {
-			const { t, state, ui } = useImApp();
-			const missed = isMissed(call);
-			const duration = call.durationSec;
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-im-callrow",
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
-					type: "button",
-					className: "dshc-im-callrow__main",
-					onClick: () => ui.startCall({
-						userId: call.userId,
-						kind: call.kind
-					}),
-					"aria-label": `${t("Call back")} ${userName(state, call.userId)}`,
-					children: [
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: missed ? "dshc-im-callrow__icon dshc-im-callrow__icon--missed" : call.direction === "incoming" ? "dshc-im-callrow__icon dshc-im-callrow__icon--incoming" : "dshc-im-callrow__icon dshc-im-callrow__icon--outgoing",
-							"aria-hidden": "true",
-							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
-								name: directionIcon(call),
-								size: 18
-							})
-						}),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-							className: "dshc-im-callrow__body",
-							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-im-callrow__name",
-								children: userName(state, call.userId)
-							}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-								className: missed ? "dshc-im-callrow__meta dshc-im-callrow__meta--missed" : "dshc-im-callrow__meta",
-								children: [
-									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: directionLabel(call, t) }),
-									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-										"aria-hidden": "true",
-										children: "·"
-									}),
-									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: formatClock(call.at) }),
-									duration === void 0 || duration <= 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-										"aria-hidden": "true",
-										children: "·"
-									}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: formatDuration(duration) })] })
-								]
-							})]
-						}),
-						call.kind === "video" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-im-callrow__trail",
-							"aria-hidden": "true",
-							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
-								name: "video",
-								size: 16
-							})
-						}) : null
-					]
-				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
-					icon: "more",
-					label: t("Call actions"),
-					size: "sm",
-					onClick: () => onDelete(call)
-				})]
-			});
-		}
-		/** Calls root tab. */
-		function CallsScreen() {
-			const { t, state, dispatch, ui } = useImApp();
-			const [filter, setFilter] = (0, react.useState)("all");
-			const missedCount = state.calls.filter(isMissed).length;
-			const sorted = [...state.calls].sort((left, right) => Date.parse(right.at) - Date.parse(left.at));
-			const visible = filter === "missed" ? sorted.filter(isMissed) : sorted;
-			const groups = [];
-			for (const call of visible) {
-				const key = dayKey(call.at);
-				const label = formatDayLabel(call.at, t);
-				const last = groups[groups.length - 1];
-				if (last !== void 0 && last.key === key) last.calls.push(call);
-				else groups.push({
-					key,
-					label,
-					calls: [call]
-				});
-			}
-			const pickContact = () => {
-				if (state.users.length === 0) {
-					ui.toast(t("No contacts yet."));
-					return;
-				}
-				ui.sheet({
-					title: t("New call"),
-					items: state.users.slice(0, 24).map((user) => ({
-						id: user.id,
-						label: user.name,
-						hint: user.username === void 0 ? void 0 : `@${user.username}`,
-						icon: "phone",
-						onSelect: () => ui.startCall({
-							userId: user.id,
-							kind: "voice"
-						})
-					}))
-				});
-			};
-			const deleteCall = (call) => {
-				dispatch({
-					type: "delete-call",
-					callId: call.id
-				});
-				ui.toast(t("Call deleted"), "🗑️");
-			};
-			const openActions = (call) => {
-				ui.sheet({
-					title: userName(state, call.userId),
-					subtitle: call.kind === "video" ? t("Video call") : t("Voice call"),
-					items: [{
-						id: "redial",
-						label: t("Call back"),
-						icon: "phone",
-						onSelect: () => ui.startCall({
-							userId: call.userId,
-							kind: call.kind
-						})
-					}, {
-						id: "delete",
-						label: t("Delete call"),
-						icon: "trash",
-						danger: true,
-						onSelect: () => {
-							deleteCall(call);
-						}
-					}]
-				});
-			};
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
-				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabHeader, {
-					title: t("Calls"),
-					subtitle: missedCount === 0 ? t("No missed calls") : t("{count} missed calls", { count: missedCount }),
-					actions: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
-						icon: "add",
-						label: t("New call"),
-						tone: "accent",
-						onClick: pickContact
-					}),
-					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-im-pad",
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChipTabs, {
-							label: t("Call filters"),
-							value: filter,
-							options: [{
-								value: "all",
-								label: t("All")
-							}, {
-								value: "missed",
-								label: t("Missed"),
-								badge: missedCount
-							}],
-							onChange: (next) => setFilter(next)
-						})
-					})
-				}),
-				children: visible.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
-					emoji: "📞",
-					title: filter === "missed" ? t("No missed calls") : t("No calls yet"),
-					text: filter === "missed" ? t("Calls you miss will appear here.") : t("Your call history will appear here."),
-					action: filter === "all" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
-						label: t("Start a call"),
-						onClick: pickContact
-					}) : void 0
-				}) : groups.map((group) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-					className: "dshc-im-callgroup",
-					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-im-callgroup__label",
-						children: group.label
-					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-im-callgroup__body",
-						children: group.calls.map((call) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CallRow, {
-							call,
-							onDelete: openActions
-						}, call.id))
-					})]
-				}, group.key))
 			});
 		}
 		// src/client/im/chat-search-screen.tsx
@@ -6893,7 +6377,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				const rows = [];
 				for (const message of chatMessages(state, chatId)) {
 					const text = searchableText(state, message.content);
-					const who = message.senderId === "" ? chat === void 0 ? "" : chatTitle(state, chat) : userName(state, message.senderId);
+					const who = message.senderId === "" ? chat === void 0 ? "" : chatTitle(chat) : userName(state, message.senderId);
 					if (!`${text} ${who}`.toLowerCase().includes(needle)) continue;
 					rows.push({
 						message,
@@ -6971,10 +6455,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 		}
 		// src/client/im/chat/context-menu.tsx
-		/** Copy text to the clipboard; reports whether the write succeeded. */
 		async function copyText(text) {
-			if (typeof navigator === "undefined") return false;
-			const clipboard = navigator.clipboard;
+			const clipboard = typeof navigator === "undefined" ? void 0 : navigator.clipboard;
 			if (clipboard === void 0) return false;
 			try {
 				await clipboard.writeText(text);
@@ -6983,137 +6465,155 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				return false;
 			}
 		}
-		/** Best-effort plain text of one message body. */
 		function messageText(message, t) {
 			return message.content.type === "text" ? message.content.text : excerptOf(message.content, t);
 		}
-		/** Confirm and delete a batch of messages, then leave selection mode. */
 		function openDeleteConfirm(env, messages) {
 			if (messages.length === 0) return;
-			const count = messages.length;
-			env.ui.sheet({
-				title: count > 1 ? env.t("Delete {count} messages?", { count }) : env.t("Delete message?"),
-				subtitle: count > 1 ? env.t("These messages will be deleted for you.") : env.t("This message will be deleted for you."),
-				items: [{
-					id: "delete",
-					icon: "trash",
-					label: env.t("Delete"),
-					danger: true,
-					onSelect: () => {
-						env.dispatch({
-							type: "delete-messages",
-							chatId: env.chat.id,
-							messageIds: messages.map((message) => message.id)
-						});
-						env.ui.toast(env.t("Deleted"), "🗑️");
-						env.afterAction();
-					}
-				}]
+			const { t, chat, commands, ui } = env;
+			const chatId = chat.id;
+			const messageIds = messages.map((message) => message.id);
+			const items = [];
+			const confirm = (everyone) => {
+				commands.submit(everyone ? {
+					action: "im.messages.delete",
+					chatId,
+					messageIds
+				} : {
+					action: "im.personal.update",
+					chatId,
+					operation: "hide-messages",
+					messageIds
+				}).then((receipt) => {
+					if (receipt === null) return;
+					ui.toast(t("Deleted"));
+					env.afterAction();
+				});
+			};
+			items.push({
+				id: "delete-personal",
+				icon: "trash",
+				label: t("Delete for me"),
+				danger: true,
+				hint: t("Remove the selected messages from your view."),
+				disabled: commands.busy,
+				onSelect: () => confirm(false)
+			});
+			if (canManageChat(env.state, chat)) items.push({
+				id: "delete-shared",
+				icon: "trash",
+				label: t("Delete for everyone"),
+				danger: true,
+				hint: t("Permanently remove the selected messages for all members."),
+				disabled: commands.busy,
+				onSelect: () => confirm(true)
+			});
+			ui.sheet({
+				title: chatTitle(chat),
+				subtitle: messages.length === 1 ? t("Delete message?") : t("Delete {count} messages?", { count: messages.length }),
+				items
 			});
 		}
-		/** Pick a target conversation and forward the batch there. */
 		function openForwardTargets(env, messages) {
 			if (messages.length === 0) return;
-			const targets = env.state.chats.filter((chat) => chat.id !== env.chat.id);
+			const { t, state, chat: origin, commands, ui } = env;
+			const targets = visibleChats(state).filter((chat) => chat.id !== origin.id && canWriteChat(chat));
 			if (targets.length === 0) {
-				env.ui.toast(env.t("No other chats to forward to."));
+				ui.toast(t("No other chats to forward to."));
 				return;
 			}
-			env.ui.sheet({
-				title: env.t("Forward to…"),
+			ui.sheet({
+				title: t("Forward to…"),
 				items: targets.map((chat) => ({
 					id: chat.id,
-					label: chatTitle(env.state, chat),
-					hint: chatKindLabel(chat.kind, env.t),
+					label: chat.kind === "saved" ? t("Saved Messages") : chatTitle(chat),
+					hint: chatKindLabel(chat.kind, t),
+					disabled: commands.busy,
 					onSelect: () => {
-						env.dispatch({
-							type: "forward",
-							toChatId: chat.id,
-							messages: messages.map((message) => forwardedCopy(env.state, message, chat.id))
+						commands.submit({
+							action: "im.messages.forward",
+							chatId: chat.id,
+							fromChatId: origin.id,
+							messageIds: messages.map((message) => message.id)
+						}).then((receipt) => {
+							if (receipt === null) return;
+							ui.toast(t("Forwarded"));
+							env.afterAction();
 						});
-						env.ui.toast(env.t("Forwarded"), "➡️");
-						env.afterAction();
 					}
 				}))
 			});
 		}
-		/** Open the action sheet for one message. */
 		function openMessageActions(env, message) {
 			if (message.content.type === "service") return;
-			const mine = message.senderId !== "" && message.senderId === env.state.me.id;
-			const isChannel = env.chat.kind === "channel";
-			const text = messageText(message, env.t);
-			const items = [];
-			for (const emoji of QUICK_REACTIONS) items.push({
-				id: `react-${emoji}`,
+			const { t, state, chat, commands, dispatch, ui } = env;
+			const writable = canWriteChat(chat);
+			const mine = message.senderId === state.me.id;
+			const text = messageText(message, t);
+			const items = QUICK_REACTIONS.map((emoji) => ({
+				id: "react-" + emoji,
 				label: emoji,
-				onSelect: () => {
-					env.dispatch({
-						type: "react",
-						chatId: message.chatId,
-						messageId: message.id,
-						emoji
-					});
-				}
-			});
-			if (!isChannel) items.push({
+				onSelect: () => dispatch({
+					type: "react",
+					chatId: message.chatId,
+					messageId: message.id,
+					emoji
+				})
+			}));
+			if (writable) items.push({
 				id: "reply",
 				icon: "reply",
-				label: env.t("Reply"),
+				label: t("Reply"),
 				onSelect: () => env.reply(message)
 			});
 			items.push({
 				id: "forward",
 				icon: "forward",
-				label: env.t("Forward"),
+				label: t("Forward"),
 				onSelect: () => openForwardTargets(env, [message])
-			});
-			items.push({
+			}, {
 				id: "copy",
 				icon: "copy",
-				label: env.t("Copy"),
+				label: t("Copy"),
 				onSelect: () => {
-					copyText(text).then((ok) => {
-						env.ui.toast(ok ? env.t("Copied") : env.t("Copy failed"), ok ? "📋" : "⚠️");
-					});
+					copyText(text).then((ok) => ui.toast(ok ? t("Copied") : t("Copy failed")));
 				}
 			});
-			items.push({
-				id: "pin",
-				icon: "pin",
-				label: message.pinned === true ? env.t("Unpin") : env.t("Pin"),
-				onSelect: () => {
-					const next = message.pinned === true ? null : message.id;
-					env.dispatch({
-						type: "pin-message",
-						chatId: message.chatId,
-						messageId: next
-					});
-					env.ui.toast(next === null ? env.t("Unpinned") : env.t("Pinned"), "📌");
-				}
-			});
-			if (mine && message.content.type === "text") items.push({
+			if (canManageChat(state, chat)) {
+				const pinned = message.pinned === true;
+				items.push({
+					id: "pin",
+					icon: "pin",
+					disabled: commands.busy,
+					label: pinned ? t("Unpin for everyone") : t("Pin for everyone"),
+					onSelect: () => void commands.submit({
+						action: "im.messages.pin",
+						chatId: chat.id,
+						messageId: pinned ? null : message.id
+					})
+				});
+			}
+			if (writable && mine && message.content.type === "text") items.push({
 				id: "edit",
 				icon: "edit",
-				label: env.t("Edit"),
+				label: t("Edit"),
 				onSelect: () => env.edit(message)
 			});
-			if (mine) items.push({
+			items.push({
 				id: "delete",
 				icon: "trash",
-				label: env.t("Delete"),
+				label: t("Delete"),
 				danger: true,
 				onSelect: () => openDeleteConfirm(env, [message])
-			});
-			items.push({
+			}, {
 				id: "select",
 				icon: "check",
-				label: env.t("Select messages"),
+				label: t("Select messages"),
 				onSelect: () => env.select(message)
 			});
-			env.ui.sheet({
-				title: env.t("Message actions"),
-				subtitle: text.length > 80 ? `${text.slice(0, 80)}…` : text,
+			ui.sheet({
+				title: t("Message actions"),
+				subtitle: text.length > 80 ? text.slice(0, 80) + "…" : text,
 				items
 			});
 		}
@@ -7212,9 +6712,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		/** Photo album: one to four tiles in a dense grid. */
 		function PhotoAlbum({ message, chat, content }) {
-			const { t, state, ui } = useImApp();
+			const { t, ui } = useImApp();
 			const count = Math.min(content.media.length, 4);
-			const title = chatTitle(state, chat);
+			const title = chatTitle(chat);
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 				className: "dshc-im-msg__album",
 				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
@@ -7246,7 +6746,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		/** Video thumbnail with duration; opens the full-screen viewer. */
 		function VideoTile({ message, chat, content }) {
-			const { t, state, ui } = useImApp();
+			const { t, ui } = useImApp();
 			const seconds = content.durationSec > 0 ? content.durationSec : content.media.durationSec ?? 0;
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 				className: "dshc-im-msg__album",
@@ -7257,7 +6757,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					onClick: () => ui.openMedia({
 						items: [content.media],
 						index: 0,
-						title: chatTitle(state, chat),
+						title: chatTitle(chat),
 						caption: content.caption,
 						chatId: message.chatId,
 						messageId: message.id
@@ -7578,7 +7078,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const user = userById(state, userId);
 			if (user === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 				className: "dshc-im-msg__caption",
-				children: t("Contact")
+				children: t("Member")
 			});
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
 				type: "button",
@@ -7601,7 +7101,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							children: user.name
 						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 							className: "dshc-im-contact__meta",
-							children: user.username === void 0 ? t("Contact") : `@${user.username}`
+							children: user.username === void 0 ? t("Member") : `@${user.username}`
 						})]
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
@@ -7707,10 +7207,11 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const own = isMine(state, message);
 			const reply = replyTarget(state, message);
 			const sender = message.senderId === "" ? void 0 : userById(state, message.senderId);
-			const isGroup = chat.kind === "group" || chat.kind === "community";
+			const isGroup = chat.kind === "group";
 			const continuation = previous !== void 0 && previous.senderId === message.senderId && previous.content.type !== "service" && message.content.type !== "service" && dayKey(previous.createdAt) === dayKey(message.createdAt);
 			const showAvatar = isGroup && !own && !continuation;
-			const showAuthor = isGroup && !own && !continuation;
+			const channelPost = message.senderId === "" && message.content.type !== "service";
+			const showAuthor = channelPost || isGroup && !own && !continuation;
 			const reactions = message.reactions ?? [];
 			const pressTimer = (0, react.useRef)(null);
 			const longPressFired = (0, react.useRef)(false);
@@ -7763,7 +7264,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			if (selecting) classes.push("dshc-im-msg--selecting");
 			if (selecting && selected) classes.push("dshc-im-msg--selected");
 			if (continuation) classes.push("dshc-im-msg--continuation");
-			const authorStyle = sender === void 0 ? void 0 : { color: sender.color };
+			const authorStyle = channelPost ? { color: chat.color } : sender === void 0 ? void 0 : { color: sender.color };
 			const replyAuthor = reply === void 0 ? "" : reply.senderId === "" ? t("Channel") : reply.senderId === state.me.id ? t("You") : userName(state, reply.senderId);
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 				className: classes.join(" "),
@@ -7792,7 +7293,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							showAuthor ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 								className: "dshc-im-msg__author",
 								style: authorStyle,
-								children: userName(state, message.senderId)
+								children: channelPost ? chatTitle(chat) : userName(state, message.senderId)
 							}) : null,
 							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 								className: "dshc-im-msg__bubble",
@@ -8256,7 +7757,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		/** Message composer pinned under the conversation. */
 		function Composer({ chatId, replyTo, editing, onClearContext, disabled = false, disabledHint }) {
-			const { t, state, dispatch, ui } = useImApp();
+			const { t, state, dispatch, ui, commands } = useImApp();
+			const { submit: sendCommand, busy } = commands;
 			const draft = state.drafts[chatId] ?? "";
 			const [picker, setPicker] = (0, react.useState)(null);
 			const [pollOpen, setPollOpen] = (0, react.useState)(false);
@@ -8317,74 +7819,59 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				dispatch,
 				editing
 			]);
-			/** Send one non-text content row, keeping any typed draft for later. */
-			const sendContent = (0, react.useCallback)((content) => {
-				const pendingDraft = state.drafts[chatId] ?? "";
-				dispatch({
-					type: "send",
+			/** Attachments leave the text draft in the composer. */
+			const sendContent = (0, react.useCallback)((content, poll) => {
+				if (disabled || busy) return;
+				sendCommand({
+					action: "im.messages.send",
 					chatId,
-					message: newMessage({
-						chatId,
-						senderId: state.me.id,
-						content,
-						replyToId: replyTo?.id,
-						delivery: "sent"
-					})
+					content,
+					poll,
+					replyToId: replyTo?.id
+				}).then((result) => {
+					if (result === null) return;
+					onClearContext();
+					setPicker(null);
+					setPollOpen(false);
 				});
-				if (pendingDraft !== "") dispatch({
-					type: "set-draft",
-					chatId,
-					text: pendingDraft
-				});
-				onClearContext();
-				setPicker(null);
-				setPollOpen(false);
 			}, [
+				busy,
 				chatId,
-				dispatch,
+				disabled,
 				onClearContext,
 				replyTo?.id,
-				state.drafts,
-				state.me.id
+				sendCommand
 			]);
-			/** Send the text draft, or save the edited message. */
 			const submit = (0, react.useCallback)(() => {
-				if (disabled) return;
 				const text = draft.trim();
-				if (text === "") return;
-				if (editing === void 0) dispatch({
-					type: "send",
+				if (disabled || busy || text === "") return;
+				sendCommand(editing === void 0 ? {
+					action: "im.messages.send",
 					chatId,
-					message: newMessage({
+					content: {
+						type: "text",
+						text
+					},
+					replyToId: replyTo?.id
+				} : {
+					action: "im.messages.edit",
+					chatId,
+					messageId: editing.id,
+					text
+				}).then((result) => {
+					if (result === null) return;
+					dispatch({
+						type: "message-sent",
 						chatId,
-						senderId: state.me.id,
-						content: {
-							type: "text",
-							text
-						},
-						replyToId: replyTo?.id,
-						delivery: "sent"
-					})
+						draft
+					});
+					onClearContext();
+					setPicker(null);
+					setPollOpen(false);
+					textareaRef.current?.focus();
 				});
-				else {
-					dispatch({
-						type: "edit",
-						chatId,
-						messageId: editing.id,
-						text,
-						at: nowIso()
-					});
-					dispatch({
-						type: "set-draft",
-						chatId,
-						text: ""
-					});
-				}
-				onClearContext();
-				setPicker(null);
-				setPollOpen(false);
-				textareaRef.current?.focus();
 			}, [
+				busy,
 				chatId,
 				disabled,
 				dispatch,
@@ -8392,7 +7879,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				editing,
 				onClearContext,
 				replyTo?.id,
-				state.me.id
+				sendCommand
 			]);
 			/** Stop the mock recording, optionally sending the voice message. */
 			const finishVoice = (0, react.useCallback)((send) => {
@@ -8483,7 +7970,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					label: gif.label
 				});
 			};
-			/** Register a locally created poll, then send the message that references it. */
+			/** Publish a poll and its message together. */
 			const createPoll = (draftPoll) => {
 				const pollId = localId("poll");
 				const poll = {
@@ -8499,24 +7986,21 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					quiz: draftPoll.quiz,
 					myVotes: []
 				};
-				dispatch({
-					type: "add-poll",
-					poll
-				});
 				sendContent({
 					type: "poll",
 					pollId
-				});
+				}, poll);
 			};
 			const openContactPicker = () => {
-				if (state.users.length === 0) {
-					ui.toast(t("No contacts yet"));
+				const members = memberDirectory(state);
+				if (members.length === 0) {
+					ui.toast(t("No members yet"));
 					return;
 				}
 				ui.sheet({
-					title: t("Share contact"),
+					title: t("Share member profile"),
 					cancelLabel: t("Cancel"),
-					items: state.users.slice(0, 24).map((user) => ({
+					items: members.slice(0, 24).map((user) => ({
 						id: user.id,
 						emoji: "👤",
 						label: user.name,
@@ -8564,7 +8048,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						{
 							id: "contact",
 							icon: "contact-card",
-							label: t("Contact"),
+							label: t("Member"),
 							onSelect: openContactPicker
 						},
 						{
@@ -8696,6 +8180,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							editing === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
 								icon: "attach",
 								label: t("Attach"),
+								disabled: busy,
 								onClick: openAttachSheet
 							}) : null,
 							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
@@ -8721,12 +8206,14 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							draft.trim() === "" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
 								icon: "mic",
 								label: t("Record voice message"),
+								disabled: busy,
 								onClick: startRecording
 							}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
 								type: "button",
 								className: "dshc-im-composer__send",
 								"aria-label": t("Send"),
 								title: t("Send"),
+								disabled: busy,
 								onClick: submit,
 								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
 									name: "send",
@@ -8790,644 +8277,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				]
 			});
 		}
-		// src/client/im/chat-screen.tsx
-		/**
-		* One conversation: header, pinned message bar, message log and composer.
-		*
-		* The screen is a composition surface: it reads the community state through
-		* `useImApp`, renders rows from `chat/message-row.tsx`, delegates message-body
-		* variants to `chat/message-content.tsx` and opens the context actions provided
-		* by `chat/context-menu.tsx`. All mutations are `ImAction`s; navigation and
-		* overlays go through `ui`. Selection mode, reply/edit context, scroll position
-		* and the bot's simulated typing state are local to this screen.
-		* @module
-		*/
-		/** Conversation drill-in screen. */
-		function ChatScreen({ chatId, highlightMessageId }) {
-			const { t, state, dispatch, ui } = useImApp();
-			const chat = chatById(state, chatId);
-			const messages = chatMessages(state, chatId);
-			const messageCount = messages.length;
-			const scrollRef = (0, react.useRef)(null);
-			const highlightTimer = (0, react.useRef)(null);
-			const countRef = (0, react.useRef)(messageCount);
-			countRef.current = messageCount;
-			const lastCountRef = (0, react.useRef)(messageCount);
-			const atBottomRef = (0, react.useRef)(true);
-			const repliedRef = (0, react.useRef)(null);
-			const unreadAnchor = (0, react.useRef)({
-				chatId: "",
-				index: 0,
-				unread: 0
-			});
-			if (unreadAnchor.current.chatId !== chatId) {
-				const unread = chat === void 0 ? 0 : chatUnread$1(state, chat);
-				unreadAnchor.current = {
-					chatId,
-					index: Math.max(0, messageCount - unread),
-					unread
-				};
-			}
-			const [selecting, setSelecting] = (0, react.useState)(false);
-			const [selected, setSelected] = (0, react.useState)(() => /* @__PURE__ */ new Set());
-			const selectedRef = (0, react.useRef)(selected);
-			selectedRef.current = selected;
-			const [replyToId, setReplyToId] = (0, react.useState)(null);
-			const [editingId, setEditingId] = (0, react.useState)(null);
-			const [typing, setTyping] = (0, react.useState)(false);
-			const [atBottom, setAtBottom] = (0, react.useState)(true);
-			const [missed, setMissed] = (0, react.useState)(0);
-			const [highlightId, setHighlightId] = (0, react.useState)(null);
-			const scrollToBottom = (0, react.useCallback)(() => {
-				const container = scrollRef.current;
-				if (container === null) return;
-				container.scrollTop = container.scrollHeight;
-				atBottomRef.current = true;
-				setAtBottom(true);
-				setMissed(0);
-			}, []);
-			const jumpToMessage = (0, react.useCallback)((messageId) => {
-				const container = scrollRef.current;
-				if (container === null) return;
-				const selector = `[data-message-id="${CSS.escape(messageId)}"]`;
-				const target = container.querySelector(selector);
-				if (target === null) return;
-				container.scrollTop = Math.max(0, target.offsetTop - 8);
-				setHighlightId(messageId);
-				if (highlightTimer.current !== null) window.clearTimeout(highlightTimer.current);
-				highlightTimer.current = window.setTimeout(() => setHighlightId(null), 1800);
-			}, []);
-			const handleScroll = (0, react.useCallback)(() => {
-				const container = scrollRef.current;
-				if (container === null) return;
-				const next = container.scrollHeight - container.scrollTop - container.clientHeight < 56;
-				atBottomRef.current = next;
-				setAtBottom(next);
-				if (next) setMissed(0);
-			}, []);
-			(0, react.useEffect)(() => () => {
-				if (highlightTimer.current !== null) window.clearTimeout(highlightTimer.current);
-			}, []);
-			(0, react.useLayoutEffect)(() => {
-				lastCountRef.current = countRef.current;
-				atBottomRef.current = true;
-				repliedRef.current = null;
-				setAtBottom(true);
-				setMissed(0);
-				setSelecting(false);
-				setSelected(/* @__PURE__ */ new Set());
-				setReplyToId(null);
-				setEditingId(null);
-				setTyping(false);
-				scrollToBottom();
-			}, [chatId, scrollToBottom]);
-			(0, react.useEffect)(() => {
-				const previous = lastCountRef.current;
-				lastCountRef.current = messageCount;
-				if (messageCount === previous) return;
-				if (atBottomRef.current) scrollToBottom();
-				else if (messageCount > previous) setMissed((current) => current + (messageCount - previous));
-			}, [messageCount, scrollToBottom]);
-			(0, react.useLayoutEffect)(() => {
-				if (highlightMessageId === void 0) return;
-				jumpToMessage(highlightMessageId);
-			}, [
-				chatId,
-				highlightMessageId,
-				jumpToMessage
-			]);
-			const replyTo = replyToId === null ? void 0 : messageById(state, chatId, replyToId);
-			const editing = editingId === null ? void 0 : messageById(state, chatId, editingId);
-			(0, react.useEffect)(() => {
-				if (replyToId !== null && replyTo === void 0) setReplyToId(null);
-				if (editingId !== null && editing === void 0) setEditingId(null);
-			}, [
-				editing,
-				editingId,
-				replyTo,
-				replyToId
-			]);
-			(0, react.useEffect)(() => {
-				if (chat === void 0 || chat.kind !== "bot" || messageCount === 0) return void 0;
-				const latest = messages[messageCount - 1];
-				if (latest === void 0 || latest.senderId !== state.me.id) return void 0;
-				if (latest.content.type === "service") return void 0;
-				if (repliedRef.current === latest.id) return void 0;
-				const pendingId = latest.id;
-				const delay = 900 + Math.floor(Math.random() * 500);
-				const typingTimer = window.setTimeout(() => setTyping(true), delay);
-				const replyTimer = window.setTimeout(() => {
-					repliedRef.current = pendingId;
-					setTyping(false);
-					dispatch({
-						type: "receive",
-						chatId,
-						unread: false,
-						message: newMessage({
-							chatId,
-							senderId: chat.userId ?? "",
-							content: {
-								type: "text",
-								text: t("Understood, {name}.", { name: state.me.name })
-							},
-							at: nowIso()
-						})
-					});
-				}, delay + 900);
-				return () => {
-					window.clearTimeout(typingTimer);
-					window.clearTimeout(replyTimer);
-				};
-			}, [
-				chat,
-				chatId,
-				dispatch,
-				messageCount,
-				messages,
-				state.me.id,
-				state.me.name,
-				t
-			]);
-			const clearComposerContext = (0, react.useCallback)(() => {
-				setReplyToId(null);
-				setEditingId(null);
-			}, []);
-			const toggleSelected = (0, react.useCallback)((messageId) => {
-				const next = new Set(selectedRef.current);
-				if (next.has(messageId)) next.delete(messageId);
-				else next.add(messageId);
-				selectedRef.current = next;
-				setSelected(next);
-				if (next.size === 0) setSelecting(false);
-			}, []);
-			const exitSelection = (0, react.useCallback)(() => {
-				setSelecting(false);
-				setSelected(/* @__PURE__ */ new Set());
-			}, []);
-			const actionsEnv = (0, react.useMemo)(() => {
-				if (chat === void 0) return null;
-				return {
-					t,
-					state,
-					dispatch,
-					ui,
-					chat,
-					reply: (message) => {
-						setEditingId(null);
-						setReplyToId(message.id);
-					},
-					edit: (message) => {
-						setReplyToId(null);
-						setEditingId(message.id);
-					},
-					select: (message) => {
-						setSelecting(true);
-						setSelected(/* @__PURE__ */ new Set([message.id]));
-					},
-					afterAction: exitSelection
-				};
-			}, [
-				chat,
-				dispatch,
-				exitSelection,
-				state,
-				t,
-				ui
-			]);
-			const openActions = (0, react.useCallback)((message) => {
-				if (actionsEnv !== null) openMessageActions(actionsEnv, message);
-			}, [actionsEnv]);
-			const selectedMessages = (0, react.useMemo)(() => messages.filter((message) => selected.has(message.id)), [messages, selected]);
-			const copySelected = (0, react.useCallback)(() => {
-				if (selectedMessages.length === 0) return;
-				copyText(selectedMessages.map((message) => messageText(message, t)).join("\n\n")).then((ok) => {
-					ui.toast(ok ? t("Copied") : t("Copy failed"), ok ? "📋" : "⚠️");
-				});
-			}, [
-				selectedMessages,
-				t,
-				ui
-			]);
-			const forwardSelected = (0, react.useCallback)(() => {
-				if (actionsEnv === null || selectedMessages.length === 0) return;
-				openForwardTargets(actionsEnv, selectedMessages);
-			}, [actionsEnv, selectedMessages]);
-			const deleteSelected = (0, react.useCallback)(() => {
-				if (actionsEnv === null || selectedMessages.length === 0) return;
-				openDeleteConfirm(actionsEnv, selectedMessages);
-			}, [actionsEnv, selectedMessages]);
-			const confirmClearHistory = (0, react.useCallback)(() => {
-				ui.sheet({
-					title: t("Clear history?"),
-					subtitle: t("This removes every message in this chat."),
-					items: [{
-						id: "clear",
-						icon: "trash",
-						label: t("Clear history"),
-						danger: true,
-						onSelect: () => {
-							dispatch({
-								type: "clear-history",
-								chatId
-							});
-							ui.toast(t("History cleared"), "🧹");
-						}
-					}]
-				});
-			}, [
-				chatId,
-				dispatch,
-				t,
-				ui
-			]);
-			const confirmLeave = (0, react.useCallback)((label) => {
-				ui.sheet({
-					title: label,
-					subtitle: t("This chat will be removed from your list."),
-					items: [{
-						id: "leave",
-						icon: "trash",
-						label,
-						danger: true,
-						onSelect: () => {
-							dispatch({
-								type: "delete-chat",
-								chatId
-							});
-							ui.back();
-						}
-					}]
-				});
-			}, [
-				chatId,
-				dispatch,
-				t,
-				ui
-			]);
-			const startVoiceCall = (0, react.useCallback)(() => {
-				if (chat === void 0) return;
-				if (chat.kind === "dm" || chat.kind === "bot") {
-					const peer = chatPeer(state, chat);
-					if (peer === void 0) {
-						ui.toast(t("This contact is not available."));
-						return;
-					}
-					ui.startCall({
-						userId: peer.id,
-						kind: "voice"
-					});
-					return;
-				}
-				if (chat.kind === "channel" || chat.kind === "saved") {
-					ui.toast(t("Voice calls are available in private chats only."));
-					return;
-				}
-				const members = chatMembers(state, chat).filter((user) => user.id !== state.me.id);
-				if (members.length === 0) {
-					ui.toast(t("No members to call."));
-					return;
-				}
-				ui.sheet({
-					title: t("Call a member"),
-					items: members.map((user) => ({
-						id: user.id,
-						icon: "phone",
-						label: user.name,
-						hint: presenceText(user, t),
-						onSelect: () => ui.startCall({
-							userId: user.id,
-							kind: "voice"
-						})
-					}))
-				});
-			}, [
-				chat,
-				state,
-				t,
-				ui
-			]);
-			const openChatMenu = (0, react.useCallback)(() => {
-				if (chat === void 0) return;
-				const items = [];
-				if (chat.kind !== "saved") {
-					if (chat.kind === "dm" || chat.kind === "bot") items.push({
-						id: "info",
-						icon: "profile",
-						label: t("Contact info"),
-						onSelect: () => {
-							const peer = chatPeer(state, chat);
-							if (peer !== void 0) ui.push({
-								name: "user",
-								userId: peer.id
-							});
-						}
-					});
-					else items.push({
-						id: "info",
-						icon: "info",
-						label: chat.kind === "channel" ? t("Channel details") : t("Group info"),
-						onSelect: () => ui.push({
-							name: "info",
-							chatId
-						})
-					});
-				}
-				items.push({
-					id: "mute",
-					icon: chat.muted === true ? "bell" : "bell-off",
-					label: chat.muted === true ? t("Unmute") : t("Mute"),
-					onSelect: () => {
-						dispatch({
-							type: "toggle-mute",
-							chatId
-						});
-						ui.toast(chat.muted === true ? t("Unmuted") : t("Muted"));
-					}
-				});
-				items.push({
-					id: "search",
-					icon: "search",
-					label: t("Search in chat"),
-					onSelect: () => ui.push({
-						name: "search",
-						mode: "chat",
-						chatId
-					})
-				});
-				items.push({
-					id: "clear",
-					icon: "refresh",
-					label: t("Clear history"),
-					onSelect: confirmClearHistory
-				});
-				items.push({
-					id: "select",
-					icon: "checks",
-					label: t("Select messages"),
-					onSelect: () => setSelecting(true)
-				});
-				if (chat.kind !== "saved") {
-					const leaveLabel = chat.kind === "channel" ? t("Leave channel") : chat.kind === "group" ? t("Leave group") : chat.kind === "community" ? t("Leave community") : t("Delete chat");
-					items.push({
-						id: "leave",
-						icon: "trash",
-						label: leaveLabel,
-						danger: true,
-						onSelect: () => confirmLeave(leaveLabel)
-					});
-				}
-				ui.sheet({
-					title: chatTitle(state, chat),
-					items
-				});
-			}, [
-				chat,
-				chatId,
-				confirmClearHistory,
-				confirmLeave,
-				dispatch,
-				state,
-				t,
-				ui
-			]);
-			const openChatInfo = (0, react.useCallback)(() => {
-				if (chat === void 0) return;
-				if (chat.kind === "dm" || chat.kind === "bot") {
-					const peer = chatPeer(state, chat);
-					if (peer !== void 0) {
-						ui.push({
-							name: "user",
-							userId: peer.id
-						});
-						return;
-					}
-				}
-				if (chat.kind === "saved") return;
-				ui.push({
-					name: "info",
-					chatId
-				});
-			}, [
-				chat,
-				chatId,
-				state,
-				ui
-			]);
-			const logItems = (0, react.useMemo)(() => {
-				const items = [];
-				const anchor = unreadAnchor.current;
-				let previousDay = "";
-				for (let index = 0; index < messages.length; index += 1) {
-					const message = messages[index];
-					if (message === void 0) continue;
-					if (anchor.unread > 0 && index === anchor.index) items.push({
-						kind: "unread",
-						key: "unread"
-					});
-					const day = dayKey(message.createdAt);
-					if (day !== previousDay) {
-						items.push({
-							kind: "day",
-							key: `day-${day}`,
-							label: formatDayLabel(message.createdAt, t)
-						});
-						previousDay = day;
-					}
-					items.push({
-						kind: "message",
-						key: message.id,
-						message,
-						previous: messages[index - 1]
-					});
-				}
-				return items;
-			}, [messages, t]);
-			if (chat === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
-				fixed: true,
-				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
-					title: t("Chat not found"),
-					onBack: () => ui.back()
-				}),
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
-					icon: "chats",
-					title: t("Chat not found"),
-					text: t("This conversation is no longer available.")
-				})
-			});
-			const pinned = pinnedMessage(state, chatId);
-			const pinnedExcerpt = pinned === void 0 ? "" : pinned.senderId === "" ? excerptOf(pinned.content, t) : `${userName(state, pinned.senderId)}: ${excerptOf(pinned.content, t)}`;
-			const peer = chatPeer(state, chat);
-			const title = chat.kind === "saved" ? t("Saved Messages") : chatTitle(state, chat);
-			const subtitle = typing && chat.kind === "bot" ? t("typing…") : chat.kind === "saved" ? t("{count} messages", { count: messageCount }) : chatPresence(state, chat, t);
-			const avatar = chat.kind === "saved" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
-				name: title,
-				icon: "saved",
-				size: "sm"
-			}) : chat.kind === "bot" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
-				name: title,
-				color: chatColor(state, chat),
-				icon: "bot",
-				size: "sm"
-			}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
-				name: title,
-				color: chatColor(state, chat),
-				size: "sm",
-				online: peer?.online === true
-			});
-			const header = selecting ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SelectionBar, {
-				t,
-				count: selected.size,
-				onClose: exitSelection,
-				onCopy: copySelected,
-				onForward: forwardSelected,
-				onDelete: deleteSelected
-			}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
-				className: "dshc-im-chat__header",
-				onBack: () => ui.back(),
-				avatar,
-				title: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-					className: "dshc-im-chat__title",
-					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-im-chat__title-text",
-						children: title
-					}), chat.verified === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(VerifiedBadge, { title: t("Verified") }) : null]
-				}),
-				subtitle,
-				onTitleClick: openChatInfo,
-				actions: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
-						icon: "search",
-						label: t("Search in chat"),
-						onClick: () => ui.push({
-							name: "search",
-							mode: "chat",
-							chatId
-						})
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
-						icon: "phone",
-						label: t("Voice call"),
-						onClick: startVoiceCall
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
-						icon: "more",
-						label: t("More"),
-						onClick: openChatMenu
-					})
-				] })
-			});
-			const footer = selecting ? void 0 : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Composer, {
-				chatId,
-				replyTo,
-				editing,
-				onClearContext: clearComposerContext,
-				disabled: chat.kind === "channel",
-				disabledHint: chat.kind === "channel" ? t("Channel posts are published by the provider.") : void 0
-			});
-			const renderLogItem = (item) => {
-				if (item.kind === "day") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-					className: "dshc-im-chat__day",
-					children: item.label
-				}, item.key);
-				if (item.kind === "unread") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-					className: "dshc-im-chat__unread",
-					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Unread messages") })
-				}, item.key);
-				if (item.message.content.type === "service") return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-					className: "dshc-im-chat__service",
-					children: [item.message.content.emoji === void 0 ? null : `${item.message.content.emoji} `, item.message.content.text]
-				}, item.key);
-				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MessageRow, {
-					message: item.message,
-					chat,
-					previous: item.previous,
-					highlighted: highlightId === item.message.id,
-					selecting,
-					selected: selected.has(item.message.id),
-					onToggleSelect: toggleSelected,
-					onOpenActions: openActions,
-					onJumpTo: jumpToMessage
-				}, item.key);
-			};
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
-				fixed: true,
-				className: "dshc-im-chat",
-				header,
-				footer,
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-					className: "dshc-im-chat__body",
-					children: [
-						pinned === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-							className: "dshc-im-chat__pinned",
-							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
-								type: "button",
-								className: "dshc-im-chat__pinned-main",
-								onClick: () => jumpToMessage(pinned.id),
-								"aria-label": t("Pinned message"),
-								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-									className: "dshc-im-chat__pinned-icon",
-									"aria-hidden": "true",
-									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
-										name: "pin",
-										size: 15
-									})
-								}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-									className: "dshc-im-chat__pinned-text",
-									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-										className: "dshc-im-chat__pinned-title",
-										children: t("Pinned message")
-									}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-										className: "dshc-im-chat__pinned-excerpt",
-										children: pinnedExcerpt
-									})]
-								})]
-							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
-								icon: "close",
-								label: t("Unpin"),
-								size: "sm",
-								onClick: () => dispatch({
-									type: "pin-message",
-									chatId,
-									messageId: null
-								})
-							})]
-						}),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-							className: "dshc-im-chat__scroll",
-							ref: scrollRef,
-							onScroll: handleScroll,
-							role: "log",
-							"aria-label": t("Messages"),
-							children: messageCount === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
-								icon: "chats",
-								title: t("No messages here yet"),
-								text: t("Send a message to start the chat.")
-							}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-								className: "dshc-im-chat__log",
-								children: logItems.map(renderLogItem)
-							})
-						}),
-						atBottom || messageCount === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
-							type: "button",
-							className: "dshc-im-chat__jump",
-							onClick: scrollToBottom,
-							"aria-label": t("Jump to latest"),
-							children: [
-								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
-									name: "chevron-down",
-									size: 16
-								}),
-								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Jump to latest") }),
-								missed > 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-									className: "dshc-im-chat__jump-badge",
-									children: missed > 99 ? "99+" : missed
-								}) : null
-							]
-						})
-					]
-				})
-			});
-		}
 		// src/client/im/info/shared.tsx
 		/** Leading-avatar row used by member lists and community chat lists. */
 		function AvatarRow({ name, color, emoji, online = false, title, subtitle, trailing, onClick }) {
@@ -9477,14 +8326,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				className: "dshc-im-person__role",
 				children: t("Admin")
 			});
-			if (role === "bot") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-				className: "dshc-im-person__role",
-				children: t("Bot")
-			});
 			return null;
 		}
 		/** One person row: avatar, name with badges, presence line, optional trailing. */
-		function PersonRow({ user, subtitle, trailing, onClick }) {
+		function PersonRow({ user, role, subtitle, trailing, onClick }) {
 			const { t } = useImApp();
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AvatarRow, {
 				name: user.name,
@@ -9496,7 +8341,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						children: user.name
 					}),
 					user.verified === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(VerifiedBadge, { title: t("Verified") }) : null,
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(RoleBadge, { role: user.role })
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(RoleBadge, { role })
 				] }),
 				subtitle,
 				trailing,
@@ -9506,13 +8351,13 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		/** One conversation row: avatar, title, presence line and unread counter. */
 		function ChatRow({ chat, onClick }) {
 			const { t, state, ui } = useImApp();
-			const unread = chatUnread$1(state, chat);
+			const unread = chatUnread(state, chat);
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AvatarRow, {
-				name: chatAvatarLabel(state, chat),
-				color: chatColor(state, chat),
+				name: chatAvatarLabel(chat),
+				color: chat.color,
 				title: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 					className: "dshc-im-person__label",
-					children: chatTitle(state, chat)
+					children: chatTitle(chat)
 				}),
 				subtitle: chatPresence(state, chat, t),
 				trailing: unread > 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(UnreadBadge, {
@@ -9523,6 +8368,22 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					name: "chat",
 					chatId: chat.id
 				}))
+			});
+		}
+		/** Join an available group or subscribe to an available channel. */
+		function JoinRoomButton({ chat }) {
+			const { t, commands } = useImApp();
+			if (chat.canJoin !== true || chat.myRole !== void 0) return null;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-im-pad",
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+					label: chat.kind === "channel" ? t("Subscribe") : t("Join group"),
+					disabled: commands.busy,
+					onClick: () => void commands.submit({
+						action: "im.members.join",
+						chatId: chat.id
+					})
+				})
 			});
 		}
 		/** Centered hero block of the info, profile and community pages. */
@@ -9659,12 +8520,428 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				right: formatListTime(row.createdAt, t)
 			}, row.messageId)) });
 		}
+		// src/client/im/chat-screen.tsx
+		/**
+		* One conversation: header, pinned message bar, message log and composer.
+		*
+		* The screen is a composition surface: it reads the community state through
+		* `useImApp`, renders rows from `chat/message-row.tsx`, delegates message-body
+		* variants to `chat/message-content.tsx` and opens the context actions provided
+		* by `chat/context-menu.tsx`. Selection, reply/edit context and scroll position
+		* are local to this screen.
+		* @module
+		*/
+		/** Conversation drill-in screen. */
+		function ChatScreen({ chatId, highlightMessageId }) {
+			const app = useImApp();
+			const { t, state, dispatch, ui, commands } = app;
+			const chat = chatById(state, chatId);
+			const messages = chatMessages(state, chatId);
+			const messageCount = messages.length;
+			const scrollRef = (0, react.useRef)(null);
+			const highlightTimer = (0, react.useRef)(null);
+			const countRef = (0, react.useRef)(messageCount);
+			countRef.current = messageCount;
+			const lastCountRef = (0, react.useRef)(messageCount);
+			const atBottomRef = (0, react.useRef)(true);
+			const unreadAnchor = (0, react.useRef)({
+				chatId: "",
+				index: 0,
+				unread: 0
+			});
+			if (unreadAnchor.current.chatId !== chatId) {
+				const unread = chat === void 0 ? 0 : chatUnread(state, chat);
+				unreadAnchor.current = {
+					chatId,
+					index: Math.max(0, messageCount - unread),
+					unread
+				};
+			}
+			const [selecting, setSelecting] = (0, react.useState)(false);
+			const [selected, setSelected] = (0, react.useState)(() => /* @__PURE__ */ new Set());
+			const selectedRef = (0, react.useRef)(selected);
+			selectedRef.current = selected;
+			const [replyToId, setReplyToId] = (0, react.useState)(null);
+			const [editingId, setEditingId] = (0, react.useState)(null);
+			const [atBottom, setAtBottom] = (0, react.useState)(true);
+			const [missed, setMissed] = (0, react.useState)(0);
+			const [highlightId, setHighlightId] = (0, react.useState)(null);
+			const scrollToBottom = (0, react.useCallback)(() => {
+				const container = scrollRef.current;
+				if (container === null) return;
+				container.scrollTop = container.scrollHeight;
+				atBottomRef.current = true;
+				setAtBottom(true);
+				setMissed(0);
+			}, []);
+			const jumpToMessage = (0, react.useCallback)((messageId) => {
+				const container = scrollRef.current;
+				if (container === null) return;
+				const selector = `[data-message-id="${CSS.escape(messageId)}"]`;
+				const target = container.querySelector(selector);
+				if (target === null) return;
+				container.scrollTop = Math.max(0, target.offsetTop - 8);
+				setHighlightId(messageId);
+				if (highlightTimer.current !== null) window.clearTimeout(highlightTimer.current);
+				highlightTimer.current = window.setTimeout(() => setHighlightId(null), 1800);
+			}, []);
+			const handleScroll = (0, react.useCallback)(() => {
+				const container = scrollRef.current;
+				if (container === null) return;
+				const next = container.scrollHeight - container.scrollTop - container.clientHeight < 56;
+				atBottomRef.current = next;
+				setAtBottom(next);
+				if (next) setMissed(0);
+			}, []);
+			(0, react.useEffect)(() => () => {
+				if (highlightTimer.current !== null) window.clearTimeout(highlightTimer.current);
+			}, []);
+			(0, react.useLayoutEffect)(() => {
+				lastCountRef.current = countRef.current;
+				atBottomRef.current = true;
+				setAtBottom(true);
+				setMissed(0);
+				setSelecting(false);
+				setSelected(/* @__PURE__ */ new Set());
+				setReplyToId(null);
+				setEditingId(null);
+				scrollToBottom();
+			}, [chatId, scrollToBottom]);
+			(0, react.useEffect)(() => {
+				const previous = lastCountRef.current;
+				lastCountRef.current = messageCount;
+				if (messageCount === previous) return;
+				if (atBottomRef.current) scrollToBottom();
+				else if (messageCount > previous) setMissed((current) => current + (messageCount - previous));
+			}, [messageCount, scrollToBottom]);
+			(0, react.useLayoutEffect)(() => {
+				if (highlightMessageId === void 0) return;
+				jumpToMessage(highlightMessageId);
+			}, [
+				chatId,
+				highlightMessageId,
+				jumpToMessage
+			]);
+			const replyTo = replyToId === null ? void 0 : messageById(state, chatId, replyToId);
+			const editing = editingId === null ? void 0 : messageById(state, chatId, editingId);
+			(0, react.useEffect)(() => {
+				if (replyToId !== null && replyTo === void 0) setReplyToId(null);
+				if (editingId !== null && editing === void 0) setEditingId(null);
+			}, [
+				editing,
+				editingId,
+				replyTo,
+				replyToId
+			]);
+			const clearComposerContext = (0, react.useCallback)(() => {
+				setReplyToId(null);
+				setEditingId(null);
+			}, []);
+			const toggleSelected = (0, react.useCallback)((messageId) => {
+				const next = new Set(selectedRef.current);
+				if (next.has(messageId)) next.delete(messageId);
+				else next.add(messageId);
+				selectedRef.current = next;
+				setSelected(next);
+				if (next.size === 0) setSelecting(false);
+			}, []);
+			const exitSelection = (0, react.useCallback)(() => {
+				setSelecting(false);
+				setSelected(/* @__PURE__ */ new Set());
+			}, []);
+			const actionsEnv = (0, react.useMemo)(() => {
+				if (chat === void 0) return null;
+				return {
+					t,
+					state,
+					dispatch,
+					commands,
+					ui,
+					chat,
+					reply: (message) => {
+						setEditingId(null);
+						setReplyToId(message.id);
+					},
+					edit: (message) => {
+						setReplyToId(null);
+						setEditingId(message.id);
+					},
+					select: (message) => {
+						setSelecting(true);
+						setSelected(/* @__PURE__ */ new Set([message.id]));
+					},
+					afterAction: exitSelection
+				};
+			}, [
+				chat,
+				commands,
+				dispatch,
+				exitSelection,
+				state,
+				t,
+				ui
+			]);
+			const openActions = (0, react.useCallback)((message) => {
+				if (actionsEnv !== null) openMessageActions(actionsEnv, message);
+			}, [actionsEnv]);
+			const selectedMessages = (0, react.useMemo)(() => messages.filter((message) => selected.has(message.id)), [messages, selected]);
+			const copySelected = (0, react.useCallback)(() => {
+				if (selectedMessages.length === 0) return;
+				copyText(selectedMessages.map((message) => messageText(message, t)).join("\n\n")).then((ok) => {
+					ui.toast(ok ? t("Copied") : t("Copy failed"), ok ? "📋" : "⚠️");
+				});
+			}, [
+				selectedMessages,
+				t,
+				ui
+			]);
+			const forwardSelected = (0, react.useCallback)(() => {
+				if (actionsEnv === null || selectedMessages.length === 0) return;
+				openForwardTargets(actionsEnv, selectedMessages);
+			}, [actionsEnv, selectedMessages]);
+			const deleteSelected = (0, react.useCallback)(() => {
+				if (actionsEnv === null || selectedMessages.length === 0) return;
+				openDeleteConfirm(actionsEnv, selectedMessages);
+			}, [actionsEnv, selectedMessages]);
+			const openChatMenu = () => {
+				if (chat === void 0) return;
+				const items = [...personalChatItems(app, chat)];
+				if (chat.kind !== "saved") items.unshift({
+					id: "info",
+					icon: "info",
+					label: chat.kind === "channel" ? t("Channel details") : t("Group info"),
+					onSelect: () => ui.push({
+						name: "info",
+						chatId
+					})
+				});
+				if (messageCount > 0) items.unshift({
+					id: "select",
+					icon: "checks",
+					label: t("Select messages"),
+					onSelect: () => setSelecting(true)
+				});
+				if (canManageChat(state, chat)) items.push(clearSharedHistoryItem(app, chat));
+				const leave = leaveRoomItem(app, chat);
+				if (leave !== void 0) items.push(leave);
+				ui.sheet({
+					title: chatTitle(chat),
+					items
+				});
+			};
+			const openChatInfo = () => {
+				if (chat !== void 0 && chat.kind !== "saved") ui.push({
+					name: "info",
+					chatId
+				});
+			};
+			const logItems = (0, react.useMemo)(() => {
+				const items = [];
+				const anchor = unreadAnchor.current;
+				let previousDay = "";
+				for (let index = 0; index < messages.length; index += 1) {
+					const message = messages[index];
+					if (message === void 0) continue;
+					if (anchor.unread > 0 && index === anchor.index) items.push({
+						kind: "unread",
+						key: "unread"
+					});
+					const day = dayKey(message.createdAt);
+					if (day !== previousDay) {
+						items.push({
+							kind: "day",
+							key: `day-${day}`,
+							label: formatDayLabel(message.createdAt, t)
+						});
+						previousDay = day;
+					}
+					items.push({
+						kind: "message",
+						key: message.id,
+						message,
+						previous: messages[index - 1]
+					});
+				}
+				return items;
+			}, [messages, t]);
+			if (chat === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				fixed: true,
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Chat not found"),
+					onBack: () => ui.back()
+				}),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					icon: "chats",
+					title: t("Chat not found"),
+					text: t("This conversation is no longer available.")
+				})
+			});
+			const pinned = pinnedMessage(state, chatId);
+			const pinnedExcerpt = pinned === void 0 ? "" : pinned.senderId === "" ? excerptOf(pinned.content, t) : `${userName(state, pinned.senderId)}: ${excerptOf(pinned.content, t)}`;
+			const title = chat.kind === "saved" ? t("Saved Messages") : chatTitle(chat);
+			const subtitle = chat.kind === "saved" ? t("{count} messages", { count: messageCount }) : chatPresence(state, chat, t);
+			const avatar = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+				name: title,
+				color: chat.color,
+				icon: chat.kind === "saved" ? "saved" : void 0,
+				size: "sm"
+			});
+			const writable = canWriteChat(chat);
+			const canManage = canManageChat(state, chat);
+			const header = selecting ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SelectionBar, {
+				t,
+				count: selectedMessages.length,
+				onClose: exitSelection,
+				onCopy: copySelected,
+				onForward: forwardSelected,
+				onDelete: deleteSelected
+			}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+				className: "dshc-im-chat__header",
+				onBack: () => ui.back(),
+				avatar,
+				title: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+					className: "dshc-im-chat__title",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-chat__title-text",
+						children: title
+					}), chat.verified === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(VerifiedBadge, { title: t("Verified") }) : null]
+				}),
+				subtitle,
+				onTitleClick: chat.kind === "saved" ? void 0 : openChatInfo,
+				actions: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+					icon: "search",
+					label: t("Search in chat"),
+					onClick: () => ui.push({
+						name: "search",
+						mode: "chat",
+						chatId
+					})
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+					icon: "more",
+					label: t("More"),
+					onClick: openChatMenu
+				})] })
+			});
+			const composerHint = chat.sharedArchived === true ? t("This room is archived and read-only.") : chat.kind === "channel" ? t("Only authorized operators can post announcements.") : void 0;
+			const footer = selecting ? void 0 : chat.myRole === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(JoinRoomButton, { chat }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Composer, {
+				chatId,
+				replyTo,
+				editing,
+				onClearContext: clearComposerContext,
+				disabled: !writable,
+				disabledHint: composerHint
+			});
+			const renderLogItem = (item) => {
+				if (item.kind === "day") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-im-chat__day",
+					children: item.label
+				}, item.key);
+				if (item.kind === "unread") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-im-chat__unread",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Unread messages") })
+				}, item.key);
+				if (item.message.content.type === "service") return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-chat__service",
+					children: [item.message.content.emoji === void 0 ? null : `${item.message.content.emoji} `, item.message.content.text]
+				}, item.key);
+				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MessageRow, {
+					message: item.message,
+					chat,
+					previous: item.previous,
+					highlighted: highlightId === item.message.id,
+					selecting,
+					selected: selected.has(item.message.id),
+					onToggleSelect: toggleSelected,
+					onOpenActions: openActions,
+					onJumpTo: jumpToMessage
+				}, item.key);
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				fixed: true,
+				className: "dshc-im-chat",
+				header,
+				footer,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-chat__body",
+					children: [
+						pinned === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-chat__pinned",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+								type: "button",
+								className: "dshc-im-chat__pinned-main",
+								onClick: () => jumpToMessage(pinned.id),
+								"aria-label": t("Pinned message"),
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-chat__pinned-icon",
+									"aria-hidden": "true",
+									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+										name: "pin",
+										size: 15
+									})
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+									className: "dshc-im-chat__pinned-text",
+									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-chat__pinned-title",
+										children: t("Pinned message")
+									}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-chat__pinned-excerpt",
+										children: pinnedExcerpt
+									})]
+								})]
+							}), canManage ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+								icon: "close",
+								label: t("Unpin for everyone"),
+								size: "sm",
+								disabled: commands.busy,
+								onClick: () => void commands.submit({
+									action: "im.messages.pin",
+									chatId,
+									messageId: null
+								})
+							}) : null]
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-im-chat__scroll",
+							ref: scrollRef,
+							onScroll: handleScroll,
+							role: "log",
+							"aria-label": t("Messages"),
+							children: messageCount === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+								icon: "chats",
+								title: t("No messages here yet"),
+								text: writable ? t("Send a message to start the chat.") : chat.myRole === void 0 ? t("Join this room to read its history.") : void 0
+							}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+								className: "dshc-im-chat__log",
+								children: logItems.map(renderLogItem)
+							})
+						}),
+						atBottom || messageCount === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+							type: "button",
+							className: "dshc-im-chat__jump",
+							onClick: scrollToBottom,
+							"aria-label": t("Jump to latest"),
+							children: [
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+									name: "chevron-down",
+									size: 16
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Jump to latest") }),
+								missed > 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-chat__jump-badge",
+									children: missed > 99 ? "99+" : missed
+								}) : null
+							]
+						})
+					]
+				})
+			});
+		}
 		// src/client/im/community-screen.tsx
 		/** Number of member previews shown before the "view all" row. */
 		const MEMBER_PREVIEW = 8;
 		/** Community drill-in. */
 		function CommunityScreen({ communityId }) {
-			const { t, state, dispatch, ui } = useImApp();
+			const { t, state, commands, ui } = useImApp();
 			const community = communityById(state, communityId);
 			if (community === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
 				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
@@ -9677,23 +8954,16 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					text: t("It may have been removed from this device.")
 				})
 			});
-			const chats = communityChats(state, community);
+			const chats = communityChats(state, community).filter((chat) => chat.archived !== true);
 			const members = communityMembers(state, community);
 			const joined = community.isMember;
-			const toggleMembership = () => {
-				if (joined) {
-					dispatch({
-						type: "leave-community",
-						communityId: community.id
-					});
-					ui.toast(t("Left the community"));
-					return;
-				}
-				dispatch({
-					type: "join-community",
+			const canChangeMembership = community.ownerId !== state.me.id;
+			const operations = communityOperations(state, community.id);
+			const toggleMembership = async () => {
+				if (await commands.submit({
+					action: joined ? "im.community.leave" : "im.community.join",
 					communityId: community.id
-				});
-				ui.toast(t("Joined the community"));
+				}) !== null) ui.toast(joined ? t("Left the community") : t("Joined the community"));
 			};
 			const viewAllMembers = () => {
 				if (members.length === 0) {
@@ -9715,12 +8985,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					}))
 				});
 			};
-			const addChat = () => {
-				ui.toast(t("Adding chats is not saved by the host in the MVP."));
-			};
-			const communitySettings = () => {
-				ui.toast(t("Community settings are managed by the host in the MVP."));
-			};
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
 				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
 					title: t("Community"),
@@ -9740,23 +9004,21 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							}) : void 0,
 							description: community.description
 						}),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						canChangeMembership && !joined ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 							className: "dshc-im-pad",
 							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
-								label: joined ? t("Leave community") : t("Join community"),
-								tone: joined ? "danger" : "accent",
-								onClick: toggleMembership
+								label: t("Join community"),
+								disabled: commands.busy,
+								onClick: () => void toggleMembership()
 							})
-						}),
+						}) : null,
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
 							title: t("Community chats"),
-							footnote: t("Linked chats open in place."),
 							children: chats.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 								className: "dshc-im-pad",
 								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 									icon: "chats",
-									title: t("No chats in this community yet."),
-									text: t("An admin can add a linked chat from this hub.")
+									title: t("No chats in this community yet.")
 								})
 							}) : chats.map((chat) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatRow, { chat }, chat.id))
 						}),
@@ -9779,27 +9041,39 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 								children: t("View all members")
 							})] })
 						}),
-						community.canAddChats ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						operations !== null ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
 							title: t("Community management"),
-							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
-								type: "button",
-								className: "dshc-im-morelink",
-								onClick: addChat,
-								children: t("Add chat")
-							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
-								type: "button",
-								className: "dshc-im-morelink",
-								onClick: communitySettings,
-								children: t("Community settings")
+							children: [operations.canCreate ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "add",
+								title: t("Add chat"),
+								chevron: true,
+								onClick: () => ui.compose(community.id)
+							}) : null, /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "settings",
+								title: t("Channel operations"),
+								chevron: true,
+								onClick: () => ui.push({
+									name: "community-operations",
+									communityId
+								})
 							})]
+						}) : null,
+						canChangeMembership && joined ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-im-pad",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+								label: t("Leave community"),
+								tone: "danger",
+								disabled: commands.busy,
+								onClick: () => void toggleMembership()
+							})
 						}) : null
 					]
 				})
 			});
 		}
-		// src/client/im/contacts-screen.tsx
-		/** One address-book row: avatar with presence, name and handle. */
-		function ContactRow({ user }) {
+		// src/client/im/members-screen.tsx
+		/** One directory row: avatar with presence, name and handle. */
+		function MemberRow({ user }) {
 			const { t, ui } = useImApp();
 			const subtitle = user.username === void 0 ? presenceText(user, t) : `@${user.username}`;
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
@@ -9826,12 +9100,12 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				})]
 			});
 		}
-		/** Contacts root tab. */
-		function ContactsScreen() {
+		/** Members root tab. */
+		function MembersScreen() {
 			const { t, state, ui, capability } = useImApp();
-			const contacts = state.users.filter((user) => user.isContact === true);
-			const sections = groupUsersByLetter(contacts);
-			const savedChat = state.chats.find((chat) => chat.kind === "saved");
+			const members = memberDirectory(state);
+			const sections = groupUsersByLetter(members);
+			const savedChat = visibleChats(state).find((chat) => chat.kind === "saved");
 			const status = capability.status.data;
 			const nodes = capability.nodes.length > 0 ? capability.nodes : status?.node === void 0 ? [] : [{
 				...status.node,
@@ -9881,8 +9155,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			};
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Screen, {
 				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabHeader, {
-					title: t("Contacts"),
-					subtitle: t("{count} contacts", { count: contacts.length }),
+					title: t("Members"),
+					subtitle: t("{count} members", { count: members.length }),
 					actions: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
 						icon: "search",
 						label: t("Search"),
@@ -9890,75 +9164,16 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							name: "search",
 							mode: "global"
 						})
-					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
-						icon: "add-user",
-						label: t("New contact"),
-						onClick: () => ui.push({
-							name: "create",
-							kind: "contact"
-						})
-					})] })
+					}), canCreateRoom(state) ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+						icon: "compose",
+						label: t("Create"),
+						onClick: () => ui.compose()
+					}) : null] })
 				}),
 				children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
-						title: t("Quick actions"),
-						children: [
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-								icon: "users",
-								tone: "accent",
-								title: t("New group"),
-								subtitle: t("Bring people together around a topic"),
-								chevron: true,
-								onClick: () => ui.push({
-									name: "create",
-									kind: "group"
-								})
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-								icon: "channel",
-								tone: "success",
-								title: t("New channel"),
-								subtitle: t("Broadcast updates to subscribers"),
-								chevron: true,
-								onClick: () => ui.push({
-									name: "create",
-									kind: "channel"
-								})
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-								icon: "community",
-								tone: "warn",
-								title: t("New community"),
-								subtitle: t("Group several chats under one hub"),
-								chevron: true,
-								onClick: () => ui.push({
-									name: "create",
-									kind: "community"
-								})
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-								icon: "add-user",
-								tone: "idle",
-								title: t("New contact"),
-								subtitle: t("Add someone by name or username"),
-								chevron: true,
-								onClick: () => ui.push({
-									name: "create",
-									kind: "contact"
-								})
-							})
-						]
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+					savedChat === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
 						title: t("Saved Messages"),
-						children: savedChat === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-							className: "dshc-im-emptywrap",
-							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
-								icon: "saved",
-								title: t("No saved messages yet"),
-								text: t("Forward a message to Saved Messages and it will appear here.")
-							})
-						}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
 							icon: "saved",
 							tone: "accent",
 							title: t("Saved Messages"),
@@ -9971,27 +9186,20 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						})
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
-						title: t("Contacts"),
-						children: contacts.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						title: t("Members"),
+						children: members.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 							className: "dshc-im-emptywrap",
 							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 								icon: "contacts",
-								title: t("No contacts yet"),
-								text: t("Add a contact to start a private conversation."),
-								action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-									label: t("New contact"),
-									onClick: () => ui.push({
-										name: "create",
-										kind: "contact"
-									})
-								})
+								title: t("No members yet"),
+								text: t("Members of your groups and channels appear here.")
 							})
 						}) : sections.map((section) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 							className: "dshc-im-contactgroup",
 							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h4", {
 								className: "dshc-im-letter",
 								children: section.key
-							}), section.users.map((user) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ContactRow, { user }, user.id))]
+							}), section.users.map((user) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MemberRow, { user }, user.id))]
 						}, section.key))
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
@@ -10026,24 +9234,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							chevron: true,
 							onClick: () => openNode(node)
 						}, node.alias))
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
-						title: t("Discover"),
-						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-							icon: "gift",
-							tone: "success",
-							title: t("Invite friends"),
-							subtitle: t("Share this community with someone"),
-							chevron: true,
-							onClick: () => ui.toast(t("Invites are not available in the MVP yet."))
-						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-							icon: "location",
-							tone: "idle",
-							title: t("People nearby"),
-							subtitle: t("Find community members around you"),
-							chevron: true,
-							onClick: () => ui.toast(t("People nearby is not available in the MVP yet."))
-						})]
 					})
 				]
 			});
@@ -10051,7 +9241,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		// src/client/im/reducer.ts
 		/** Default local preferences for a fresh profile. */
 		const DEFAULT_SETTINGS = {
-			privateNotifications: true,
 			groupNotifications: true,
 			channelNotifications: true,
 			inAppPreview: true,
@@ -10079,7 +9268,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				id: "groups",
 				name: "Groups",
 				builtin: true,
-				kinds: ["group", "bot"]
+				kinds: ["group"]
 			},
 			{
 				id: "channels",
@@ -10099,65 +9288,124 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				color: me?.color ?? "var(--dsw-alias-button-primary-fill)"
 			};
 		}
-		/**
-		* Build the initial client state from one optional bootstrap payload.
-		*
-		* A real Host sends no `community`, so the client must be a working IM shell
-		* with empty community data: the chat list then falls back to the capability
-		* channels the catalog route already provides.
-		*/
+		function isSupported(kind) {
+			return kind === "group" || kind === "channel" || kind === "saved";
+		}
+		function normalizeFolders(folders) {
+			const supported = folders.flatMap((folder) => {
+				if (folder.kinds === void 0 || folder.kinds.length === 0) return [folder];
+				const kinds = folder.kinds.filter(isSupported);
+				return kinds.length === 0 ? [] : [{
+					...folder,
+					kinds
+				}];
+			});
+			return supported.length === 0 ? FALLBACK_FOLDERS : supported;
+		}
+		/** Normalize old or absent payloads before any screen sees them. */
 		function createImState(bootstrap, me) {
-			if (bootstrap === void 0 || bootstrap === null) return {
-				me: fallbackMe(me),
-				users: [],
-				chats: [],
-				messages: {},
-				polls: {},
-				stories: [],
-				calls: [],
-				folders: FALLBACK_FOLDERS,
-				communities: [],
-				stickerPacks: [],
-				gifs: [],
-				recentSearches: [],
-				drafts: {},
-				settings: { ...DEFAULT_SETTINGS },
-				blockedUsers: []
+			const rooms = (bootstrap?.chats ?? []).filter((chat) => isSupported(chat.kind));
+			const roomsById = new Map(rooms.map((chat) => [chat.id, chat]));
+			const account = {
+				...fallbackMe(me),
+				...bootstrap?.me
 			};
+			const memberships = (bootstrap?.memberships ?? []).filter(({ chatId }) => roomsById.has(chatId));
+			const chats = rooms.map((chat) => {
+				const personal = bootstrap?.personal?.[chat.id];
+				const active = memberships.filter(({ chatId }) => chatId === chat.id);
+				return {
+					...chat,
+					memberIds: active.map(({ userId }) => userId),
+					myRole: active.find(({ userId }) => userId === account.id)?.role,
+					pinned: personal?.pinned ?? chat.pinned,
+					muted: personal?.muted ?? chat.muted,
+					hidden: personal?.hidden === true,
+					archived: chat.sharedArchived === true || (personal?.archived ?? chat.archived) === true
+				};
+			});
+			const messages = Object.fromEntries(chats.filter((chat) => chat.hidden !== true).map((chat) => {
+				const hidden = new Set(bootstrap?.personal?.[chat.id]?.hiddenMessageIds);
+				return [chat.id, (bootstrap?.messages[chat.id] ?? []).filter((message) => !hidden.has(message.id))];
+			}));
+			const claimed = /* @__PURE__ */ new Set();
+			const communities = (bootstrap?.communities ?? []).map((community) => ({
+				...community,
+				chatIds: community.chatIds.filter((id) => {
+					const room = roomsById.get(id);
+					if (claimed.has(id) || room === void 0 || room.kind === "saved") return false;
+					claimed.add(id);
+					return true;
+				})
+			}));
 			return {
-				me: {
-					...fallbackMe(me),
-					...bootstrap.me
+				me: account,
+				users: bootstrap?.users ?? [],
+				chats,
+				messages,
+				memberships,
+				polls: bootstrap?.polls ?? {},
+				stories: bootstrap?.stories ?? [],
+				folders: normalizeFolders(bootstrap?.folders ?? []),
+				communities,
+				stickerPacks: bootstrap?.stickerPacks ?? [],
+				gifs: bootstrap?.gifs ?? [],
+				recentSearches: bootstrap?.recentSearches ?? [],
+				permissions: bootstrap?.permissions ?? {
+					credentialValid: false,
+					createPackages: []
 				},
-				users: bootstrap.users,
-				chats: bootstrap.chats,
-				messages: bootstrap.messages,
-				polls: bootstrap.polls,
-				stories: bootstrap.stories,
-				calls: bootstrap.calls,
-				folders: bootstrap.folders.length === 0 ? FALLBACK_FOLDERS : bootstrap.folders,
-				communities: bootstrap.communities,
-				stickerPacks: bootstrap.stickerPacks,
-				gifs: bootstrap.gifs,
-				recentSearches: bootstrap.recentSearches,
+				audit: bootstrap?.audit ?? [],
 				drafts: {},
 				settings: { ...DEFAULT_SETTINGS },
-				blockedUsers: []
+				blockedUsers: [],
+				readOverrides: {},
+				reactionOverrides: {},
+				pollOverrides: {}
 			};
 		}
-		/** Copy one chat, applying a patch. */
-		function patchChat(chats, chatId, patch) {
-			return chats.map((chat) => chat.id === chatId ? {
-				...chat,
-				...patch
-			} : chat);
-		}
-		/** Replace the message list of one chat. */
-		function patchMessages(state, chatId, update) {
-			const current = state.messages[chatId] ?? [];
+		/** Apply a read-back while retaining preferences and drafts for this account. */
+		function applySnapshot(state, bootstrap, me) {
+			const next = createImState(bootstrap, me);
+			if (bootstrap === null || state.me.id !== next.me.id) return next;
+			const lastIds = new Map(Object.entries(next.messages).map(([id, messages]) => [id, messages.at(-1)?.id]));
+			const readOverrides = Object.fromEntries(Object.entries(state.readOverrides).filter(([id, value]) => lastIds.has(id) && lastIds.get(id) === value.lastId));
+			const reactionOverrides = {};
+			const messages = Object.fromEntries(Object.entries(next.messages).map(([id, entries]) => [id, entries.map((message) => {
+				const reactions = state.reactionOverrides[message.id];
+				if (reactions === void 0) return message;
+				reactionOverrides[message.id] = reactions;
+				return {
+					...message,
+					reactions
+				};
+			})]));
+			const pollOverrides = Object.fromEntries(Object.entries(state.pollOverrides).filter(([id]) => next.polls[id] !== void 0));
 			return {
-				...state.messages,
-				[chatId]: update(current)
+				...next,
+				me: state.me,
+				chats: next.chats.map((chat) => {
+					const read = readOverrides[chat.id];
+					return read === void 0 ? chat : {
+						...chat,
+						unreadCount: 0,
+						manuallyUnread: read.manuallyUnread
+					};
+				}),
+				messages,
+				polls: {
+					...next.polls,
+					...pollOverrides
+				},
+				stories: state.stories,
+				folders: state.folders,
+				recentSearches: state.recentSearches,
+				drafts: state.drafts,
+				settings: state.settings,
+				blockedUsers: state.blockedUsers,
+				readOverrides,
+				reactionOverrides,
+				pollOverrides
 			};
 		}
 		/** Toggle one emoji reaction group on one message. */
@@ -10243,102 +9491,51 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				};
 			});
 		}
-		/** Pure transition function of the community client. */
 		function imReducer(state, action) {
 			switch (action.type) {
-				case "send": return {
-					...state,
-					messages: patchMessages(state, action.chatId, (messages) => [...messages, action.message]),
-					chats: patchChat(state.chats, action.chatId, {
-						unreadCount: 0,
-						manuallyUnread: false
-					}),
-					drafts: {
-						...state.drafts,
-						[action.chatId]: ""
-					}
-				};
-				case "add-poll": return {
-					...state,
-					polls: {
-						...state.polls,
-						[action.poll.id]: action.poll
-					}
-				};
-				case "add-user": return {
-					...state,
-					users: [...state.users, action.user]
-				};
-				case "receive": return {
-					...state,
-					messages: patchMessages(state, action.chatId, (messages) => [...messages, action.message]),
-					chats: patchChat(state.chats, action.chatId, {
-						unreadCount: action.unread === false ? 0 : chatUnread(state, action.chatId) + 1,
-						manuallyUnread: false
-					})
-				};
-				case "edit": return {
-					...state,
-					messages: patchMessages(state, action.chatId, (messages) => messages.map((message) => message.id === action.messageId ? {
-						...message,
-						editedAt: action.at,
-						content: {
-							type: "text",
-							text: action.text
+				case "snapshot": return applySnapshot(state, action.bootstrap, action.me);
+				case "message-sent":
+					if (state.drafts[action.chatId] !== action.draft) return state;
+					return {
+						...state,
+						drafts: {
+							...state.drafts,
+							[action.chatId]: ""
 						}
-					} : message))
-				};
-				case "delete-messages": {
-					const ids = new Set(action.messageIds);
-					const remaining = state.messages[action.chatId]?.filter((message) => !ids.has(message.id)) ?? [];
+					};
+				case "react": {
+					const messages = state.messages[action.chatId] ?? [];
+					const message = messages.find(({ id }) => id === action.messageId);
+					if (message === void 0) return state;
+					const updated = toggleReaction(message, action.emoji);
 					return {
 						...state,
 						messages: {
 							...state.messages,
-							[action.chatId]: remaining
+							[action.chatId]: messages.map((entry) => entry === message ? updated : entry)
+						},
+						reactionOverrides: {
+							...state.reactionOverrides,
+							[message.id]: updated.reactions ?? []
 						}
 					};
 				}
-				case "clear-history": return {
-					...state,
-					messages: {
-						...state.messages,
-						[action.chatId]: []
-					}
-				};
-				case "forward": return {
-					...state,
-					messages: patchMessages(state, action.toChatId, (messages) => [...messages, ...action.messages]),
-					chats: patchChat(state.chats, action.toChatId, {
-						unreadCount: 0,
-						manuallyUnread: false
-					})
-				};
-				case "react": return {
-					...state,
-					messages: patchMessages(state, action.chatId, (messages) => messages.map((message) => message.id === action.messageId ? toggleReaction(message, action.emoji) : message))
-				};
 				case "vote": {
 					const poll = state.polls[action.pollId];
 					if (poll === void 0) return state;
+					const updated = applyVote(poll, action.optionId);
 					return {
 						...state,
 						polls: {
 							...state.polls,
-							[action.pollId]: applyVote(poll, action.optionId)
+							[poll.id]: updated
+						},
+						pollOverrides: {
+							...state.pollOverrides,
+							[poll.id]: updated
 						}
 					};
 				}
-				case "pin-message": return {
-					...state,
-					messages: patchMessages(state, action.chatId, (messages) => messages.map((message) => message.pinned === true ? {
-						...message,
-						pinned: false
-					} : message.id === action.messageId ? {
-						...message,
-						pinned: true
-					} : message))
-				};
 				case "set-draft": return {
 					...state,
 					drafts: {
@@ -10346,73 +9543,26 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						[action.chatId]: action.text
 					}
 				};
-				case "read": return {
-					...state,
-					chats: patchChat(state.chats, action.chatId, {
-						unreadCount: 0,
-						manuallyUnread: false
-					})
-				};
-				case "mark-unread": return {
-					...state,
-					chats: patchChat(state.chats, action.chatId, { manuallyUnread: true })
-				};
-				case "toggle-mute": {
-					const chat = state.chats.find((entry) => entry.id === action.chatId);
-					if (chat === void 0) return state;
+				case "read":
+				case "mark-unread": {
+					if (!state.chats.some(({ id }) => id === action.chatId)) return state;
+					const manuallyUnread = action.type === "mark-unread";
 					return {
 						...state,
-						chats: patchChat(state.chats, action.chatId, { muted: !chat.muted })
+						chats: state.chats.map((chat) => chat.id === action.chatId ? {
+							...chat,
+							unreadCount: 0,
+							manuallyUnread
+						} : chat),
+						readOverrides: {
+							...state.readOverrides,
+							[action.chatId]: {
+								lastId: state.messages[action.chatId]?.at(-1)?.id,
+								manuallyUnread
+							}
+						}
 					};
 				}
-				case "toggle-pin": {
-					const chat = state.chats.find((entry) => entry.id === action.chatId);
-					if (chat === void 0) return state;
-					return {
-						...state,
-						chats: patchChat(state.chats, action.chatId, { pinned: !chat.pinned })
-					};
-				}
-				case "toggle-archive": {
-					const chat = state.chats.find((entry) => entry.id === action.chatId);
-					if (chat === void 0) return state;
-					return {
-						...state,
-						chats: patchChat(state.chats, action.chatId, {
-							archived: !chat.archived,
-							pinned: false
-						})
-					};
-				}
-				case "delete-chat": {
-					const messages = { ...state.messages };
-					delete messages[action.chatId];
-					return {
-						...state,
-						chats: state.chats.filter((chat) => chat.id !== action.chatId),
-						messages,
-						communities: state.communities.map((community) => ({
-							...community,
-							chatIds: community.chatIds.filter((id) => id !== action.chatId)
-						}))
-					};
-				}
-				case "join-community": return {
-					...state,
-					communities: state.communities.map((community) => community.id === action.communityId ? {
-						...community,
-						isMember: true,
-						memberCount: community.memberCount + 1
-					} : community)
-				};
-				case "leave-community": return {
-					...state,
-					communities: state.communities.map((community) => community.id === action.communityId ? {
-						...community,
-						isMember: false,
-						memberCount: Math.max(0, community.memberCount - 1)
-					} : community)
-				};
 				case "see-story": return {
 					...state,
 					stories: seeStory(state.stories, action.storyId, action.itemId)
@@ -10438,14 +9588,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				case "delete-story": return {
 					...state,
 					stories: state.stories.filter((story) => story.id !== action.storyId)
-				};
-				case "add-call": return {
-					...state,
-					calls: [action.call, ...state.calls]
-				};
-				case "delete-call": return {
-					...state,
-					calls: state.calls.filter((call) => call.id !== action.callId)
 				};
 				case "set-profile": return {
 					...state,
@@ -10476,30 +9618,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						[action.key]: action.value
 					}
 				};
-				case "create-chat": return {
-					...state,
-					chats: [action.chat, ...state.chats],
-					messages: action.welcome === void 0 ? state.messages : {
-						...state.messages,
-						[action.chat.id]: [action.welcome]
-					},
-					communities: action.chat.communityId === void 0 ? state.communities : state.communities.map((community) => community.id === action.chat.communityId ? {
-						...community,
-						chatIds: [...community.chatIds, action.chat.id]
-					} : community)
-				};
-				case "create-community": return {
-					...state,
-					communities: [...state.communities, action.community],
-					chats: [{
-						id: action.community.id,
-						kind: "community",
-						title: action.community.title,
-						color: action.community.color,
-						description: action.community.description,
-						communityId: action.community.id
-					}, ...state.chats]
-				};
 				case "block-user": {
 					const blocked = new Set(state.blockedUsers);
 					if (action.blocked) blocked.add(action.userId);
@@ -10524,10 +9642,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				};
 				default: return state;
 			}
-		}
-		/** Unread count of one chat, including the "marked unread" state. */
-		function chatUnread(state, chatId) {
-			return state.chats.find((chat) => chat.id === chatId)?.unreadCount ?? 0;
 		}
 		// src/client/im/settings/shared.tsx
 		/** Drill-in settings screen: back header, scrolling body, optional footer. */
@@ -10585,15 +9699,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 		}
 		// src/client/im/create-screen.tsx
-		/**
-		* Creation flows for groups, channels, communities, contacts and folders.
-		*
-		* Each flow owns a local form draft and commits one reducer action when the form
-		* is valid. Ids and timestamps come from `model.ts`, so the reducer stays pure.
-		* Group/channel/community creation returns to the chat list and opens the new
-		* chat; contact and folder creation return to the page that opened the form.
-		* @module
-		*/
 		/** Folder glyph choices; picker content, not payload data. */
 		const FOLDER_EMOJI = [
 			"📁",
@@ -10607,102 +9712,110 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"💼",
 			"🎮"
 		];
-		/** First palette colour, tolerating an empty palette at the type level. */
-		function defaultColor(fallback) {
-			return AVATAR_COLORS[0] ?? fallback;
-		}
-		/** Group and channel creation share one form; only the copy and counters differ. */
-		function ChatCreatePage({ kind }) {
-			const { t, state, dispatch, ui } = useImApp();
+		function SharedCreatePage({ kind, communityId }) {
+			const { t, state, ui, commands } = useImApp();
+			const packages = state.permissions.createPackages;
+			const [packageId, setPackageId] = (0, react.useState)(packages[0]?.id ?? "");
+			const [linkedCommunityId, setLinkedCommunityId] = (0, react.useState)(communityId ?? "");
 			const [title, setTitle] = (0, react.useState)("");
 			const [description, setDescription] = (0, react.useState)("");
-			const [color, setColor] = (0, react.useState)(defaultColor(state.me.color));
+			const [color, setColor] = (0, react.useState)(AVATAR_COLORS[0] ?? state.me.color);
 			const [isPublic, setIsPublic] = (0, react.useState)(false);
-			const group = kind === "group";
-			const trimmed = title.trim();
-			const heading = group ? t("New group") : t("New channel");
-			const create = () => {
-				if (trimmed === "") return;
-				const id = localId("chat");
-				const at = nowIso();
-				const chat = {
-					id,
-					kind,
-					title: trimmed,
-					description: description.trim() === "" ? void 0 : description.trim(),
-					color,
-					memberIds: [state.me.id],
-					memberCount: 1,
-					createdAt: at,
-					...kind === "channel" ? { subscriberCount: 1 } : {}
+			const allowedCommunities = state.communities.filter((entry) => canCreateRoom(state, entry));
+			const target = allowedCommunities.find(({ id }) => id === linkedCommunityId);
+			const selectedPackage = target?.packageId ?? packageId;
+			const allowed = canCreateRoom(state) && (linkedCommunityId === "" || target !== void 0) && packages.some(({ id }) => id === selectedPackage);
+			const heading = kind === "group" ? t("New group") : kind === "channel" ? t("New channel") : t("New community");
+			const label = kind === "group" ? t("Group name") : kind === "channel" ? t("Channel name") : t("Community name");
+			const submitLabel = kind === "group" ? t("Create group") : kind === "channel" ? t("Create channel") : t("Create community");
+			const create = async () => {
+				if (!allowed || title.trim() === "") return;
+				const fields = {
+					packageId: selectedPackage,
+					title,
+					description,
+					color
 				};
-				const welcome = newMessage({
-					chatId: id,
-					senderId: "",
-					at,
-					content: {
-						type: "service",
-						text: group ? t("{name} created the group", { name: state.me.name }) : t("{name} created the channel", { name: state.me.name }),
-						emoji: group ? "👥" : "📣"
-					}
+				const result = await commands.submit(kind === "community" ? {
+					action: "im.community.create",
+					...fields
+				} : {
+					action: "im.channel.create",
+					...fields,
+					kind,
+					isPublic,
+					communityId: target?.id
 				});
-				dispatch({
-					type: "create-chat",
-					chat,
-					welcome
-				});
-				ui.toast(group ? t("Group created") : t("Channel created"));
-				ui.reset("chats");
-				ui.push({
+				if (result?.id === void 0) return;
+				ui.toast(kind === "group" ? t("Group created") : kind === "channel" ? t("Channel created") : t("Community created"));
+				ui.replace(kind === "community" ? {
+					name: "community",
+					communityId: result.id
+				} : {
 					name: "chat",
-					chatId: id
+					chatId: result.id
 				});
 			};
+			const header = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+				title: heading,
+				onBack: ui.back
+			});
+			if (!canCreateRoom(state)) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					icon: "lock",
+					title: t("You do not have permission for this community action.")
+				})
+			});
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Screen, {
-				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
-					title: heading,
-					onBack: () => ui.back()
-				}),
+				header,
 				footer: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsFooter, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
-					label: group ? t("Create group") : t("Create channel"),
-					disabled: trimmed === "",
-					onClick: create
+					label: submitLabel,
+					onClick: () => void create(),
+					disabled: !allowed || title.trim() === "" || commands.busy
 				}) }),
 				children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 						className: "dshc-im-createpreview",
-						children: [
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
-								name: trimmed === "" ? heading : trimmed,
-								color,
-								size: "hero"
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h2", {
-								className: "dshc-im-createpreview__title",
-								children: trimmed === "" ? heading : trimmed
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-im-createpreview__meta",
-								children: group ? t("Group") : t("Channel")
-							})
-						]
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+							name: title.trim() || heading,
+							color,
+							size: "hero"
+						})
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
 						title: t("Details"),
-						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
-							label: group ? t("Group name") : t("Channel name"),
-							value: title,
-							onChange: setTitle,
-							placeholder: group ? t("Group name") : t("Channel name"),
-							maxLength: 80
-						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
-							label: t("Description"),
-							value: description,
-							onChange: setDescription,
-							placeholder: t("What is this about?"),
-							multiline: true,
-							maxLength: 200
-						})]
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								label,
+								value: title,
+								onChange: setTitle,
+								maxLength: 80
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								label: t("Description"),
+								value: description,
+								onChange: setDescription,
+								multiline: true,
+								maxLength: 200
+							}),
+							kind !== "community" && allowedCommunities.length > 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SelectField, {
+								label: t("Community"),
+								value: linkedCommunityId,
+								onChange: setLinkedCommunityId,
+								options: [{
+									id: "",
+									title: t("No community")
+								}, ...allowedCommunities]
+							}) : null,
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SelectField, {
+								label: t("Service package"),
+								value: selectedPackage,
+								onChange: setPackageId,
+								options: packages,
+								disabled: target !== void 0 || packages.length === 1
+							})
+						]
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
 						title: t("Avatar colour"),
@@ -10712,201 +9825,14 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							label: t("Avatar colour")
 						})
 					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+					kind === "community" ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
 						title: t("Visibility"),
 						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CheckRow, {
-							title: group ? t("Public group") : t("Public channel"),
+							title: kind === "group" ? t("Public group") : t("Public channel"),
 							checked: isPublic,
 							onChange: setIsPublic
 						})
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("Public visibility is not federated in the MVP; the switch stays local to this form.") })
-				]
-			});
-		}
-		/** Community creation: a hub that groups several chats. */
-		function CommunityCreatePage() {
-			const { t, state, dispatch, ui } = useImApp();
-			const [title, setTitle] = (0, react.useState)("");
-			const [description, setDescription] = (0, react.useState)("");
-			const [color, setColor] = (0, react.useState)(defaultColor(state.me.color));
-			const trimmed = title.trim();
-			const create = () => {
-				if (trimmed === "") return;
-				const community = {
-					id: localId("community"),
-					title: trimmed,
-					description: description.trim(),
-					color,
-					memberCount: 1,
-					ownerId: state.me.id,
-					chatIds: [],
-					isMember: true,
-					canAddChats: true
-				};
-				dispatch({
-					type: "create-community",
-					community
-				});
-				ui.toast(t("Community created"));
-				ui.reset("chats");
-				ui.push({
-					name: "community",
-					communityId: community.id
-				});
-			};
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Screen, {
-				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
-					title: t("New community"),
-					onBack: () => ui.back()
-				}),
-				footer: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsFooter, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
-					label: t("Create community"),
-					disabled: trimmed === "",
-					onClick: create
-				}) }),
-				children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: "dshc-im-createpreview",
-						children: [
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
-								name: trimmed === "" ? t("New community") : trimmed,
-								color,
-								size: "hero"
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h2", {
-								className: "dshc-im-createpreview__title",
-								children: trimmed === "" ? t("New community") : trimmed
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-im-createpreview__meta",
-								children: t("Links chats under one hub")
-							})
-						]
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
-						title: t("Details"),
-						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
-							label: t("Community name"),
-							value: title,
-							onChange: setTitle,
-							placeholder: t("Community name"),
-							maxLength: 80
-						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
-							label: t("Description"),
-							value: description,
-							onChange: setDescription,
-							placeholder: t("What is this community about?"),
-							multiline: true,
-							maxLength: 200
-						})]
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
-						title: t("Avatar colour"),
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AvatarColorPicker, {
-							value: color,
-							onChange: setColor,
-							label: t("Avatar colour")
-						})
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("You become the owner; linked chats can be added from the community page.") })
-				]
-			});
-		}
-		/** Contact creation: a local address-book row. */
-		function ContactCreatePage() {
-			const { t, state, dispatch, ui } = useImApp();
-			const [name, setName] = (0, react.useState)("");
-			const [username, setUsername] = (0, react.useState)("");
-			const [phone, setPhone] = (0, react.useState)("");
-			const [color, setColor] = (0, react.useState)(defaultColor(state.me.color));
-			const trimmedName = name.trim();
-			const create = () => {
-				if (trimmedName === "") return;
-				const handle = username.trim().replace(/^@/, "");
-				const number = phone.trim();
-				const user = {
-					id: localId("user"),
-					name: trimmedName,
-					color,
-					online: false,
-					isContact: true,
-					...handle === "" ? {} : { username: handle },
-					...number === "" ? {} : { phone: number }
-				};
-				dispatch({
-					type: "add-user",
-					user
-				});
-				ui.toast(t("Contact added"));
-				ui.back();
-			};
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Screen, {
-				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
-					title: t("New contact"),
-					onBack: () => ui.back()
-				}),
-				footer: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsFooter, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
-					label: t("Add contact"),
-					disabled: trimmedName === "",
-					onClick: create
-				}) }),
-				children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: "dshc-im-createpreview",
-						children: [
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
-								name: trimmedName === "" ? t("New contact") : trimmedName,
-								color,
-								size: "hero"
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h2", {
-								className: "dshc-im-createpreview__title",
-								children: trimmedName === "" ? t("New contact") : trimmedName
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-im-createpreview__meta",
-								children: t("Contact")
-							})
-						]
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
-						title: t("Details"),
-						children: [
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
-								label: t("Name"),
-								value: name,
-								onChange: setName,
-								placeholder: t("Name"),
-								maxLength: 64
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
-								label: t("Username"),
-								value: username,
-								onChange: setUsername,
-								placeholder: t("@username"),
-								hint: t("Optional in the MVP."),
-								maxLength: 32
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
-								label: t("Phone"),
-								value: phone,
-								onChange: setPhone,
-								placeholder: t("Phone number"),
-								hint: t("Optional in the MVP."),
-								maxLength: 32
-							})
-						]
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
-						title: t("Avatar colour"),
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AvatarColorPicker, {
-							value: color,
-							onChange: setColor,
-							label: t("Avatar colour")
-						})
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("The contact is stored in this client; no invitation is sent in the MVP.") })
+					})
 				]
 			});
 		}
@@ -10922,12 +9848,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					label: t("Channels")
 				},
 				{
-					kind: "bot",
-					label: t("Bots")
-				},
-				{
-					kind: "dm",
-					label: t("Private chats")
+					kind: "saved",
+					label: t("Saved Messages")
 				}
 			];
 		}
@@ -11046,211 +9968,39 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				]
 			});
 		}
-		/** Creation drill-in: dispatches to the flow for the requested kind. */
-		function CreateScreen({ kind, folderId }) {
-			const { t, ui } = useImApp();
-			switch (kind) {
-				case "group": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatCreatePage, { kind: "group" });
-				case "channel": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatCreatePage, { kind: "channel" });
-				case "community": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityCreatePage, {});
-				case "contact": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ContactCreatePage, {});
-				case "folder": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(FolderCreatePage, { folderId });
-				default: return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
-					header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
-						title: t("New message"),
-						onBack: () => ui.back()
-					}),
-					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
-						icon: "warning",
-						title: t("This creation flow is unavailable.")
-					})
-				});
-			}
+		function CreateScreen({ kind, folderId, communityId }) {
+			return kind === "folder" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(FolderCreatePage, { folderId }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SharedCreatePage, {
+				kind,
+				communityId
+			}, kind);
 		}
 		// src/client/im/info-screen.tsx
-		/**
-		* Chat information page for groups, channels, bots and community conversations.
-		*
-		* The page is the Telegram-style "info" drill-in: hero identity, quick actions,
-		* chip tabs over the shared content and the settings rows the user can change
-		* locally. Every mutation goes through `dispatch` and every shared loader
-		* through `model.ts`; the screen only owns the active tab and the sheets it
-		* opens. With no community bootstrap the shell still routes here only for real
-		* chat ids, and a missing chat degrades to an empty state.
-		* @module
-		*/
-		/** Map a route tab onto one of the owned content tabs. */
-		function toInfoTab(tab) {
-			if (tab === "media" || tab === "files" || tab === "links" || tab === "voice") return tab;
-			return "members";
-		}
-		/** Chat info drill-in. */
 		function InfoScreen({ chatId, tab }) {
-			const { t, state, dispatch, ui } = useImApp();
-			const [active, setActive] = (0, react.useState)(toInfoTab(tab));
+			const app = useImApp();
+			const { t, state, ui } = app;
+			const [active, setActive] = (0, react.useState)(tab === void 0 || tab === "function" ? "members" : tab);
 			const chat = chatById(state, chatId);
+			const header = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+				title: t("Info"),
+				onBack: ui.back
+			});
 			if (chat === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
-				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
-					title: t("Info"),
-					onBack: () => ui.back()
-				}),
+				header,
 				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 					icon: "info",
-					title: t("This chat is no longer available."),
-					text: t("It may have been deleted on this device.")
+					title: t("This chat is no longer available.")
 				})
 			});
 			const members = chatMembers(state, chat);
-			const meMember = members.find((member) => member.id === state.me.id);
-			const peer = chatPeer(state, chat);
-			const community = chat.communityId === void 0 ? void 0 : communityById(state, chat.communityId);
-			const canManage = meMember?.role === "owner" || meMember?.role === "admin" || community?.canAddChats === true;
+			const community = communityForChat(state, chat.id);
+			const canManage = canManageChat(state, chat);
 			const muted = chat.muted === true;
-			const peerStory = peer === void 0 ? void 0 : storyOfUser(state, peer.id);
-			const ring = peerStory === void 0 ? "none" : peerStory.items.every((item) => item.seen) ? "seen" : "unseen";
-			const memberCount = chat.memberCount ?? members.length;
+			const memberCount = chat.subscriberCount ?? chat.memberCount ?? members.length;
 			const adminCount = members.filter((member) => member.role === "owner" || member.role === "admin").length;
 			const mediaRows = sharedMedia(state, chat.id);
-			const destructiveLabel = chat.kind === "dm" || chat.kind === "bot" || chat.kind === "saved" ? t("Delete chat") : t("Leave chat");
-			const editInfo = () => {
-				ui.toast(t("Editing chat info is not saved by the host in the MVP."));
-			};
-			const openNotifications = () => {
-				const durations = [
-					{
-						id: "1h",
-						label: t("1 hour")
-					},
-					{
-						id: "1d",
-						label: t("1 day")
-					},
-					{
-						id: "1w",
-						label: t("1 week")
-					},
-					{
-						id: "forever",
-						label: t("forever")
-					}
-				];
-				ui.sheet({
-					title: t("Notifications"),
-					subtitle: muted ? t("Muted") : t("Notifications are on"),
-					items: [...durations.map((duration) => ({
-						id: duration.id,
-						label: t("Mute for {duration}", { duration: duration.label }),
-						icon: "bell-off",
-						checked: muted && duration.id === "forever",
-						onSelect: () => {
-							if (!muted) dispatch({
-								type: "toggle-mute",
-								chatId: chat.id
-							});
-							ui.toast(t("Muted for {duration}", { duration: duration.label }), "🔕");
-						}
-					})), {
-						id: "unmute",
-						label: t("Unmute"),
-						icon: "bell",
-						checked: !muted,
-						onSelect: () => {
-							if (muted) dispatch({
-								type: "toggle-mute",
-								chatId: chat.id
-							});
-							ui.toast(muted ? t("Unmuted") : t("Notifications are on"));
-						}
-					}]
-				});
-			};
-			const copyInviteLink = () => {
-				const link = chat.inviteLink;
-				if (link === void 0 || link === "") {
-					ui.toast(t("No invite link is set for this chat."));
-					return;
-				}
-				const clipboard = typeof navigator === "undefined" ? void 0 : navigator.clipboard;
-				if (clipboard === void 0) {
-					ui.toast(t("Invite link: {link}", { link }));
-					return;
-				}
-				clipboard.writeText(link).then(() => ui.toast(t("Invite link copied"), "🔗"), () => ui.toast(t("Invite link: {link}", { link })));
-			};
-			const startChatCall = () => {
-				if (chat.kind === "dm" || chat.kind === "bot") {
-					if (peer === void 0) {
-						ui.toast(t("This chat cannot be called."));
-						return;
-					}
-					ui.startCall({
-						userId: peer.id,
-						kind: "voice"
-					});
-					return;
-				}
-				if (chat.kind === "group" || chat.kind === "community") {
-					const candidates = members.filter((member) => member.id !== state.me.id);
-					if (candidates.length === 0) {
-						ui.toast(t("No one to call yet."));
-						return;
-					}
-					ui.sheet({
-						title: t("Start a group call"),
-						subtitle: t("Calls are simulated in the MVP."),
-						items: candidates.slice(0, 12).map((member) => ({
-							id: member.id,
-							label: member.name,
-							hint: t("Voice call"),
-							icon: "phone",
-							onSelect: () => ui.startCall({
-								userId: member.id,
-								kind: "voice"
-							})
-						}))
-					});
-					return;
-				}
-				ui.toast(t("Calls are not available in this chat."));
-			};
-			const addMember = () => {
-				const memberIds = /* @__PURE__ */ new Set([...chat.memberIds ?? [], state.me.id]);
-				const candidates = state.users.filter((user) => !memberIds.has(user.id));
-				if (candidates.length === 0) {
-					ui.toast(t("Everyone is already a member."));
-					return;
-				}
-				ui.sheet({
-					title: t("Add member"),
-					items: candidates.slice(0, 24).map((user) => ({
-						id: user.id,
-						label: user.name,
-						hint: user.username === void 0 ? void 0 : `@${user.username}`,
-						icon: "add-user",
-						onSelect: () => ui.toast(t("{name} invited", { name: user.name }), "✅")
-					}))
-				});
-			};
-			const confirmDestructive = () => {
-				ui.sheet({
-					title: `${destructiveLabel}?`,
-					subtitle: t("This only changes the local chat list in the MVP."),
-					items: [{
-						id: "confirm",
-						label: destructiveLabel,
-						icon: "trash",
-						danger: true,
-						onSelect: () => {
-							dispatch({
-								type: "delete-chat",
-								chatId: chat.id
-							});
-							ui.back();
-							ui.toast(t("Chat deleted"), "🗑️");
-						}
-					}]
-				});
-			};
+			const personal = personalChatItems(app, chat);
+			const leave = leaveRoomItem(app, chat);
+			const inviteLink = chat.inviteLink;
 			const tabs = [
 				{
 					value: "members",
@@ -11276,151 +10026,111 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}
 			];
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
-				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
-					title: t("Info"),
-					onBack: () => ui.back(),
-					actions: canManage ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
-						icon: "edit",
-						label: t("Edit info"),
-						onClick: editInfo
-					}) : void 0
-				}),
+				header,
 				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 					className: "dshc-im-pane",
 					children: [
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Hero, {
-							name: chatTitle(state, chat),
-							color: chatColor(state, chat),
-							ring,
-							online: peer?.online === true,
-							title: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: chatTitle(state, chat) }), chat.verified === true || peer?.verified === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(VerifiedBadge, { title: t("Verified") }) : null] }),
+							name: chatTitle(chat),
+							color: chat.color,
+							title: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: chatTitle(chat) }), chat.verified === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(VerifiedBadge, { title: t("Verified") }) : null] }),
 							meta: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: chatPresence(state, chat, t) }),
 							badges: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 								className: "dshc-im-badge",
 								children: chatKindLabel(chat.kind, t)
-							}), muted ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+							}), chat.sharedArchived === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 								className: "dshc-im-badge",
-								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
-									name: "bell-off",
-									size: 12
-								}), t("Muted")]
+								children: t("Shared archive")
 							}) : null] }),
 							description: chat.description
 						}),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(QuickActions, { actions: [
-							{
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(JoinRoomButton, { chat }),
+						canManage ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "settings",
+							tone: "accent",
+							title: t("Manage room"),
+							chevron: true,
+							onClick: () => ui.push({
+								name: "operations",
+								chatId
+							})
+						}) }) : null,
+						chat.myRole === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(QuickActions, { actions: [{
 								id: "messages",
 								icon: "chats",
 								label: t("Messages"),
 								onClick: () => ui.push({
 									name: "chat",
-									chatId: chat.id
+									chatId
 								})
-							},
-							{
-								id: "mute",
-								icon: muted ? "bell-off" : "bell",
-								label: muted ? t("Unmute") : t("Mute"),
-								active: muted,
-								onClick: () => {
-									dispatch({
-										type: "toggle-mute",
-										chatId: chat.id
-									});
-									ui.toast(muted ? t("Unmuted") : t("Muted"));
-								}
-							},
-							{
+							}, {
 								id: "search",
 								icon: "search",
 								label: t("Search"),
 								onClick: () => ui.push({
 									name: "search",
 									mode: "chat",
-									chatId: chat.id
+									chatId
 								})
-							},
-							{
-								id: "call",
-								icon: "phone",
-								label: t("Call"),
-								onClick: startChatCall
-							}
-						] }),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-							className: "dshc-im-pad",
-							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChipTabs, {
-								label: t("Chat detail tabs"),
-								value: active,
-								options: tabs,
-								onChange: (next) => setActive(next)
-							})
-						}),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-							className: "dshc-im-infopane",
-							children: [
-								active === "members" ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
-									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+							}] }),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+								className: "dshc-im-pad",
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChipTabs, {
+									label: t("Chat detail tabs"),
+									value: active,
+									options: tabs,
+									onChange: setActive
+								})
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "dshc-im-infopane",
+								children: [
+									active === "members" ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
 										className: "dshc-im-listmeta",
 										children: t("{admins} admins · {members} members", {
 											admins: adminCount,
 											members: memberCount
 										})
-									}),
-									members.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+									}), members.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 										icon: "users",
-										title: t("No members published for this chat."),
-										text: t("Member ids arrive with the community payload.")
+										title: t("No members published for this chat.")
 									}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 										className: "dshc-im-list",
 										children: members.map((member) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PersonRow, {
 											user: member,
+											role: member.role,
 											subtitle: presenceText(member, t),
-											onClick: () => ui.push({
+											onClick: () => member.id === state.me.id ? ui.reset("profile") : ui.push({
 												name: "user",
 												userId: member.id
 											})
 										}, member.id))
-									}),
-									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-										className: "dshc-im-pad",
-										children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
-											label: t("Add member"),
-											onClick: addMember
-										})
-									})
-								] }) : null,
-								active === "media" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MediaGrid, {
-									rows: mediaRows,
-									chatId: chat.id
-								}) : null,
-								active === "files" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(FilesPane, { chatId: chat.id }) : null,
-								active === "links" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(LinksPane, { chatId: chat.id }) : null,
-								active === "voice" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(VoicePane, { chatId: chat.id }) : null
-							]
-						}),
+									})] }) : null,
+									active === "media" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MediaGrid, {
+										rows: mediaRows,
+										chatId
+									}) : null,
+									active === "files" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(FilesPane, { chatId }) : null,
+									active === "links" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(LinksPane, { chatId }) : null,
+									active === "voice" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(VoicePane, { chatId }) : null
+								]
+							})
+						] }),
 						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
 							title: t("Settings"),
 							children: [
-								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-									icon: "bell",
-									tone: muted ? "idle" : "accent",
-									title: t("Notifications"),
-									subtitle: muted ? t("Muted") : t("On"),
-									chevron: true,
-									onClick: openNotifications
-								}),
-								chat.kind === "group" || chat.kind === "channel" || chat.kind === "community" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								inviteLink === void 0 || chat.myRole === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
 									icon: "link",
 									tone: "accent",
 									title: t("Invite link"),
-									subtitle: chat.inviteLink ?? t("Not set"),
+									subtitle: inviteLink,
 									right: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
 										name: "copy",
 										size: 17
 									}),
-									onClick: copyInviteLink
-								}) : null,
+									onClick: () => void copyText(inviteLink).then((ok) => ui.toast(ok ? t("Invite link copied") : inviteLink))
+								}),
 								community === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
 									icon: "community",
 									tone: "success",
@@ -11431,35 +10141,30 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 										name: "community",
 										communityId: community.id
 									})
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+									icon: muted ? "bell-off" : "bell",
+									title: muted ? t("Unmute for me") : t("Mute for me"),
+									onClick: personal.find(({ id }) => id === "mute" && !app.commands.busy)?.onSelect
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+									icon: "more",
+									title: t("Personal chat actions"),
+									chevron: true,
+									onClick: () => ui.sheet({
+										title: chatTitle(chat),
+										items: personal
+									})
+								}),
+								leave === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+									icon: "back",
+									tone: "error",
+									title: leave.label,
+									danger: true,
+									onClick: leave.disabled ? void 0 : leave.onSelect
 								})
 							]
-						}),
-						canManage ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
-							title: t("Administration"),
-							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-								icon: "edit",
-								tone: "accent",
-								title: t("Edit info"),
-								subtitle: t("Title, description and photo."),
-								chevron: true,
-								onClick: editInfo
-							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-								icon: "shield",
-								tone: "warn",
-								title: t("Member permissions"),
-								subtitle: t("Who can post, invite and pin."),
-								chevron: true,
-								onClick: () => ui.toast(t("Member permissions are managed by the host in the MVP."))
-							})]
-						}) : null,
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-							icon: "trash",
-							tone: "error",
-							title: destructiveLabel,
-							subtitle: t("Removes the conversation from this device."),
-							danger: true,
-							onClick: confirmDestructive
-						}) })
+						})
 					]
 				})
 			});
@@ -11753,7 +10458,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					icon: "bell",
 					tone: "success",
 					title: t("Notifications"),
-					subtitle: t("Messages, groups and channels"),
+					subtitle: t("Group and channel notifications"),
 					page: "notifications"
 				},
 				{
@@ -11831,7 +10536,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			];
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
 				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabHeader, {
-					title: t("Profile"),
+					title: t("My profile"),
 					subtitle: t("Your account and preferences."),
 					actions: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
 						icon: "settings",
@@ -11909,38 +10614,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const blocked = state.blockedUsers.includes(user.id);
 			const story = storyOfUser(state, user.id);
 			const ring = story === void 0 ? "none" : story.items.every((item) => item.seen) ? "seen" : "unseen";
-			const dm = state.chats.find((chat) => (chat.kind === "dm" || chat.kind === "bot") && chat.userId === user.id);
-			const media = dm === void 0 ? [] : sharedMedia(state, dm.id);
-			const mutual = state.chats.filter((chat) => (chat.kind === "group" || chat.kind === "community") && (chat.memberIds ?? []).includes(state.me.id) && (chat.memberIds ?? []).includes(user.id));
-			const openChat = () => {
-				if (dm !== void 0) {
-					ui.push({
-						name: "chat",
-						chatId: dm.id
-					});
-					return;
-				}
-				const chatId = localId("chat");
-				dispatch({
-					type: "create-chat",
-					chat: {
-						id: chatId,
-						kind: "dm",
-						userId: user.id,
-						color: user.color
-					}
-				});
-				ui.push({
-					name: "chat",
-					chatId
-				});
-			};
-			const call = (kind) => {
-				ui.startCall({
-					userId: user.id,
-					kind
-				});
-			};
+			const mutual = mutualChats(state, user.id);
 			const toggleBlock = () => {
 				dispatch({
 					type: "block-user",
@@ -12002,38 +10676,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							}) : void 0,
 							description: user.bio
 						}),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(QuickActions, { actions: [
-							{
-								id: "message",
-								icon: "chats",
-								label: t("Message"),
-								onClick: openChat
-							},
-							{
-								id: "call",
-								icon: "phone",
-								label: t("Call"),
-								onClick: () => call("voice")
-							},
-							{
-								id: "video",
-								icon: "video",
-								label: t("Video"),
-								onClick: () => call("video")
-							},
-							{
-								id: "mute",
-								icon: "bell-off",
-								label: t("Mute"),
-								onClick: () => ui.toast(t("Notifications muted for {name}", { name: user.name }))
-							},
-							{
-								id: "more",
-								icon: "more",
-								label: t("More"),
-								onClick: openMore
-							}
-						] }),
 						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [
 							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
 								label: t("Username"),
@@ -12049,24 +10691,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							})
 						] }),
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
-							title: t("Shared media"),
-							children: media.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-								className: "dshc-im-pad",
-								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
-									icon: "image",
-									title: t("No shared media yet."),
-									text: dm === void 0 ? t("Start a private chat to see shared media.") : t("Photos and videos shared in this chat will appear here.")
-								})
-							}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MediaGrid, {
-								rows: media,
-								chatId: dm?.id ?? ""
-							})
-						}),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
-							title: t("Mutual groups"),
+							title: t("Shared groups and channels"),
 							children: mutual.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
 								className: "dshc-im-emptyinline",
-								children: t("No mutual groups.")
+								children: t("No shared groups or channels.")
 							}) : mutual.map((chat) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatRow, { chat }, chat.id))
 						}),
 						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
@@ -12074,7 +10702,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							tone: "error",
 							danger: true,
 							title: blocked ? t("Unblock {name}", { name: user.name }) : t("Block {name}", { name: user.name }),
-							subtitle: t("Blocked users cannot call or message you."),
 							onClick: toggleBlock
 						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
 							icon: "warning",
@@ -12111,7 +10738,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				case "sticker": return `${content.emoji} ${t("Sticker")}`;
 				case "gif": return `${content.emoji} ${t("GIF")}`;
 				case "poll": return t("Poll");
-				case "contact": return `${t("Contact")} · ${userName(state, content.userId)}`;
+				case "contact": return `${t("Member")} · ${userName(state, content.userId)}`;
 				case "service": return content.text;
 				default: return "";
 			}
@@ -12125,15 +10752,15 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				onClick: onOpen,
 				children: [
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
-						name: chatTitle(state, chat),
-						color: chatColor(state, chat),
+						name: chatTitle(chat),
+						color: chat.color,
 						size: "md"
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
 						className: "dshc-im-row__body",
 						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 							className: "dshc-im-row__title",
-							children: chatTitle(state, chat)
+							children: chatTitle(chat)
 						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 							className: "dshc-im-row__subtitle",
 							children: chatKindLabel(chat.kind, t)
@@ -12165,7 +10792,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						children: user.name
 					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 						className: "dshc-im-row__subtitle",
-						children: user.username === void 0 ? t("Contact") : `@${user.username}`
+						children: user.username === void 0 ? t("Member") : `@${user.username}`
 					})]
 				})]
 			});
@@ -12185,7 +10812,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				onClick: onOpen,
 				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
 					name: sender,
-					color: senderUser?.color ?? (chat === void 0 ? void 0 : chatColor(state, chat)),
+					color: senderUser?.color ?? (chat === void 0 ? void 0 : chat.color),
 					size: "sm"
 				}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
 					className: "dshc-im-hit__body",
@@ -12210,7 +10837,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			if (message !== void 0 && message.senderId === "") return t("Channel");
 			if (hit.senderName !== "") return hit.senderName;
 			const chat = state.chats.find((entry) => entry.id === hit.chatId);
-			return chat === void 0 ? t("Channel") : chatTitle(state, chat);
+			return chat === void 0 ? t("Channel") : chatTitle(chat);
 		}
 		/** Global search screen. */
 		function SearchScreen(props) {
@@ -12416,7 +11043,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						}, chat.id))
 					}),
 					userResults.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
-						title: t("Contacts"),
+						title: t("Members"),
 						children: userResults.map((user) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(UserResultRow, {
 							user,
 							onOpen: () => openUser(user.id)
@@ -12430,7 +11057,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 								className: "dshc-im-hitgroup",
 								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
 									className: "dshc-im-hitgroup__title",
-									children: [chat === void 0 ? t("Messages") : chatTitle(state, chat), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									children: [chat === void 0 ? t("Messages") : chatTitle(chat), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 										className: "dshc-im-hitgroup__count",
 										children: group.hits.length
 									})]
@@ -12940,23 +11567,15 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					value
 				});
 			};
-			const rows = [
-				{
-					key: "privateNotifications",
-					title: t("Private chats"),
-					subtitle: t("Messages from people you talk to directly")
-				},
-				{
-					key: "groupNotifications",
-					title: t("Groups"),
-					subtitle: t("Mentions and replies in groups")
-				},
-				{
-					key: "channelNotifications",
-					title: t("Channels"),
-					subtitle: t("New posts in channels you follow")
-				}
-			];
+			const rows = [{
+				key: "groupNotifications",
+				title: t("Groups"),
+				subtitle: t("Mentions and replies in groups")
+			}, {
+				key: "channelNotifications",
+				title: t("Channels"),
+				subtitle: t("New posts in channels you follow")
+			}];
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(SettingsPageShell, {
 				title: t("Notifications and sounds"),
 				children: [
@@ -13010,7 +11629,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const { t, state, dispatch, ui, capability } = useImApp();
 			const [lastSeen, setLastSeen] = (0, react.useState)(true);
 			const [profilePhoto, setProfilePhoto] = (0, react.useState)(true);
-			const [phone, setPhone] = (0, react.useState)(false);
 			const [groupInvites, setGroupInvites] = (0, react.useState)(true);
 			const [readReceipts, setReadReceipts] = (0, react.useState)(true);
 			const blocked = state.blockedUsers.map((userId) => userById(state, userId)).filter((user) => user !== void 0);
@@ -13024,7 +11642,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						children: [
 							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToggleRow, {
 								title: t("Last seen"),
-								subtitle: t("Share your last visit time with contacts"),
+								subtitle: t("Share your last visit time with members"),
 								checked: lastSeen,
 								onChange: setLastSeen
 							}),
@@ -13033,12 +11651,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 								subtitle: t("Show your avatar to other users"),
 								checked: profilePhoto,
 								onChange: setProfilePhoto
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToggleRow, {
-								title: t("Phone number"),
-								subtitle: t("Let contacts discover you by phone"),
-								checked: phone,
-								onChange: setPhone
 							}),
 							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToggleRow, {
 								title: t("Group invites"),
@@ -13156,7 +11768,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		/** Language page: display-only, the DSH host owns the active locale. */
 		function LanguagePage() {
 			const { t } = useImApp();
-			const chinese = t("Contacts") !== "Contacts";
+			const chinese = t("Members") !== "Members";
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(SettingsPageShell, {
 				title: t("Language"),
 				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
@@ -13465,7 +12077,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		* Full-screen story viewer.
 		*
 		* The shell opens it with one story id; the viewer owns the slide index, the
-		* segmented progress and the reply draft. Slides advance automatically every
+		* segmented progress. Slides advance automatically every
 		* five seconds (progress ticked at 90 ms so the bar stays smooth), by tapping
 		* the left/right zones, and close when the last slide ends. Viewed slides are
 		* persisted through `see-story` so the story ring reflects them.
@@ -13489,7 +12101,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const items = story?.items ?? [];
 			const [index, setIndex] = (0, react.useState)(() => clampIndex(request.index ?? 0, items.length - 1));
 			const [progress, setProgress] = (0, react.useState)(0);
-			const [draft, setDraft] = (0, react.useState)("");
 			const closedRef = (0, react.useRef)(false);
 			const missingRef = (0, react.useRef)(false);
 			const emptyRef = (0, react.useRef)(false);
@@ -13583,12 +12194,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}
 				finish();
 			};
-			const submitReply = (event) => {
-				event.preventDefault();
-				if (draft.trim() === "") return;
-				setDraft("");
-				ui.toast(t("Reply sent"), "💬");
-			};
 			if (story === void 0 || item === void 0) return null;
 			const owner = story.userId === state.me.id ? void 0 : userById(state, story.userId);
 			const ownerName = story.userId === state.me.id ? state.me.name : owner?.name ?? story.userId;
@@ -13667,44 +12272,542 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							})
 						]
 					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 						className: "dshc-im-storyview__bottom",
-						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
 							className: "dshc-im-storyview__views",
 							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
 								name: "eye",
 								size: 15
 							}), t("{count} views", { count: item.viewers })]
-						}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("form", {
-							className: "dshc-im-storyview__reply",
-							onSubmit: submitReply,
-							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
-								type: "text",
-								value: draft,
-								placeholder: t("Reply to story"),
-								"aria-label": t("Reply to story"),
-								spellCheck: false,
-								onChange: (event) => setDraft(event.target.value)
-							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
-								type: "submit",
-								className: "dshc-im-storyview__send",
-								"aria-label": t("Send reply"),
-								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
-									name: "send",
-									size: 18
-								})
-							})]
-						})]
+						})
 					})
 				]
 			});
+		}
+		// src/client/im/ops/screen.tsx
+		const AUDIT_LABELS = {
+			"im.channel.create": "Room created",
+			"im.channel.update": "Room details updated",
+			"im.channel.move": "Community link updated",
+			"im.channel.archive": "Shared archive updated",
+			"im.channel.delete": "Room deleted",
+			"im.channel.slowmode": "Slow mode updated",
+			"im.members.add": "Member added",
+			"im.members.remove": "Member removed",
+			"im.members.role": "Member role updated",
+			"im.members.ban": "Member banned",
+			"im.messages.announce": "Announcement published",
+			"im.messages.pin": "Shared pin updated",
+			"im.messages.delete": "Shared messages deleted",
+			"im.messages.clear": "Shared history cleared"
+		};
+		function AuditList({ entries }) {
+			const { t } = useImApp();
+			if (entries.length === 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+				className: "dshc-im-emptyinline",
+				children: t("No operations recorded yet.")
+			});
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("ul", {
+				className: "dshc-im-ops-audit",
+				children: entries.map((entry) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("li", {
+					className: "dshc-im-ops-audit__entry",
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: t(AUDIT_LABELS[entry.action] ?? entry.action) }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+							title: entry.chatId,
+							children: [
+								entry.chatTitle,
+								" · ",
+								entry.chatId
+							]
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+							title: entry.actorId,
+							children: [
+								entry.actorName,
+								" ·",
+								" ",
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("time", {
+									dateTime: entry.at,
+									children: new Date(entry.at).toLocaleString()
+								})
+							]
+						})
+					]
+				}, entry.id))
+			});
+		}
+		function RoomDetails({ chat }) {
+			const { t, state, commands } = useImApp();
+			const [title, setTitle] = (0, react.useState)(chat.title ?? "");
+			const [description, setDescription] = (0, react.useState)(chat.description ?? "");
+			const [kind, setKind] = (0, react.useState)(chat.kind === "channel" ? "channel" : "group");
+			const [color, setColor] = (0, react.useState)(chat.color);
+			const [destination, setDestination] = (0, react.useState)(null);
+			const currentCommunity = communityForChat(state, chat.id);
+			const currentId = currentCommunity?.id ?? "";
+			const targetId = destination ?? currentId;
+			const canMove = currentCommunity === void 0 || currentCommunity.canAddChats;
+			const destinations = state.communities.filter((entry) => entry.canAddChats);
+			const editable = title.trim() !== "" && (title.trim() !== chat.title || description.trim() !== (chat.description ?? "") || kind !== chat.kind || color !== chat.color);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+				title: t("Room details"),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+						label: t("Name"),
+						value: title,
+						onChange: setTitle,
+						maxLength: 80
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+						label: t("Description"),
+						value: description,
+						onChange: setDescription,
+						multiline: true,
+						maxLength: 200
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SelectField, {
+						label: t("Room type"),
+						value: kind,
+						options: [{
+							id: "group",
+							title: t("Group")
+						}, {
+							id: "channel",
+							title: t("Channel")
+						}],
+						onChange: (value) => setKind(value === "channel" ? "channel" : "group")
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-pad",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AvatarColorPicker, {
+							label: t("Avatar colour"),
+							value: color,
+							onChange: setColor
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-pad",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							label: t("Save room details"),
+							disabled: !editable || commands.busy,
+							onClick: () => void commands.submit({
+								action: "im.channel.update",
+								chatId: chat.id,
+								title,
+								description,
+								kind,
+								color
+							})
+						})
+					})
+				]
+			}), canMove && (currentCommunity !== void 0 || destinations.length > 0) ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+				title: t("Community link"),
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SelectField, {
+					label: t("Community"),
+					value: targetId,
+					onChange: setDestination,
+					options: [{
+						id: "",
+						title: t("No community")
+					}, ...destinations]
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-im-pad",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+						label: t("Save community link"),
+						disabled: targetId === currentId || commands.busy || targetId !== "" && !destinations.some(({ id }) => id === targetId),
+						onClick: () => void commands.submit({
+							action: "im.channel.move",
+							chatId: chat.id,
+							communityId: targetId || null
+						}).then((receipt) => {
+							if (receipt !== null) setDestination(null);
+						})
+					})
+				})]
+			}) : currentCommunity === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+				title: t("Linked community"),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+					className: "dshc-im-emptyinline",
+					children: currentCommunity.title
+				})
+			})] });
+		}
+		function RoomMembers({ chat }) {
+			const app = useImApp();
+			const { t, state, ui, commands } = app;
+			const [candidate, setCandidate] = (0, react.useState)("");
+			const members = chatMembers(state, chat);
+			const owner = chat.myRole === "owner";
+			const banned = chat.bannedUserIds ?? [];
+			const people = chat.memberCandidates ?? [];
+			const candidates = people.filter(({ id }) => !chat.memberIds?.includes(id) && !banned.includes(id));
+			const memberActions = (member) => {
+				const items = [];
+				if (owner && member.role !== "owner") {
+					const admin = member.role === "admin";
+					items.push({
+						id: "role",
+						icon: "shield",
+						label: admin ? t("Revoke admin role") : t("Make admin"),
+						onSelect: () => void commands.submit({
+							action: "im.members.role",
+							chatId: chat.id,
+							userId: member.id,
+							role: admin ? "member" : "admin"
+						})
+					});
+				}
+				if (member.role === "member") for (const ban of [false, true]) {
+					const label = ban ? t("Ban member") : t("Remove member");
+					items.push({
+						id: ban ? "ban" : "remove",
+						icon: "lock",
+						label,
+						danger: true,
+						onSelect: () => confirmAction(app, {
+							title: chatTitle(chat),
+							subtitle: member.name,
+							label,
+							onConfirm: () => void commands.submit({
+								action: ban ? "im.members.ban" : "im.members.remove",
+								chatId: chat.id,
+								userId: member.id
+							})
+						})
+					});
+				}
+				ui.sheet({
+					title: member.name,
+					items
+				});
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+				candidates.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+					title: t("Add member"),
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SelectField, {
+						label: t("Member"),
+						value: candidate,
+						onChange: setCandidate,
+						options: [{
+							id: "",
+							title: t("Choose a member")
+						}, ...candidates.map(({ id, name }) => ({
+							id,
+							title: name
+						}))]
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-pad",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							label: t("Add member"),
+							disabled: commands.busy || !candidates.some(({ id }) => id === candidate),
+							onClick: () => void commands.submit({
+								action: "im.members.add",
+								chatId: chat.id,
+								userId: candidate
+							}).then((receipt) => {
+								if (receipt !== null) setCandidate("");
+							})
+						})
+					})]
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+					title: t("Members"),
+					children: members.map((member) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PersonRow, {
+						user: member,
+						role: member.role,
+						onClick: !commands.busy && (member.role === "member" || owner && member.role === "admin") ? () => memberActions(member) : void 0
+					}, member.id))
+				}),
+				banned.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+					title: t("Banned members"),
+					children: people.filter(({ id }) => banned.includes(id)).map((person) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PersonRow, { user: person }, person.id))
+				})
+			] });
+		}
+		function RoomContent({ chat }) {
+			const app = useImApp();
+			const { t, commands } = app;
+			const [announcement, setAnnouncement] = (0, react.useState)("");
+			const [interval, setIntervalText] = (0, react.useState)(String(chat.slowmodeSeconds ?? 0));
+			const seconds = Number(interval);
+			const validInterval = interval.trim() !== "" && Number.isSafeInteger(seconds) && seconds >= 0;
+			const archived = chat.sharedArchived === true;
+			const clear = clearSharedHistoryItem(app, chat);
+			const updateArchive = () => {
+				const label = archived ? t("Restore room for everyone") : t("Archive room for everyone");
+				confirmAction(app, {
+					title: chatTitle(chat),
+					subtitle: archived ? t("Restore the room to the active list for all members.") : t("Members can read archived history. Sending and announcements will stop."),
+					label,
+					icon: "archive",
+					onConfirm: () => void commands.submit({
+						action: "im.channel.archive",
+						chatId: chat.id,
+						archived: !archived
+					})
+				});
+			};
+			const deleteRoom = () => confirmAction(app, {
+				title: chatTitle(chat),
+				subtitle: t("This permanently deletes the room, its memberships and its history for all members."),
+				label: t("Delete room for everyone"),
+				onConfirm: () => void commands.submit({
+					action: "im.channel.delete",
+					chatId: chat.id
+				})
+			});
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+				chat.kind === "channel" && !archived ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+					title: t("Announcement"),
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+						label: t("Announcement text"),
+						value: announcement,
+						onChange: setAnnouncement,
+						multiline: true
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-pad",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							label: t("Publish announcement"),
+							disabled: commands.busy || announcement.trim() === "",
+							onClick: () => void commands.submit({
+								action: "im.messages.announce",
+								chatId: chat.id,
+								text: announcement
+							}).then((receipt) => {
+								if (receipt !== null) setAnnouncement((current) => current === announcement ? "" : current);
+							})
+						})
+					})]
+				}) : null,
+				chat.kind === "group" ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+					title: t("Slow mode"),
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+						label: t("Interval in seconds"),
+						value: interval,
+						onChange: setIntervalText,
+						hint: t("Zero disables slow mode.")
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-pad",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							label: t("Save slow mode"),
+							disabled: commands.busy || !validInterval || seconds === (chat.slowmodeSeconds ?? 0),
+							onClick: () => void commands.submit({
+								action: "im.channel.slowmode",
+								chatId: chat.id,
+								seconds
+							})
+						})
+					})]
+				}) : null,
+				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+					title: t("For all members"),
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "trash",
+							tone: "error",
+							title: clear.label,
+							danger: true,
+							onClick: clear.disabled ? void 0 : clear.onSelect
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "archive",
+							tone: "warn",
+							title: archived ? t("Restore room for everyone") : t("Archive room for everyone"),
+							onClick: commands.busy ? void 0 : updateArchive
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "trash",
+							tone: "error",
+							title: t("Delete room for everyone"),
+							danger: true,
+							onClick: commands.busy ? void 0 : deleteRoom
+						})
+					]
+				})
+			] });
+		}
+		function RoomOperations({ chat }) {
+			const { t, state, ui } = useImApp();
+			const [tab, setTab] = (0, react.useState)("details");
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: chatTitle(chat),
+					subtitle: chat.sharedArchived === true ? t("Shared archive") : t("Manage room"),
+					onBack: ui.back
+				}),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-pad",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChipTabs, {
+							label: t("Room operations"),
+							value: tab,
+							onChange: setTab,
+							options: [
+								{
+									value: "details",
+									label: t("Details")
+								},
+								{
+									value: "members",
+									label: t("Members")
+								},
+								{
+									value: "content",
+									label: t("Content")
+								},
+								{
+									value: "audit",
+									label: t("Audit")
+								}
+							]
+						})
+					}),
+					tab === "details" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RoomDetails, { chat }) : null,
+					tab === "members" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RoomMembers, { chat }) : null,
+					tab === "content" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RoomContent, { chat }) : null,
+					tab === "audit" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AuditList, { entries: state.audit.filter(({ chatId }) => chatId === chat.id) }) : null
+				]
+			});
+		}
+		function RoomOperationsScreen({ chatId }) {
+			const { t, state, ui } = useImApp();
+			const chat = state.chats.find(({ id }) => id === chatId);
+			if (chat !== void 0 && canManageChat(state, chat)) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RoomOperations, { chat }, chat.id);
+			const audit = chat === void 0 && state.permissions.credentialValid ? state.audit.filter((entry) => entry.chatId === chatId) : [];
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Manage room"),
+					onBack: ui.back
+				}),
+				children: audit.length > 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+					title: t("Operations audit"),
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AuditList, { entries: audit })
+				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					icon: chat === void 0 ? "info" : "lock",
+					title: t(chat === void 0 ? "This chat is no longer available." : "You do not have permission for this community action.")
+				})
+			});
+		}
+		function CommunityOperationsScreen({ communityId }) {
+			const { t, state, ui, commands } = useImApp();
+			const operations = communityOperations(state, communityId);
+			const header = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+				title: t("Channel operations"),
+				subtitle: operations?.community.title,
+				onBack: ui.back
+			});
+			if (operations === null) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					icon: "lock",
+					title: t("You do not have permission for this community action.")
+				})
+			});
+			const { canCreate, managed, audit } = operations;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Screen, {
+				header,
+				children: [
+					canCreate ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-pad",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							label: t("Create"),
+							disabled: commands.busy,
+							onClick: () => ui.compose(communityId)
+						})
+					}) : null,
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Manageable rooms"),
+						children: managed.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+							className: "dshc-im-emptyinline",
+							children: t("No rooms to manage yet.")
+						}) : managed.map((room) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: room.kind === "channel" ? "channel" : "users",
+							title: chatTitle(room),
+							subtitle: room.sharedArchived === true ? t("Shared archive") : chatKindLabel(room.kind, t),
+							chevron: true,
+							onClick: () => ui.push({
+								name: "operations",
+								chatId: room.id
+							})
+						}, room.id))
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Operations audit"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AuditList, { entries: audit })
+					})
+				]
+			});
+		}
+		// src/client/im/use-commands.ts
+		function useImCommands(reloadStatus) {
+			const [busy, setBusy] = (0, react.useState)(false);
+			const [failure, setFailure] = (0, react.useState)(null);
+			const [needsReload, setNeedsReload] = (0, react.useState)(false);
+			const mounted = (0, react.useRef)(false);
+			const pending = (0, react.useRef)(false);
+			const reloadPending = (0, react.useRef)(false);
+			(0, react.useEffect)(() => {
+				mounted.current = true;
+				return () => {
+					mounted.current = false;
+				};
+			}, []);
+			const readBack = (0, react.useCallback)(async (current) => {
+				const status = await reloadStatus().catch(() => null);
+				if (current()) {
+					reloadPending.current = status?.community === void 0;
+					setNeedsReload(reloadPending.current);
+				}
+			}, [reloadStatus]);
+			return {
+				busy,
+				failure,
+				needsReload,
+				submit: (0, react.useCallback)(async (command) => {
+					if (pending.current || reloadPending.current) return null;
+					const sameTransport = transportIsCurrent();
+					const current = () => mounted.current && sameTransport();
+					pending.current = true;
+					setBusy(true);
+					setFailure(null);
+					try {
+						const receipt = await submitImCommand(command);
+						if (!current()) return null;
+						await readBack(current);
+						return current() ? receipt : null;
+					} catch (error) {
+						if (current()) setFailure(failureOf(error));
+						return null;
+					} finally {
+						pending.current = false;
+						if (current()) setBusy(false);
+					}
+				}, [readBack]),
+				retry: (0, react.useCallback)(async () => {
+					if (pending.current || !reloadPending.current) return;
+					const sameTransport = transportIsCurrent();
+					const current = () => mounted.current && sameTransport();
+					pending.current = true;
+					setBusy(true);
+					try {
+						await readBack(current);
+					} finally {
+						pending.current = false;
+						if (current()) setBusy(false);
+					}
+				}, [readBack]),
+				dismiss: () => setFailure(null)
+			};
 		}
 		// src/client/im/app.tsx
 		/**
 		* Community-IM app shell.
 		*
 		* Owns the reducer, the navigation stack, the bottom tab bar and every overlay
-		* (action sheet, toast, media viewer, story viewer, call). Screens read the
+		* (action sheet, toast, media viewer, story viewer). Screens read the
 		* shell through `ImAppContext`; the Host capability data comes in as one
 		* `CapabilityBridge` so capability channels, tools, invocation and admin stay
 		* reachable without any screen knowing about Host routes.
@@ -13714,7 +12817,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		* degrades to empty lists plus the capability channels from the catalog.
 		* @module
 		*/
-		/** The root four-tab navigation. */
+		/** One tab root. */
 		function tabRoute(tab) {
 			return {
 				name: "tabs",
@@ -13722,7 +12825,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			};
 		}
 		/** Bottom navigation item. */
-		function TabItem({ tab, label, icon, active, badge, dot, onSelect }) {
+		function TabItem({ tab, label, icon, active, badge, onSelect }) {
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
 				type: "button",
 				className: active ? "dshc-im-tabbar__item dshc-im-tabbar__item--active" : "dshc-im-tabbar__item",
@@ -13731,20 +12834,13 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				"aria-current": active ? "page" : void 0,
 				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
 					className: "dshc-im-tabbar__icon",
-					children: [
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
-							name: icon,
-							size: 22
-						}),
-						badge === void 0 || badge <= 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-im-tabbar__badge",
-							children: badge > 99 ? "99+" : badge
-						}),
-						dot === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-im-tabbar__dot",
-							"aria-hidden": "true"
-						}) : null
-					]
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+						name: icon,
+						size: 22
+					}), badge === void 0 || badge <= 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-tabbar__badge",
+						children: badge > 99 ? "99+" : badge
+					})]
 				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 					className: "dshc-im-tabbar__label",
 					children: label
@@ -13844,8 +12940,16 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 		}
 		/** Community-IM application shell. */
-		function ImApp({ t, bootstrap, capability, me }) {
+		function ImApp({ t, bootstrap, capability, me, reloadStatus }) {
 			const [state, dispatch] = (0, react.useReducer)(imReducer, void 0, () => createImState(bootstrap ?? null, me));
+			(0, react.useEffect)(() => {
+				dispatch({
+					type: "snapshot",
+					bootstrap: bootstrap ?? null,
+					me
+				});
+			}, [bootstrap, me]);
+			const { busy, submit, failure, needsReload, retry, dismiss } = useImCommands(reloadStatus);
 			const [stack, setStack] = (0, react.useState)([{
 				name: "tabs",
 				tab: "chats"
@@ -13857,7 +12961,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const [toasts, setToasts] = (0, react.useState)([]);
 			const [media, setMedia] = (0, react.useState)(null);
 			const [story, setStory] = (0, react.useState)(null);
-			const [call, setCall] = (0, react.useState)(null);
 			const toastId = (0, react.useRef)(0);
 			const route = stack[stack.length - 1] ?? tabRoute(tab);
 			const push = (0, react.useCallback)((next) => {
@@ -13891,54 +12994,45 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			}, []);
 			const ui = (0, react.useMemo)(() => ({
 				push,
+				replace: (next) => setStack((current) => current.at(-1) === route ? [...current.slice(0, -1), next] : current),
 				back,
 				reset,
 				sheet: setSheet,
 				toast,
 				openMedia: setMedia,
 				openStory: setStory,
-				startCall: setCall,
-				compose: () => {
+				compose: (communityId) => {
+					const community = communityId === void 0 ? void 0 : communityById(state, communityId);
+					if (communityId !== void 0 && community === void 0 || !canCreateRoom(state, community)) return;
+					const items = [
+						{
+							kind: "group",
+							icon: "users",
+							label: t("New group")
+						},
+						{
+							kind: "channel",
+							icon: "channel",
+							label: t("New channel")
+						},
+						...community === void 0 ? [{
+							kind: "community",
+							icon: "community",
+							label: t("New community")
+						}] : []
+					];
 					setSheet({
-						title: t("New message"),
-						items: [
-							{
-								id: "group",
-								icon: "users",
-								label: t("New group"),
-								onSelect: () => push({
-									name: "create",
-									kind: "group"
-								})
-							},
-							{
-								id: "channel",
-								icon: "channel",
-								label: t("New channel"),
-								onSelect: () => push({
-									name: "create",
-									kind: "channel"
-								})
-							},
-							{
-								id: "community",
-								icon: "community",
-								label: t("New community"),
-								onSelect: () => push({
-									name: "create",
-									kind: "community"
-								})
-							},
-							{
-								id: "contact",
-								icon: "add-user",
-								label: t("New contact"),
-								onSelect: () => push({
-									name: "create",
-									kind: "contact"
-								})
-							}
-						]
+						title: t("Create"),
+						items: items.map(({ kind, icon, label }) => ({
+							id: kind,
+							icon,
+							label,
+							onSelect: () => push({
+								name: "create",
+								kind,
+								communityId
+							})
+						}))
 					});
 				},
 				setFolder: setFolderId,
@@ -13947,6 +13041,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				push,
 				back,
 				reset,
+				route,
+				state,
 				t,
 				toast,
 				toggleCommunity
@@ -13962,10 +13058,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			(0, react.useEffect)(() => {
 				const onKeyDown = (event) => {
 					if (event.key !== "Escape") return;
-					if (call !== null) {
-						setCall(null);
-						return;
-					}
 					if (story !== null) {
 						setStory(null);
 						return;
@@ -13984,7 +13076,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				return () => window.removeEventListener("keydown", onKeyDown);
 			}, [
 				back,
-				call,
 				media,
 				sheet,
 				stack.length,
@@ -13994,6 +13085,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				t,
 				state,
 				dispatch,
+				commands: {
+					busy: busy || needsReload,
+					submit
+				},
 				ui,
 				capability,
 				tab,
@@ -14003,6 +13098,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			}), [
 				t,
 				state,
+				busy,
+				needsReload,
+				submit,
 				ui,
 				capability,
 				tab,
@@ -14011,7 +13109,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				expandedCommunities
 			]);
 			const unread = totalUnread(state);
-			const missedCalls = state.calls.filter((entry) => entry.missed === true && entry.direction === "missed").length;
 			const screen = (() => {
 				if (route.name === "chat") {
 					if (route.chatId.startsWith("cap:")) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilityChatScreen, { chatId: route.chatId });
@@ -14056,13 +13153,15 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}
 				if (route.name === "create") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CreateScreen, {
 					kind: route.kind,
-					folderId: route.folderId
+					folderId: route.folderId,
+					communityId: route.communityId
 				});
+				if (route.name === "community-operations") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityOperationsScreen, { communityId: route.communityId });
+				if (route.name === "operations") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RoomOperationsScreen, { chatId: route.chatId });
 				if (route.name === "tools") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToolsScreen, {});
 				if (route.name === "invoke") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InvokeScreen, {});
 				if (route.name === "admin" || route.name === "secrets") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminScreen, {});
-				if (route.tab === "contacts") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ContactsScreen, {});
-				if (route.tab === "calls") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CallsScreen, {});
+				if (route.tab === "members") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MembersScreen, {});
 				if (route.tab === "profile") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ProfileScreen, {});
 				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatsScreen, {});
 			})();
@@ -14077,24 +13176,28 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 							className: "dshc-im-shell",
 							children: [
+								needsReload || failure !== null ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+									className: "dshc-im-command-feedback",
+									role: "alert",
+									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: needsReload ? t("Change saved. Reload community data to see the result.") : t(failure?.message ?? "Request failed", failure?.details) }), needsReload ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+										label: t("Reload community"),
+										disabled: busy,
+										onClick: () => void retry()
+									}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+										label: t("Dismiss"),
+										onClick: dismiss
+									})]
+								}) : null,
 								screen,
 								route.name === "tabs" ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("nav", {
 									className: "dshc-im-tabbar",
 									"aria-label": t("Main navigation"),
 									children: [
 										/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabItem, {
-											tab: "contacts",
+											tab: "members",
 											icon: "contacts",
-											label: t("Contacts"),
-											active: tab === "contacts",
-											onSelect: reset
-										}),
-										/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabItem, {
-											tab: "calls",
-											icon: "calls",
-											label: t("Calls"),
-											active: tab === "calls",
-											dot: missedCalls > 0,
+											label: t("Members"),
+											active: tab === "members",
 											onSelect: reset
 										}),
 										/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabItem, {
@@ -14108,7 +13211,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 										/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabItem, {
 											tab: "profile",
 											icon: "profile",
-											label: t("Profile"),
+											label: t("My profile"),
 											active: tab === "profile",
 											onSelect: reset
 										})
@@ -14129,10 +13232,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						story === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(StoryViewer, {
 							request: story,
 							onClose: () => setStory(null)
-						}),
-						call === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CallOverlay, {
-							request: call,
-							onClose: () => setCall(null)
 						})
 					]
 				})
@@ -14201,7 +13300,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		function CommonsPanel(props) {
 			const t = typeof props.t === "function" ? props.t : (key) => key;
 			const sessionId = typeof props.sessionId === "string" && props.sessionId !== "" ? props.sessionId : void 0;
-			const [status, runStatus] = useRequest();
+			const [status, runStatus] = useRequest(true);
 			const [catalog, runCatalog] = useRequest();
 			const [detail, runDetail] = useRequest();
 			const [tools, runTools] = useRequest();
@@ -14209,7 +13308,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const [actionError, setActionError] = (0, react.useState)(null);
 			const requestedTarget = typeof props.target === "string" && props.target !== "" ? props.target : void 0;
 			const [selectedNode, setSelectedNode] = (0, react.useState)(requestedTarget ?? "");
-			const refreshStatus = (0, react.useCallback)(() => void runStatus(() => getJson("status")), [runStatus]);
+			const reloadStatus = (0, react.useCallback)(() => runStatus(() => getJson("status")), [runStatus]);
+			const refreshStatus = (0, react.useCallback)(() => void reloadStatus(), [reloadStatus]);
 			(0, react.useEffect)(() => {
 				refreshStatus();
 			}, [refreshStatus]);
@@ -14230,6 +13330,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				return [...local, ...peers];
 			}, [configured, statusData]);
 			const selectedInfo = nodes.find((node) => node.alias === selectedNode) ?? null;
+			const selectedAlias = selectedInfo?.alias;
+			const selectedLocal = selectedInfo?.local === true;
 			(0, react.useEffect)(() => {
 				if (!configured || nodes.length === 0) return;
 				setSelectedNode((current) => {
@@ -14243,13 +13345,17 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				requestedTarget
 			]);
 			const loadCatalog = (0, react.useCallback)(() => {
-				if (selectedInfo === null) return;
-				const body = selectedInfo.local === true ? { action: "local" } : {
+				if (selectedAlias === void 0) return;
+				const body = selectedLocal ? { action: "local" } : {
 					action: "peer",
-					node: selectedInfo.alias
+					node: selectedAlias
 				};
 				runCatalog(() => postJson("catalog", body));
-			}, [selectedInfo, runCatalog]);
+			}, [
+				selectedAlias,
+				selectedLocal,
+				runCatalog
+			]);
 			(0, react.useEffect)(() => {
 				loadCatalog();
 			}, [loadCatalog]);
@@ -14416,40 +13522,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				t,
 				bootstrap: statusData?.community ?? null,
 				capability: bridge,
-				me
+				me,
+				reloadStatus
 			}));
 		}
-		// src/client/im/locale/calls.ts
-		/**
-		* Chinese strings for the call-history tab and the mock call overlay;
-		* merge-only fragment, the English source text stays the key.
-		* @module
-		*/
-		const IM_CALLS_ZH = {
-			"Call actions": "通话操作",
-			"Call back": "回拨",
-			"Call deleted": "通话记录已删除",
-			"Call filters": "通话筛选",
-			"Call with {name}": "与 {name} 通话",
-			"Calling…": "正在呼叫…",
-			"Calls you miss will appear here.": "未接的通话会显示在这里。",
-			Connected: "已连接",
-			"Delete call": "删除记录",
-			"Hang up": "挂断",
-			Incoming: "呼入",
-			Missed: "未接",
-			"New call": "新通话",
-			"No calls yet": "还没有通话记录",
-			"No contacts yet.": "还没有联系人。",
-			"No missed calls": "没有未接来电",
-			Outgoing: "呼出",
-			Speaker: "扬声器",
-			"Start a call": "发起通话",
-			"Video call": "视频通话",
-			"Voice call": "语音通话",
-			"Your call history will appear here.": "你的通话记录会显示在这里。",
-			"{count} missed calls": "{count} 个未接来电"
-		};
 		// src/client/im/locale/chat.ts
 		/**
 		* Chinese strings owned by the conversation screen.
@@ -14463,25 +13539,16 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		const IM_CHAT_ZH = {
 			"Chat not found": "会话不存在",
 			"This conversation is no longer available.": "该会话已不存在。",
-			"Contact info": "联系人信息",
 			"Group info": "群组信息",
 			"Search in chat": "在会话中搜索",
 			"Clear history": "清空历史",
 			"Clear history?": "清空历史记录？",
-			"This removes every message in this chat.": "将删除此会话中的全部消息。",
 			"History cleared": "历史已清空",
 			"Delete chat": "删除会话",
 			"Leave group": "退出群组",
 			"Leave channel": "退出频道",
 			"Leave community": "退出社区",
-			"This chat will be removed from your list.": "该会话将从列表中移除。",
 			"Select messages": "选择消息",
-			"Voice call": "语音通话",
-			"Voice calls are available in private chats only.": "语音通话仅在私聊中可用。",
-			"This contact is not available.": "该联系人不可用。",
-			"Call a member": "呼叫成员",
-			"No members to call.": "没有可呼叫的成员。",
-			"typing…": "正在输入…",
 			Verified: "已验证",
 			"{count} messages": "{count} 条消息",
 			"Pinned message": "置顶消息",
@@ -14506,8 +13573,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			Deleted: "已删除",
 			"Delete message?": "删除消息？",
 			"Delete {count} messages?": "删除 {count} 条消息？",
-			"This message will be deleted for you.": "此消息将从你的会话中删除。",
-			"These messages will be deleted for you.": "这些消息将从你的会话中删除。",
 			"Forward to…": "转发到…",
 			Forwarded: "已转发",
 			"No other chats to forward to.": "没有其他可转发的会话。",
@@ -14535,8 +13600,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Anonymous poll": "匿名投票",
 			"Multiple answers": "多选",
 			Quiz: "测验",
-			"{count} votes": "{count} 票",
-			"Understood, {name}.": "{name}，我收到了。"
+			"{count} votes": "{count} 票"
 		};
 		// src/client/im/locale/chats.ts
 		/**
@@ -14555,6 +13619,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Chat folders": "聊天文件夹",
 			"Edit folders": "管理文件夹",
 			"All chats": "全部聊天",
+			Unread: "未读",
 			"Archived chats": "归档聊天",
 			"Mark all as read": "全部标为已读",
 			"All chats marked as read": "全部聊天已标为已读",
@@ -14592,10 +13657,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Marked as unread": "已标为未读",
 			"Clear history": "清空历史",
 			"Clear history?": "清空历史记录？",
-			"This keeps the chat but removes its messages.": "聊天会保留，但消息将被删除。",
 			"Delete chat": "删除聊天",
 			"Delete chat?": "删除聊天？",
-			"This removes the conversation from this device.": "这会从当前设备移除该会话。",
 			Delete: "删除",
 			"Leave group": "退出群组",
 			"Leave channel": "退出频道",
@@ -14613,7 +13676,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"View channel details": "查看频道详情",
 			"Open channel": "打开频道",
 			"No chats yet": "还没有聊天",
-			"Start a conversation or join a community.": "发起会话或加入一个社区。",
 			"No chats in this folder": "此文件夹中没有聊天",
 			"Pick another folder or create a new one.": "换个文件夹，或新建一个。",
 			"No archived chats": "没有归档聊天",
@@ -14632,7 +13694,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			File: "文件",
 			Poll: "投票",
 			Location: "位置",
-			Contact: "联系人",
 			Sticker: "贴纸",
 			GIF: "GIF",
 			Emoji: "表情",
@@ -14647,8 +13708,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"No sticker packs configured.": "未配置贴纸包。",
 			"No GIFs configured.": "未配置 GIF。",
 			"This channel is read-only": "本频道为只读",
-			"No contacts yet": "暂无联系人",
-			"Share contact": "分享联系人",
 			"Community hub": "社区中心",
 			"12 Harbor Lane, Riverside": "河畔区海港路 12 号",
 			"Editing message": "编辑消息",
@@ -14712,16 +13771,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Add chat": "添加会话",
 			"Add member": "添加成员",
 			"Add story": "发布故事",
-			"Adding chats is not saved by the host in the MVP.": "MVP 中添加会话不会保存到宿主。",
 			Admin: "管理员",
-			"An admin can add a linked chat from this hub.": "管理员可以在这个枢纽中添加关联会话。",
 			"Block {name}": "拉黑 {name}",
 			Blocked: "已拉黑",
-			"Blocked users cannot call or message you.": "被拉黑的用户无法呼叫或给你发消息。",
 			"Blocked users, last seen": "黑名单、最后上线时间",
-			Call: "通话",
-			"Calls are not available in this chat.": "该会话不支持通话。",
-			"Calls are simulated in the MVP.": "MVP 中通话为模拟。",
 			"Capabilities and nodes": "能力与节点",
 			"Chat detail tabs": "会话详情标签页",
 			"Close story": "关闭故事",
@@ -14729,9 +13782,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Community controls are in the hub.": "社区控制在社区枢纽中。",
 			"Community management": "社区管理",
 			"Community settings": "社区设置",
-			"Community settings are managed by the host in the MVP.": "MVP 中社区设置由宿主管理。",
 			"Edit info": "编辑信息",
-			"Editing chat info is not saved by the host in the MVP.": "MVP 中编辑会话信息不会保存到宿主。",
 			"Everyone is already a member.": "所有人都已在群里。",
 			Hidden: "已隐藏",
 			Info: "信息",
@@ -14749,30 +13800,22 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Left the community": "已退出社区",
 			"Linked chats open in place.": "关联会话会在原位置打开。",
 			"Linked community": "关联社区",
-			"Member ids arrive with the community payload.": "成员 id 随社区载荷一起下发。",
 			"Member permissions": "成员权限",
-			"Member permissions are managed by the host in the MVP.": "MVP 中成员权限由宿主管理。",
-			Message: "发消息",
-			"Messages, groups and channels": "消息、群组和频道",
 			"More actions": "更多操作",
 			"Mute for {duration}": "静音 {duration}",
 			"Muted for {duration}": "已静音 {duration}",
-			"Mutual groups": "共同群组",
 			"My story": "我的故事",
 			"Next slide": "下一张",
 			"No chats in this community yet.": "该社区还没有会话。",
 			"No invite link is set for this chat.": "该会话未设置邀请链接。",
 			"No members published for this chat.": "该会话没有公开成员。",
 			"No members published for this community.": "该社区没有公开成员。",
-			"No mutual groups.": "没有共同群组。",
-			"No one to call yet.": "还没有可呼叫的成员。",
 			"No shared files yet.": "还没有分享文件。",
 			"No shared links yet.": "还没有分享链接。",
 			"No shared media yet.": "还没有共享媒体。",
 			"No voice messages yet.": "还没有语音消息。",
 			"Not set": "未设置",
 			"Notifications are on": "通知已开启",
-			"Notifications muted for {name}": "已静音 {name} 的通知",
 			On: "开启",
 			"Open media": "打开媒体",
 			"Photos and videos shared in this chat will appear here.": "会话中分享的图片和视频会显示在这里。",
@@ -14780,25 +13823,18 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			Privacy: "隐私",
 			"Profile link copied": "资料链接已复制",
 			"Removes the conversation from this device.": "仅从本机移除该会话。",
-			"Reply sent": "回复已发送",
-			"Reply to story": "回复故事",
 			"Report sent": "举报已提交",
 			"Report {name}": "举报 {name}",
 			"Reports are local to the MVP.": "MVP 中举报仅在本地处理。",
-			"Send reply": "发送回复",
 			"Share profile": "分享资料",
 			"Shared media": "共享媒体",
-			"Start a group call": "发起群组通话",
-			"Start a private chat to see shared media.": "开始私聊后即可查看共享媒体。",
 			"Storage and downloads": "存储与下载",
 			"Stories from {name}": "{name} 的故事",
 			"Story slides are local to the MVP.": "MVP 中故事内容仅保存在本地。",
 			"The user may have left the community.": "该用户可能已离开社区。",
 			"Theme, text size, wallpaper": "主题、字号、壁纸",
-			"This chat cannot be called.": "该会话无法呼叫。",
 			"This chat is no longer available.": "该会话已不存在。",
 			"This community is not available.": "该社区不可用。",
-			"This only changes the local chat list in the MVP.": "MVP 中只会修改本地会话列表。",
 			"This profile is not available.": "该用户资料不可用。",
 			"This story has no slides.": "该故事没有内容。",
 			"This story is no longer available.": "该故事已不存在。",
@@ -14817,9 +13853,104 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"{count} views": "{count} 次浏览",
 			"{name} invited": "已邀请 {name}"
 		};
+		// src/client/im/locale/ops.ts
+		const IM_OPS_ZH = {
+			"Channel operations": "频道运营",
+			"Manage room": "运营管理",
+			"Manageable rooms": "可管理的会话",
+			"No rooms to manage yet.": "暂无可管理的会话。",
+			"Room operations": "会话运营",
+			"Room details": "会话资料",
+			"Room type": "会话类型",
+			"Save room details": "保存会话资料",
+			"Community link": "社区归属",
+			"Save community link": "保存社区归属",
+			"No community": "无社区",
+			"Service package": "服务包",
+			"Operations audit": "运营审计",
+			"No operations recorded yet.": "暂无运营记录。",
+			Audit: "审计",
+			Content: "内容",
+			"Choose a member": "选择成员",
+			Member: "成员",
+			"Remove member": "移除成员",
+			"Ban member": "封禁成员",
+			"Banned members": "已封禁成员",
+			"Make admin": "设为管理员",
+			"Revoke admin role": "撤销管理员",
+			Announcement: "公告",
+			"Announcement text": "公告正文",
+			"Publish announcement": "发布公告",
+			"Only authorized operators can post announcements.": "获授权的运营者可以发布公告。",
+			"Slow mode": "慢速模式",
+			"Interval in seconds": "发言间隔（秒）",
+			"Set a value from 0 to 3600. Zero disables slow mode.": "请输入 0 到 3600。设为 0 可关闭慢速模式。",
+			"Save slow mode": "保存慢速模式",
+			"For all members": "对全体成员",
+			"Shared archive": "已共享归档",
+			"Archive room for everyone": "为全体成员归档会话",
+			"Restore room for everyone": "为全体成员恢复会话",
+			"Members can read archived history. Sending and announcements will stop.": "成员仍可阅读归档历史，群发言与公告发布将关闭。",
+			"Restore the room to the active list for all members.": "将会话恢复到所有成员的活跃列表。",
+			"Delete room for everyone": "为全体成员删除会话",
+			"This permanently deletes the room, its memberships and its history for all members.": "将为全体成员永久删除会话、成员关系和历史消息。",
+			"Clear history for everyone": "为全体成员清空历史",
+			"This permanently clears the message history for all members.": "将永久清空所有成员的会话历史。",
+			"Pin for everyone": "为全体成员置顶",
+			"Unpin for everyone": "为全体成员取消置顶",
+			"Delete for everyone": "为全体成员删除",
+			"Permanently remove the selected messages for all members.": "将为全体成员永久删除选中的消息。",
+			"Room created": "已创建会话",
+			"Room details updated": "已更新会话资料",
+			"Community link updated": "已更新社区归属",
+			"Shared archive updated": "已更新共享归档",
+			"Room deleted": "已删除会话",
+			"Slow mode updated": "已更新慢速模式",
+			"Member added": "已添加成员",
+			"Member removed": "已移除成员",
+			"Member role updated": "已更新成员角色",
+			"Member banned": "已封禁成员",
+			"Announcement published": "已发布公告",
+			"Shared pin updated": "已更新共享置顶",
+			"Shared messages deleted": "已删除共享消息",
+			"Shared history cleared": "已清空共享历史",
+			"You do not have permission for this community action.": "你没有执行这项社区操作的权限。",
+			"This community resource is no longer available.": "该社区资源已不可用。",
+			"Review the fields and try again.": "请检查输入后重试。",
+			"This change conflicts with the current community state.": "这项修改与社区当前状态冲突。",
+			"This room is archived and read-only.": "该会话已归档，仅可阅读。",
+			"Slow mode is active. Try again in {seconds}s.": "慢速模式已开启，请在 {seconds} 秒后重试。",
+			"Change saved. Reload community data to see the result.": "修改已保存，请重新读取社区数据查看结果。",
+			"Reload community": "重新读取社区数据",
+			"Personal chat actions": "个人会话操作",
+			"Pin for me": "仅为我置顶",
+			"Unpin for me": "仅为我取消置顶",
+			"Mute for me": "仅为我静音",
+			"Unmute for me": "仅为我取消静音",
+			"Archive for me": "仅为我归档",
+			"Unarchive for me": "仅为我取消归档",
+			"Clear history for me": "仅为我清空历史",
+			"This clears the current history from your view.": "当前历史消息将从你的视图中移除。",
+			"Remove chat for me": "仅为我移除会话",
+			"This removes the chat from your view.": "该会话将从你的视图中移除。",
+			"Leaving ends your membership in this room.": "退出后你的会话成员关系将解除。",
+			"Delete for me": "仅为我删除",
+			"Remove the selected messages from your view.": "选中的消息将从你的视图中移除。",
+			"Join group": "加入群组",
+			Subscribe: "订阅",
+			"Join this room to read its history.": "加入后可阅读会话历史。",
+			"Groups and channels appear here when available.": "可用的群组和频道将在这里显示。",
+			"No members yet": "暂无成员",
+			"Members of your groups and channels appear here.": "你已加入的群组和频道中的成员会显示在这里。",
+			"Shared groups and channels": "共同群组和频道",
+			"No shared groups or channels.": "暂无共同群组或频道。",
+			"Share member profile": "分享成员资料",
+			"Group and channel notifications": "群组和频道通知",
+			Dismiss: "关闭提示"
+		};
 		// src/client/im/locale/settings.ts
 		/**
-		* Chinese strings for the contacts, search, settings and creation areas.
+		* Chinese strings for the members, search, settings and creation areas.
 		*
 		* Merge-only fragment: the English source text stays the key, so the UI is
 		* already correct in English before this dictionary loads. Keys shared with the
@@ -14831,22 +13962,12 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Bring people together around a topic": "围绕一个话题把大家聚在一起",
 			"Broadcast updates to subscribers": "向订阅者广播更新",
 			"Group several chats under one hub": "把多个会话归入一个枢纽",
-			"Add someone by name or username": "按名字或用户名添加联系人",
-			"{count} contacts": "{count} 位联系人",
 			"No saved messages yet": "还没有收藏消息",
 			"Forward a message to Saved Messages and it will appear here.": "把消息转发到收藏夹后会显示在这里。",
-			"No contacts yet": "还没有联系人",
-			"Add a contact to start a private conversation.": "添加联系人以开始私聊。",
 			"No nodes configured": "未配置节点",
 			"Refresh to load the capability plane.": "刷新以加载能力平面。",
 			"Nodes are reported by the capability plane, not by the community payload.": "节点信息来自能力平面，而不是社区载荷。",
 			Discover: "发现",
-			"Invite friends": "邀请朋友",
-			"Share this community with someone": "把社区分享给其他人",
-			"People nearby": "附近的人",
-			"Find community members around you": "查找附近的社区成员",
-			"Invites are not available in the MVP yet.": "MVP 中暂不支持邀请。",
-			"People nearby is not available in the MVP yet.": "MVP 中暂不支持附近的人。",
 			Endpoint: "端点",
 			"Node id": "节点 id",
 			Status: "状态",
@@ -14897,8 +14018,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			Save: "保存",
 			"This community client keeps profile edits in memory for the MVP.": "MVP 中社区客户端把资料修改保存在内存里。",
 			Notifications: "通知",
-			"Private chats": "私聊",
-			"Messages from people you talk to directly": "来自直接联系人发来的消息",
 			Groups: "群组",
 			"Mentions and replies in groups": "群组中的提及和回复",
 			Channels: "频道",
@@ -14919,11 +14038,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Notification preferences are local to this client in the MVP.": "MVP 中通知偏好仅保存在当前客户端。",
 			"Who can see my information": "谁可以看到我的信息",
 			"Last seen": "最后上线时间",
-			"Share your last visit time with contacts": "向联系人分享你的最后上线时间",
+			"Share your last visit time with members": "向成员分享你的最后上线时间",
 			"Profile photo": "头像",
 			"Show your avatar to other users": "向其他用户展示你的头像",
 			"Phone number": "手机号",
-			"Let contacts discover you by phone": "允许联系人通过手机号找到你",
 			"Group invites": "群组邀请",
 			"Allow members to add you to groups": "允许成员把你加入群组",
 			"Read receipts": "已读回执",
@@ -14996,7 +14114,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Built-in folders cannot be edited.": "内置文件夹不能编辑。",
 			Icon: "图标",
 			"Include chats": "包含会话",
-			Bots: "机器人",
 			"Only unread chats": "仅未读会话",
 			"A folder matches chats by kind and unread state.": "文件夹按会话类型和未读状态匹配。",
 			"Sticker packs": "贴纸包",
@@ -15022,7 +14139,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Create group": "创建群组",
 			"Create channel": "创建频道",
 			"Create community": "创建社区",
-			"Add contact": "添加联系人",
 			Details: "详情",
 			"Group name": "群组名称",
 			"Channel name": "频道名称",
@@ -15035,16 +14151,13 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			Visibility: "可见性",
 			"Public group": "公开群组",
 			"Public channel": "公开频道",
-			"Public visibility is not federated in the MVP; the switch stays local to this form.": "MVP 中公开可见性不会跨节点传播，开关仅作用于当前表单。",
 			"Group created": "群组已创建",
 			"Channel created": "频道已创建",
 			"Community created": "社区已创建",
-			"Contact added": "联系人已添加",
 			"{name} created the group": "{name} 创建了群组",
 			"{name} created the channel": "{name} 创建了频道",
 			"Links chats under one hub": "把多个会话归入一个枢纽",
 			"You become the owner; linked chats can be added from the community page.": "你将成为所有者；可在社区页面添加关联会话。",
-			"The contact is stored in this client; no invitation is sent in the MVP.": "联系人只保存在当前客户端，MVP 不会发送邀请。",
 			"This creation flow is unavailable.": "该创建流程不可用。",
 			"This settings page is unavailable.": "该设置页不可用。"
 		};
@@ -15195,20 +14308,17 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			Actions: "操作",
 			Cancel: "取消",
 			Chats: "聊天",
-			Contacts: "联系人",
-			Calls: "通话",
-			Profile: "我的",
+			Create: "新建",
+			Profile: "资料",
+			"My profile": "我的",
 			"Main navigation": "主导航",
 			Search: "搜索",
-			"New message": "新建消息",
 			"New group": "新建群组",
 			"New channel": "新建频道",
 			"New community": "新建社区",
-			"New contact": "新建联系人",
 			Back: "返回",
 			Close: "关闭",
 			More: "更多",
-			"Channel posts are published by the provider.": "频道帖子由提供方发布。",
 			Commons: "Commons",
 			"Commons capabilities": "Commons 能力",
 			Today: "今天",
@@ -15221,13 +14331,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			Sticker: "贴纸",
 			GIF: "GIF",
 			Poll: "投票",
-			Contact: "联系人",
 			You: "你",
 			Channel: "频道",
 			Group: "群组",
 			Community: "社区",
-			Bot: "机器人",
-			"Private chat": "私聊",
 			"Saved Messages": "收藏夹",
 			online: "在线",
 			offline: "离线",
@@ -15291,8 +14398,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			...IM_CHAT_ZH,
 			...IM_COMPOSER_ZH,
 			...IM_INFO_ZH,
-			...IM_CALLS_ZH,
-			...IM_SETTINGS_ZH
+			...IM_SETTINGS_ZH,
+			...IM_OPS_ZH
 		};
 		// src/client/index.tsx
 		/**

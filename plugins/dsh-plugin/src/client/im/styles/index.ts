@@ -15,6 +15,7 @@ import { CHAT_CSS } from './chat.js';
 import { CHATS_CSS } from './chats.js';
 import { COMPOSER_CSS } from './composer.js';
 import { INFO_CSS } from './info.js';
+import { OPS_CSS } from './ops.js';
 import { SETTINGS_CSS } from './settings.js';
 import { SHELL_CSS } from './shell.js';
 
@@ -26,4 +27,5 @@ ${CAPABILITY_CSS}
 ${CHAT_CSS}
 ${COMPOSER_CSS}
 ${INFO_CSS}
+${OPS_CSS}
 ${SETTINGS_CSS}`;

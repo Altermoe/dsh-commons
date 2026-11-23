@@ -2,7 +2,7 @@
  * Full-screen story viewer.
  *
  * The shell opens it with one story id; the viewer owns the slide index, the
- * segmented progress and the reply draft. Slides advance automatically every
+ * segmented progress. Slides advance automatically every
  * five seconds (progress ticked at 90 ms so the bar stays smooth), by tapping
  * the left/right zones, and close when the last slide ends. Viewed slides are
  * persisted through `see-story` so the story ring reflects them.
@@ -10,7 +10,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ChangeEvent, FormEvent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { StoryViewerProps } from './contracts.js';
 import { gradientCss } from './content.js';
 import { useImApp } from './context.js';
@@ -40,7 +40,6 @@ export function StoryViewer({ request, onClose }: StoryViewerProps): ReactNode {
   const items = story?.items ?? [];
   const [index, setIndex] = useState(() => clampIndex(request.index ?? 0, items.length - 1));
   const [progress, setProgress] = useState(0);
-  const [draft, setDraft] = useState('');
   const closedRef = useRef(false);
   const missingRef = useRef(false);
   const emptyRef = useRef(false);
@@ -116,14 +115,6 @@ export function StoryViewer({ request, onClose }: StoryViewerProps): ReactNode {
     finish();
   };
 
-  const submitReply = (event: FormEvent<HTMLFormElement>): void => {
-    event.preventDefault();
-    const text = draft.trim();
-    if (text === '') return;
-    setDraft('');
-    ui.toast(t('Reply sent'), '💬');
-  };
-
   if (story === undefined || item === undefined) return null;
 
   const owner = story.userId === state.me.id ? undefined : userById(state, story.userId);
@@ -194,19 +185,6 @@ export function StoryViewer({ request, onClose }: StoryViewerProps): ReactNode {
           <Icon name="eye" size={15} />
           {t('{count} views', { count: item.viewers })}
         </span>
-        <form className="dshc-im-storyview__reply" onSubmit={submitReply}>
-          <input
-            type="text"
-            value={draft}
-            placeholder={t('Reply to story')}
-            aria-label={t('Reply to story')}
-            spellCheck={false}
-            onChange={(event: ChangeEvent<HTMLInputElement>) => setDraft(event.target.value)}
-          />
-          <button type="submit" className="dshc-im-storyview__send" aria-label={t('Send reply')}>
-            <Icon name="send" size={18} />
-          </button>
-        </form>
       </div>
     </div>
   );

@@ -147,9 +147,9 @@ function PhotoAlbum({
   chat: ImChat;
   content: Extract<ImContent, { type: 'photo' }>;
 }): ReactNode {
-  const { t, state, ui } = useImApp();
+  const { t, ui } = useImApp();
   const count = Math.min(content.media.length, 4);
-  const title = chatTitle(state, chat);
+  const title = chatTitle(chat);
   return (
     <div className="dshc-im-msg__album">
       <div className={`dshc-im-media-grid dshc-im-media-grid--${count}`}>
@@ -198,7 +198,7 @@ function VideoTile({
   chat: ImChat;
   content: Extract<ImContent, { type: 'video' }>;
 }): ReactNode {
-  const { t, state, ui } = useImApp();
+  const { t, ui } = useImApp();
   const seconds = content.durationSec > 0 ? content.durationSec : (content.media.durationSec ?? 0);
   return (
     <div className="dshc-im-msg__album">
@@ -210,7 +210,7 @@ function VideoTile({
           ui.openMedia({
             items: [content.media],
             index: 0,
-            title: chatTitle(state, chat),
+            title: chatTitle(chat),
             caption: content.caption,
             chatId: message.chatId,
             messageId: message.id,
@@ -464,7 +464,7 @@ function ContactBody({ userId }: { userId: string }): ReactNode {
   const { t, state, ui } = useImApp();
   const user = userById(state, userId);
   if (user === undefined) {
-    return <span className="dshc-im-msg__caption">{t('Contact')}</span>;
+    return <span className="dshc-im-msg__caption">{t('Member')}</span>;
   }
   return (
     <button
@@ -477,7 +477,7 @@ function ContactBody({ userId }: { userId: string }): ReactNode {
       <span className="dshc-im-contact__body">
         <span className="dshc-im-contact__name">{user.name}</span>
         <span className="dshc-im-contact__meta">
-          {user.username === undefined ? t('Contact') : `@${user.username}`}
+          {user.username === undefined ? t('Member') : `@${user.username}`}
         </span>
       </span>
       <span className="dshc-im-contact__chevron" aria-hidden="true">

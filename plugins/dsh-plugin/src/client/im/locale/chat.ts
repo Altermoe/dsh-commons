@@ -12,25 +12,16 @@ export const IM_CHAT_ZH: Record<string, string> = {
   // Header / chat menu
   'Chat not found': '会话不存在',
   'This conversation is no longer available.': '该会话已不存在。',
-  'Contact info': '联系人信息',
   'Group info': '群组信息',
   'Search in chat': '在会话中搜索',
   'Clear history': '清空历史',
   'Clear history?': '清空历史记录？',
-  'This removes every message in this chat.': '将删除此会话中的全部消息。',
   'History cleared': '历史已清空',
   'Delete chat': '删除会话',
   'Leave group': '退出群组',
   'Leave channel': '退出频道',
   'Leave community': '退出社区',
-  'This chat will be removed from your list.': '该会话将从列表中移除。',
   'Select messages': '选择消息',
-  'Voice call': '语音通话',
-  'Voice calls are available in private chats only.': '语音通话仅在私聊中可用。',
-  'This contact is not available.': '该联系人不可用。',
-  'Call a member': '呼叫成员',
-  'No members to call.': '没有可呼叫的成员。',
-  'typing…': '正在输入…',
   Verified: '已验证',
   '{count} messages': '{count} 条消息',
 
@@ -59,8 +50,6 @@ export const IM_CHAT_ZH: Record<string, string> = {
   Deleted: '已删除',
   'Delete message?': '删除消息？',
   'Delete {count} messages?': '删除 {count} 条消息？',
-  'This message will be deleted for you.': '此消息将从你的会话中删除。',
-  'These messages will be deleted for you.': '这些消息将从你的会话中删除。',
   'Forward to…': '转发到…',
   Forwarded: '已转发',
   'No other chats to forward to.': '没有其他可转发的会话。',
@@ -91,7 +80,4 @@ export const IM_CHAT_ZH: Record<string, string> = {
   'Multiple answers': '多选',
   Quiz: '测验',
   '{count} votes': '{count} 票',
-
-  // Bot auto answer
-  'Understood, {name}.': '{name}，我收到了。',
 };

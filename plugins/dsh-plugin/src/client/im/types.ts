@@ -2,8 +2,7 @@
  * Community-IM domain model for the experience-first MVP.
  *
  * The panel's IM surface is a client for a federated community: conversations,
- * communities, stories, calls and settings. There is no IM backend in the MVP:
- * the whole dataset arrives from the Host as one optional bootstrap payload
+ * communities, stories and settings. The current view arrives as one optional payload
  * (`StatusPayload.community`), which the developer preview answers from
  * `src/client/mock/`. The real Host does not send it yet, so every screen must
  * keep working with the capability-plane data alone (empty community).
@@ -19,12 +18,13 @@
 export type ImIsoTime = string;
 
 /** Conversation kinds a community client renders differently. */
-export type ImChatKind = 'dm' | 'bot' | 'group' | 'channel' | 'community' | 'saved';
+export type ImChatKind = 'group' | 'channel' | 'saved';
+export type ImRoomKind = Exclude<ImChatKind, 'saved'>;
 
 /** Role of a member inside a chat or community. */
-export type ImRole = 'owner' | 'admin' | 'member' | 'bot' | 'subscriber';
+export type ImRole = 'owner' | 'admin' | 'member';
 
-/** One community member/contact. */
+/** One community member's profile. Roles are scoped to a membership. */
 export interface ImUser {
   id: string;
   name: string;
@@ -38,8 +38,43 @@ export interface ImUser {
   /** ISO instant of the last visit; ignored for online users. */
   lastSeen?: ImIsoTime;
   verified?: boolean;
-  role?: ImRole;
-  isContact?: boolean;
+}
+
+export interface ImMembership {
+  chatId: string;
+  userId: string;
+  role: ImRole;
+}
+
+export interface ImServicePackage {
+  id: string;
+  title: string;
+}
+
+export interface ImPermissions {
+  credentialValid: boolean;
+  createPackages: ImServicePackage[];
+}
+
+export interface ImAuditEntry {
+  id: string;
+  actorId: string;
+  actorName: string;
+  at: ImIsoTime;
+  packageId: string;
+  communityId?: string;
+  chatId: string;
+  chatTitle: string;
+  action: string;
+}
+
+/** User-scoped overrides returned alongside the shared snapshot. */
+export interface ImPersonalChat {
+  pinned?: boolean;
+  muted?: boolean;
+  archived?: boolean;
+  hidden?: boolean;
+  hiddenMessageIds?: string[];
 }
 
 /** The signed-in account. */
@@ -167,22 +202,6 @@ export interface ImStory {
   items: ImStoryItem[];
 }
 
-/** Call-history direction and outcome. */
-export type ImCallDirection = 'incoming' | 'outgoing' | 'missed';
-
-/** One call-log record. */
-export interface ImCall {
-  id: string;
-  userId: string;
-  kind: 'voice' | 'video';
-  direction: ImCallDirection;
-  at: ImIsoTime;
-  /** Talk time in seconds; absent for missed/declined calls. */
-  durationSec?: number;
-  /** The signed-in account missed this call. */
-  missed?: boolean;
-}
-
 /** Chat-folder definition; folders are chat-list filters. */
 export interface ImFolder {
   id: string;
@@ -199,6 +218,7 @@ export interface ImFolder {
 /** A community that groups several chats under one hub. */
 export interface ImCommunity {
   id: string;
+  packageId: string;
   title: string;
   description: string;
   color: string;
@@ -215,23 +235,30 @@ export interface ImCommunity {
 export interface ImChat {
   id: string;
   kind: ImChatKind;
-  /** Display title; required except for direct chats, which use the peer name. */
   title?: string;
-  /** Peer of a direct/bot chat. */
-  userId?: string;
+  /** Shared rooms belong to a service package. */
+  packageId?: string;
   color: string;
   verified?: boolean;
-  /** Group/channel/community member ids. */
+  /** Derived when the client applies a snapshot. */
   memberIds?: string[];
+  myRole?: ImRole;
+  /** Public rooms can be discovered and joined by non-members. */
+  isPublic?: boolean;
+  canJoin?: boolean;
+  /** Disclosed only to authorized operators of this room. */
+  bannedUserIds?: string[];
+  memberCandidates?: ImUser[];
   memberCount?: number;
   subscriberCount?: number;
   description?: string;
   inviteLink?: string;
-  /** Linked community, when this chat belongs to one. */
-  communityId?: string;
   pinned?: boolean;
   muted?: boolean;
   archived?: boolean;
+  hidden?: boolean;
+  sharedArchived?: boolean;
+  slowmodeSeconds?: number;
   /** Server-side unread counter. */
   unreadCount?: number;
   /** The user marked the chat unread even though nothing arrived. */
@@ -258,7 +285,6 @@ export interface ImGif {
 
 /** Client-side notification/media preferences; local only in the MVP. */
 export interface ImSettings {
-  privateNotifications: boolean;
   groupNotifications: boolean;
   channelNotifications: boolean;
   inAppPreview: boolean;
@@ -284,35 +310,32 @@ export interface ImBootstrap {
   me: ImMe;
   users: ImUser[];
   chats: ImChat[];
+  memberships: ImMembership[];
   /** Message history keyed by chat id, oldest first. */
   messages: Record<string, ImMessage[]>;
   polls: Record<string, ImPoll>;
   stories: ImStory[];
-  calls: ImCall[];
   folders: ImFolder[];
   communities: ImCommunity[];
   stickerPacks: ImStickerPack[];
   gifs: ImGif[];
   recentSearches: string[];
+  permissions?: ImPermissions;
+  personal?: Record<string, ImPersonalChat>;
+  audit?: ImAuditEntry[];
 }
 
 /** Editable profile fields of the signed-in account. */
 export type ImProfileDraft = Pick<ImMe, 'name' | 'username' | 'bio' | 'color'>;
 
-/** Client state derived from one bootstrap; all mutations are local in the MVP. */
-export interface ImState {
-  me: ImMe;
-  users: ImUser[];
-  chats: ImChat[];
-  messages: Record<string, ImMessage[]>;
-  polls: Record<string, ImPoll>;
-  stories: ImStory[];
-  calls: ImCall[];
-  folders: ImFolder[];
-  communities: ImCommunity[];
-  stickerPacks: ImStickerPack[];
-  gifs: ImGif[];
-  recentSearches: string[];
+/** Projected snapshot and panel-local state. */
+export interface ImState extends Omit<ImBootstrap, 'permissions' | 'personal' | 'audit'> {
+  permissions: ImPermissions;
+  audit: ImAuditEntry[];
+  /** Local read and marked-unread state, anchored to the last message seen. */
+  readOverrides: Record<string, { lastId: string | undefined; manuallyUnread: boolean }>;
+  reactionOverrides: Record<string, ImReaction[]>;
+  pollOverrides: Record<string, ImPoll>;
   /** Per-chat unsent composer text. */
   drafts: Record<string, string>;
   settings: ImSettings;

@@ -245,7 +245,6 @@ const EXPANDED = `
   .dshc-root .dshc-im-composer{padding-inline:max(20px,calc((100% - 860px)/2))}
   .dshc-root .dshc-im-fab{right:max(20px,calc((100% - 980px)/2))}
   .dshc-root .dshc-im-album{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .dshc-root .dshc-im-calloverlay__who{padding-top:56px}
 }
 `;
 

@@ -1,7 +1,7 @@
 /**
  * Community hub row of the conversation list.
  *
- * A community is a conversation in the list, but its main action opens the hub
+ * The main action opens the hub
  * and its trailing chevron expands the linked chats inline. Keeping both
  * actions as siblings of the row wrapper avoids nesting interactive elements
  * while still letting the whole main area act as one target.
@@ -14,22 +14,29 @@ import { Icon } from '../icons.js';
 import { chatLastAt, formatListTime } from '../model.js';
 import { Avatar, UnreadBadge } from '../primitives.js';
 import type { ImChat, ImCommunity } from '../types.js';
-import { rowUnread } from './rows.js';
 
 /** Props of `<CommunityRow>`. */
 export interface CommunityRowProps {
-  chat: ImChat;
+  children: ImChat[];
+  unread: number;
   community: ImCommunity;
   expanded: boolean;
 }
 
 /** One community hub row with its expand/collapse chevron. */
-export function CommunityRow({ chat, community, expanded }: CommunityRowProps): ReactNode {
+export function CommunityRow({
+  children,
+  unread,
+  community,
+  expanded,
+}: CommunityRowProps): ReactNode {
   const { t, state, ui } = useImApp();
-  const time = formatListTime(chatLastAt(state, chat), t);
-  const unread = rowUnread(state, chat);
-  const muted = chat.muted === true;
-  const chatCount = community.chatIds.length;
+  const lastAt = children
+    .map((chat) => chatLastAt(state, chat) ?? '')
+    .sort()
+    .at(-1);
+  const time = formatListTime(lastAt, t);
+  const chatCount = children.length;
   return (
     <div className="dshc-im-chatrow dshc-im-chatrow--community">
       <button
@@ -54,7 +61,7 @@ export function CommunityRow({ chat, community, expanded }: CommunityRowProps): 
                 {chatCount === 1 ? t('1 chat') : t('{count} chats', { count: chatCount })}
               </span>
             </span>
-            <UnreadBadge count={unread} muted={muted} />
+            <UnreadBadge count={unread} />
           </span>
         </span>
       </button>

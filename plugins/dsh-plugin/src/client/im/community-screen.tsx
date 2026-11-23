@@ -10,8 +10,14 @@
 
 import type { ReactNode } from 'react';
 import { useImApp } from './context.js';
-import { communityById, communityChats, communityMembers, presenceText } from './model.js';
-import { EmptyState, PrimaryButton, Screen, ScreenHeader, Section } from './primitives.js';
+import {
+  communityById,
+  communityChats,
+  communityMembers,
+  communityOperations,
+  presenceText,
+} from './model.js';
+import { EmptyState, ListRow, PrimaryButton, Screen, ScreenHeader, Section } from './primitives.js';
 import { ChatRow, Hero, PersonRow } from './info/shared.js';
 
 /** Props of the community hub. */
@@ -24,7 +30,7 @@ const MEMBER_PREVIEW = 8;
 
 /** Community drill-in. */
 export function CommunityScreen({ communityId }: CommunityScreenProps): ReactNode {
-  const { t, state, dispatch, ui } = useImApp();
+  const { t, state, commands, ui } = useImApp();
   const community = communityById(state, communityId);
 
   if (community === undefined) {
@@ -39,18 +45,18 @@ export function CommunityScreen({ communityId }: CommunityScreenProps): ReactNod
     );
   }
 
-  const chats = communityChats(state, community);
+  const chats = communityChats(state, community).filter((chat) => chat.archived !== true);
   const members = communityMembers(state, community);
   const joined = community.isMember;
+  const canChangeMembership = community.ownerId !== state.me.id;
+  const operations = communityOperations(state, community.id);
 
-  const toggleMembership = (): void => {
-    if (joined) {
-      dispatch({ type: 'leave-community', communityId: community.id });
-      ui.toast(t('Left the community'));
-      return;
-    }
-    dispatch({ type: 'join-community', communityId: community.id });
-    ui.toast(t('Joined the community'));
+  const toggleMembership = async () => {
+    const receipt = await commands.submit({
+      action: joined ? 'im.community.leave' : 'im.community.join',
+      communityId: community.id,
+    });
+    if (receipt !== null) ui.toast(joined ? t('Left the community') : t('Joined the community'));
   };
 
   const viewAllMembers = (): void => {
@@ -71,14 +77,6 @@ export function CommunityScreen({ communityId }: CommunityScreenProps): ReactNod
     });
   };
 
-  const addChat = (): void => {
-    ui.toast(t('Adding chats is not saved by the host in the MVP.'));
-  };
-
-  const communitySettings = (): void => {
-    ui.toast(t('Community settings are managed by the host in the MVP.'));
-  };
-
   return (
     <Screen header={<ScreenHeader title={t('Community')} onBack={() => ui.back()} />}>
       <div className="dshc-im-pane">
@@ -94,21 +92,19 @@ export function CommunityScreen({ communityId }: CommunityScreenProps): ReactNod
           }
           description={community.description}
         />
-        <div className="dshc-im-pad">
-          <PrimaryButton
-            label={joined ? t('Leave community') : t('Join community')}
-            tone={joined ? 'danger' : 'accent'}
-            onClick={toggleMembership}
-          />
-        </div>
-        <Section title={t('Community chats')} footnote={t('Linked chats open in place.')}>
+        {canChangeMembership && !joined ? (
+          <div className="dshc-im-pad">
+            <PrimaryButton
+              label={t('Join community')}
+              disabled={commands.busy}
+              onClick={() => void toggleMembership()}
+            />
+          </div>
+        ) : null}
+        <Section title={t('Community chats')}>
           {chats.length === 0 ? (
             <div className="dshc-im-pad">
-              <EmptyState
-                icon="chats"
-                title={t('No chats in this community yet.')}
-                text={t('An admin can add a linked chat from this hub.')}
-              />
+              <EmptyState icon="chats" title={t('No chats in this community yet.')} />
             </div>
           ) : (
             chats.map((chat) => <ChatRow key={chat.id} chat={chat} />)
@@ -133,15 +129,33 @@ export function CommunityScreen({ communityId }: CommunityScreenProps): ReactNod
             </>
           )}
         </Section>
-        {community.canAddChats ? (
+        {operations !== null ? (
           <Section title={t('Community management')}>
-            <button type="button" className="dshc-im-morelink" onClick={addChat}>
-              {t('Add chat')}
-            </button>
-            <button type="button" className="dshc-im-morelink" onClick={communitySettings}>
-              {t('Community settings')}
-            </button>
+            {operations.canCreate ? (
+              <ListRow
+                icon="add"
+                title={t('Add chat')}
+                chevron
+                onClick={() => ui.compose(community.id)}
+              />
+            ) : null}
+            <ListRow
+              icon="settings"
+              title={t('Channel operations')}
+              chevron
+              onClick={() => ui.push({ name: 'community-operations', communityId })}
+            />
           </Section>
+        ) : null}
+        {canChangeMembership && joined ? (
+          <div className="dshc-im-pad">
+            <PrimaryButton
+              label={t('Leave community')}
+              tone="danger"
+              disabled={commands.busy}
+              onClick={() => void toggleMembership()}
+            />
+          </div>
         ) : null}
       </div>
     </Screen>

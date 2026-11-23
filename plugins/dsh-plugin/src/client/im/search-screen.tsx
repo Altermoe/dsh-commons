@@ -18,7 +18,6 @@ import type { ImSearchFilter } from './nav.js';
 import type { ImChat, ImContent, ImMessage, ImState, ImUser } from './types.js';
 import type { ImMessageHit } from './model.js';
 import {
-  chatColor,
   chatKindLabel,
   chatLastAt,
   chatTitle,
@@ -78,7 +77,7 @@ function contentSummary(state: ImState, content: ImContent, t: Translate): strin
     case 'poll':
       return t('Poll');
     case 'contact':
-      return `${t('Contact')} · ${userName(state, content.userId)}`;
+      return `${t('Member')} · ${userName(state, content.userId)}`;
     case 'service':
       return content.text;
     default:
@@ -91,9 +90,9 @@ function ChatResultRow({ chat, onOpen }: { chat: ImChat; onOpen: () => void }): 
   const { t, state } = useImApp();
   return (
     <button type="button" className="dshc-im-row" onClick={onOpen}>
-      <Avatar name={chatTitle(state, chat)} color={chatColor(state, chat)} size="md" />
+      <Avatar name={chatTitle(chat)} color={chat.color} size="md" />
       <span className="dshc-im-row__body">
-        <span className="dshc-im-row__title">{chatTitle(state, chat)}</span>
+        <span className="dshc-im-row__title">{chatTitle(chat)}</span>
         <span className="dshc-im-row__subtitle">{chatKindLabel(chat.kind, t)}</span>
       </span>
       <span className="dshc-im-row__value">{formatListTime(chatLastAt(state, chat), t)}</span>
@@ -110,7 +109,7 @@ function UserResultRow({ user, onOpen }: { user: ImUser; onOpen: () => void }): 
       <span className="dshc-im-row__body">
         <span className="dshc-im-row__title">{user.name}</span>
         <span className="dshc-im-row__subtitle">
-          {user.username === undefined ? t('Contact') : `@${user.username}`}
+          {user.username === undefined ? t('Member') : `@${user.username}`}
         </span>
       </span>
     </button>
@@ -133,7 +132,7 @@ function HitRow({ hit, onOpen }: { hit: ImMessageHit; onOpen: () => void }): Rea
     <button type="button" className="dshc-im-hit" onClick={onOpen}>
       <Avatar
         name={sender}
-        color={senderUser?.color ?? (chat === undefined ? undefined : chatColor(state, chat))}
+        color={senderUser?.color ?? (chat === undefined ? undefined : chat.color)}
         size="sm"
       />
       <span className="dshc-im-hit__body">
@@ -157,7 +156,7 @@ function senderName(
   if (message !== undefined && message.senderId === '') return t('Channel');
   if (hit.senderName !== '') return hit.senderName;
   const chat = state.chats.find((entry) => entry.id === hit.chatId);
-  return chat === undefined ? t('Channel') : chatTitle(state, chat);
+  return chat === undefined ? t('Channel') : chatTitle(chat);
 }
 
 /** Global search screen. */
@@ -308,7 +307,7 @@ export function SearchScreen(props: SearchScreenProps): ReactNode {
             </Section>
           )}
           {userResults.length === 0 ? null : (
-            <Section title={t('Contacts')}>
+            <Section title={t('Members')}>
               {userResults.map((user) => (
                 <UserResultRow key={user.id} user={user} onOpen={() => openUser(user.id)} />
               ))}
@@ -321,7 +320,7 @@ export function SearchScreen(props: SearchScreenProps): ReactNode {
                 return (
                   <div className="dshc-im-hitgroup" key={group.chatId}>
                     <span className="dshc-im-hitgroup__title">
-                      {chat === undefined ? t('Messages') : chatTitle(state, chat)}
+                      {chat === undefined ? t('Messages') : chatTitle(chat)}
                       <span className="dshc-im-hitgroup__count">{group.hits.length}</span>
                     </span>
                     {group.hits.map((hit) => (

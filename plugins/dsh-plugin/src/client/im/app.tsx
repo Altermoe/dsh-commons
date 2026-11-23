@@ -2,7 +2,7 @@
  * Community-IM app shell.
  *
  * Owns the reducer, the navigation stack, the bottom tab bar and every overlay
- * (action sheet, toast, media viewer, story viewer, call). Screens read the
+ * (action sheet, toast, media viewer, story viewer). Screens read the
  * shell through `ImAppContext`; the Host capability data comes in as one
  * `CapabilityBridge` so capability channels, tools, invocation and admin stay
  * reachable without any screen knowing about Host routes.
@@ -15,15 +15,13 @@
 
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { Translate } from '../types.js';
+import type { StatusPayload, Translate } from '../types.js';
 import type { ImAction } from './actions.js';
 import { ArchivedScreen, ChatsScreen } from './chats-screen.js';
-import { CallOverlay } from './call-overlay.js';
-import { CallsScreen } from './calls-screen.js';
 import { ChatSearchScreen } from './chat-search-screen.js';
 import { ChatScreen } from './chat-screen.js';
 import { CommunityScreen } from './community-screen.js';
-import { ContactsScreen } from './contacts-screen.js';
+import { MembersScreen } from './members-screen.js';
 import { createImState, imReducer } from './reducer.js';
 import { CreateScreen } from './create-screen.js';
 import { Icon } from './icons.js';
@@ -31,7 +29,6 @@ import { InfoScreen } from './info-screen.js';
 import { MediaViewer } from './media-viewer.js';
 import type {
   ImAppContextValue,
-  ImCallRequest,
   ImMediaRequest,
   ImRoute,
   ImSheetConfig,
@@ -45,7 +42,10 @@ import { ProfileScreen, UserProfileScreen } from './profile-screen.js';
 import { SearchScreen } from './search-screen.js';
 import { SettingsPageScreen, SettingsScreen } from './settings-screen.js';
 import { StoryViewer } from './story-viewer.js';
-import { totalUnread } from './model.js';
+import { canCreateRoom, communityById, totalUnread } from './model.js';
+import { CommunityOperationsScreen, RoomOperationsScreen } from './ops/screen.js';
+import { TextButton } from './primitives.js';
+import { useImCommands } from './use-commands.js';
 import type { ImBootstrap, ImState } from './types.js';
 import {
   AdminScreen,
@@ -62,6 +62,7 @@ export interface ImAppProps {
   /** Optional community bootstrap; the real Host omits it for now. */
   bootstrap?: ImBootstrap | null;
   capability: CapabilityBridge;
+  reloadStatus: () => Promise<StatusPayload | null>;
   /** Fallback identity when the community payload is absent. */
   me?: Partial<ImState['me']>;
 }
@@ -73,7 +74,7 @@ interface ToastRow {
   emoji?: string;
 }
 
-/** The root four-tab navigation. */
+/** One tab root. */
 function tabRoute(tab: ImTab): ImRoute {
   return { name: 'tabs', tab };
 }
@@ -85,15 +86,13 @@ function TabItem({
   icon,
   active,
   badge,
-  dot,
   onSelect,
 }: {
   tab: ImTab;
   label: string;
-  icon: 'chats' | 'contacts' | 'calls' | 'profile';
+  icon: 'chats' | 'contacts' | 'profile';
   active: boolean;
   badge?: number;
-  dot?: boolean;
   onSelect: (tab: ImTab) => void;
 }): ReactNode {
   return (
@@ -111,7 +110,6 @@ function TabItem({
         {badge === undefined || badge <= 0 ? null : (
           <span className="dshc-im-tabbar__badge">{badge > 99 ? '99+' : badge}</span>
         )}
-        {dot === true ? <span className="dshc-im-tabbar__dot" aria-hidden="true" /> : null}
       </span>
       <span className="dshc-im-tabbar__label">{label}</span>
     </button>
@@ -217,10 +215,14 @@ function ToastHost({ toasts }: { toasts: ToastRow[] }): ReactNode {
 }
 
 /** Community-IM application shell. */
-export function ImApp({ t, bootstrap, capability, me }: ImAppProps): ReactNode {
+export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps): ReactNode {
   const [state, dispatch] = useReducer(imReducer, undefined, () =>
     createImState(bootstrap ?? null, me),
   );
+  useEffect(() => {
+    dispatch({ type: 'snapshot', bootstrap: bootstrap ?? null, me });
+  }, [bootstrap, me]);
+  const { busy, submit, failure, needsReload, retry, dismiss } = useImCommands(reloadStatus);
   const [stack, setStack] = useState<ImRoute[]>([{ name: 'tabs', tab: 'chats' }]);
   const [tab, setTab] = useState<ImTab>('chats');
   const [folderId, setFolderId] = useState('all');
@@ -229,7 +231,6 @@ export function ImApp({ t, bootstrap, capability, me }: ImAppProps): ReactNode {
   const [toasts, setToasts] = useState<ToastRow[]>([]);
   const [media, setMedia] = useState<ImMediaRequest | null>(null);
   const [story, setStory] = useState<ImStoryRequest | null>(null);
-  const [call, setCall] = useState<ImCallRequest | null>(null);
   const toastId = useRef(0);
   const route = stack[stack.length - 1] ?? tabRoute(tab);
 
@@ -265,48 +266,44 @@ export function ImApp({ t, bootstrap, capability, me }: ImAppProps): ReactNode {
   const ui: ImUi = useMemo(
     () => ({
       push,
+      replace: (next) =>
+        setStack((current) =>
+          current.at(-1) === route ? [...current.slice(0, -1), next] : current,
+        ),
       back,
       reset,
       sheet: setSheet,
       toast,
       openMedia: setMedia,
       openStory: setStory,
-      startCall: setCall,
-      compose: () => {
+      compose: (communityId) => {
+        const community = communityId === undefined ? undefined : communityById(state, communityId);
+        if (
+          (communityId !== undefined && community === undefined) ||
+          !canCreateRoom(state, community)
+        )
+          return;
+        const items = [
+          { kind: 'group', icon: 'users', label: t('New group') },
+          { kind: 'channel', icon: 'channel', label: t('New channel') },
+          ...(community === undefined
+            ? [{ kind: 'community', icon: 'community', label: t('New community') } as const]
+            : []),
+        ] as const;
         setSheet({
-          title: t('New message'),
-          items: [
-            {
-              id: 'group',
-              icon: 'users',
-              label: t('New group'),
-              onSelect: () => push({ name: 'create', kind: 'group' }),
-            },
-            {
-              id: 'channel',
-              icon: 'channel',
-              label: t('New channel'),
-              onSelect: () => push({ name: 'create', kind: 'channel' }),
-            },
-            {
-              id: 'community',
-              icon: 'community',
-              label: t('New community'),
-              onSelect: () => push({ name: 'create', kind: 'community' }),
-            },
-            {
-              id: 'contact',
-              icon: 'add-user',
-              label: t('New contact'),
-              onSelect: () => push({ name: 'create', kind: 'contact' }),
-            },
-          ],
+          title: t('Create'),
+          items: items.map(({ kind, icon, label }) => ({
+            id: kind,
+            icon,
+            label,
+            onSelect: () => push({ name: 'create', kind, communityId }),
+          })),
         });
       },
       setFolder: setFolderId,
       toggleCommunity,
     }),
-    [push, back, reset, t, toast, toggleCommunity],
+    [push, back, reset, route, state, t, toast, toggleCommunity],
   );
 
   // Opening a conversation clears its unread counter (capability channels have
@@ -321,10 +318,6 @@ export function ImApp({ t, bootstrap, capability, me }: ImAppProps): ReactNode {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape') return;
-      if (call !== null) {
-        setCall(null);
-        return;
-      }
       if (story !== null) {
         setStory(null);
         return;
@@ -341,13 +334,14 @@ export function ImApp({ t, bootstrap, capability, me }: ImAppProps): ReactNode {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [back, call, media, sheet, stack.length, story]);
+  }, [back, media, sheet, stack.length, story]);
 
   const contextValue: ImAppContextValue = useMemo(
     () => ({
       t,
       state,
       dispatch: dispatch as (action: ImAction) => void,
+      commands: { busy: busy || needsReload, submit },
       ui,
       capability,
       tab,
@@ -355,14 +349,22 @@ export function ImApp({ t, bootstrap, capability, me }: ImAppProps): ReactNode {
       folderId,
       expandedCommunities,
     }),
-    [t, state, ui, capability, tab, route, folderId, expandedCommunities],
+    [
+      t,
+      state,
+      busy,
+      needsReload,
+      submit,
+      ui,
+      capability,
+      tab,
+      route,
+      folderId,
+      expandedCommunities,
+    ],
   );
 
   const unread = totalUnread(state);
-  const missedCalls = state.calls.filter(
-    (entry) => entry.missed === true && entry.direction === 'missed',
-  ).length;
-
   const screen = ((): ReactNode => {
     if (route.name === 'chat') {
       if (route.chatId.startsWith('cap:')) {
@@ -401,12 +403,17 @@ export function ImApp({ t, bootstrap, capability, me }: ImAppProps): ReactNode {
       return <SettingsPageScreen page={route.page} />;
     }
     if (route.name === 'create')
-      return <CreateScreen kind={route.kind} folderId={route.folderId} />;
+      return (
+        <CreateScreen kind={route.kind} folderId={route.folderId} communityId={route.communityId} />
+      );
+    if (route.name === 'community-operations') {
+      return <CommunityOperationsScreen communityId={route.communityId} />;
+    }
+    if (route.name === 'operations') return <RoomOperationsScreen chatId={route.chatId} />;
     if (route.name === 'tools') return <ToolsScreen />;
     if (route.name === 'invoke') return <InvokeScreen />;
     if (route.name === 'admin' || route.name === 'secrets') return <AdminScreen />;
-    if (route.tab === 'contacts') return <ContactsScreen />;
-    if (route.tab === 'calls') return <CallsScreen />;
+    if (route.tab === 'members') return <MembersScreen />;
     if (route.tab === 'profile') return <ProfileScreen />;
     return <ChatsScreen />;
   })();
@@ -420,22 +427,35 @@ export function ImApp({ t, bootstrap, capability, me }: ImAppProps): ReactNode {
         style={{ ['--dshc-im-text-scale' as string]: `${state.settings.textSize / 100}` }}
       >
         <div className="dshc-im-shell">
+          {needsReload || failure !== null ? (
+            <div className="dshc-im-command-feedback" role="alert">
+              <span>
+                {needsReload
+                  ? t('Change saved. Reload community data to see the result.')
+                  : t(
+                      failure?.message ?? 'Request failed',
+                      failure?.details as Record<string, string | number> | undefined,
+                    )}
+              </span>
+              {needsReload ? (
+                <TextButton
+                  label={t('Reload community')}
+                  disabled={busy}
+                  onClick={() => void retry()}
+                />
+              ) : (
+                <TextButton label={t('Dismiss')} onClick={dismiss} />
+              )}
+            </div>
+          ) : null}
           {screen}
           {route.name === 'tabs' ? (
             <nav className="dshc-im-tabbar" aria-label={t('Main navigation')}>
               <TabItem
-                tab="contacts"
+                tab="members"
                 icon="contacts"
-                label={t('Contacts')}
-                active={tab === 'contacts'}
-                onSelect={reset}
-              />
-              <TabItem
-                tab="calls"
-                icon="calls"
-                label={t('Calls')}
-                active={tab === 'calls'}
-                dot={missedCalls > 0}
+                label={t('Members')}
+                active={tab === 'members'}
                 onSelect={reset}
               />
               <TabItem
@@ -449,7 +469,7 @@ export function ImApp({ t, bootstrap, capability, me }: ImAppProps): ReactNode {
               <TabItem
                 tab="profile"
                 icon="profile"
-                label={t('Profile')}
+                label={t('My profile')}
                 active={tab === 'profile'}
                 onSelect={reset}
               />
@@ -462,7 +482,6 @@ export function ImApp({ t, bootstrap, capability, me }: ImAppProps): ReactNode {
         </div>
         {media === null ? null : <MediaViewer request={media} onClose={() => setMedia(null)} />}
         {story === null ? null : <StoryViewer request={story} onClose={() => setStory(null)} />}
-        {call === null ? null : <CallOverlay request={call} onClose={() => setCall(null)} />}
       </div>
     </ImAppContext.Provider>
   );

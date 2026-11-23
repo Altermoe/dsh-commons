@@ -4,9 +4,8 @@
  * The screen is a composition surface: it reads the community state through
  * `useImApp`, renders rows from `chat/message-row.tsx`, delegates message-body
  * variants to `chat/message-content.tsx` and opens the context actions provided
- * by `chat/context-menu.tsx`. All mutations are `ImAction`s; navigation and
- * overlays go through `ui`. Selection mode, reply/edit context, scroll position
- * and the bot's simulated typing state are local to this screen.
+ * by `chat/context-menu.tsx`. Selection, reply/edit context and scroll position
+ * are local to this screen.
  * @module
  */
 
@@ -24,14 +23,15 @@ import {
 import { MessageRow } from './chat/message-row.js';
 import { SelectionBar } from './chat/selection-bar.js';
 import { Composer } from './composer.js';
+import { clearSharedHistoryItem, leaveRoomItem, personalChatItems } from './chats/sheets.js';
+import { JoinRoomButton } from './info/shared.js';
 import { useImApp } from './context.js';
 import { Icon } from './icons.js';
 import {
+  canManageChat,
+  canWriteChat,
   chatById,
-  chatColor,
-  chatMembers,
   chatMessages,
-  chatPeer,
   chatPresence,
   chatTitle,
   chatUnread,
@@ -39,10 +39,7 @@ import {
   excerptOf,
   formatDayLabel,
   messageById,
-  newMessage,
-  nowIso,
   pinnedMessage,
-  presenceText,
   userName,
 } from './model.js';
 import {
@@ -70,7 +67,8 @@ type ChatLogItem =
 
 /** Conversation drill-in screen. */
 export function ChatScreen({ chatId, highlightMessageId }: ChatScreenProps): ReactNode {
-  const { t, state, dispatch, ui } = useImApp();
+  const app = useImApp();
+  const { t, state, dispatch, ui, commands } = app;
   const chat = chatById(state, chatId);
   const messages = chatMessages(state, chatId);
   const messageCount = messages.length;
@@ -81,7 +79,6 @@ export function ChatScreen({ chatId, highlightMessageId }: ChatScreenProps): Rea
   countRef.current = messageCount;
   const lastCountRef = useRef(messageCount);
   const atBottomRef = useRef(true);
-  const repliedRef = useRef<string | null>(null);
 
   // The unread divider is anchored at mount: the shell clears the counter as
   // soon as the conversation opens, but the line should stay where the new
@@ -106,7 +103,6 @@ export function ChatScreen({ chatId, highlightMessageId }: ChatScreenProps): Rea
   selectedRef.current = selected;
   const [replyToId, setReplyToId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [typing, setTyping] = useState(false);
   const [atBottom, setAtBottom] = useState(true);
   const [missed, setMissed] = useState(0);
   const [highlightId, setHighlightId] = useState<string | null>(null);
@@ -153,14 +149,12 @@ export function ChatScreen({ chatId, highlightMessageId }: ChatScreenProps): Rea
   useLayoutEffect(() => {
     lastCountRef.current = countRef.current;
     atBottomRef.current = true;
-    repliedRef.current = null;
     setAtBottom(true);
     setMissed(0);
     setSelecting(false);
     setSelected(new Set<string>());
     setReplyToId(null);
     setEditingId(null);
-    setTyping(false);
     scrollToBottom();
   }, [chatId, scrollToBottom]);
 
@@ -189,39 +183,6 @@ export function ChatScreen({ chatId, highlightMessageId }: ChatScreenProps): Rea
     if (editingId !== null && editing === undefined) setEditingId(null);
   }, [editing, editingId, replyTo, replyToId]);
 
-  // A bot answers one short line: typing first, then a `receive` action. The
-  // replied message id is recorded only when the answer fires, so a cancelled
-  // timer (chat switch, unmount) can be retried instead of swallowed.
-  useEffect(() => {
-    if (chat === undefined || chat.kind !== 'bot' || messageCount === 0) return undefined;
-    const latest = messages[messageCount - 1];
-    if (latest === undefined || latest.senderId !== state.me.id) return undefined;
-    if (latest.content.type === 'service') return undefined;
-    if (repliedRef.current === latest.id) return undefined;
-    const pendingId = latest.id;
-    const delay = 900 + Math.floor(Math.random() * 500);
-    const typingTimer = window.setTimeout(() => setTyping(true), delay);
-    const replyTimer = window.setTimeout(() => {
-      repliedRef.current = pendingId;
-      setTyping(false);
-      dispatch({
-        type: 'receive',
-        chatId,
-        unread: false,
-        message: newMessage({
-          chatId,
-          senderId: chat.userId ?? '',
-          content: { type: 'text', text: t('Understood, {name}.', { name: state.me.name }) },
-          at: nowIso(),
-        }),
-      });
-    }, delay + 900);
-    return () => {
-      window.clearTimeout(typingTimer);
-      window.clearTimeout(replyTimer);
-    };
-  }, [chat, chatId, dispatch, messageCount, messages, state.me.id, state.me.name, t]);
-
   const clearComposerContext = useCallback(() => {
     setReplyToId(null);
     setEditingId(null);
@@ -247,6 +208,7 @@ export function ChatScreen({ chatId, highlightMessageId }: ChatScreenProps): Rea
       t,
       state,
       dispatch,
+      commands,
       ui,
       chat,
       reply: (message: ImMessage) => {
@@ -263,7 +225,7 @@ export function ChatScreen({ chatId, highlightMessageId }: ChatScreenProps): Rea
       },
       afterAction: exitSelection,
     };
-  }, [chat, dispatch, exitSelection, state, t, ui]);
+  }, [chat, commands, dispatch, exitSelection, state, t, ui]);
 
   const openActions = useCallback(
     (message: ImMessage) => {
@@ -295,161 +257,34 @@ export function ChatScreen({ chatId, highlightMessageId }: ChatScreenProps): Rea
     openDeleteConfirm(actionsEnv, selectedMessages);
   }, [actionsEnv, selectedMessages]);
 
-  const confirmClearHistory = useCallback(() => {
-    ui.sheet({
-      title: t('Clear history?'),
-      subtitle: t('This removes every message in this chat.'),
-      items: [
-        {
-          id: 'clear',
-          icon: 'trash',
-          label: t('Clear history'),
-          danger: true,
-          onSelect: () => {
-            dispatch({ type: 'clear-history', chatId });
-            ui.toast(t('History cleared'), '🧹');
-          },
-        },
-      ],
-    });
-  }, [chatId, dispatch, t, ui]);
-
-  const confirmLeave = useCallback(
-    (label: string) => {
-      ui.sheet({
-        title: label,
-        subtitle: t('This chat will be removed from your list.'),
-        items: [
-          {
-            id: 'leave',
-            icon: 'trash',
-            label,
-            danger: true,
-            onSelect: () => {
-              dispatch({ type: 'delete-chat', chatId });
-              ui.back();
-            },
-          },
-        ],
-      });
-    },
-    [chatId, dispatch, t, ui],
-  );
-
-  const startVoiceCall = useCallback(() => {
+  const openChatMenu = () => {
     if (chat === undefined) return;
-    if (chat.kind === 'dm' || chat.kind === 'bot') {
-      const peer = chatPeer(state, chat);
-      if (peer === undefined) {
-        ui.toast(t('This contact is not available.'));
-        return;
-      }
-      ui.startCall({ userId: peer.id, kind: 'voice' });
-      return;
-    }
-    if (chat.kind === 'channel' || chat.kind === 'saved') {
-      ui.toast(t('Voice calls are available in private chats only.'));
-      return;
-    }
-    const members = chatMembers(state, chat).filter((user) => user.id !== state.me.id);
-    if (members.length === 0) {
-      ui.toast(t('No members to call.'));
-      return;
-    }
-    ui.sheet({
-      title: t('Call a member'),
-      items: members.map((user) => ({
-        id: user.id,
-        icon: 'phone',
-        label: user.name,
-        hint: presenceText(user, t),
-        onSelect: () => ui.startCall({ userId: user.id, kind: 'voice' }),
-      })),
-    });
-  }, [chat, state, t, ui]);
-
-  const openChatMenu = useCallback(() => {
-    if (chat === undefined) return;
-    const items: ImSheetItem[] = [];
+    const items: ImSheetItem[] = [...personalChatItems(app, chat)];
     if (chat.kind !== 'saved') {
-      if (chat.kind === 'dm' || chat.kind === 'bot') {
-        items.push({
-          id: 'info',
-          icon: 'profile',
-          label: t('Contact info'),
-          onSelect: () => {
-            const peer = chatPeer(state, chat);
-            if (peer !== undefined) ui.push({ name: 'user', userId: peer.id });
-          },
-        });
-      } else {
-        items.push({
-          id: 'info',
-          icon: 'info',
-          label: chat.kind === 'channel' ? t('Channel details') : t('Group info'),
-          onSelect: () => ui.push({ name: 'info', chatId }),
-        });
-      }
-    }
-    items.push({
-      id: 'mute',
-      icon: chat.muted === true ? 'bell' : 'bell-off',
-      label: chat.muted === true ? t('Unmute') : t('Mute'),
-      onSelect: () => {
-        dispatch({ type: 'toggle-mute', chatId });
-        ui.toast(chat.muted === true ? t('Unmuted') : t('Muted'));
-      },
-    });
-    items.push({
-      id: 'search',
-      icon: 'search',
-      label: t('Search in chat'),
-      onSelect: () => ui.push({ name: 'search', mode: 'chat', chatId }),
-    });
-    items.push({
-      id: 'clear',
-      icon: 'refresh',
-      label: t('Clear history'),
-      onSelect: confirmClearHistory,
-    });
-    items.push({
-      id: 'select',
-      icon: 'checks',
-      label: t('Select messages'),
-      onSelect: () => setSelecting(true),
-    });
-    if (chat.kind !== 'saved') {
-      const leaveLabel =
-        chat.kind === 'channel'
-          ? t('Leave channel')
-          : chat.kind === 'group'
-            ? t('Leave group')
-            : chat.kind === 'community'
-              ? t('Leave community')
-              : t('Delete chat');
-      items.push({
-        id: 'leave',
-        icon: 'trash',
-        label: leaveLabel,
-        danger: true,
-        onSelect: () => confirmLeave(leaveLabel),
+      items.unshift({
+        id: 'info',
+        icon: 'info',
+        label: chat.kind === 'channel' ? t('Channel details') : t('Group info'),
+        onSelect: () => ui.push({ name: 'info', chatId }),
       });
     }
-    ui.sheet({ title: chatTitle(state, chat), items });
-  }, [chat, chatId, confirmClearHistory, confirmLeave, dispatch, state, t, ui]);
-
-  const openChatInfo = useCallback(() => {
-    if (chat === undefined) return;
-    if (chat.kind === 'dm' || chat.kind === 'bot') {
-      const peer = chatPeer(state, chat);
-      if (peer !== undefined) {
-        ui.push({ name: 'user', userId: peer.id });
-        return;
-      }
+    if (messageCount > 0) {
+      items.unshift({
+        id: 'select',
+        icon: 'checks',
+        label: t('Select messages'),
+        onSelect: () => setSelecting(true),
+      });
     }
-    if (chat.kind === 'saved') return;
-    ui.push({ name: 'info', chatId });
-  }, [chat, chatId, state, ui]);
+    if (canManageChat(state, chat)) items.push(clearSharedHistoryItem(app, chat));
+    const leave = leaveRoomItem(app, chat);
+    if (leave !== undefined) items.push(leave);
+    ui.sheet({ title: chatTitle(chat), items });
+  };
+
+  const openChatInfo = () => {
+    if (chat !== undefined && chat.kind !== 'saved') ui.push({ name: 'info', chatId });
+  };
 
   const logItems = useMemo<ChatLogItem[]>(() => {
     const items: ChatLogItem[] = [];
@@ -499,32 +334,26 @@ export function ChatScreen({ chatId, highlightMessageId }: ChatScreenProps): Rea
       : pinned.senderId === ''
         ? excerptOf(pinned.content, t)
         : `${userName(state, pinned.senderId)}: ${excerptOf(pinned.content, t)}`;
-  const peer = chatPeer(state, chat);
-  const title = chat.kind === 'saved' ? t('Saved Messages') : chatTitle(state, chat);
+  const title = chat.kind === 'saved' ? t('Saved Messages') : chatTitle(chat);
   const subtitle =
-    typing && chat.kind === 'bot'
-      ? t('typing…')
-      : chat.kind === 'saved'
-        ? t('{count} messages', { count: messageCount })
-        : chatPresence(state, chat, t);
-  const avatar =
-    chat.kind === 'saved' ? (
-      <Avatar name={title} icon="saved" size="sm" />
-    ) : chat.kind === 'bot' ? (
-      <Avatar name={title} color={chatColor(state, chat)} icon="bot" size="sm" />
-    ) : (
-      <Avatar
-        name={title}
-        color={chatColor(state, chat)}
-        size="sm"
-        online={peer?.online === true}
-      />
-    );
+    chat.kind === 'saved'
+      ? t('{count} messages', { count: messageCount })
+      : chatPresence(state, chat, t);
+  const avatar = (
+    <Avatar
+      name={title}
+      color={chat.color}
+      icon={chat.kind === 'saved' ? 'saved' : undefined}
+      size="sm"
+    />
+  );
+  const writable = canWriteChat(chat);
+  const canManage = canManageChat(state, chat);
 
   const header = selecting ? (
     <SelectionBar
       t={t}
-      count={selected.size}
+      count={selectedMessages.length}
       onClose={exitSelection}
       onCopy={copySelected}
       onForward={forwardSelected}
@@ -542,7 +371,7 @@ export function ChatScreen({ chatId, highlightMessageId }: ChatScreenProps): Rea
         </span>
       }
       subtitle={subtitle}
-      onTitleClick={openChatInfo}
+      onTitleClick={chat.kind === 'saved' ? undefined : openChatInfo}
       actions={
         <>
           <IconButton
@@ -550,23 +379,28 @@ export function ChatScreen({ chatId, highlightMessageId }: ChatScreenProps): Rea
             label={t('Search in chat')}
             onClick={() => ui.push({ name: 'search', mode: 'chat', chatId })}
           />
-          <IconButton icon="phone" label={t('Voice call')} onClick={startVoiceCall} />
           <IconButton icon="more" label={t('More')} onClick={openChatMenu} />
         </>
       }
     />
   );
 
-  const footer = selecting ? undefined : (
+  const composerHint =
+    chat.sharedArchived === true
+      ? t('This room is archived and read-only.')
+      : chat.kind === 'channel'
+        ? t('Only authorized operators can post announcements.')
+        : undefined;
+  const footer = selecting ? undefined : chat.myRole === undefined ? (
+    <JoinRoomButton chat={chat} />
+  ) : (
     <Composer
       chatId={chatId}
       replyTo={replyTo}
       editing={editing}
       onClearContext={clearComposerContext}
-      disabled={chat.kind === 'channel'}
-      disabledHint={
-        chat.kind === 'channel' ? t('Channel posts are published by the provider.') : undefined
-      }
+      disabled={!writable}
+      disabledHint={composerHint}
     />
   );
 
@@ -628,12 +462,17 @@ export function ChatScreen({ chatId, highlightMessageId }: ChatScreenProps): Rea
                 <span className="dshc-im-chat__pinned-excerpt">{pinnedExcerpt}</span>
               </span>
             </button>
-            <IconButton
-              icon="close"
-              label={t('Unpin')}
-              size="sm"
-              onClick={() => dispatch({ type: 'pin-message', chatId, messageId: null })}
-            />
+            {canManage ? (
+              <IconButton
+                icon="close"
+                label={t('Unpin for everyone')}
+                size="sm"
+                disabled={commands.busy}
+                onClick={() =>
+                  void commands.submit({ action: 'im.messages.pin', chatId, messageId: null })
+                }
+              />
+            ) : null}
           </div>
         )}
         <div
@@ -647,7 +486,13 @@ export function ChatScreen({ chatId, highlightMessageId }: ChatScreenProps): Rea
             <EmptyState
               icon="chats"
               title={t('No messages here yet')}
-              text={t('Send a message to start the chat.')}
+              text={
+                writable
+                  ? t('Send a message to start the chat.')
+                  : chat.myRole === undefined
+                    ? t('Join this room to read its history.')
+                    : undefined
+              }
             />
           ) : (
             <div className="dshc-im-chat__log">{logItems.map(renderLogItem)}</div>

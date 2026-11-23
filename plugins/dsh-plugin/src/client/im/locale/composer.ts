@@ -12,7 +12,6 @@ export const IM_COMPOSER_ZH: Record<string, string> = {
   File: '文件',
   Poll: '投票',
   Location: '位置',
-  Contact: '联系人',
   Sticker: '贴纸',
   GIF: 'GIF',
   Emoji: '表情',
@@ -27,8 +26,6 @@ export const IM_COMPOSER_ZH: Record<string, string> = {
   'No sticker packs configured.': '未配置贴纸包。',
   'No GIFs configured.': '未配置 GIF。',
   'This channel is read-only': '本频道为只读',
-  'No contacts yet': '暂无联系人',
-  'Share contact': '分享联系人',
   'Community hub': '社区中心',
   '12 Harbor Lane, Riverside': '河畔区海港路 12 号',
   // Reply / edit context

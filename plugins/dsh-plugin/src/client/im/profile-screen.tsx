@@ -1,11 +1,11 @@
 /**
  * Signed-in profile tab and other users' profile pages.
  *
- * `ProfileScreen` is the fourth root tab: the signed-in identity, the story
+ * `ProfileScreen` is a root tab: the signed-in identity, the story
  * shortcut, the capability links that keep the Commons plane reachable, and the
  * settings entries. `UserProfileScreen` is the drill-in opened from a chat, a
- * member list or a story: identity, call/message/mute actions, shared media and
- * the mutual groups that connect the two accounts.
+ * member list or a story: identity and
+ * the mutual rooms that connect the two accounts.
  * @module
  */
 
@@ -19,7 +19,7 @@ import {
   myStory,
   nowIso,
   presenceText,
-  sharedMedia,
+  mutualChats,
   storyOfUser,
   userById,
 } from './model.js';
@@ -36,7 +36,7 @@ import {
   VerifiedBadge,
 } from './primitives.js';
 import type { RowTone } from './primitives.js';
-import { ChatRow, Hero, MediaGrid, QuickActions } from './info/shared.js';
+import { ChatRow, Hero, QuickActions } from './info/shared.js';
 
 /** One row of the profile settings section. */
 interface SettingsEntry {
@@ -106,7 +106,7 @@ export function ProfileScreen(): ReactNode {
       icon: 'bell',
       tone: 'success',
       title: t('Notifications'),
-      subtitle: t('Messages, groups and channels'),
+      subtitle: t('Group and channel notifications'),
       page: 'notifications',
     },
     {
@@ -187,7 +187,7 @@ export function ProfileScreen(): ReactNode {
     <Screen
       header={
         <TabHeader
-          title={t('Profile')}
+          title={t('My profile')}
           subtitle={t('Your account and preferences.')}
           actions={
             <IconButton
@@ -283,33 +283,7 @@ export function UserProfileScreen({ userId }: UserProfileScreenProps): ReactNode
   const story = storyOfUser(state, user.id);
   const ring =
     story === undefined ? 'none' : story.items.every((item) => item.seen) ? 'seen' : 'unseen';
-  const dm = state.chats.find(
-    (chat) => (chat.kind === 'dm' || chat.kind === 'bot') && chat.userId === user.id,
-  );
-  const media = dm === undefined ? [] : sharedMedia(state, dm.id);
-  const mutual = state.chats.filter(
-    (chat) =>
-      (chat.kind === 'group' || chat.kind === 'community') &&
-      (chat.memberIds ?? []).includes(state.me.id) &&
-      (chat.memberIds ?? []).includes(user.id),
-  );
-
-  const openChat = (): void => {
-    if (dm !== undefined) {
-      ui.push({ name: 'chat', chatId: dm.id });
-      return;
-    }
-    const chatId = localId('chat');
-    dispatch({
-      type: 'create-chat',
-      chat: { id: chatId, kind: 'dm', userId: user.id, color: user.color },
-    });
-    ui.push({ name: 'chat', chatId });
-  };
-
-  const call = (kind: 'voice' | 'video'): void => {
-    ui.startCall({ userId: user.id, kind });
-  };
+  const mutual = mutualChats(state, user.id);
 
   const toggleBlock = (): void => {
     dispatch({ type: 'block-user', userId: user.id, blocked: !blocked });
@@ -376,20 +350,6 @@ export function UserProfileScreen({ userId }: UserProfileScreenProps): ReactNode
           }
           description={user.bio}
         />
-        <QuickActions
-          actions={[
-            { id: 'message', icon: 'chats', label: t('Message'), onClick: openChat },
-            { id: 'call', icon: 'phone', label: t('Call'), onClick: () => call('voice') },
-            { id: 'video', icon: 'video', label: t('Video'), onClick: () => call('video') },
-            {
-              id: 'mute',
-              icon: 'bell-off',
-              label: t('Mute'),
-              onClick: () => ui.toast(t('Notifications muted for {name}', { name: user.name })),
-            },
-            { id: 'more', icon: 'more', label: t('More'), onClick: openMore },
-          ]}
-        />
         <Section>
           <StatLine
             label={t('Username')}
@@ -398,26 +358,9 @@ export function UserProfileScreen({ userId }: UserProfileScreenProps): ReactNode
           <StatLine label={t('Phone')} value={user.phone ?? t('Hidden')} />
           <StatLine label={t('Last seen')} value={presenceText(user, t)} />
         </Section>
-        <Section title={t('Shared media')}>
-          {media.length === 0 ? (
-            <div className="dshc-im-pad">
-              <EmptyState
-                icon="image"
-                title={t('No shared media yet.')}
-                text={
-                  dm === undefined
-                    ? t('Start a private chat to see shared media.')
-                    : t('Photos and videos shared in this chat will appear here.')
-                }
-              />
-            </div>
-          ) : (
-            <MediaGrid rows={media} chatId={dm?.id ?? ''} />
-          )}
-        </Section>
-        <Section title={t('Mutual groups')}>
+        <Section title={t('Shared groups and channels')}>
           {mutual.length === 0 ? (
-            <p className="dshc-im-emptyinline">{t('No mutual groups.')}</p>
+            <p className="dshc-im-emptyinline">{t('No shared groups or channels.')}</p>
           ) : (
             mutual.map((chat) => <ChatRow key={chat.id} chat={chat} />)
           )}
@@ -432,7 +375,6 @@ export function UserProfileScreen({ userId }: UserProfileScreenProps): ReactNode
                 ? t('Unblock {name}', { name: user.name })
                 : t('Block {name}', { name: user.name })
             }
-            subtitle={t('Blocked users cannot call or message you.')}
             onClick={toggleBlock}
           />
           <ListRow

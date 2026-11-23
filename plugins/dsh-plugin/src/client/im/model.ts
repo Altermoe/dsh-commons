@@ -25,7 +25,7 @@ import type {
   ImUser,
 } from './types.js';
 
-/** One millisecond in seconds, used by the voice/call formatters. */
+/** Milliseconds per minute. */
 export const MINUTE_MS = 60_000;
 
 /** One day in milliseconds. */
@@ -114,7 +114,11 @@ export function userName(state: ImState, userId: string): string {
 
 /** Look up one chat. */
 export function chatById(state: ImState, chatId: string): ImChat | undefined {
-  return state.chats.find((chat) => chat.id === chatId);
+  return state.chats.find((chat) => chat.id === chatId && chat.hidden !== true);
+}
+
+export function visibleChats(state: ImState): ImChat[] {
+  return state.chats.filter((chat) => chat.hidden !== true);
 }
 
 /** Look up one community. */
@@ -122,34 +126,65 @@ export function communityById(state: ImState, id: string): ImCommunity | undefin
   return state.communities.find((community) => community.id === id);
 }
 
-/** Peer user of a direct/bot chat. */
-export function chatPeer(state: ImState, chat: ImChat): ImUser | undefined {
-  return userById(state, chat.userId);
+/** The sole source of community ownership is its ordered child list. */
+export function communityForChat(state: ImState, chatId: string): ImCommunity | undefined {
+  return state.communities.find((community) => community.chatIds.includes(chatId));
+}
+
+export function canCreateRoom(state: ImState, community?: ImCommunity): boolean {
+  if (!state.permissions.credentialValid) return false;
+  const packages = state.permissions.createPackages;
+  return community === undefined
+    ? packages.length > 0
+    : community.canAddChats && packages.some(({ id }) => id === community.packageId);
+}
+
+export function canManageChat(state: ImState, chat: ImChat): boolean {
+  return (
+    state.permissions.credentialValid &&
+    chat.kind !== 'saved' &&
+    (chat.myRole === 'owner' || chat.myRole === 'admin')
+  );
+}
+
+/** The community's rooms and authorized history, including rooms removed from the list. */
+export function communityOperations(state: ImState, communityId: string) {
+  const community = communityById(state, communityId);
+  if (community === undefined || !state.permissions.credentialValid) return null;
+
+  const roomsById = new Map(state.chats.map((chat) => [chat.id, chat]));
+  const linkedIds = new Set(community.chatIds);
+  const managed = community.chatIds.flatMap((id) => {
+    const chat = roomsById.get(id);
+    return chat !== undefined && canManageChat(state, chat) ? [chat] : [];
+  });
+  // Deleted standalone rooms are still reviewable by their service package owner.
+  const audit = state.audit.filter(
+    (entry) =>
+      entry.communityId === community.id ||
+      linkedIds.has(entry.chatId) ||
+      (entry.communityId === undefined &&
+        entry.packageId === community.packageId &&
+        !roomsById.has(entry.chatId)),
+  );
+  const canCreate = canCreateRoom(state, community);
+  if (!canCreate && managed.length === 0 && audit.length === 0) return null;
+  return { community, canCreate, managed, audit };
+}
+
+export function canWriteChat(chat: ImChat): boolean {
+  return chat.kind !== 'channel' && chat.myRole !== undefined && chat.sharedArchived !== true;
 }
 
 /** Display title of a chat. */
-export function chatTitle(state: ImState, chat: ImChat): string {
-  if (chat.kind === 'saved') return chat.title ?? 'Saved Messages';
-  if (chat.kind === 'dm' || chat.kind === 'bot') {
-    const peer = chatPeer(state, chat);
-    if (peer !== undefined) return peer.name;
-    return chat.title ?? chat.userId ?? 'Chat';
-  }
-  return chat.title ?? chat.id;
+export function chatTitle(chat: ImChat): string {
+  return chat.title ?? (chat.kind === 'saved' ? 'Saved Messages' : chat.id);
 }
 
-/** Avatar colour of a chat. */
-export function chatColor(state: ImState, chat: ImChat): string {
-  if (chat.kind === 'dm' || chat.kind === 'bot') {
-    return chatPeer(state, chat)?.color ?? chat.color;
-  }
-  return chat.color;
-}
-
-/** Avatar label of a chat: the peer's name or the group/channel title. */
-export function chatAvatarLabel(state: ImState, chat: ImChat): string {
+/** Avatar label for a room or the saved folder. */
+export function chatAvatarLabel(chat: ImChat): string {
   if (chat.kind === 'saved') return '★';
-  return initials(chatTitle(state, chat));
+  return initials(chatTitle(chat));
 }
 
 /** Look up one message. */
@@ -201,7 +236,7 @@ export function chatUnread(state: ImState, chat: ImChat): number {
 
 /** Total unread count across the non-archived chat list. */
 export function totalUnread(state: ImState): number {
-  return state.chats
+  return visibleChats(state)
     .filter((chat) => chat.archived !== true)
     .reduce((sum, chat) => sum + chatUnread(state, chat), 0);
 }
@@ -210,7 +245,7 @@ export function totalUnread(state: ImState): number {
 export function communityUnread(state: ImState, community: ImCommunity): number {
   return community.chatIds.reduce((sum, id) => {
     const chat = chatById(state, id);
-    return chat === undefined ? sum : sum + chatUnread(state, chat);
+    return chat === undefined || chat.archived === true ? sum : sum + chatUnread(state, chat);
   }, 0);
 }
 
@@ -223,24 +258,20 @@ export function chatInFolder(state: ImState, chat: ImChat, folder: ImFolder | un
   return true;
 }
 
-/** Custom folders that restrict kinds, plus the built-in All folder. */
+/** All selectable folders, including Unread. */
 export function visibleFolders(state: ImState): ImFolder[] {
-  return state.folders.filter((folder) => folder.builtin !== true || folder.id === 'all');
+  return state.folders;
 }
 
-/** Search chats by title, username, or member name. Requires a lower-case query. */
+/** Search visible rooms by title or description. */
 export function searchChats(state: ImState, query: string): ImChat[] {
   const needle = query.trim().toLowerCase();
   if (needle === '') return [];
-  return state.chats.filter((chat) => {
-    const title = chatTitle(state, chat).toLowerCase();
+  return visibleChats(state).filter((chat) => {
+    const title = chatTitle(chat).toLowerCase();
     if (title.includes(needle)) return true;
     if (chat.description !== undefined && chat.description.toLowerCase().includes(needle)) {
       return true;
-    }
-    if (chat.kind === 'dm' || chat.kind === 'bot') {
-      const username = chatPeer(state, chat)?.username;
-      return username !== undefined && username.toLowerCase().includes(needle);
     }
     return false;
   });
@@ -272,7 +303,7 @@ export function excerptOf(content: ImContent, t: Translate): string {
     case 'location':
       return `📍 ${content.title}`;
     case 'contact':
-      return `👤 ${t('Contact')}`;
+      return `👤 ${t('Member')}`;
     case 'service':
       return content.text;
     default:
@@ -291,7 +322,7 @@ export function chatExcerpt(state: ImState, chat: ImChat, t: Translate): string 
   if (message.senderId === state.me.id) {
     return `${t('You')}: ${body}`;
   }
-  if (chat.kind === 'group' || chat.kind === 'community') {
+  if (chat.kind === 'group') {
     return `${userName(state, message.senderId)}: ${body}`;
   }
   return body;
@@ -324,21 +355,37 @@ export function communityMembers(state: ImState, community: ImCommunity): ImUser
     .filter((user): user is ImUser => user !== undefined);
 }
 
-/** Members of a chat, owner/admin first, then alphabetical. */
-export function chatMembers(state: ImState, chat: ImChat): ImUser[] {
-  const members = (chat.memberIds ?? [])
-    .map((id) => userById(state, id))
-    .filter((user): user is ImUser => user !== undefined);
-  return members.sort((left, right) => {
-    const rank = (user: ImUser): number => {
-      if (user.role === 'owner') return 0;
-      if (user.role === 'admin') return 1;
-      if (user.role === 'bot') return 3;
-      return 2;
-    };
-    const difference = rank(left) - rank(right);
-    return difference !== 0 ? difference : left.name.localeCompare(right.name);
-  });
+/** Members and their role in this room, owner and admins first. */
+export function chatMembers(
+  state: ImState,
+  chat: ImChat,
+): (ImUser & { role: 'owner' | 'admin' | 'member' })[] {
+  const rank = { owner: 0, admin: 1, member: 2 } as const;
+  return state.memberships
+    .filter((entry) => entry.chatId === chat.id)
+    .flatMap(({ userId, role }) => {
+      const user = userId === state.me.id ? { ...state.me, online: true } : userById(state, userId);
+      return user === undefined ? [] : [{ ...user, role }];
+    })
+    .sort(
+      (left, right) => rank[left.role] - rank[right.role] || left.name.localeCompare(right.name),
+    );
+}
+
+export function mutualChats(state: ImState, userId: string): ImChat[] {
+  return visibleChats(state).filter(
+    (chat) =>
+      chat.kind !== 'saved' && chat.myRole !== undefined && chat.memberIds?.includes(userId),
+  );
+}
+
+export function memberDirectory(state: ImState): ImUser[] {
+  const ids = new Set(
+    visibleChats(state).flatMap((chat) =>
+      chat.kind !== 'saved' && chat.myRole !== undefined ? (chat.memberIds ?? []) : [],
+    ),
+  );
+  return state.users.filter((user) => user.id !== state.me.id && ids.delete(user.id));
 }
 
 /** Pinned message of a chat, if any. */
@@ -441,21 +488,16 @@ export function presenceText(user: ImUser | undefined, t: Translate, now = Date.
 
 /** Chat header subtitle: presence, member count or subscriber count. */
 export function chatPresence(state: ImState, chat: ImChat, t: Translate): string {
-  if (chat.kind === 'dm' || chat.kind === 'bot') {
-    const peer = chatPeer(state, chat);
-    if (peer?.online === true) return t('online');
-    return presenceText(peer, t);
-  }
   if (chat.kind === 'channel') {
     return t('{count} subscribers', { count: chat.subscriberCount ?? chat.memberCount ?? 0 });
   }
-  if (chat.kind === 'group' || chat.kind === 'community') {
+  if (chat.kind === 'group') {
     return t('{count} members', { count: chat.memberCount ?? chat.memberIds?.length ?? 0 });
   }
   return '';
 }
 
-/** mm:ss duration for voice messages and calls. */
+/** mm:ss duration for media. */
 export function formatDuration(seconds: number): string {
   const safe = Math.max(0, Math.round(seconds));
   const minutes = Math.floor(safe / 60);
@@ -667,14 +709,14 @@ export function searchMessages(state: ImState, query: string, filter = 'messages
 export function searchUsers(state: ImState, query: string): ImUser[] {
   const needle = query.trim().toLowerCase();
   if (needle === '') return [];
-  return state.users.filter(
+  return memberDirectory(state).filter(
     (user) =>
       user.name.toLowerCase().includes(needle) ||
       (user.username !== undefined && user.username.toLowerCase().includes(needle)),
   );
 }
 
-/** Contacts grouped by first letter for the address-book screen. */
+/** Members grouped by first letter for the directory. */
 export interface ImUserSection {
   key: string;
   users: ImUser[];
@@ -728,16 +770,10 @@ export function storyOfUser(state: ImState, userId: string): ImStory | undefined
 /** Kind label of a chat used by contact/creation sheets. */
 export function chatKindLabel(kind: ImChatKind, t: Translate): string {
   switch (kind) {
-    case 'dm':
-      return t('Private chat');
-    case 'bot':
-      return t('Bot');
     case 'group':
       return t('Group');
     case 'channel':
       return t('Channel');
-    case 'community':
-      return t('Community');
     case 'saved':
       return t('Saved Messages');
     default:
@@ -766,28 +802,4 @@ export function newMessage(params: {
     ...(params.forwardedFrom === undefined ? {} : { forwardedFrom: params.forwardedFrom }),
     ...(params.delivery === undefined ? {} : { delivery: params.delivery }),
   };
-}
-
-/** Build a forwarded copy of a message for another chat. */
-export function forwardedCopy(state: ImState, message: ImMessage, toChatId: string): ImMessage {
-  const chat = chatById(state, message.chatId);
-  const origin =
-    message.forwardedFrom ??
-    (message.senderId === ''
-      ? chat === undefined
-        ? 'Channel'
-        : chatTitle(state, chat)
-      : userName(state, message.senderId));
-  return newMessage({
-    chatId: toChatId,
-    senderId: state.me.id,
-    content: message.content,
-    forwardedFrom: origin,
-    delivery: 'sent',
-  });
-}
-
-/** Last day label of a call list. */
-export function callDayLabel(iso: string, t: Translate, now = Date.now()): string {
-  return formatDayLabel(iso, t, now);
 }

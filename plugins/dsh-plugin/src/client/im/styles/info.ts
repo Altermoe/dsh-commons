@@ -1,12 +1,12 @@
 /**
- * Area stylesheet of the information, profile, community, calls and overlay
+ * Area stylesheet of the information, profile, community and overlay
  * screens.
  *
  * Same rules as every other IM stylesheet: selectors are scoped under
  * `.dshc-im-*`, colours resolve through host `--dsw-*` tokens, and the only
  * content colours (avatar fill, media gradient, story slide) arrive inline from
  * the payload. Dark-overlay controls use `currentColor` mixes instead of a
- * literal palette so the forced-dark call/story surfaces stay readable without
+ * literal palette so the forced-dark story surfaces stay readable without
  * owning a theme.
  * @module
  */
@@ -111,85 +111,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
   font-size:10px;font-variant-numeric:tabular-nums;
 }
 
-/* -- Call history --------------------------------------------------------- */
-.dshc-im-callgroup{display:flex;flex-direction:column;gap:5px;padding:8px 12px 0}
-.dshc-im-callgroup__label{
-  padding:0 4px;font-size:12px;font-weight:600;letter-spacing:.02em;
-  color:var(--dshc-im-accent);text-transform:uppercase;
-}
-.dshc-im-callgroup__body{
-  display:flex;flex-direction:column;overflow:hidden;border-radius:14px;
-  background:var(--dsw-alias-bg-layer-1);
-}
-.dshc-im-callgroup__body>.dshc-im-callrow+.dshc-im-callrow{border-top:1px solid var(--dshc-im-hairline)}
-.dshc-im-callrow{display:flex;align-items:center;gap:2px;padding-right:2px}
-.dshc-im-callrow__main{
-  display:flex;flex:1;min-width:0;align-items:center;gap:12px;
-  padding:9px 2px 9px 14px;border:0;background:transparent;color:inherit;
-  text-align:left;font:inherit;cursor:pointer;
-}
-.dshc-im-callrow__main:hover{background:var(--dsw-alias-interactive-bg-hover)}
-.dshc-im-callrow__icon{
-  display:inline-flex;flex:none;align-items:center;justify-content:center;
-  width:34px;height:34px;border-radius:50%;
-  background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);
-}
-.dshc-im-callrow__icon--incoming{color:var(--dshc-im-success)}
-.dshc-im-callrow__icon--outgoing{color:var(--dshc-im-accent)}
-.dshc-im-callrow__icon--missed{color:var(--dshc-im-danger)}
-.dshc-im-callrow__body{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
-.dshc-im-callrow__name{
-  font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.dshc-im-callrow__meta{
-  display:flex;align-items:center;gap:4px;font-size:12px;color:var(--dsw-alias-label-tertiary);
-  font-variant-numeric:tabular-nums;
-}
-.dshc-im-callrow__meta--missed{color:var(--dshc-im-danger)}
-.dshc-im-callrow__trail{display:inline-flex;flex:none;align-items:center;color:var(--dsw-alias-label-tertiary)}
-
-/* -- Call overlay --------------------------------------------------------- */
-.dshc-im-calloverlay{
-  align-items:center;justify-content:space-between;gap:12px;padding:24px 18px 28px;text-align:center;
-}
-.dshc-im-calloverlay__who{
-  display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:8vh;
-}
-.dshc-im-calloverlay__name{font-size:22px;font-weight:700;overflow-wrap:anywhere}
-.dshc-im-calloverlay__status{
-  font-size:13px;opacity:.72;font-variant-numeric:tabular-nums;letter-spacing:.01em;
-}
-.dshc-im-calloverlay__video{
-  display:flex;flex:1;width:100%;max-width:300px;min-height:140px;max-height:46vh;
-  align-items:center;justify-content:center;border-radius:20px;
-  color:var(--dsw-alias-label-primary-foreground);background-size:cover;
-}
-.dshc-im-calloverlay__spacer{flex:1;min-height:40px}
-.dshc-im-calloverlay__controls{
-  display:flex;flex:none;align-items:flex-start;justify-content:center;flex-wrap:wrap;gap:14px;
-  width:100%;padding-top:12px;
-}
-.dshc-im-callctl{
-  display:inline-flex;flex-direction:column;align-items:center;gap:5px;width:58px;
-  padding:0;border:0;background:transparent;color:inherit;font:inherit;font-size:11px;
-  cursor:pointer;
-}
-.dshc-im-callctl__icon{
-  display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;
-  border-radius:50%;background:color-mix(in srgb, currentColor 16%, transparent);
-  color:inherit;
-}
-.dshc-im-callctl:hover .dshc-im-callctl__icon{
-  background:color-mix(in srgb, currentColor 26%, transparent);
-}
-.dshc-im-callctl--on .dshc-im-callctl__icon{
-  background:color-mix(in srgb, currentColor 34%, transparent);
-}
-.dshc-im-callctl--hangup .dshc-im-callctl__icon{
-  background:var(--dshc-im-danger);color:var(--dsw-alias-label-primary-foreground);
-}
-.dshc-im-callctl__label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
 /* -- Story viewer --------------------------------------------------------- */
 .dshc-im-storyview{
   align-items:stretch;justify-content:flex-start;gap:8px;padding:10px 10px 12px;
@@ -228,19 +149,5 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
   display:inline-flex;flex:none;align-items:center;gap:4px;font-size:12px;opacity:.8;
   font-variant-numeric:tabular-nums;
 }
-.dshc-im-storyview__reply{
-  display:flex;flex:1;min-width:0;align-items:center;gap:6px;min-height:40px;
-  padding:0 6px 0 12px;border-radius:20px;
-  background:color-mix(in srgb, currentColor 12%, transparent);
-}
-.dshc-im-storyview__reply input{
-  flex:1;min-width:0;height:36px;border:0;outline:none;background:transparent;
-  color:inherit;font:inherit;font-size:13px;
-}
-.dshc-im-storyview__reply input::placeholder{color:inherit;opacity:.65}
-.dshc-im-storyview__send{
-  display:inline-flex;flex:none;align-items:center;justify-content:center;width:32px;height:32px;
-  border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;
-}
-.dshc-im-storyview__send:hover{background:color-mix(in srgb, currentColor 16%, transparent)}
+
 `;

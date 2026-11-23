@@ -1,9 +1,9 @@
 /**
  * Navigation and injection contracts for the community-IM surface.
  *
- * The app is a small stack navigator: the four bottom tabs are roots, and every
+ * The app is a small stack navigator: the three bottom tabs are roots, and every
  * drill-in screen (conversation, info, profile, community, settings, search…)
- * is a route pushed on top. Sheets, media viewing, stories and calls are
+ * is a route pushed on top. Sheets, media viewing and stories are
  * overlays owned by the shell, not routes.
  *
  * The Host only supplies the panel props (`t`, `sessionId`, `target`). The
@@ -30,11 +30,12 @@ import type {
   AdminStatus,
 } from '../types.js';
 import type { ImAction } from './actions.js';
+import type { ImCommand, ImCommandReceipt } from './commands.js';
 import type { IconName } from './icons.js';
 import type { ImMedia, ImState } from './types.js';
 
-/** Root tabs, matching the latest Android Telegram structure. */
-export type ImTab = 'chats' | 'contacts' | 'calls' | 'profile';
+/** Top-level product navigation. */
+export type ImTab = 'chats' | 'members' | 'profile';
 
 /** Detail tabs of a group/channel/community info page. */
 export type ImInfoTab = 'members' | 'media' | 'files' | 'links' | 'voice' | 'function';
@@ -56,8 +57,8 @@ export type ImSettingsPage =
   | 'about'
   | 'commons';
 
-/** Creation flows opened from the new-message sheet or contacts screen. */
-export type ImCreateKind = 'group' | 'channel' | 'community' | 'contact' | 'folder';
+/** Creation flows opened from the new-item sheet or members screen. */
+export type ImCreateKind = 'group' | 'channel' | 'community' | 'folder';
 
 /** One entry of the app's navigation stack. */
 export type ImRoute =
@@ -69,7 +70,9 @@ export type ImRoute =
   | { name: 'archived' }
   | { name: 'search'; mode: 'global' | 'chat'; chatId?: string; filter?: ImSearchFilter }
   | { name: 'settings'; page?: ImSettingsPage }
-  | { name: 'create'; kind: ImCreateKind; folderId?: string }
+  | { name: 'create'; kind: ImCreateKind; folderId?: string; communityId?: string }
+  | { name: 'community-operations'; communityId: string }
+  | { name: 'operations'; chatId: string }
   | { name: 'tools' }
   | { name: 'invoke' }
   | { name: 'admin' }
@@ -113,25 +116,19 @@ export interface ImStoryRequest {
   index?: number;
 }
 
-/** Request to start a mock call. */
-export interface ImCallRequest {
-  userId: string;
-  kind: 'voice' | 'video';
-}
-
 /** Imperative shell operations available to every screen. */
 export interface ImUi {
   push(route: ImRoute): void;
-  back(): void;
-  /** Replace the whole stack with the four-tab root of one tab. */
+  replace(route: ImRoute): void;
+  back: () => void;
+  /** Replace the whole stack with the tab root of one tab. */
   reset(tab: ImTab): void;
   sheet(config: ImSheetConfig): void;
   toast(text: string, emoji?: string): void;
   openMedia(request: ImMediaRequest): void;
   openStory(request: ImStoryRequest): void;
-  startCall(request: ImCallRequest): void;
-  /** Open the new-message sheet (new group/channel/community/message). */
-  compose(): void;
+  /** Open the creation sheet for the authorized scope. */
+  compose(communityId?: string): void;
   setFolder(folderId: string): void;
   toggleCommunity(communityId: string): void;
 }
@@ -168,6 +165,7 @@ export interface ImAppContextValue {
   t: Translate;
   state: ImState;
   dispatch: (action: ImAction) => void;
+  commands: { busy: boolean; submit: (command: ImCommand) => Promise<ImCommandReceipt | null> };
   ui: ImUi;
   capability: CapabilityBridge;
   /** Current root tab; stays meaningful while a drill-in screen is open. */

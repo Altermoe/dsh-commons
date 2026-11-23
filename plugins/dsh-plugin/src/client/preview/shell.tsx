@@ -165,7 +165,14 @@ function PanelMount({
     setTransport(installed.current.transport);
   }
   const t = useMemo(() => translate(locale === 'zh'), [locale]);
-  return <StablePanel t={t} sessionId={session ? 'preview-session' : undefined} target={target} />;
+  return (
+    <StablePanel
+      key={session ? 'on' : 'off'}
+      t={t}
+      sessionId={session ? 'preview-session' : undefined}
+      target={target}
+    />
+  );
 }
 
 /** Segmented radio group used by every small choice in the inspector. */
@@ -603,7 +610,7 @@ export function PreviewShell(): ReactNode {
                   exactly `width` content pixels for the container-query bands. */}
               <div className="pv-frame-screen" style={{ width, height }}>
                 <PanelMount
-                  key={`${scenario}:${String(runId)}:${session ? 'on' : 'off'}`}
+                  key={scenario + ':' + runId}
                   scenario={scenario}
                   runId={runId}
                   locale={locale}

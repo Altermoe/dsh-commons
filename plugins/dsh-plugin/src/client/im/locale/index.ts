@@ -6,11 +6,11 @@
  * a dictionary loads, and this module only adds the Chinese rendering.
  * @module
  */
-import { IM_CALLS_ZH } from './calls.js';
 import { IM_CHAT_ZH } from './chat.js';
 import { IM_CHATS_ZH } from './chats.js';
 import { IM_COMPOSER_ZH } from './composer.js';
 import { IM_INFO_ZH } from './info.js';
+import { IM_OPS_ZH } from './ops.js';
 import { IM_SETTINGS_ZH } from './settings.js';
 import { IM_SHELL_ZH } from './shell.js';
 
@@ -21,6 +21,6 @@ export const IM_ZH: Record<string, string> = {
   ...IM_CHAT_ZH,
   ...IM_COMPOSER_ZH,
   ...IM_INFO_ZH,
-  ...IM_CALLS_ZH,
   ...IM_SETTINGS_ZH,
+  ...IM_OPS_ZH,
 };

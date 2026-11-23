@@ -1,20 +1,10 @@
-/**
- * Action menus of the conversation list and the archive.
- *
- * Every mutation goes through the reducer; navigation and confirmations go
- * through the shell UI. Keeping the sheet builders here means the row
- * components stay markup-only and the archive and the list share the same
- * destructive-confirmation flow.
- * @module
- */
-
 import type { CatalogEntry } from '../../types.js';
+import type { ImCommand } from '../commands.js';
 import type { IconName } from '../icons.js';
 import { capabilityChatId } from '../capability-screens.js';
-import { chatTitle, chatUnread } from '../model.js';
+import { canManageChat, chatTitle, chatUnread } from '../model.js';
 import type { ImAppContextValue, ImSheetItem } from '../nav.js';
 import type { ImChat } from '../types.js';
-import { communityOfChat } from './rows.js';
 
 /** One destructive confirmation, rendered as a one-action sheet. */
 interface ConfirmOptions {
@@ -42,19 +32,46 @@ export function confirmAction(app: ImAppContextValue, options: ConfirmOptions): 
   });
 }
 
-/** Open the conversation behind a chat row: community hubs open their hub page. */
 export function openChat(app: ImAppContextValue, chat: ImChat): void {
-  const community = communityOfChat(app.state, chat);
-  if (community !== undefined) {
-    app.ui.push({ name: 'community', communityId: community.id });
-    return;
-  }
   app.ui.push({ name: 'chat', chatId: chat.id });
 }
 
-/** Full context menu of one conversation row. */
-export function openChatMenu(app: ImAppContextValue, chat: ImChat): void {
-  const { t, dispatch, ui } = app;
+function personalCommand(app: ImAppContextValue, command: ImCommand, message: string) {
+  void app.commands.submit(command).then((receipt) => {
+    if (receipt !== null) app.ui.toast(message);
+  });
+}
+
+export function leaveRoomItem(app: ImAppContextValue, chat: ImChat): ImSheetItem | undefined {
+  if (chat.kind === 'saved' || chat.myRole === undefined || chat.myRole === 'owner') return;
+  const { t } = app;
+  const label = chat.kind === 'channel' ? t('Leave channel') : t('Leave group');
+  return {
+    id: 'leave',
+    icon: 'back',
+    label,
+    danger: true,
+    disabled: app.commands.busy,
+    onSelect: () =>
+      confirmAction(app, {
+        title: chatTitle(chat),
+        subtitle: t('Leaving ends your membership in this room.'),
+        label,
+        icon: 'back',
+        onConfirm: () =>
+          personalCommand(
+            app,
+            { action: 'im.members.leave', chatId: chat.id },
+            t('You left the chat'),
+          ),
+      }),
+  };
+}
+
+export function personalChatItems(app: ImAppContextValue, chat: ImChat): ImSheetItem[] {
+  const { t, dispatch, commands } = app;
+  const chatId = chat.id;
+  const action = 'im.personal.update' as const;
   const pinned = chat.pinned === true;
   const muted = chat.muted === true;
   const archived = chat.archived === true;
@@ -63,131 +80,112 @@ export function openChatMenu(app: ImAppContextValue, chat: ImChat): void {
     {
       id: 'pin',
       icon: 'pin',
-      label: pinned ? t('Unpin') : t('Pin'),
-      onSelect: () => {
-        dispatch({ type: 'toggle-pin', chatId: chat.id });
-        ui.toast(pinned ? t('Chat unpinned') : t('Chat pinned'));
-      },
+      label: pinned ? t('Unpin for me') : t('Pin for me'),
+      disabled: commands.busy,
+      onSelect: () =>
+        personalCommand(
+          app,
+          { action, chatId, operation: 'pin', value: !pinned },
+          pinned ? t('Chat unpinned') : t('Chat pinned'),
+        ),
     },
     {
       id: 'mute',
       icon: muted ? 'bell' : 'bell-off',
-      label: muted ? t('Unmute') : t('Mute'),
-      onSelect: () => {
-        dispatch({ type: 'toggle-mute', chatId: chat.id });
-        ui.toast(muted ? t('Unmuted') : t('Muted'));
-      },
+      label: muted ? t('Unmute for me') : t('Mute for me'),
+      disabled: commands.busy,
+      onSelect: () =>
+        personalCommand(
+          app,
+          { action, chatId, operation: 'mute', value: !muted },
+          muted ? t('Unmuted') : t('Muted'),
+        ),
     },
     {
       id: 'read',
       icon: unread > 0 ? 'check' : 'eye',
       label: unread > 0 ? t('Mark as read') : t('Mark as unread'),
-      onSelect: () => {
-        if (unread > 0) {
-          dispatch({ type: 'read', chatId: chat.id });
-          ui.toast(t('Marked as read'));
-        } else {
-          dispatch({ type: 'mark-unread', chatId: chat.id });
-          ui.toast(t('Marked as unread'));
-        }
-      },
-    },
-    {
-      id: 'archive',
-      icon: 'archive',
-      label: archived ? t('Unarchive') : t('Archive'),
-      onSelect: () => {
-        dispatch({ type: 'toggle-archive', chatId: chat.id });
-        ui.toast(archived ? t('Chat unarchived') : t('Chat archived'));
-      },
-    },
-    {
-      id: 'clear',
-      icon: 'close',
-      label: t('Clear history'),
-      onSelect: () =>
-        confirmAction(app, {
-          title: t('Clear history?'),
-          subtitle: t('This keeps the chat but removes its messages.'),
-          label: t('Clear history'),
-          icon: 'close',
-          onConfirm: () => {
-            dispatch({ type: 'clear-history', chatId: chat.id });
-            ui.toast(t('History cleared'));
-          },
-        }),
-    },
-    {
-      id: 'delete',
-      icon: 'trash',
-      label: t('Delete chat'),
-      danger: true,
-      onSelect: () =>
-        confirmAction(app, {
-          title: t('Delete chat?'),
-          subtitle: t('This removes the conversation from this device.'),
-          label: t('Delete'),
-          onConfirm: () => {
-            dispatch({ type: 'delete-chat', chatId: chat.id });
-            ui.toast(t('Chat deleted'));
-          },
-        }),
+      onSelect: () => dispatch({ type: unread > 0 ? 'read' : 'mark-unread', chatId }),
     },
   ];
-  if (chat.kind === 'group' || chat.kind === 'channel' || chat.kind === 'community') {
-    const leaveLabel =
-      chat.kind === 'channel'
-        ? t('Leave channel')
-        : chat.kind === 'community'
-          ? t('Leave community')
-          : t('Leave group');
+  if (chat.sharedArchived !== true) {
     items.push({
-      id: 'leave',
-      icon: 'back',
-      label: leaveLabel,
-      danger: true,
-      onSelect: () => {
-        dispatch({ type: 'delete-chat', chatId: chat.id });
-        ui.toast(t('You left the chat'));
-      },
+      id: 'archive',
+      icon: 'archive',
+      label: archived ? t('Unarchive for me') : t('Archive for me'),
+      disabled: commands.busy,
+      onSelect: () =>
+        personalCommand(
+          app,
+          { action, chatId, operation: 'archive', value: !archived },
+          archived ? t('Chat unarchived') : t('Chat archived'),
+        ),
     });
   }
-  ui.sheet({ title: chatTitle(app.state, chat), items });
+  if (chat.myRole !== undefined) {
+    items.push({
+      id: 'clear',
+      icon: 'trash',
+      label: t('Clear history for me'),
+      disabled: commands.busy,
+      onSelect: () =>
+        confirmAction(app, {
+          title: chatTitle(chat),
+          subtitle: t('This clears the current history from your view.'),
+          label: t('Clear history for me'),
+          onConfirm: () =>
+            personalCommand(app, { action, chatId, operation: 'clear' }, t('History cleared')),
+        }),
+    });
+  }
+  items.push({
+    id: 'delete',
+    icon: 'trash',
+    label: t('Remove chat for me'),
+    danger: true,
+    disabled: commands.busy,
+    onSelect: () =>
+      confirmAction(app, {
+        title: chatTitle(chat),
+        subtitle: t('This removes the chat from your view.'),
+        label: t('Remove chat for me'),
+        onConfirm: () =>
+          personalCommand(app, { action, chatId, operation: 'hide' }, t('Chat deleted')),
+      }),
+  });
+  return items;
 }
 
-/** Context menu of an archived row: unarchive or delete. */
-export function openArchivedMenu(app: ImAppContextValue, chat: ImChat): void {
-  const { t, dispatch, ui } = app;
-  ui.sheet({
-    title: chatTitle(app.state, chat),
-    items: [
-      {
-        id: 'unarchive',
-        icon: 'archive',
-        label: t('Unarchive'),
-        onSelect: () => {
-          dispatch({ type: 'toggle-archive', chatId: chat.id });
-          ui.toast(t('Chat unarchived'));
-        },
-      },
-      {
-        id: 'delete',
-        icon: 'trash',
-        label: t('Delete chat'),
-        danger: true,
-        onSelect: () =>
-          confirmAction(app, {
-            title: t('Delete chat?'),
-            subtitle: t('This removes the conversation from this device.'),
-            label: t('Delete'),
-            onConfirm: () => {
-              dispatch({ type: 'delete-chat', chatId: chat.id });
-              ui.toast(t('Chat deleted'));
-            },
-          }),
-      },
-    ],
-  });
+export function openChatMenu(app: ImAppContextValue, chat: ImChat): void {
+  const items = personalChatItems(app, chat);
+  const leave = leaveRoomItem(app, chat);
+  if (leave !== undefined) items.push(leave);
+  app.ui.sheet({ title: chatTitle(chat), items });
+}
+
+export function clearSharedHistoryItem(app: ImAppContextValue, chat: ImChat): ImSheetItem {
+  const { t, commands } = app;
+  return {
+    id: 'clear-shared',
+    icon: 'trash',
+    label: t('Clear history for everyone'),
+    danger: true,
+    disabled: commands.busy,
+    onSelect: () => {
+      if (!canManageChat(app.state, chat)) return;
+      confirmAction(app, {
+        title: chatTitle(chat),
+        subtitle: t('This permanently clears the message history for all members.'),
+        label: t('Clear history for everyone'),
+        onConfirm: () =>
+          personalCommand(
+            app,
+            { action: 'im.messages.clear', chatId: chat.id },
+            t('History cleared'),
+          ),
+      });
+    },
+  };
 }
 
 /** Context menu of a verified capability channel row. */

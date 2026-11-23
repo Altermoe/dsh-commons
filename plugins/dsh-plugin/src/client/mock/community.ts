@@ -13,18 +13,18 @@
  * binary assets, so the preview remains one self-contained script.
  *
  * Ids are stable strings; the UI never parses them. Referential integrity
- * (message senders, chat members, community chat ids, poll ids, story/call
+ * (message senders, chat members, community chat ids, poll ids, story
  * users) is exercised by the preview's own smoke check.
  * @module
  */
 import type {
   ImBootstrap,
-  ImCall,
   ImChat,
   ImCommunity,
   ImFolder,
   ImGif,
   ImMe,
+  ImMembership,
   ImPoll,
   ImStickerPack,
   ImStory,
@@ -57,7 +57,7 @@ const CANDY: Gradient = ['#f093fb', '#f5576c'];
 const OCEAN: Gradient = ['#4facfe', '#00f2fe'];
 const LAVENDER: Gradient = ['#fdcbf1', '#e6dee9'];
 
-/** Members, contacts and bots the community surfaces reference. */
+/** People referenced by the room roster and its messages. */
 function buildUsers(now: number): ImUser[] {
   const seen = (minutes: number): string => minutesAgoIso(now, minutes);
   return [
@@ -70,8 +70,6 @@ function buildUsers(now: number): ImUser[] {
       color: '#65aadd',
       online: true,
       verified: true,
-      role: 'owner',
-      isContact: true,
     },
     {
       id: 'u-jianghe',
@@ -81,8 +79,6 @@ function buildUsers(now: number): ImUser[] {
       bio: '后端工程师，写分布式系统，也负责社区部署。',
       color: '#7bc862',
       online: true,
-      role: 'admin',
-      isContact: true,
     },
     {
       id: 'u-qiaomu',
@@ -92,8 +88,6 @@ function buildUsers(now: number): ImUser[] {
       color: '#a695e7',
       online: false,
       lastSeen: seen(20),
-      role: 'admin',
-      isContact: true,
     },
     {
       id: 'u-tangguo',
@@ -103,8 +97,6 @@ function buildUsers(now: number): ImUser[] {
       bio: '前端工程师，正在学 Rust。',
       color: '#ee7aae',
       online: true,
-      role: 'member',
-      isContact: true,
     },
     {
       id: 'u-aye',
@@ -113,8 +105,6 @@ function buildUsers(now: number): ImUser[] {
       bio: '独立开发者，在做一个记账 App。',
       color: '#e5ca77',
       online: true,
-      role: 'member',
-      isContact: true,
     },
     {
       id: 'u-linxi',
@@ -124,8 +114,6 @@ function buildUsers(now: number): ImUser[] {
       color: '#6ec9cb',
       online: false,
       lastSeen: seen(120),
-      role: 'member',
-      isContact: true,
     },
     {
       id: 'u-baiyu',
@@ -135,8 +123,6 @@ function buildUsers(now: number): ImUser[] {
       color: '#faa774',
       online: false,
       lastSeen: seen(DAY_MINUTES + 120),
-      role: 'member',
-      isContact: true,
     },
     {
       id: 'u-xiaoman',
@@ -146,8 +132,6 @@ function buildUsers(now: number): ImUser[] {
       color: '#e17076',
       online: false,
       lastSeen: seen(25),
-      role: 'member',
-      isContact: true,
     },
     {
       id: 'u-moqi',
@@ -157,7 +141,6 @@ function buildUsers(now: number): ImUser[] {
       color: '#65aadd',
       online: false,
       lastSeen: seen(3 * DAY_MINUTES),
-      role: 'member',
     },
     {
       id: 'u-ada',
@@ -167,8 +150,6 @@ function buildUsers(now: number): ImUser[] {
       color: '#a695e7',
       online: true,
       verified: true,
-      role: 'member',
-      isContact: true,
     },
     {
       id: 'u-kai',
@@ -178,8 +159,6 @@ function buildUsers(now: number): ImUser[] {
       color: '#7bc862',
       online: false,
       lastSeen: seen(40),
-      role: 'member',
-      isContact: true,
     },
     {
       id: 'u-hanna',
@@ -189,7 +168,6 @@ function buildUsers(now: number): ImUser[] {
       color: '#ee7aae',
       online: false,
       lastSeen: seen(5 * DAY_MINUTES),
-      role: 'member',
     },
     {
       id: 'u-muyan',
@@ -198,7 +176,6 @@ function buildUsers(now: number): ImUser[] {
       bio: '音乐人，偶尔直播写歌。',
       color: '#faa774',
       online: true,
-      role: 'member',
     },
     {
       id: 'u-shuke',
@@ -208,64 +185,22 @@ function buildUsers(now: number): ImUser[] {
       color: '#6ec9cb',
       online: false,
       lastSeen: seen(90),
-      role: 'member',
-      isContact: true,
-    },
-    {
-      id: 'u-commons',
-      name: 'Commons 助手',
-      username: 'commons_helper',
-      bio: '能力目录、授权与调用助手。发送 /help 查看命令。',
-      color: '#65aadd',
-      online: true,
-      verified: true,
-      role: 'bot',
-      isContact: true,
-    },
-    {
-      id: 'u-echo',
-      name: '回声',
-      username: 'echo_bot',
-      bio: '把语音消息转成文字。',
-      color: '#a695e7',
-      online: true,
-      role: 'bot',
     },
   ];
 }
 
-/** Conversations: community hub, groups, channels, DMs, bot and saved messages. */
-function buildChats(now: number): ImChat[] {
+/** Shared groups, channels and the signed-in account’s saved history. */
+function buildChats(now: number): (ImChat & { roster?: string[] })[] {
   const created = (days: number): string => minutesAgoIso(now, days * DAY_MINUTES);
   return [
     {
-      id: 'chat-community',
-      kind: 'community',
-      title: '独立开发者社区',
-      color: '#65aadd',
-      memberIds: ['u-shenyi', 'u-jianghe', 'u-qiaomu'],
-      description: '一个属于独立开发者的社区：分享进展、互帮互助，把产品真正做出来。',
-      inviteLink: 'https://t.me/+indie-community',
-      communityId: 'comm-indie',
-      createdAt: created(210),
-    },
-    {
-      id: 'chat-ai-hub',
-      kind: 'community',
-      title: 'AI 工具实验室',
-      color: '#7bc862',
-      memberIds: ['u-ada', 'u-hanna'],
-      description: '只记录 AI 工具的真实体验与踩坑，少一点发布会，多一点实测。',
-      inviteLink: 'https://t.me/+ai-tools-lab',
-      communityId: 'comm-ai-lab',
-      createdAt: created(96),
-    },
-    {
       id: 'chat-general',
+      packageId: 'pkg-indie',
+      isPublic: true,
       kind: 'group',
       title: '综合讨论',
       color: '#65aadd',
-      memberIds: [
+      roster: [
         'u-shenyi',
         'u-jianghe',
         'u-qiaomu',
@@ -283,7 +218,6 @@ function buildChats(now: number): ImChat[] {
       memberCount: 1_284,
       description: '聊产品、聊技术、聊独立开发的一切。本周 Demo Day 报名中。',
       inviteLink: 'https://t.me/+indie-general',
-      communityId: 'comm-indie',
       pinned: true,
       unreadCount: 18,
       folderIds: ['groups'],
@@ -291,10 +225,12 @@ function buildChats(now: number): ImChat[] {
     },
     {
       id: 'chat-help',
+      packageId: 'pkg-indie',
+      isPublic: true,
       kind: 'group',
       title: '求助答疑',
       color: '#7bc862',
-      memberIds: [
+      roster: [
         'u-jianghe',
         'u-baiyu',
         'u-tangguo',
@@ -308,7 +244,6 @@ function buildChats(now: number): ImChat[] {
       memberCount: 862,
       description: '遇到问题先搜索，再提问；每周答疑会整理进置顶。',
       inviteLink: 'https://t.me/+indie-help',
-      communityId: 'comm-indie',
       muted: true,
       unreadCount: 6,
       folderIds: ['groups'],
@@ -316,89 +251,64 @@ function buildChats(now: number): ImChat[] {
     },
     {
       id: 'chat-design',
+      packageId: 'pkg-indie',
+      isPublic: true,
       kind: 'group',
       title: '设计评审',
       color: '#a695e7',
-      memberIds: ['u-qiaomu', 'u-xiaoman', 'u-tangguo', 'u-shenyi', 'u-linxi', 'u-ada'],
+      roster: ['u-qiaomu', 'u-xiaoman', 'u-tangguo', 'u-shenyi', 'u-linxi', 'u-ada'],
       memberCount: 431,
       description: '每周四晚的设计评审：贴稿子、互相吐槽、一起定稿。',
       inviteLink: 'https://t.me/+indie-design',
-      communityId: 'comm-indie',
       manuallyUnread: true,
       folderIds: ['groups'],
       createdAt: created(150),
     },
     {
       id: 'chat-archive',
+      packageId: 'pkg-indie',
+      isPublic: true,
       kind: 'group',
       title: '2025 秋季归档',
       color: '#6ec9cb',
-      memberIds: ['u-shenyi', 'u-jianghe', 'u-tangguo', 'u-linxi', 'u-qiaomu', 'u-baiyu'],
+      roster: ['u-shenyi', 'u-jianghe', 'u-tangguo', 'u-linxi', 'u-qiaomu', 'u-baiyu'],
       memberCount: 96,
       description: '上一季的活动记录，只读归档；新活动会另开群。',
-      archived: true,
+      sharedArchived: true,
       muted: true,
       unreadCount: 0,
       createdAt: created(400),
     },
     {
       id: 'chat-announce',
+      packageId: 'pkg-indie',
+      isPublic: true,
       kind: 'channel',
       title: '社区公告',
       color: '#65aadd',
       verified: true,
-      memberIds: ['u-shenyi', 'u-jianghe'],
+      roster: ['u-shenyi', 'u-jianghe', 'u-tangguo'],
       subscriberCount: 6_102,
       description: '社区规则、活动预告与重要通知。',
       inviteLink: 'https://t.me/+indie-announce',
-      communityId: 'comm-indie',
       unreadCount: 2,
       folderIds: ['channels'],
       createdAt: created(218),
     },
     {
       id: 'chat-releases',
+      packageId: 'pkg-indie',
+      isPublic: true,
       kind: 'channel',
       title: '版本发布',
       color: '#4facfe',
       verified: true,
-      memberIds: ['u-jianghe'],
+      roster: ['u-jianghe'],
       subscriberCount: 4_830,
       description: '每周发布记录与更新说明。',
       inviteLink: 'https://t.me/+indie-releases',
       folderIds: ['channels'],
       createdAt: created(200),
-    },
-    {
-      id: 'chat-dm-tang',
-      kind: 'dm',
-      userId: 'u-tangguo',
-      color: '#ee7aae',
-      unreadCount: 2,
-      createdAt: created(120),
-    },
-    {
-      id: 'chat-dm-kai',
-      kind: 'dm',
-      userId: 'u-kai',
-      color: '#7bc862',
-      createdAt: created(100),
-    },
-    {
-      id: 'chat-dm-xiaoman',
-      kind: 'dm',
-      userId: 'u-xiaoman',
-      color: '#e17076',
-      createdAt: created(80),
-    },
-    {
-      id: 'chat-bot',
-      kind: 'bot',
-      userId: 'u-commons',
-      color: '#65aadd',
-      verified: true,
-      folderIds: ['bots'],
-      createdAt: created(60),
     },
     {
       id: 'chat-saved',
@@ -409,14 +319,15 @@ function buildChats(now: number): ImChat[] {
     },
     {
       id: 'chat-ai',
+      packageId: 'pkg-ai-lab',
+      isPublic: true,
       kind: 'group',
       title: 'AI 工具观察',
       color: '#7bc862',
-      memberIds: ['u-ada', 'u-hanna', 'u-kai', 'u-muyan'],
+      roster: ['u-ada', 'u-hanna', 'u-kai', 'u-muyan'],
       memberCount: 126,
       description: '记录 AI 工具的真实使用体验与踩坑。',
       inviteLink: 'https://t.me/+ai-tools-lab',
-      communityId: 'comm-ai-lab',
       folderIds: ['groups'],
       createdAt: created(90),
     },
@@ -427,6 +338,7 @@ function buildChats(now: number): ImChat[] {
 const COMMUNITIES: ImCommunity[] = [
   {
     id: 'comm-indie',
+    packageId: 'pkg-indie',
     title: '独立开发者社区',
     description: '一个属于独立开发者的地方：分享进展、互帮互助，把产品真正做出来。',
     color: '#65aadd',
@@ -438,6 +350,7 @@ const COMMUNITIES: ImCommunity[] = [
   },
   {
     id: 'comm-ai-lab',
+    packageId: 'pkg-ai-lab',
     title: 'AI 工具实验室',
     description: '只记录 AI 工具的真实体验与踩坑，少一点发布会，多一点实测。',
     color: '#7bc862',
@@ -449,7 +362,7 @@ const COMMUNITIES: ImCommunity[] = [
   },
 ];
 
-/** Polls referenced by poll messages: one multi-select, one quiz. */
+/** Polls referenced by the shared message history. */
 const POLLS: Record<string, ImPoll> = {
   [POLL_IDS.nextFeature]: {
     id: POLL_IDS.nextFeature,
@@ -458,26 +371,12 @@ const POLLS: Record<string, ImPoll> = {
       { id: 'opt-search', text: '全局搜索', votes: 86 },
       { id: 'opt-folders', text: '聊天文件夹', votes: 54 },
       { id: 'opt-stories', text: '故事与状态', votes: 31 },
-      { id: 'opt-calls', text: '语音通话', votes: 42 },
+      { id: 'opt-announcements', text: '频道公告', votes: 42 },
     ],
     multiple: true,
     anonymous: false,
     quiz: false,
     myVotes: ['opt-folders', 'opt-stories'],
-  },
-  [POLL_IDS.posterSize]: {
-    id: POLL_IDS.posterSize,
-    question: '现场展架用哪个尺寸更稳？（小测验）',
-    options: [
-      { id: 'opt-60x160', text: '60 × 160 cm', votes: 3 },
-      { id: 'opt-80x180', text: '80 × 180 cm', votes: 9 },
-      { id: 'opt-a2', text: 'A2 海报', votes: 1 },
-    ],
-    multiple: false,
-    anonymous: true,
-    quiz: true,
-    correctOptionId: 'opt-80x180',
-    myVotes: ['opt-80x180'],
   },
 };
 
@@ -578,68 +477,12 @@ function buildStories(now: number): ImStory[] {
   ];
 }
 
-/** Call log: both directions, video and voice, missed entries without duration. */
-function buildCalls(now: number): ImCall[] {
-  const at = (minutes: number): string => minutesAgoIso(now, minutes);
-  return [
-    {
-      id: 'call-1',
-      userId: 'u-tangguo',
-      kind: 'voice',
-      direction: 'outgoing',
-      at: at(12),
-      durationSec: 754,
-    },
-    {
-      id: 'call-2',
-      userId: 'u-jianghe',
-      kind: 'video',
-      direction: 'incoming',
-      at: at(120),
-      durationSec: 1_320,
-    },
-    {
-      id: 'call-3',
-      userId: 'u-kai',
-      kind: 'voice',
-      direction: 'missed',
-      at: at(DAY_MINUTES + 120),
-      missed: true,
-    },
-    {
-      id: 'call-4',
-      userId: 'u-shenyi',
-      kind: 'video',
-      direction: 'outgoing',
-      at: at(3 * DAY_MINUTES),
-      durationSec: 245,
-    },
-    {
-      id: 'call-5',
-      userId: 'u-xiaoman',
-      kind: 'voice',
-      direction: 'incoming',
-      at: at(9 * DAY_MINUTES),
-      durationSec: 96,
-    },
-    {
-      id: 'call-6',
-      userId: 'u-qiaomu',
-      kind: 'video',
-      direction: 'missed',
-      at: at(20 * DAY_MINUTES),
-      missed: true,
-    },
-  ];
-}
-
 /** Chat-list folders: only `all` and `unread` are built in. */
 const FOLDERS: ImFolder[] = [
-  { id: 'all', name: '全部聊天', builtin: true },
-  { id: 'unread', name: '未读', builtin: true, unreadOnly: true },
-  { id: 'groups', name: '群组', emoji: '👥', kinds: ['group', 'community'] },
-  { id: 'channels', name: '频道', emoji: '📣', kinds: ['channel'] },
-  { id: 'bots', name: '机器人', emoji: '🤖', kinds: ['bot'] },
+  { id: 'all', name: 'All chats', builtin: true },
+  { id: 'unread', name: 'Unread', builtin: true, unreadOnly: true },
+  { id: 'groups', name: 'Groups', emoji: '👥', builtin: true, kinds: ['group'] },
+  { id: 'channels', name: 'Channels', emoji: '📣', builtin: true, kinds: ['channel'] },
 ];
 
 /** Composer sticker packs; glyphs stand in for the artwork. */
@@ -669,7 +512,7 @@ const GIFS: ImGif[] = [
 ];
 
 /** Recent global-search queries shown in the search screen. */
-const RECENT_SEARCHES: string[] = ['设计评审', 'Commons 助手', '部署脚本', '定价', '归档'];
+const RECENT_SEARCHES: string[] = ['设计评审', '部署脚本', '定价', '归档'];
 
 /**
  * Build the complete community bootstrap.
@@ -679,14 +522,26 @@ const RECENT_SEARCHES: string[] = ['设计评审', 'Commons 助手', '部署脚�
  *   labels.
  */
 export function buildCommunity(now: number = Date.now()): ImBootstrap {
+  const memberships: ImMembership[] = [];
+  const chats = buildChats(now).map(({ roster = [], ...chat }) => {
+    const owner = roster[0] ?? ME.id;
+    for (const userId of [ME.id, ...roster]) {
+      memberships.push({
+        chatId: chat.id,
+        userId,
+        role: userId === owner ? 'owner' : 'member',
+      });
+    }
+    return chat;
+  });
   return {
     me: ME,
     users: buildUsers(now),
-    chats: buildChats(now),
+    chats,
+    memberships,
     messages: buildMessages(now),
     polls: POLLS,
     stories: buildStories(now),
-    calls: buildCalls(now),
     folders: FOLDERS,
     communities: COMMUNITIES,
     stickerPacks: STICKER_PACKS,

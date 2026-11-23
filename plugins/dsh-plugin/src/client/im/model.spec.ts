@@ -11,8 +11,17 @@ import { describe, expect, it } from 'vitest';
 import type { Translate } from '../types.js';
 import type { ImBootstrap, ImMessage, ImState } from './types.js';
 import { createImState } from './reducer.js';
+import { archivedChats, folderUnread, listRows } from './chats/rows.js';
 import {
+  canCreateRoom,
+  canManageChat,
+  chatById,
   chatExcerpt,
+  chatMembers,
+  communityForChat,
+  communityOperations,
+  memberDirectory,
+  mutualChats,
   chatInFolder,
   chatMessages,
   chatPresence,
@@ -31,6 +40,7 @@ import {
   pollResults,
   searchChats,
   searchMessages,
+  searchUsers,
   sharedFiles,
   sharedLinks,
   sharedMedia,
@@ -78,7 +88,6 @@ function bootstrap(): ImBootstrap {
         username: 'alice',
         color: '#222',
         online: true,
-        isContact: true,
       },
       {
         id: 'bob',
@@ -87,14 +96,12 @@ function bootstrap(): ImBootstrap {
         color: '#333',
         online: false,
         lastSeen: new Date(NOW - 3_600_000).toISOString(),
-        isContact: false,
       },
     ],
     chats: [
       {
-        id: 'dm-alice',
-        kind: 'dm',
-        userId: 'alice',
+        id: 'saved',
+        kind: 'saved',
         color: '#222',
         pinned: true,
         unreadCount: 2,
@@ -104,7 +111,6 @@ function bootstrap(): ImBootstrap {
         kind: 'group',
         title: 'Dev group',
         color: '#444',
-        memberIds: ['me', 'alice', 'bob'],
         memberCount: 3,
         unreadCount: 5,
         muted: true,
@@ -125,21 +131,24 @@ function bootstrap(): ImBootstrap {
         title: 'Old group',
         color: '#666',
         archived: true,
-      },
-      {
-        id: 'community-one',
-        kind: 'community',
-        title: 'Community',
-        color: '#777',
-        communityId: 'community-one',
+        unreadCount: 8,
       },
     ],
+    memberships: [
+      { chatId: 'saved', userId: 'me', role: 'owner' },
+      { chatId: 'group-dev', userId: 'me', role: 'admin' },
+      { chatId: 'group-dev', userId: 'alice', role: 'owner' },
+      { chatId: 'group-dev', userId: 'bob', role: 'member' },
+      { chatId: 'channel-news', userId: 'me', role: 'member' },
+      { chatId: 'channel-news', userId: 'alice', role: 'member' },
+      { chatId: 'archived', userId: 'bob', role: 'member' },
+    ],
     messages: {
-      'dm-alice': [
-        message({ id: 'm1', chatId: 'dm-alice', createdAt: new Date(NOW - 120_000).toISOString() }),
+      saved: [
+        message({ id: 'm1', chatId: 'saved', createdAt: new Date(NOW - 120_000).toISOString() }),
         message({
           id: 'm2',
-          chatId: 'dm-alice',
+          chatId: 'saved',
           senderId: 'me',
           content: { type: 'text', text: 'reply from me' },
         }),
@@ -210,25 +219,27 @@ function bootstrap(): ImBootstrap {
         ],
       },
     ],
-    calls: [],
     folders: [
       { id: 'all', name: 'All', builtin: true },
       { id: 'unread', name: 'Unread', builtin: true, unreadOnly: true },
       { id: 'groups', name: 'Groups', builtin: true, kinds: ['group'] },
+      { id: 'channels', name: 'Channels', builtin: true, kinds: ['channel'] },
     ],
     communities: [
       {
         id: 'community-one',
+        packageId: 'pack-one',
         title: 'Community',
         description: '',
         color: '#777',
         memberCount: 10,
         ownerId: 'alice',
-        chatIds: ['group-dev'],
+        chatIds: ['group-dev', 'channel-news', 'archived'],
         isMember: true,
         canAddChats: true,
       },
     ],
+    permissions: { credentialValid: true, createPackages: [{ id: 'pack-one', title: 'Package' }] },
     stickerPacks: [],
     gifs: [],
     recentSearches: [],
@@ -243,12 +254,12 @@ function state(): ImState {
 describe('chat ordering and counters', () => {
   it('keeps pinned chats first and then orders by newest activity', () => {
     const s = state();
-    s.chats[3]!.archived = false; // Old group is the newest message-less chat; harmless.
+    s.chats[3]!.archived = false;
     const ordered = sortChats(
       s,
       s.chats.filter((chat) => chat.archived !== true),
     );
-    expect(ordered[0]?.id).toBe('dm-alice');
+    expect(ordered[0]?.id).toBe('saved');
     expect(ordered.map((chat) => chat.id)).toContain('group-dev');
     expect(chatSortKey(s, s.chats[0]!) === 0).toBe(false);
   });
@@ -267,13 +278,13 @@ describe('chat ordering and counters', () => {
     expect(chatInFolder(s, s.chats[1]!, groups)).toBe(true);
     expect(chatInFolder(s, s.chats[0]!, groups)).toBe(false);
     expect(chatInFolder(s, s.chats[0]!, unread)).toBe(true);
-    expect(chatInFolder(s, s.chats[3]!, unread)).toBe(false);
+    expect(chatInFolder(s, { ...s.chats[3]!, unreadCount: 0 }, unread)).toBe(false);
   });
 
   it('summarises the last real message, including sender prefixes', () => {
     const s = state();
-    const dm = s.chats[0]!;
-    expect(chatExcerpt(s, dm, t)).toBe('You: reply from me');
+    const saved = s.chats[0]!;
+    expect(chatExcerpt(s, saved, t)).toBe('You: reply from me');
     const group = s.chats[1]!;
     // The last real message is the poll; the service row is skipped.
     expect(chatExcerpt(s, group, t)).toBe('bob: 📊 Poll');
@@ -281,17 +292,17 @@ describe('chat ordering and counters', () => {
 
   it('renders presence and member counts for headers', () => {
     const s = state();
-    expect(chatPresence(s, s.chats[0]!, t)).toBe('online');
+    expect(chatPresence(s, s.chats[0]!, t)).toBe('');
     expect(chatPresence(s, s.chats[1]!, t)).toBe('3 members');
     expect(chatPresence(s, s.chats[2]!, t)).toBe('42 subscribers');
   });
 });
 
 describe('search', () => {
-  it('matches chats by title and direct-chat username', () => {
+  it('matches rooms by title and members by username', () => {
     const s = state();
     expect(searchChats(s, 'dev').map((chat) => chat.id)).toEqual(['group-dev']);
-    expect(searchChats(s, 'ali').map((chat) => chat.id)).toEqual(['dm-alice']);
+    expect(searchUsers(s, 'ali').map((user) => user.id)).toEqual(['alice']);
     expect(searchChats(s, '   ')).toEqual([]);
   });
 
@@ -384,8 +395,8 @@ describe('message bodies', () => {
   });
 });
 
-describe('contacts and stories', () => {
-  it('groups contacts into letters with a hash bucket', () => {
+describe('members and stories', () => {
+  it('groups members into letters with a hash bucket', () => {
     const s = state();
     const sections = groupUsersByLetter(s.users);
     expect(sections.map((section) => section.key)).toEqual(['A', 'B']);
@@ -402,5 +413,129 @@ describe('contacts and stories', () => {
     expect(initials('Alice Zhang')).toBe('AL');
     expect(initials('林晚')).toBe('林');
     expect(initials('!!!')).toBe('?');
+  });
+});
+
+describe('communities and room membership projection', () => {
+  it('scopes operations to linked rooms and retains authorized deletion history', () => {
+    const payload = bootstrap();
+    const community = payload.communities[0]!;
+    const other = { ...community, id: 'other-community', chatIds: ['other-room'] };
+    payload.communities.push(other);
+    const room = payload.chats.find(({ id }) => id === 'group-dev')!;
+    for (const id of ['other-room', 'standalone-room']) {
+      payload.chats.push({ ...room, id });
+      payload.memberships.push({ chatId: id, userId: 'me', role: 'owner' });
+    }
+    const entry = {
+      at: new Date(NOW).toISOString(),
+      actorId: 'me',
+      actorName: 'Me',
+      packageId: community.packageId,
+      chatTitle: 'Room',
+    };
+    payload.audit = [
+      { ...entry, id: 'linked', chatId: room.id, action: 'im.channel.update' },
+      {
+        ...entry,
+        id: 'deleted',
+        chatId: 'deleted-room',
+        communityId: community.id,
+        action: 'im.channel.delete',
+      },
+      {
+        ...entry,
+        id: 'sibling',
+        chatId: 'other-room',
+        communityId: other.id,
+        action: 'im.channel.update',
+      },
+      { ...entry, id: 'standalone', chatId: 'standalone-room', action: 'im.channel.update' },
+      {
+        ...entry,
+        id: 'deleted-standalone',
+        chatId: 'deleted-standalone-room',
+        action: 'im.channel.delete',
+      },
+    ];
+    const s = createImState(payload);
+    const operations = communityOperations(s, community.id);
+    expect(operations?.canCreate).toBe(true);
+    expect(operations?.managed.map(({ id }) => id)).toEqual(['group-dev']);
+    expect(operations?.audit.map(({ id }) => id)).toEqual([
+      'linked',
+      'deleted',
+      'deleted-standalone',
+    ]);
+    expect(communityOperations(s, other.id)?.managed.map(({ id }) => id)).toEqual(['other-room']);
+    expect(communityOperations(s, other.id)?.audit.map(({ id }) => id)).toEqual([
+      'sibling',
+      'deleted-standalone',
+    ]);
+    expect(
+      communityOperations(
+        { ...s, permissions: { ...s.permissions, credentialValid: false } },
+        community.id,
+      ),
+    ).toBeNull();
+  });
+
+  it('shows real community rows, filters their children, and keeps the community unread count stable', () => {
+    const payload = bootstrap();
+    const [first] = payload.communities;
+    if (first === undefined) throw new Error('missing seed');
+    payload.communities.push({ ...first, id: 'empty', chatIds: [] });
+    const s = createImState(payload);
+    const all = listRows(s, 'all');
+    expect(all.map((row) => (row.kind === 'chat' ? row.chat.id : row.community.id))).toEqual([
+      'saved',
+      'community-one',
+      'empty',
+    ]);
+    const childRows = (folderId: string) =>
+      listRows(s, folderId).filter((row) => row.kind === 'community');
+    expect(childRows('all')[0]?.children.map(({ id }) => id)).toEqual([
+      'group-dev',
+      'channel-news',
+    ]);
+    expect(childRows('all')[1]?.children).toEqual([]);
+    expect(
+      childRows('groups').map(({ children, unread }) => [children.map(({ id }) => id), unread]),
+    ).toEqual([[['group-dev'], 6]]);
+    expect(
+      childRows('channels').map(({ children, unread }) => [children.map(({ id }) => id), unread]),
+    ).toEqual([[['channel-news'], 6]]);
+    expect(childRows('unread')[0]?.children.map(({ id }) => id)).toEqual([
+      'group-dev',
+      'channel-news',
+    ]);
+    expect(s.folders.map((folder) => folderUnread(s, folder))).toEqual([8, 8, 5, 1]);
+    expect(archivedChats(s).map(({ id }) => id)).toEqual(['archived']);
+    expect(communityForChat(s, 'group-dev')?.id).toBe('community-one');
+    expect(communityForChat(s, 'saved')).toBeUndefined();
+  });
+
+  it('deduplicates the directory, requires both memberships and derives role per room', () => {
+    const payload = bootstrap();
+    payload.users.push({ id: 'charlie', name: 'Charlie', color: '#444', online: false });
+    payload.memberships.push({ chatId: 'archived', userId: 'charlie', role: 'member' });
+    const s = createImState(payload);
+    expect(memberDirectory(s).map(({ id }) => id)).toEqual(['alice', 'bob']);
+    expect(mutualChats(s, 'alice').map(({ id }) => id)).toEqual(['group-dev', 'channel-news']);
+    expect(mutualChats(s, 'bob').map(({ id }) => id)).toEqual(['group-dev']);
+    expect(mutualChats(s, 'charlie')).toEqual([]);
+    expect(memberDirectory(createImState())).toEqual([]);
+    const group = chatById(s, 'group-dev')!;
+    const channel = chatById(s, 'channel-news')!;
+    expect(chatMembers(s, group).map(({ id, role }) => [id, role])).toEqual([
+      ['alice', 'owner'],
+      ['me', 'admin'],
+      ['bob', 'member'],
+    ]);
+    expect(chatMembers(s, channel).find(({ id }) => id === 'alice')?.role).toBe('member');
+    expect(canManageChat(s, group)).toBe(true);
+    expect(canManageChat(s, channel)).toBe(false);
+    expect(canCreateRoom(s, s.communities[0])).toBe(true);
+    expect(canCreateRoom(createImState())).toBe(false);
   });
 });

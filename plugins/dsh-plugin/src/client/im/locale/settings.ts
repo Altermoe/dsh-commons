@@ -1,5 +1,5 @@
 /**
- * Chinese strings for the contacts, search, settings and creation areas.
+ * Chinese strings for the members, search, settings and creation areas.
  *
  * Merge-only fragment: the English source text stays the key, so the UI is
  * already correct in English before this dictionary loads. Keys shared with the
@@ -8,29 +8,19 @@
  */
 
 export const IM_SETTINGS_ZH: Record<string, string> = {
-  // -- Contacts tab ---------------------------------------------------------
+  // -- Members tab ---------------------------------------------------------
   'Quick actions': '快捷操作',
   'Bring people together around a topic': '围绕一个话题把大家聚在一起',
   'Broadcast updates to subscribers': '向订阅者广播更新',
   'Group several chats under one hub': '把多个会话归入一个枢纽',
-  'Add someone by name or username': '按名字或用户名添加联系人',
-  '{count} contacts': '{count} 位联系人',
   'No saved messages yet': '还没有收藏消息',
   'Forward a message to Saved Messages and it will appear here.':
     '把消息转发到收藏夹后会显示在这里。',
-  'No contacts yet': '还没有联系人',
-  'Add a contact to start a private conversation.': '添加联系人以开始私聊。',
   'No nodes configured': '未配置节点',
   'Refresh to load the capability plane.': '刷新以加载能力平面。',
   'Nodes are reported by the capability plane, not by the community payload.':
     '节点信息来自能力平面，而不是社区载荷。',
   Discover: '发现',
-  'Invite friends': '邀请朋友',
-  'Share this community with someone': '把社区分享给其他人',
-  'People nearby': '附近的人',
-  'Find community members around you': '查找附近的社区成员',
-  'Invites are not available in the MVP yet.': 'MVP 中暂不支持邀请。',
-  'People nearby is not available in the MVP yet.': 'MVP 中暂不支持附近的人。',
   Endpoint: '端点',
   'Node id': '节点 id',
   Status: '状态',
@@ -90,8 +80,6 @@ export const IM_SETTINGS_ZH: Record<string, string> = {
 
   // -- Notifications and sounds --------------------------------------------
   Notifications: '通知',
-  'Private chats': '私聊',
-  'Messages from people you talk to directly': '来自直接联系人发来的消息',
   Groups: '群组',
   'Mentions and replies in groups': '群组中的提及和回复',
   Channels: '频道',
@@ -115,11 +103,10 @@ export const IM_SETTINGS_ZH: Record<string, string> = {
   // -- Privacy and security -------------------------------------------------
   'Who can see my information': '谁可以看到我的信息',
   'Last seen': '最后上线时间',
-  'Share your last visit time with contacts': '向联系人分享你的最后上线时间',
+  'Share your last visit time with members': '向成员分享你的最后上线时间',
   'Profile photo': '头像',
   'Show your avatar to other users': '向其他用户展示你的头像',
   'Phone number': '手机号',
-  'Let contacts discover you by phone': '允许联系人通过手机号找到你',
   'Group invites': '群组邀请',
   'Allow members to add you to groups': '允许成员把你加入群组',
   'Read receipts': '已读回执',
@@ -207,7 +194,6 @@ export const IM_SETTINGS_ZH: Record<string, string> = {
   'Built-in folders cannot be edited.': '内置文件夹不能编辑。',
   Icon: '图标',
   'Include chats': '包含会话',
-  Bots: '机器人',
   'Only unread chats': '仅未读会话',
   'A folder matches chats by kind and unread state.': '文件夹按会话类型和未读状态匹配。',
 
@@ -242,7 +228,6 @@ export const IM_SETTINGS_ZH: Record<string, string> = {
   'Create group': '创建群组',
   'Create channel': '创建频道',
   'Create community': '创建社区',
-  'Add contact': '添加联系人',
   Details: '详情',
   'Group name': '群组名称',
   'Channel name': '频道名称',
@@ -255,19 +240,14 @@ export const IM_SETTINGS_ZH: Record<string, string> = {
   Visibility: '可见性',
   'Public group': '公开群组',
   'Public channel': '公开频道',
-  'Public visibility is not federated in the MVP; the switch stays local to this form.':
-    'MVP 中公开可见性不会跨节点传播，开关仅作用于当前表单。',
   'Group created': '群组已创建',
   'Channel created': '频道已创建',
   'Community created': '社区已创建',
-  'Contact added': '联系人已添加',
   '{name} created the group': '{name} 创建了群组',
   '{name} created the channel': '{name} 创建了频道',
   'Links chats under one hub': '把多个会话归入一个枢纽',
   'You become the owner; linked chats can be added from the community page.':
     '你将成为所有者；可在社区页面添加关联会话。',
-  'The contact is stored in this client; no invitation is sent in the MVP.':
-    '联系人只保存在当前客户端，MVP 不会发送邀请。',
   'This creation flow is unavailable.': '该创建流程不可用。',
   'This settings page is unavailable.': '该设置页不可用。',
 };

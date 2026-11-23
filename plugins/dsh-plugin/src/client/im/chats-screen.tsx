@@ -19,16 +19,10 @@ import { ChatRow } from './chats/chat-row.js';
 import { CommunityRow } from './chats/community-row.js';
 import { FolderBar } from './chats/folder-bar.js';
 import { StoryStrip } from './chats/story-strip.js';
-import {
-  archivedChats,
-  communityChildChats,
-  communityOfChat,
-  folderById,
-  topLevelChats,
-} from './chats/rows.js';
+import { archivedChats, folderById, listRows } from './chats/rows.js';
 import { useImApp } from './context.js';
 import { Icon } from './icons.js';
-import { chatUnread, totalUnread } from './model.js';
+import { canCreateRoom, chatUnread, totalUnread, visibleChats } from './model.js';
 import {
   EmptyState,
   IconButton,
@@ -48,9 +42,9 @@ function showsCapabilityChannels(folder: ImFolder | undefined): boolean {
 
 /** Conversation list root tab (the app's default page). */
 export function ChatsScreen(): ReactNode {
-  const { t, state, dispatch, ui, capability, folderId, expandedCommunities } = useImApp();
+  const { t, state, dispatch, ui, folderId, expandedCommunities } = useImApp();
   const folder = folderById(state, folderId);
-  const rows = topLevelChats(state, folderId);
+  const rows = listRows(state, folderId);
   const archived = archivedChats(state);
   const unread = totalUnread(state);
   const online = state.users.filter((user) => user.online && user.id !== state.me.id).length;
@@ -58,16 +52,14 @@ export function ChatsScreen(): ReactNode {
   if (online > 0) summary.push(t('{count} online', { count: online }));
 
   const showCapability = showsCapabilityChannels(folder);
-  const catalogPhase = capability.catalog.phase;
-  const catalogLoading = showCapability && (catalogPhase === 'loading' || catalogPhase === 'idle');
-  const capabilityEntries = showCapability ? capability.entries : [];
-  const empty = rows.length === 0 && !catalogLoading && capabilityEntries.length === 0;
-  const hasVisibleChats = state.chats.some((chat) => chat.archived !== true);
+  const hasVisibleChats =
+    visibleChats(state).some((chat) => chat.archived !== true) || state.communities.length > 0;
+  const canCreate = canCreateRoom(state);
 
   const openSearch = (): void => ui.push({ name: 'search', mode: 'global' });
 
   const markAllRead = (): void => {
-    for (const chat of state.chats) {
+    for (const chat of visibleChats(state)) {
       if (chatUnread(state, chat) > 0) dispatch({ type: 'read', chatId: chat.id });
     }
     ui.toast(t('All chats marked as read'));
@@ -84,24 +76,16 @@ export function ChatsScreen(): ReactNode {
           hint: t('{count} chats', { count: archived.length }),
           onSelect: () => ui.push({ name: 'archived' }),
         },
-        {
-          id: 'group',
-          icon: 'users',
-          label: t('New group'),
-          onSelect: () => ui.push({ name: 'create', kind: 'group' }),
-        },
-        {
-          id: 'channel',
-          icon: 'channel',
-          label: t('New channel'),
-          onSelect: () => ui.push({ name: 'create', kind: 'channel' }),
-        },
-        {
-          id: 'community',
-          icon: 'community',
-          label: t('New community'),
-          onSelect: () => ui.push({ name: 'create', kind: 'community' }),
-        },
+        ...(canCreate
+          ? [
+              {
+                id: 'create',
+                icon: 'compose' as const,
+                label: t('Create'),
+                onSelect: () => ui.compose(),
+              },
+            ]
+          : []),
         {
           id: 'read-all',
           icon: 'checks',
@@ -151,15 +135,20 @@ export function ChatsScreen(): ReactNode {
           <StoryStrip />
           {rows.length === 0 ? null : (
             <div className="dshc-im-chatlist">
-              {rows.map((chat) => {
-                const community = communityOfChat(state, chat);
-                if (community === undefined) return <ChatRow key={chat.id} chat={chat} />;
+              {rows.map((row) => {
+                if (row.kind === 'chat') return <ChatRow key={row.chat.id} chat={row.chat} />;
+                const { community, children, unread } = row;
                 const expanded = expandedCommunities.includes(community.id);
                 return (
-                  <Fragment key={chat.id}>
-                    <CommunityRow chat={chat} community={community} expanded={expanded} />
+                  <Fragment key={community.id}>
+                    <CommunityRow
+                      community={community}
+                      children={children}
+                      unread={unread}
+                      expanded={expanded}
+                    />
                     {expanded
-                      ? communityChildChats(state, community).map((child) => (
+                      ? children.map((child) => (
                           <ChatRow key={child.id} chat={child} variant="sub" />
                         ))
                       : null}
@@ -169,7 +158,7 @@ export function ChatsScreen(): ReactNode {
             </div>
           )}
           {showCapability ? <CapabilitySection /> : null}
-          {empty ? (
+          {rows.length === 0 ? (
             hasVisibleChats ? (
               <EmptyState
                 icon="folder"
@@ -186,22 +175,28 @@ export function ChatsScreen(): ReactNode {
               <EmptyState
                 icon="chats"
                 title={t('No chats yet')}
-                text={t('Start a conversation or join a community.')}
-                action={<PrimaryButton label={t('New chat')} onClick={() => ui.compose()} />}
+                text={t('Groups and channels appear here when available.')}
+                action={
+                  canCreate ? (
+                    <PrimaryButton label={t('New chat')} onClick={() => ui.compose()} />
+                  ) : undefined
+                }
               />
             )
           ) : null}
         </div>
       </Screen>
-      <button
-        type="button"
-        className="dshc-im-fab"
-        onClick={() => ui.compose()}
-        aria-label={t('New chat')}
-        title={t('New message')}
-      >
-        <Icon name="compose" size={24} />
-      </button>
+      {canCreate ? (
+        <button
+          type="button"
+          className="dshc-im-fab"
+          onClick={() => ui.compose()}
+          aria-label={t('New chat')}
+          title={t('Create')}
+        >
+          <Icon name="compose" size={24} />
+        </button>
+      ) : null}
     </>
   );
 }

@@ -24,7 +24,8 @@ import type {
   Transport,
   TransportResponse,
 } from '../types.js';
-import { buildCommunity } from './community.js';
+import { createMockCommunity, MockImError } from './im-store.js';
+import type { MockCommunity } from './im-store.js';
 
 /** Read one untrusted body field as text without Object's default stringification. */
 function field(body: Record<string, unknown>, key: string, fallback = ''): string {
@@ -55,13 +56,17 @@ export type PreviewScenario =
   | 'empty'
   | 'error'
   | 'offline'
-  | 'unconfigured';
+  | 'unconfigured'
+  | 'operator'
+  | 'nonoperator';
 
 /** Transport tuning for one preview mount. */
 export interface MockTransportOptions {
   scenario?: PreviewScenario;
   /** Per-route latency in ms; `slow` overrides it with a 2.4s round trip. */
   delayMs?: number;
+  /** Bind this transport to an actor in the shared preview. */
+  identityId?: string;
 }
 
 /** Health view shared by status and the target picker. */
@@ -221,6 +226,8 @@ export const DROPPED: DroppedEntry[] = [
 
 /** Mutable session state so enable/disable and revoke really change the UI. */
 export interface MockState {
+  community?: MockCommunity;
+  clock: () => number;
   tools: ToolEntry[];
   grants: GrantRecord[];
   peers: PeerRecord[];
@@ -230,8 +237,9 @@ export interface MockState {
 }
 
 /** Fresh state for one preview mount. */
-export function initialState(): MockState {
+export function initialState(clock: () => number = Date.now): MockState {
   return {
+    clock,
     tools: [
       {
         toolName: 'commons_echo_echo',
@@ -368,6 +376,11 @@ export function createMockTransport(
   options: MockTransportOptions = {},
 ): Transport {
   const scenario = options.scenario ?? 'ready';
+  const hasCommunity = ['ready', 'slow', 'offline', 'operator', 'nonoperator'].includes(scenario);
+  const im = hasCommunity
+    ? (state.community ??= createMockCommunity(scenario !== 'nonoperator', state.clock))
+    : undefined;
+  const identityId = options.identityId ?? im?.defaultIdentity;
   const delayMs = scenario === 'slow' ? 2_400 : (options.delayMs ?? 90);
   const wait = delayMs > 0 ? () => new Promise((resolve) => setTimeout(resolve, delayMs)) : null;
   return async (path, init) => {
@@ -382,8 +395,25 @@ export function createMockTransport(
         503,
       );
     }
-    const body: Record<string, unknown> =
-      typeof init?.body === 'string' ? JSON.parse(init.body) : {};
+    let body: Record<string, unknown> = {};
+    if (typeof init?.body === 'string') {
+      try {
+        const value: unknown = JSON.parse(init.body);
+        if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+          return fail(
+            path === 'im/command' ? 'IM_INVALID_INPUT' : 'BAD_REQUEST',
+            'Expected a JSON object.',
+          );
+        }
+        body = value as Record<string, unknown>;
+      } catch {
+        return fail(
+          path === 'im/command' ? 'IM_INVALID_INPUT' : 'BAD_REQUEST',
+          'Expected a JSON object.',
+        );
+      }
+    }
+    const readIm = () => im?.read(identityId ?? '');
     switch (path) {
       case 'status': {
         if (scenario === 'unconfigured') return reply(UNCONFIGURED);
@@ -396,14 +426,14 @@ export function createMockTransport(
           );
         }
         const nodes = scenario === 'offline' ? OFFLINE_PEERS : NODES;
-        // The community bootstrap is preview-only. `ready`, `slow` and
-        // `offline` carry it so the IM surface has a full dataset; the other
-        // data scenarios omit it exactly like a real Host, so the degraded
-        // capability-only shell can be reviewed.
-        const community =
-          scenario === 'ready' || scenario === 'slow' || scenario === 'offline'
-            ? { community: buildCommunity() }
-            : {};
+        let community: StatusPayload['community'];
+        try {
+          community = readIm();
+        } catch (error) {
+          if (error instanceof MockImError)
+            return fail(error.code, error.message, error.status, error.details);
+          throw error;
+        }
         return reply({
           version: '0.1.0-preview',
           configured: true,
@@ -413,8 +443,22 @@ export function createMockTransport(
           peers: nodes.slice(1),
           admin: { enabled: true, tokenConfigured: state.secretConfigured },
           tools: { catalog: 'commons_catalog' },
-          ...community,
+          ...(community === undefined ? {} : { community }),
         } satisfies StatusPayload);
+      }
+      case 'im/command': {
+        if (im === undefined || identityId === undefined) {
+          return fail('IM_FORBIDDEN', 'You do not have permission for this community action.', 403);
+        }
+        if (init?.method !== 'POST')
+          return fail('IM_INVALID_INPUT', 'Use POST to submit a community action.');
+        try {
+          return reply(im.execute(identityId, body));
+        } catch (error) {
+          if (error instanceof MockImError)
+            return fail(error.code, error.message, error.status, error.details);
+          throw error;
+        }
       }
       case 'catalog': {
         if (scenario === 'empty') return reply({ entries: [], dropped: [] });

@@ -15,7 +15,6 @@ import { Icon } from '../icons.js';
 import type { IconName } from '../icons.js';
 import {
   chatAvatarLabel,
-  chatColor,
   chatPresence,
   chatTitle,
   chatUnread,
@@ -27,8 +26,16 @@ import {
   sharedVoice,
 } from '../model.js';
 import type { ImSharedMedia } from '../model.js';
-import { Avatar, EmptyState, ListRow, Section, UnreadBadge, VerifiedBadge } from '../primitives.js';
-import type { ImChat, ImUser } from '../types.js';
+import {
+  Avatar,
+  EmptyState,
+  ListRow,
+  PrimaryButton,
+  Section,
+  UnreadBadge,
+  VerifiedBadge,
+} from '../primitives.js';
+import type { ImChat, ImRole, ImUser } from '../types.js';
 
 /** Props of one avatar row (person, chat or member preview). */
 export interface AvatarRowProps {
@@ -79,22 +86,23 @@ export function AvatarRow({
 }
 
 /** Role chip of a chat/community member; plain members carry no chip. */
-export function RoleBadge({ role }: { role: ImUser['role'] }): ReactNode {
+export function RoleBadge({ role }: { role: ImRole | undefined }): ReactNode {
   const { t } = useImApp();
   if (role === 'owner') return <span className="dshc-im-person__role">{t('Owner')}</span>;
   if (role === 'admin') return <span className="dshc-im-person__role">{t('Admin')}</span>;
-  if (role === 'bot') return <span className="dshc-im-person__role">{t('Bot')}</span>;
   return null;
 }
 
 /** One person row: avatar, name with badges, presence line, optional trailing. */
 export function PersonRow({
   user,
+  role,
   subtitle,
   trailing,
   onClick,
 }: {
   user: ImUser;
+  role?: ImRole;
   subtitle?: ReactNode;
   trailing?: ReactNode;
   onClick?: () => void;
@@ -109,7 +117,7 @@ export function PersonRow({
         <>
           <span className="dshc-im-person__label">{user.name}</span>
           {user.verified === true ? <VerifiedBadge title={t('Verified')} /> : null}
-          <RoleBadge role={user.role} />
+          <RoleBadge role={role} />
         </>
       }
       subtitle={subtitle}
@@ -125,13 +133,28 @@ export function ChatRow({ chat, onClick }: { chat: ImChat; onClick?: () => void 
   const unread = chatUnread(state, chat);
   return (
     <AvatarRow
-      name={chatAvatarLabel(state, chat)}
-      color={chatColor(state, chat)}
-      title={<span className="dshc-im-person__label">{chatTitle(state, chat)}</span>}
+      name={chatAvatarLabel(chat)}
+      color={chat.color}
+      title={<span className="dshc-im-person__label">{chatTitle(chat)}</span>}
       subtitle={chatPresence(state, chat, t)}
       trailing={unread > 0 ? <UnreadBadge count={unread} muted={chat.muted === true} /> : undefined}
       onClick={onClick ?? (() => ui.push({ name: 'chat', chatId: chat.id }))}
     />
+  );
+}
+
+/** Join an available group or subscribe to an available channel. */
+export function JoinRoomButton({ chat }: { chat: ImChat }): ReactNode {
+  const { t, commands } = useImApp();
+  if (chat.canJoin !== true || chat.myRole !== undefined) return null;
+  return (
+    <div className="dshc-im-pad">
+      <PrimaryButton
+        label={chat.kind === 'channel' ? t('Subscribe') : t('Join group')}
+        disabled={commands.busy}
+        onClick={() => void commands.submit({ action: 'im.members.join', chatId: chat.id })}
+      />
+    </div>
   );
 }
 

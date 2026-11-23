@@ -1,19 +1,17 @@
-/**
- * Contacts root tab: quick creation actions, the address book grouped by letter
- * and the capability nodes the panel knows about.
- *
- * Contact rows come from the community payload (`users[].isContact`), so a real
- * Host without a community bootstrap still renders the capability node section
- * from the `CapabilityBridge` and the creation actions.
- * @module
- */
-
+/** Member directory and capability nodes. */
 import type { ReactNode } from 'react';
 import type { NodeHealth } from '../types.js';
 import { useImApp } from './context.js';
 import type { ImSheetItem } from './nav.js';
 import type { ImUser } from './types.js';
-import { chatExcerpt, groupUsersByLetter, presenceText } from './model.js';
+import {
+  canCreateRoom,
+  chatExcerpt,
+  groupUsersByLetter,
+  memberDirectory,
+  presenceText,
+  visibleChats,
+} from './model.js';
 import {
   Avatar,
   EmptyState,
@@ -25,8 +23,8 @@ import {
   TextButton,
 } from './primitives.js';
 
-/** One address-book row: avatar with presence, name and handle. */
-function ContactRow({ user }: { user: ImUser }): ReactNode {
+/** One directory row: avatar with presence, name and handle. */
+function MemberRow({ user }: { user: ImUser }): ReactNode {
   const { t, ui } = useImApp();
   const subtitle = user.username === undefined ? presenceText(user, t) : `@${user.username}`;
   return (
@@ -44,12 +42,12 @@ function ContactRow({ user }: { user: ImUser }): ReactNode {
   );
 }
 
-/** Contacts root tab. */
-export function ContactsScreen(): ReactNode {
+/** Members root tab. */
+export function MembersScreen(): ReactNode {
   const { t, state, ui, capability } = useImApp();
-  const contacts = state.users.filter((user) => user.isContact === true);
-  const sections = groupUsersByLetter(contacts);
-  const savedChat = state.chats.find((chat) => chat.kind === 'saved');
+  const members = memberDirectory(state);
+  const sections = groupUsersByLetter(members);
+  const savedChat = visibleChats(state).find((chat) => chat.kind === 'saved');
   const status = capability.status.data;
   const nodes: NodeHealth[] =
     capability.nodes.length > 0
@@ -101,8 +99,8 @@ export function ContactsScreen(): ReactNode {
     <Screen
       header={
         <TabHeader
-          title={t('Contacts')}
-          subtitle={t('{count} contacts', { count: contacts.length })}
+          title={t('Members')}
+          subtitle={t('{count} members', { count: members.length })}
           actions={
             <>
               <IconButton
@@ -110,60 +108,16 @@ export function ContactsScreen(): ReactNode {
                 label={t('Search')}
                 onClick={() => ui.push({ name: 'search', mode: 'global' })}
               />
-              <IconButton
-                icon="add-user"
-                label={t('New contact')}
-                onClick={() => ui.push({ name: 'create', kind: 'contact' })}
-              />
+              {canCreateRoom(state) ? (
+                <IconButton icon="compose" label={t('Create')} onClick={() => ui.compose()} />
+              ) : null}
             </>
           }
         />
       }
     >
-      <Section title={t('Quick actions')}>
-        <ListRow
-          icon="users"
-          tone="accent"
-          title={t('New group')}
-          subtitle={t('Bring people together around a topic')}
-          chevron
-          onClick={() => ui.push({ name: 'create', kind: 'group' })}
-        />
-        <ListRow
-          icon="channel"
-          tone="success"
-          title={t('New channel')}
-          subtitle={t('Broadcast updates to subscribers')}
-          chevron
-          onClick={() => ui.push({ name: 'create', kind: 'channel' })}
-        />
-        <ListRow
-          icon="community"
-          tone="warn"
-          title={t('New community')}
-          subtitle={t('Group several chats under one hub')}
-          chevron
-          onClick={() => ui.push({ name: 'create', kind: 'community' })}
-        />
-        <ListRow
-          icon="add-user"
-          tone="idle"
-          title={t('New contact')}
-          subtitle={t('Add someone by name or username')}
-          chevron
-          onClick={() => ui.push({ name: 'create', kind: 'contact' })}
-        />
-      </Section>
-      <Section title={t('Saved Messages')}>
-        {savedChat === undefined ? (
-          <div className="dshc-im-emptywrap">
-            <EmptyState
-              icon="saved"
-              title={t('No saved messages yet')}
-              text={t('Forward a message to Saved Messages and it will appear here.')}
-            />
-          </div>
-        ) : (
+      {savedChat === undefined ? null : (
+        <Section title={t('Saved Messages')}>
           <ListRow
             icon="saved"
             tone="accent"
@@ -172,21 +126,15 @@ export function ContactsScreen(): ReactNode {
             chevron
             onClick={() => ui.push({ name: 'chat', chatId: savedChat.id })}
           />
-        )}
-      </Section>
-      <Section title={t('Contacts')}>
-        {contacts.length === 0 ? (
+        </Section>
+      )}
+      <Section title={t('Members')}>
+        {members.length === 0 ? (
           <div className="dshc-im-emptywrap">
             <EmptyState
               icon="contacts"
-              title={t('No contacts yet')}
-              text={t('Add a contact to start a private conversation.')}
-              action={
-                <TextButton
-                  label={t('New contact')}
-                  onClick={() => ui.push({ name: 'create', kind: 'contact' })}
-                />
-              }
+              title={t('No members yet')}
+              text={t('Members of your groups and channels appear here.')}
             />
           </div>
         ) : (
@@ -194,7 +142,7 @@ export function ContactsScreen(): ReactNode {
             <div className="dshc-im-contactgroup" key={section.key}>
               <h4 className="dshc-im-letter">{section.key}</h4>
               {section.users.map((user) => (
-                <ContactRow key={user.id} user={user} />
+                <MemberRow key={user.id} user={user} />
               ))}
             </div>
           ))
@@ -240,24 +188,6 @@ export function ContactsScreen(): ReactNode {
             />
           ))
         )}
-      </Section>
-      <Section title={t('Discover')}>
-        <ListRow
-          icon="gift"
-          tone="success"
-          title={t('Invite friends')}
-          subtitle={t('Share this community with someone')}
-          chevron
-          onClick={() => ui.toast(t('Invites are not available in the MVP yet.'))}
-        />
-        <ListRow
-          icon="location"
-          tone="idle"
-          title={t('People nearby')}
-          subtitle={t('Find community members around you')}
-          chevron
-          onClick={() => ui.toast(t('People nearby is not available in the MVP yet.'))}
-        />
       </Section>
     </Screen>
   );

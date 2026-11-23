@@ -18,12 +18,10 @@ export type IconName =
   | 'compose'
   | 'chats'
   | 'contacts'
-  | 'calls'
   | 'profile'
   | 'users'
   | 'channel'
   | 'community'
-  | 'bot'
   | 'saved'
   | 'add'
   | 'add-user'
@@ -68,9 +66,6 @@ export type IconName =
   | 'play'
   | 'pause'
   | 'video'
-  | 'phone'
-  | 'phone-off'
-  | 'speaker'
   | 'heart'
   | 'eye'
   | 'star'
@@ -97,9 +92,6 @@ const PATHS: Record<IconName, readonly string[]> = {
     'M9 12h6',
     'M9 16h4',
   ],
-  calls: [
-    'M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4 6.2 2 2 0 0 1 6 4v-1Z',
-  ],
   profile: ['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z', 'M4 21a8 8 0 0 1 16 0'],
   users: [
     'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
@@ -109,12 +101,6 @@ const PATHS: Record<IconName, readonly string[]> = {
   ],
   channel: ['M4 10v4a1 1 0 0 0 1 1h3l7 4V5L8 9H5a1 1 0 0 0-1 1Z', 'M18 9a4 4 0 0 1 0 6'],
   community: ['M12 3 3 8l9 5 9-5-9-5Z', 'M3 12l9 5 9-5', 'M3 16l9 5 9-5'],
-  bot: [
-    'M7 8h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z',
-    'M12 4v4',
-    'M9.5 13h.01',
-    'M14.5 13h.01',
-  ],
   saved: ['M6 3h12v18l-6-4-6 4V3Z'],
   add: ['M12 5v14', 'M5 12h14'],
   'add-user': ['M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z', 'M2 21a7 7 0 0 1 14 0', 'M18 8v6', 'M15 11h6'],
@@ -212,15 +198,6 @@ const PATHS: Record<IconName, readonly string[]> = {
   play: ['M8 5v14l11-7L8 5Z'],
   pause: ['M8 5v14', 'M16 5v14'],
   video: ['M3 6h12v12H3V6Z', 'm15 10 6-3v10l-6-3'],
-  phone: [
-    'M6 3h3l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4 6.2 2 2 0 0 1 6 4v-1Z',
-  ],
-  'phone-off': [
-    'M2 2l20 20',
-    'M6.5 3.5 9 4l2 5-2.5 1.5c.5 1.2 1.2 2.3 2 3.2',
-    'M14 13l5 2v3a2 2 0 0 1-2.2 2A17 17 0 0 1 6.2 9',
-  ],
-  speaker: ['M4 9h3l5-4v14l-5-4H4V9Z', 'M16 8a6 6 0 0 1 0 8', 'M18.5 5.5a10 10 0 0 1 0 13'],
   heart: ['M12 20s-8-4.8-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.2-8 10-8 10Z'],
   eye: ['M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z'],
   star: ['m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z'],

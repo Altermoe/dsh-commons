@@ -13,6 +13,7 @@ import type { CSSProperties, KeyboardEvent, MouseEvent, PointerEvent, ReactNode 
 import { useImApp } from '../context.js';
 import { Icon } from '../icons.js';
 import {
+  chatTitle,
   dayKey,
   excerptOf,
   formatClock,
@@ -63,7 +64,7 @@ export function MessageRow({
   const own = isMine(state, message);
   const reply = replyTarget(state, message);
   const sender = message.senderId === '' ? undefined : userById(state, message.senderId);
-  const isGroup = chat.kind === 'group' || chat.kind === 'community';
+  const isGroup = chat.kind === 'group';
   const continuation =
     previous !== undefined &&
     previous.senderId === message.senderId &&
@@ -71,7 +72,8 @@ export function MessageRow({
     message.content.type !== 'service' &&
     dayKey(previous.createdAt) === dayKey(message.createdAt);
   const showAvatar = isGroup && !own && !continuation;
-  const showAuthor = isGroup && !own && !continuation;
+  const channelPost = message.senderId === '' && message.content.type !== 'service';
+  const showAuthor = channelPost || (isGroup && !own && !continuation);
   const reactions = message.reactions ?? [];
 
   const pressTimer = useRef<number | null>(null);
@@ -131,8 +133,11 @@ export function MessageRow({
   if (selecting && selected) classes.push('dshc-im-msg--selected');
   if (continuation) classes.push('dshc-im-msg--continuation');
 
-  const authorStyle: CSSProperties | undefined =
-    sender === undefined ? undefined : { color: sender.color };
+  const authorStyle: CSSProperties | undefined = channelPost
+    ? { color: chat.color }
+    : sender === undefined
+      ? undefined
+      : { color: sender.color };
   const replyAuthor =
     reply === undefined
       ? ''
@@ -163,7 +168,7 @@ export function MessageRow({
       <div className="dshc-im-msg__main">
         {showAuthor ? (
           <span className="dshc-im-msg__author" style={authorStyle}>
-            {userName(state, message.senderId)}
+            {channelPost ? chatTitle(chat) : userName(state, message.senderId)}
           </span>
         ) : null}
         <div

@@ -77,7 +77,7 @@ export function ChatSearchScreen({ chatId, onJump }: ChatSearchScreenProps): Rea
         message.senderId === ''
           ? chat === undefined
             ? ''
-            : chatTitle(state, chat)
+            : chatTitle(chat)
           : userName(state, message.senderId);
       // Match the body first and fall back to the sender name, so "ada" finds
       // Ada's messages even when the body is a photo without a caption.

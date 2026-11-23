@@ -24,12 +24,18 @@ export interface ScenarioMeta {
 
 /** Scene buttons, in review order: happy path first, failures last. */
 export const SCENARIOS: readonly ScenarioMeta[] = [
-  { id: 'ready', name: '完整数据', effect: '完整社区：会话、社区、故事、通话与能力频道' },
+  { id: 'ready', name: '完整数据', effect: '会话、社区、故事与能力频道' },
   {
     id: 'nocommunity',
     name: '无社区数据',
     effect: '只返回能力目录，验证 IM 退化界面',
   },
+  {
+    id: 'operator',
+    name: '频道运营者',
+    effect: '可创建会话，综合讨论为管理员，求助答疑为普通成员',
+  },
+  { id: 'nonoperator', name: '普通成员', effect: '可阅读和参与已加入的群组与频道，可调整个人视图' },
   { id: 'skeleton', name: '骨架屏', effect: '所有路由挂起，加载占位常驻' },
   { id: 'slow', name: '慢网络', effect: '2.4 秒后返回，先看到骨架' },
   { id: 'empty', name: '空数据', effect: '没有社区数据，也没有能力目录' },

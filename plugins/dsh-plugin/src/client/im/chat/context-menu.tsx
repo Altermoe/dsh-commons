@@ -1,42 +1,29 @@
-/**
- * Message context actions of the conversation screen.
- *
- * The bubble itself owns the gesture (long press, right click, keyboard Enter);
- * this module turns one message into the shell's action sheet: quick reactions,
- * reply/forward/copy, pin/edit/delete/select, plus the forward-target picker and
- * the two-step delete confirmation. Every mutation is an `ImAction` dispatched
- * through the app context; nothing here reads the clock or generates copy.
- * @module
- */
-
 import type { Translate } from '../../types.js';
-import type { ImAction } from '../actions.js';
 import { QUICK_REACTIONS } from '../content.js';
-import { chatKindLabel, chatTitle, excerptOf, forwardedCopy } from '../model.js';
-import type { ImSheetItem, ImUi } from '../nav.js';
-import type { ImChat, ImMessage, ImState } from '../types.js';
+import {
+  canManageChat,
+  canWriteChat,
+  chatKindLabel,
+  chatTitle,
+  excerptOf,
+  visibleChats,
+} from '../model.js';
+import type { ImAppContextValue, ImSheetItem } from '../nav.js';
+import type { ImChat, ImMessage } from '../types.js';
 
-/** Everything the menu builders need from the conversation screen. */
-export interface MessageActionsEnv {
-  t: Translate;
-  state: ImState;
-  dispatch: (action: ImAction) => void;
-  ui: ImUi;
+export interface MessageActionsEnv extends Pick<
+  ImAppContextValue,
+  't' | 'state' | 'dispatch' | 'ui' | 'commands'
+> {
   chat: ImChat;
-  /** Start a reply to one message. */
   reply: (message: ImMessage) => void;
-  /** Start editing one of the signed-in account's text messages. */
   edit: (message: ImMessage) => void;
-  /** Enter selection mode with one message already selected. */
   select: (message: ImMessage) => void;
-  /** Leave selection mode after a forwarded/deleted batch. */
   afterAction: () => void;
 }
 
-/** Copy text to the clipboard; reports whether the write succeeded. */
 export async function copyText(text: string): Promise<boolean> {
-  if (typeof navigator === 'undefined') return false;
-  const clipboard = navigator.clipboard;
+  const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard;
   if (clipboard === undefined) return false;
   try {
     await clipboard.writeText(text);
@@ -46,152 +33,164 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
-/** Best-effort plain text of one message body. */
 export function messageText(message: ImMessage, t: Translate): string {
   return message.content.type === 'text' ? message.content.text : excerptOf(message.content, t);
 }
 
-/** Confirm and delete a batch of messages, then leave selection mode. */
 export function openDeleteConfirm(env: MessageActionsEnv, messages: ImMessage[]): void {
   if (messages.length === 0) return;
-  const count = messages.length;
-  env.ui.sheet({
-    title: count > 1 ? env.t('Delete {count} messages?', { count }) : env.t('Delete message?'),
+  const { t, chat, commands, ui } = env;
+  const chatId = chat.id;
+  const messageIds = messages.map((message) => message.id);
+  const items: ImSheetItem[] = [];
+  const confirm = (everyone: boolean) => {
+    void commands
+      .submit(
+        everyone
+          ? { action: 'im.messages.delete', chatId, messageIds }
+          : { action: 'im.personal.update', chatId, operation: 'hide-messages', messageIds },
+      )
+      .then((receipt) => {
+        if (receipt === null) return;
+        ui.toast(t('Deleted'));
+        env.afterAction();
+      });
+  };
+  items.push({
+    id: 'delete-personal',
+    icon: 'trash',
+    label: t('Delete for me'),
+    danger: true,
+    hint: t('Remove the selected messages from your view.'),
+    disabled: commands.busy,
+    onSelect: () => confirm(false),
+  });
+  if (canManageChat(env.state, chat)) {
+    items.push({
+      id: 'delete-shared',
+      icon: 'trash',
+      label: t('Delete for everyone'),
+      danger: true,
+      hint: t('Permanently remove the selected messages for all members.'),
+      disabled: commands.busy,
+      onSelect: () => confirm(true),
+    });
+  }
+  ui.sheet({
+    title: chatTitle(chat),
     subtitle:
-      count > 1
-        ? env.t('These messages will be deleted for you.')
-        : env.t('This message will be deleted for you.'),
-    items: [
-      {
-        id: 'delete',
-        icon: 'trash',
-        label: env.t('Delete'),
-        danger: true,
-        onSelect: () => {
-          env.dispatch({
-            type: 'delete-messages',
-            chatId: env.chat.id,
-            messageIds: messages.map((message) => message.id),
-          });
-          env.ui.toast(env.t('Deleted'), '🗑️');
-          env.afterAction();
-        },
-      },
-    ],
+      messages.length === 1
+        ? t('Delete message?')
+        : t('Delete {count} messages?', { count: messages.length }),
+    items,
   });
 }
 
-/** Pick a target conversation and forward the batch there. */
 export function openForwardTargets(env: MessageActionsEnv, messages: ImMessage[]): void {
   if (messages.length === 0) return;
-  const targets = env.state.chats.filter((chat) => chat.id !== env.chat.id);
+  const { t, state, chat: origin, commands, ui } = env;
+  const targets = visibleChats(state).filter((chat) => chat.id !== origin.id && canWriteChat(chat));
   if (targets.length === 0) {
-    env.ui.toast(env.t('No other chats to forward to.'));
+    ui.toast(t('No other chats to forward to.'));
     return;
   }
-  env.ui.sheet({
-    title: env.t('Forward to…'),
+  ui.sheet({
+    title: t('Forward to…'),
     items: targets.map((chat) => ({
       id: chat.id,
-      label: chatTitle(env.state, chat),
-      hint: chatKindLabel(chat.kind, env.t),
+      label: chat.kind === 'saved' ? t('Saved Messages') : chatTitle(chat),
+      hint: chatKindLabel(chat.kind, t),
+      disabled: commands.busy,
       onSelect: () => {
-        env.dispatch({
-          type: 'forward',
-          toChatId: chat.id,
-          messages: messages.map((message) => forwardedCopy(env.state, message, chat.id)),
-        });
-        env.ui.toast(env.t('Forwarded'), '➡️');
-        env.afterAction();
+        void commands
+          .submit({
+            action: 'im.messages.forward',
+            chatId: chat.id,
+            fromChatId: origin.id,
+            messageIds: messages.map((message) => message.id),
+          })
+          .then((receipt) => {
+            if (receipt === null) return;
+            ui.toast(t('Forwarded'));
+            env.afterAction();
+          });
       },
     })),
   });
 }
 
-/** Open the action sheet for one message. */
 export function openMessageActions(env: MessageActionsEnv, message: ImMessage): void {
   if (message.content.type === 'service') return;
-  const mine = message.senderId !== '' && message.senderId === env.state.me.id;
-  const isChannel = env.chat.kind === 'channel';
-  const text = messageText(message, env.t);
-  const items: ImSheetItem[] = [];
-
-  for (const emoji of QUICK_REACTIONS) {
-    items.push({
-      id: `react-${emoji}`,
-      label: emoji,
-      onSelect: () => {
-        env.dispatch({
-          type: 'react',
-          chatId: message.chatId,
-          messageId: message.id,
-          emoji,
-        });
-      },
-    });
-  }
-
-  if (!isChannel) {
+  const { t, state, chat, commands, dispatch, ui } = env;
+  const writable = canWriteChat(chat);
+  const mine = message.senderId === state.me.id;
+  const text = messageText(message, t);
+  const items: ImSheetItem[] = QUICK_REACTIONS.map((emoji) => ({
+    id: 'react-' + emoji,
+    label: emoji,
+    onSelect: () =>
+      dispatch({ type: 'react', chatId: message.chatId, messageId: message.id, emoji }),
+  }));
+  if (writable) {
     items.push({
       id: 'reply',
       icon: 'reply',
-      label: env.t('Reply'),
+      label: t('Reply'),
       onSelect: () => env.reply(message),
     });
   }
-  items.push({
-    id: 'forward',
-    icon: 'forward',
-    label: env.t('Forward'),
-    onSelect: () => openForwardTargets(env, [message]),
-  });
-  items.push({
-    id: 'copy',
-    icon: 'copy',
-    label: env.t('Copy'),
-    onSelect: () => {
-      void copyText(text).then((ok) => {
-        env.ui.toast(ok ? env.t('Copied') : env.t('Copy failed'), ok ? '📋' : '⚠️');
-      });
+  items.push(
+    {
+      id: 'forward',
+      icon: 'forward',
+      label: t('Forward'),
+      onSelect: () => openForwardTargets(env, [message]),
     },
-  });
-  items.push({
-    id: 'pin',
-    icon: 'pin',
-    label: message.pinned === true ? env.t('Unpin') : env.t('Pin'),
-    onSelect: () => {
-      const next = message.pinned === true ? null : message.id;
-      env.dispatch({ type: 'pin-message', chatId: message.chatId, messageId: next });
-      env.ui.toast(next === null ? env.t('Unpinned') : env.t('Pinned'), '📌');
+    {
+      id: 'copy',
+      icon: 'copy',
+      label: t('Copy'),
+      onSelect: () => {
+        void copyText(text).then((ok) => ui.toast(ok ? t('Copied') : t('Copy failed')));
+      },
     },
-  });
-  if (mine && message.content.type === 'text') {
+  );
+  if (canManageChat(state, chat)) {
+    const pinned = message.pinned === true;
     items.push({
-      id: 'edit',
-      icon: 'edit',
-      label: env.t('Edit'),
-      onSelect: () => env.edit(message),
+      id: 'pin',
+      icon: 'pin',
+      disabled: commands.busy,
+      label: pinned ? t('Unpin for everyone') : t('Pin for everyone'),
+      onSelect: () =>
+        void commands.submit({
+          action: 'im.messages.pin',
+          chatId: chat.id,
+          messageId: pinned ? null : message.id,
+        }),
     });
   }
-  if (mine) {
-    items.push({
+  if (writable && mine && message.content.type === 'text') {
+    items.push({ id: 'edit', icon: 'edit', label: t('Edit'), onSelect: () => env.edit(message) });
+  }
+  items.push(
+    {
       id: 'delete',
       icon: 'trash',
-      label: env.t('Delete'),
+      label: t('Delete'),
       danger: true,
       onSelect: () => openDeleteConfirm(env, [message]),
-    });
-  }
-  items.push({
-    id: 'select',
-    icon: 'check',
-    label: env.t('Select messages'),
-    onSelect: () => env.select(message),
-  });
-
-  env.ui.sheet({
-    title: env.t('Message actions'),
-    subtitle: text.length > 80 ? `${text.slice(0, 80)}…` : text,
+    },
+    {
+      id: 'select',
+      icon: 'check',
+      label: t('Select messages'),
+      onSelect: () => env.select(message),
+    },
+  );
+  ui.sheet({
+    title: t('Message actions'),
+    subtitle: text.length > 80 ? text.slice(0, 80) + '…' : text,
     items,
   });
 }

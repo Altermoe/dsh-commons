@@ -16,20 +16,17 @@ import { useImApp } from '../context.js';
 import { Icon } from '../icons.js';
 import {
   chatAvatarLabel,
-  chatColor,
   chatExcerpt,
   chatLastAt,
-  chatPeer,
   chatTitle,
   chatUnread,
   formatListTime,
   isMine,
   lastMessage,
-  storyOfUser,
 } from '../model.js';
 import { Avatar, UnreadBadge, VerifiedBadge } from '../primitives.js';
-import type { ImChat, ImMessage, ImState } from '../types.js';
-import { openArchivedMenu, openChat, openChatMenu } from './sheets.js';
+import type { ImChat, ImMessage } from '../types.js';
+import { openChat, openChatMenu } from './sheets.js';
 import { useLongPress } from './use-long-press.js';
 
 /** Where a row is rendered; nested community chats shrink their avatar rail. */
@@ -39,14 +36,6 @@ export type ChatRowVariant = 'list' | 'sub' | 'archived';
 export interface ChatRowProps {
   chat: ImChat;
   variant?: ChatRowVariant;
-}
-
-/** Story ring state of a user, if the user has an active story. */
-function storyRing(state: ImState, userId: string | undefined): 'none' | 'unseen' | 'seen' {
-  if (userId === undefined) return 'none';
-  const story = storyOfUser(state, userId);
-  if (story === undefined) return 'none';
-  return story.items.every((item) => item.seen) ? 'seen' : 'unseen';
 }
 
 /** Delivery tick glyph of the last outgoing message. */
@@ -73,9 +62,7 @@ function deliveryMark(
 export function ChatRow({ chat, variant = 'list' }: ChatRowProps): ReactNode {
   const app = useImApp();
   const { t, state } = app;
-  const title = chatTitle(state, chat);
-  const peer = chatPeer(state, chat);
-  const ring = storyRing(state, peer?.id);
+  const title = chat.kind === 'saved' ? t('Saved Messages') : chatTitle(chat);
   const unread = variant === 'archived' ? 0 : chatUnread(state, chat);
   const muted = chat.muted === true;
   const draft = (state.drafts[chat.id] ?? '').trim();
@@ -86,30 +73,16 @@ export function ChatRow({ chat, variant = 'list' }: ChatRowProps): ReactNode {
   if (variant !== 'list') classes.push(`dshc-im-chatrow--${variant}`);
   if (unread > 0) classes.push('dshc-im-chatrow--unread');
   const open = (): void => openChat(app, chat);
-  const openMenu = (): void => {
-    if (variant === 'archived') openArchivedMenu(app, chat);
-    else openChatMenu(app, chat);
-  };
+  const openMenu = (): void => openChatMenu(app, chat);
   const { pressHandlers, consumeClick } = useLongPress(openMenu);
   const avatarSize = variant === 'sub' ? 'sm' : 'lg';
   const avatar =
     chat.kind === 'saved' ? (
-      <Avatar
-        name={title}
-        color={chatColor(state, chat)}
-        size={avatarSize}
-        emoji={chatAvatarLabel(state, chat)}
-      />
+      <Avatar name={title} color={chat.color} size={avatarSize} emoji={chatAvatarLabel(chat)} />
     ) : chat.kind === 'channel' ? (
-      <Avatar name={title} color={chatColor(state, chat)} size={avatarSize} icon="channel" />
+      <Avatar name={title} color={chat.color} size={avatarSize} icon="channel" />
     ) : (
-      <Avatar
-        name={title}
-        color={chatColor(state, chat)}
-        size={avatarSize}
-        online={peer?.online === true}
-        ring={ring}
-      />
+      <Avatar name={title} color={chat.color} size={avatarSize} />
     );
   return (
     <div

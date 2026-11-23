@@ -7,7 +7,7 @@
 export const SHELL_CSS = `
 .dshc-im-shell{position:relative;display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
 
-/* -- Bottom navigation: floating pill, four tabs ------------------------- */
+/* -- Bottom navigation: floating pill, three tabs ------------------------- */
 .dshc-im-tabbar{
   display:flex;flex:none;align-items:stretch;gap:2px;margin:6px 12px 10px;
   padding:4px;border-radius:24px;background:var(--dsw-alias-bg-layer-1);
@@ -31,9 +31,11 @@ export const SHELL_CSS = `
   background:var(--dshc-im-accent);color:var(--dshc-im-accent-fg);
   font-size:10px;font-weight:700;line-height:16px;text-align:center;
 }
-.dshc-im-tabbar__dot{
-  position:absolute;top:0;right:0;width:8px;height:8px;border-radius:50%;
-  background:var(--dshc-im-danger);border:1.5px solid var(--dsw-alias-bg-layer-1);
+/* -- Community request feedback ----------------------------------------- */
+.dshc-im-command-feedback{
+  display:flex;flex:none;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:6px 12px;
+  border-bottom:1px solid var(--dsw-alias-border-l3);background:var(--dsw-alias-bg-layer-1);
+  color:var(--dsw-alias-label-primary);font-size:12px;overflow-wrap:anywhere;
 }
 
 /* -- Floating action button ---------------------------------------------- */
@@ -93,7 +95,7 @@ export const SHELL_CSS = `
   animation:dshc-im-slideup .16s ease-out;
 }
 
-/* -- Generic overlay (media / story / call viewers) ---------------------- */
+/* -- Generic overlay (media / story viewers) ---------------------- */
 .dshc-im-overlay{
   position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;
   background:var(--dsw-alias-bg-base);animation:dshc-im-fade .16s ease-out;

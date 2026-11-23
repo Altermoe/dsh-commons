@@ -16,6 +16,7 @@ export const IM_CHATS_ZH: Record<string, string> = {
   'Chat folders': '聊天文件夹',
   'Edit folders': '管理文件夹',
   'All chats': '全部聊天',
+  Unread: '未读',
   'Archived chats': '归档聊天',
   'Mark all as read': '全部标为已读',
   'All chats marked as read': '全部聊天已标为已读',
@@ -59,10 +60,8 @@ export const IM_CHATS_ZH: Record<string, string> = {
   'Marked as unread': '已标为未读',
   'Clear history': '清空历史',
   'Clear history?': '清空历史记录？',
-  'This keeps the chat but removes its messages.': '聊天会保留，但消息将被删除。',
   'Delete chat': '删除聊天',
   'Delete chat?': '删除聊天？',
-  'This removes the conversation from this device.': '这会从当前设备移除该会话。',
   Delete: '删除',
   'Leave group': '退出群组',
   'Leave channel': '退出频道',
@@ -86,7 +85,6 @@ export const IM_CHATS_ZH: Record<string, string> = {
 
   // Empty states
   'No chats yet': '还没有聊天',
-  'Start a conversation or join a community.': '发起会话或加入一个社区。',
   'No chats in this folder': '此文件夹中没有聊天',
   'Pick another folder or create a new one.': '换个文件夹，或新建一个。',
   'No archived chats': '没有归档聊天',

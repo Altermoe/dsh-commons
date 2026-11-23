@@ -635,6 +635,23 @@ describe('DSH Commons community-IM surface contract', () => {
     expect(panel).toContain('ImApp');
     expect(panel).not.toMatch(/from\s+['"]\.\.?\/(?:mock|preview)(?:\/|['"])/);
   });
+
+  it('ships the room operations surface without retired IM entry points or preview identities', async () => {
+    const source = await readFile(CLIENT_PATH, 'utf8');
+    expect(source).toContain('dshc-im-ops-audit');
+    for (const retired of [
+      'dshc-im-calloverlay',
+      'Reply to story',
+      'New contact',
+      'privateNotifications',
+      'chat-dm-tang',
+      'chat-bot',
+      'pkg-indie',
+      'u-tangguo',
+    ]) {
+      expect(source).not.toContain(retired);
+    }
+  });
 });
 
 describe('DSH Commons panel surface contract', () => {

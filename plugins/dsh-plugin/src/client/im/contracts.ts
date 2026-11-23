@@ -2,14 +2,14 @@
  * Cross-screen component contracts.
  *
  * The shell composes screens, and a few components straddle two owners (the
- * conversation screen hosts the composer; the shell hosts the media/story/call
+ * conversation screen hosts the composer; the shell hosts the media/story
  * overlays). Their props are pinned here so parallel work cannot drift: both
  * consumers and the shell import these types instead of redeclaring them.
  * @module
  */
 
 import type { ReactNode } from 'react';
-import type { ImCallRequest, ImMediaRequest, ImSearchFilter, ImStoryRequest } from './nav.js';
+import type { ImMediaRequest, ImSearchFilter, ImStoryRequest } from './nav.js';
 import type { ImMessage } from './types.js';
 
 /** Props of the conversation composer. */
@@ -35,12 +35,6 @@ export interface MediaViewerProps {
 /** Props of the story viewer overlay. */
 export interface StoryViewerProps {
   request: ImStoryRequest;
-  onClose: () => void;
-}
-
-/** Props of the mock call overlay. */
-export interface CallOverlayProps {
-  request: ImCallRequest;
   onClose: () => void;
 }
 

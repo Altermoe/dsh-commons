@@ -20,7 +20,7 @@ import type { ComposerProps } from './contracts.js';
 import { CONTENT_EMOJI, STORY_GRADIENTS } from './content.js';
 import { useImApp } from './context.js';
 import { Icon } from './icons.js';
-import { excerptOf, formatDuration, localId, newMessage, nowIso, userName } from './model.js';
+import { excerptOf, formatDuration, localId, memberDirectory, userName } from './model.js';
 import { IconButton } from './primitives.js';
 import type { ImContent, ImGif, ImPoll, ImStickerPack } from './types.js';
 
@@ -69,7 +69,8 @@ export function Composer({
   disabled = false,
   disabledHint,
 }: ComposerProps): ReactNode {
-  const { t, state, dispatch, ui } = useImApp();
+  const { t, state, dispatch, ui, commands } = useImApp();
+  const { submit: sendCommand, busy } = commands;
   const draft = state.drafts[chatId] ?? '';
   const [picker, setPicker] = useState<ComposerPickerTab | null>(null);
   const [pollOpen, setPollOpen] = useState(false);
@@ -136,57 +137,47 @@ export function Composer({
     }
   }, [chatId, dispatch, editing]);
 
-  /** Send one non-text content row, keeping any typed draft for later. */
+  /** Attachments leave the text draft in the composer. */
   const sendContent = useCallback(
-    (content: ImContent): void => {
-      const pendingDraft = state.drafts[chatId] ?? '';
-      dispatch({
-        type: 'send',
+    (content: ImContent, poll?: ImPoll): void => {
+      if (disabled || busy) return;
+      void sendCommand({
+        action: 'im.messages.send',
         chatId,
-        message: newMessage({
-          chatId,
-          senderId: state.me.id,
-          content,
-          replyToId: replyTo?.id,
-          delivery: 'sent',
-        }),
+        content,
+        poll,
+        replyToId: replyTo?.id,
+      }).then((result) => {
+        if (result === null) return;
+        onClearContext();
+        setPicker(null);
+        setPollOpen(false);
       });
-      // The reducer clears the draft on send; a file/photo does not consume the
-      // text the user was typing, so put it back.
-      if (pendingDraft !== '') dispatch({ type: 'set-draft', chatId, text: pendingDraft });
+    },
+    [busy, chatId, disabled, onClearContext, replyTo?.id, sendCommand],
+  );
+
+  const submit = useCallback((): void => {
+    const text = draft.trim();
+    if (disabled || busy || text === '') return;
+    void sendCommand(
+      editing === undefined
+        ? {
+            action: 'im.messages.send',
+            chatId,
+            content: { type: 'text', text },
+            replyToId: replyTo?.id,
+          }
+        : { action: 'im.messages.edit', chatId, messageId: editing.id, text },
+    ).then((result) => {
+      if (result === null) return;
+      dispatch({ type: 'message-sent', chatId, draft });
       onClearContext();
       setPicker(null);
       setPollOpen(false);
-    },
-    [chatId, dispatch, onClearContext, replyTo?.id, state.drafts, state.me.id],
-  );
-
-  /** Send the text draft, or save the edited message. */
-  const submit = useCallback((): void => {
-    if (disabled) return;
-    const text = draft.trim();
-    if (text === '') return;
-    if (editing === undefined) {
-      dispatch({
-        type: 'send',
-        chatId,
-        message: newMessage({
-          chatId,
-          senderId: state.me.id,
-          content: { type: 'text', text },
-          replyToId: replyTo?.id,
-          delivery: 'sent',
-        }),
-      });
-    } else {
-      dispatch({ type: 'edit', chatId, messageId: editing.id, text, at: nowIso() });
-      dispatch({ type: 'set-draft', chatId, text: '' });
-    }
-    onClearContext();
-    setPicker(null);
-    setPollOpen(false);
-    textareaRef.current?.focus();
-  }, [chatId, disabled, dispatch, draft, editing, onClearContext, replyTo?.id, state.me.id]);
+      textareaRef.current?.focus();
+    });
+  }, [busy, chatId, disabled, dispatch, draft, editing, onClearContext, replyTo?.id, sendCommand]);
 
   /** Stop the mock recording, optionally sending the voice message. */
   const finishVoice = useCallback(
@@ -278,7 +269,7 @@ export function Composer({
     sendContent({ type: 'gif', emoji: gif.emoji, label: gif.label });
   };
 
-  /** Register a locally created poll, then send the message that references it. */
+  /** Publish a poll and its message together. */
   const createPoll = (draftPoll: ComposerPollDraft): void => {
     const pollId = localId('poll');
     const poll: ImPoll = {
@@ -294,19 +285,19 @@ export function Composer({
       quiz: draftPoll.quiz,
       myVotes: [],
     };
-    dispatch({ type: 'add-poll', poll });
-    sendContent({ type: 'poll', pollId });
+    sendContent({ type: 'poll', pollId }, poll);
   };
 
   const openContactPicker = (): void => {
-    if (state.users.length === 0) {
-      ui.toast(t('No contacts yet'));
+    const members = memberDirectory(state);
+    if (members.length === 0) {
+      ui.toast(t('No members yet'));
       return;
     }
     ui.sheet({
-      title: t('Share contact'),
+      title: t('Share member profile'),
       cancelLabel: t('Cancel'),
-      items: state.users.slice(0, 24).map((user) => ({
+      items: members.slice(0, 24).map((user) => ({
         id: user.id,
         emoji: '👤',
         label: user.name,
@@ -334,7 +325,7 @@ export function Composer({
           },
         },
         { id: 'location', icon: 'location', label: t('Location'), onSelect: sendLocation },
-        { id: 'contact', icon: 'contact-card', label: t('Contact'), onSelect: openContactPicker },
+        { id: 'contact', icon: 'contact-card', label: t('Member'), onSelect: openContactPicker },
         {
           id: 'sticker',
           icon: 'sticker',
@@ -466,7 +457,12 @@ export function Composer({
       {recording === null ? (
         <div className="dshc-im-composer__bar">
           {editing === undefined ? (
-            <IconButton icon="attach" label={t('Attach')} onClick={openAttachSheet} />
+            <IconButton
+              icon="attach"
+              label={t('Attach')}
+              disabled={busy}
+              onClick={openAttachSheet}
+            />
           ) : null}
           <div className="dshc-im-composer__field">
             <textarea
@@ -488,13 +484,19 @@ export function Composer({
             onClick={togglePicker}
           />
           {draft.trim() === '' ? (
-            <IconButton icon="mic" label={t('Record voice message')} onClick={startRecording} />
+            <IconButton
+              icon="mic"
+              label={t('Record voice message')}
+              disabled={busy}
+              onClick={startRecording}
+            />
           ) : (
             <button
               type="button"
               className="dshc-im-composer__send"
               aria-label={t('Send')}
               title={t('Send')}
+              disabled={busy}
               onClick={submit}
             >
               <Icon name="send" size={20} />

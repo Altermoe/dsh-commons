@@ -52,7 +52,7 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
   const t: Translate = typeof props.t === 'function' ? props.t : (key) => key;
   const sessionId =
     typeof props.sessionId === 'string' && props.sessionId !== '' ? props.sessionId : undefined;
-  const [status, runStatus] = useRequest<StatusPayload>();
+  const [status, runStatus] = useRequest<StatusPayload>(true);
   const [catalog, runCatalog] = useRequest<CatalogPayload>();
   const [detail, runDetail] = useRequest<CatalogPayload>();
   const [tools, runTools] = useRequest<ToolsPayload>();
@@ -61,7 +61,8 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
   const requestedTarget =
     typeof props.target === 'string' && props.target !== '' ? props.target : undefined;
   const [selectedNode, setSelectedNode] = useState(requestedTarget ?? '');
-  const refreshStatus = useCallback(() => void runStatus(() => getJson('status')), [runStatus]);
+  const reloadStatus = useCallback(() => runStatus(() => getJson('status')), [runStatus]);
+  const refreshStatus = useCallback(() => void reloadStatus(), [reloadStatus]);
   useEffect(() => {
     refreshStatus();
   }, [refreshStatus]);
@@ -78,6 +79,8 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
     return [...local, ...peers];
   }, [configured, statusData]);
   const selectedInfo = nodes.find((node) => node.alias === selectedNode) ?? null;
+  const selectedAlias = selectedInfo?.alias;
+  const selectedLocal = selectedInfo?.local === true;
   useEffect(() => {
     if (!configured || nodes.length === 0) return;
     // Follow a Host-bound target when it names a known node; otherwise keep the
@@ -89,13 +92,10 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
     });
   }, [configured, nodes, requestedTarget]);
   const loadCatalog = useCallback(() => {
-    if (selectedInfo === null) return;
-    const body =
-      selectedInfo.local === true
-        ? { action: 'local' }
-        : { action: 'peer', node: selectedInfo.alias };
+    if (selectedAlias === undefined) return;
+    const body = selectedLocal ? { action: 'local' } : { action: 'peer', node: selectedAlias };
     void runCatalog(() => postJson('catalog', body));
-  }, [selectedInfo, runCatalog]);
+  }, [selectedAlias, selectedLocal, runCatalog]);
   useEffect(() => {
     loadCatalog();
   }, [loadCatalog]);
@@ -262,6 +262,12 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
     );
   }
   return shell(
-    <ImApp t={t} bootstrap={statusData?.community ?? null} capability={bridge} me={me} />,
+    <ImApp
+      t={t}
+      bootstrap={statusData?.community ?? null}
+      capability={bridge}
+      me={me}
+      reloadStatus={reloadStatus}
+    />,
   );
 }

@@ -121,6 +121,7 @@ export const BASE_CSS = `
 }
 .dshc-im-iconbtn:hover{background:var(--dsw-alias-interactive-bg-hover)}
 .dshc-im-iconbtn:active{background:var(--dsw-alias-interactive-bg-active)}
+.dshc-im-iconbtn:disabled{cursor:default;opacity:.5}
 .dshc-im-iconbtn--sm{width:32px;height:32px}
 .dshc-im-iconbtn--accent{color:var(--dshc-im-accent)}
 .dshc-im-iconbtn--danger{color:var(--dshc-im-danger)}

@@ -5,6 +5,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { API } from './constants.js';
+import type { ImCommand, ImCommandReceipt } from './im/commands.js';
 import type { Failure, RequestState, Translate, Transport, TransportResponse } from './types.js';
 
 /** Error thrown by {@link request}; carries the Host error code for branching. */
@@ -75,6 +76,7 @@ export function jsonText(value: unknown): string {
 }
 
 let transport: Transport | null = null;
+let transportRevision = 0;
 
 /**
  * Replace the network boundary. The standalone preview installs an in-memory
@@ -82,7 +84,15 @@ let transport: Transport | null = null;
  * talking to the Host routes. Passing `null` restores `fetch`.
  */
 export function setTransport(next: Transport | null): void {
+  if (transport === next) return;
   transport = next;
+  transportRevision++;
+}
+
+/** Capture the current transport generation before starting an asynchronous operation. */
+export function transportIsCurrent(): () => boolean {
+  const revision = transportRevision;
+  return () => revision === transportRevision;
 }
 
 /** One Host route call; a JSON error envelope becomes an Error carrying its code. */
@@ -146,26 +156,51 @@ export function postJson<T>(path: string, body: unknown): Promise<T> {
   return request<T>(path, { method: 'POST', body: JSON.stringify(body) });
 }
 
+export async function submitImCommand(command: ImCommand): Promise<ImCommandReceipt> {
+  const result = await postJson<ImCommandReceipt>('im/command', command);
+  if (result?.ok !== true) throw new Error('Invalid community command response.');
+  return result;
+}
+
 /** Load one Host route and expose its loading/ready/error phase. */
-export function useRequest<T>(): [RequestState<T>, (task: () => Promise<T>) => Promise<T | null>] {
+export function useRequest<T>(
+  retainData = false,
+): [RequestState<T>, (task: () => Promise<T>) => Promise<T | null>] {
   const [state, setState] = useState<RequestState<T>>({ phase: 'idle', data: null, error: null });
   const alive = useRef(true);
+  const latest = useRef(0);
   useEffect(() => {
     alive.current = true;
     return () => {
       alive.current = false;
     };
   }, []);
-  const run = useCallback(async (task: () => Promise<T>): Promise<T | null> => {
-    setState({ phase: 'loading', data: null, error: null });
-    try {
-      const data = await task();
-      if (alive.current) setState({ phase: 'ready', data, error: null });
-      return data;
-    } catch (error) {
-      if (alive.current) setState({ phase: 'error', data: null, error: failureOf(error) });
-      return null;
-    }
-  }, []);
+  const run = useCallback(
+    async (task: () => Promise<T>): Promise<T | null> => {
+      const id = ++latest.current;
+      const sameTransport = transportIsCurrent();
+      const current = () => alive.current && id === latest.current && sameTransport();
+      setState((previous) => ({
+        phase: 'loading',
+        data: retainData ? previous.data : null,
+        error: null,
+      }));
+      try {
+        const data = await task();
+        if (!current()) return null;
+        setState({ phase: 'ready', data, error: null });
+        return data;
+      } catch (error) {
+        if (current())
+          setState((previous) => ({
+            phase: 'error',
+            data: retainData ? previous.data : null,
+            error: failureOf(error),
+          }));
+        return null;
+      }
+    },
+    [retainData],
+  );
   return [state, run];
 }
