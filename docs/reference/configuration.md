@@ -71,4 +71,5 @@ source_sha256: ee5fed2f044eca66afd77c939e74bcec70ccb69dd4eeaee72b14a1916a3e8e7a
 
 - 时间窗、provider 超时与目录容量的语义见 [compatibility.md](compatibility.md) §3。
 - Matrix 部署步骤见 [guides/matrix.md](../guides/matrix.md)。
+- 社区节点、Synapse 与媒体存储见 [社区 Docker 部署](../guides/community-docker.md)。
 - 从零跑通单节点见 [getting-started.md](../getting-started.md)。

@@ -163,8 +163,10 @@ documentation map is [`docs/README.md`](docs/README.md).
     and [`ADR-0005`](docs/adr/0005-dsh-native-plugin-bundle.md)
 -   **Verification:** [`docs/evidence/p0-verification.md`](docs/evidence/p0-verification.md);
     community-IM UI preview in [`docs/evidence/p1-im-ui.md`](docs/evidence/p1-im-ui.md)
--   **Known gaps:** real Synapse and container validation pending
-    (see [`docs/reference/compatibility.md`](docs/reference/compatibility.md))
+-   **Community backend:** self-host with [Docker Compose](docs/guides/community-docker.md).
+    The stack includes Synapse and uses RustFS unless an external S3 bucket is configured.
+-   **Known gaps:** see the [gap list](docs/evidence/gaps.md) for production DSH
+    community integration and other outstanding items.
 -   **Audience:** DSH users, independent operators, channel agents, and
     capability providers
 -   **Core deliverables:** open protocol, self-hostable Commons Node,

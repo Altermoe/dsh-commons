@@ -19,6 +19,7 @@ applies_to: 当前 main
 | 从零跑通一个节点（无 Docker） | [getting-started.md](getting-started.md) | tutorial |
 | 安装 DSH 插件、开发右侧面板 | [guides/dsh-plugin.md](guides/dsh-plugin.md) | guide |
 | 把能力目录发到 Matrix 房间 | [guides/matrix.md](guides/matrix.md) | guide |
+| 部署社区节点、Synapse 与媒体存储 | [社区 Docker 部署](guides/community-docker.md) | guide |
 | 查环境变量、默认值与跨字段约束 | [reference/configuration.md](reference/configuration.md)（由 schema 生成） | reference |
 | 查错误码、协议版本、时间与平台边界 | [reference/compatibility.md](reference/compatibility.md) | reference |
 | 理解调用链、授权与签名怎么落地 | [explanation/architecture.md](explanation/architecture.md) | explanation |
@@ -28,9 +29,11 @@ applies_to: 当前 main
 | 查已完成的计划 | [P0](plans/archive/p0.md)、[P1 MVP 界面修订](plans/archive/p1-mvp-ui-revision.md)、[文档治理迁移](plans/archive/docs-governance.md) | plan |
 | 看某次验证实际跑了什么命令 | [evidence/p0-verification.md](evidence/p0-verification.md) | evidence |
 | 看社区 IM 面板做了什么、怎么验证 | [evidence/p1-im-ui.md](evidence/p1-im-ui.md) | evidence |
+| 看社区节点和 Docker 验证结果 | [P1 社区后端验证](evidence/p1-community-backend.md) | evidence |
 | 看安全声明逐条对应的实现与测试 | [evidence/security-review.md](evidence/security-review.md) | evidence |
 | 看还有哪些没做、没验证 | [evidence/gaps.md](evidence/gaps.md) | evidence |
 | 改协议字段、错误码或兼容规则 | [spec.md](../specs/001-cross-node-invocation/spec.md) | 契约（`specs/`） |
+| 对接社区站点身份、命令或媒体 | [社区服务接口](../specs/002-community-service/spec.md) | 契约（`specs/`） |
 
 `specs/` 是协议对外承诺（字段、错误码语义、兼容规则），可冻结、可被别的实现引用；`docs/reference/` 只写**本仓库**怎么落地这些字段（路径、表名、函数名、默认值），不复述定义。
 

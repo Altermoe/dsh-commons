@@ -14,6 +14,8 @@ applies_to: P1-C 真实 Host 与社区节点，承接 P1.1 发现与加入
 
 首发以 DSH 客户端验收，Matrix 承载房间和消息。下文的「服务包」是站内由一名所属人运营的一组资源，以 `packageId` 划定授权和审计范围。「部署包」是服务主安装的一套节点、迁移和 IM 接线，一次部署可以承载多个服务包。本计划从 2026-11-23 起，到第 8 节的首发验收有实机证据时归档。目标接口、表名和发布物均为设计。身份、凭证和房间映射采用 [ADR-0006](../adr/0006-community-service-identity-and-rooms.md)。
 
+社区节点的接口、Docker 部署和后端验收已形成独立证据。真实 DSH Host 接线与第 8 节首发验收继续在本计划中跟踪。[社区服务接口](../../specs/002-community-service/spec.md) · [部署指南](../guides/community-docker.md) · [后端验收](../evidence/p1-community-backend.md)
+
 ## 1. 从面板动作倒推服务
 
 | 用户要拿到的结果 | 服务端必须完成的工作 | 当前依据 |

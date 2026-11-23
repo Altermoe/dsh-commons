@@ -1,0 +1,48 @@
+services:
+  synapse-db:
+    image: postgres:18.4@sha256:8ff36f3c66371cba71d20ceedccfc3de9669a68737607888c4ef0af93abe8e39
+    entrypoint: ['sh', '/usr/local/share/setup-synapse-db.sh']
+    environment:
+      PGHOST: postgres
+      PGUSER: commons
+      PGDATABASE: commons
+      PGPASSWORD: ${COMMONS_DB_PASSWORD:?}
+      COMMONS_SYNAPSE_DB_PASSWORD: ${COMMONS_SYNAPSE_DB_PASSWORD:?}
+    volumes:
+      - ./matrix/setup-synapse-db.sh:/usr/local/share/setup-synapse-db.sh:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  synapse:
+    image: ghcr.io/element-hq/synapse:v1.165.0@sha256:673b4223c81a7634fd07d832b939a58f97081cfdaae7cdd2d1664cdcf7611b62
+    entrypoint: ['python', '/usr/local/share/setup-synapse.py']
+    environment:
+      DSH_COMMUNITY_MATRIX_SERVER: ${DSH_COMMUNITY_MATRIX_SERVER:-synapse}
+      DSH_COMMUNITY_MATRIX_NAMESPACE: ${DSH_COMMUNITY_MATRIX_NAMESPACE:-dsh}
+      DSH_COMMUNITY_MATRIX_AS_TOKEN: ${DSH_COMMUNITY_MATRIX_AS_TOKEN:?}
+      DSH_COMMUNITY_MATRIX_HS_TOKEN: ${DSH_COMMUNITY_MATRIX_HS_TOKEN:?}
+      COMMONS_SYNAPSE_DB_PASSWORD: ${COMMONS_SYNAPSE_DB_PASSWORD:?}
+      COMMONS_SYNAPSE_MACAROON_SECRET: ${COMMONS_SYNAPSE_MACAROON_SECRET:?}
+      COMMONS_SYNAPSE_FORM_SECRET: ${COMMONS_SYNAPSE_FORM_SECRET:?}
+    volumes:
+      - ./matrix/setup-synapse.py:/usr/local/share/setup-synapse.py:ro
+      - synapse-data:/data
+    depends_on:
+      synapse-db:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'python',
+          '-c',
+          "from urllib.request import urlopen; urlopen('http://127.0.0.1:8008/health',timeout=2).close()",
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+volumes:
+  synapse-data:

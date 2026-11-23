@@ -1,0 +1,12 @@
+.git
+.data
+**/.data
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.env.*
+docs
+specs
+tests
+**/*.tsbuildinfo

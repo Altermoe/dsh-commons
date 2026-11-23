@@ -166,6 +166,7 @@ ${crossField}
 
 - 时间窗、provider 超时与目录容量的语义见 [compatibility.md](compatibility.md) §3。
 - Matrix 部署步骤见 [guides/matrix.md](../guides/matrix.md)。
+- 社区节点、Synapse 与媒体存储见 [社区 Docker 部署](../guides/community-docker.md)。
 - 从零跑通单节点见 [getting-started.md](../getting-started.md)。
 `;
 }

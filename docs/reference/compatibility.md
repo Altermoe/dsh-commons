@@ -157,19 +157,19 @@ applies_to: 当前 main
 
 - 生产默认 `pg`（`DSH_DATABASE_URL`）；测试与本地开发使用 `DSH_DB_DRIVER=pglite`，即嵌入式 PostgreSQL（WASM）。
 - PGlite 是真实 PostgreSQL 引擎，唯一约束、CHECK、事务语义与 Docker 镜像一致；区别是单连接，因此"并发"测试实际是串行化竞争，不是多连接并发。
-- 本机没有 Docker，`@testcontainers/postgresql` 未启用；`deploy/docker-compose.yml` 提供真实部署路径，但**未在本环境执行**。需要多连接并发验证时应在装有 Docker 的机器上运行。
+- 社区节点的并发邀请兑换和慢速模式已在 Compose PostgreSQL 18 上验证。旧单服务清单与多副本验证范围见[缺口清单](../evidence/gaps.md)。
 
 ### 4.2 双节点编排
 
 - 双节点能力已由 `tests/e2e`（两个进程内 Nest 实例、两套独立 PGlite 库、两套密钥）和 `pnpm seed:two-nodes`（一条命令起两个节点并打印可达地址）覆盖。
-- `deploy/docker-compose.yml` 只提供 PostgreSQL；**双节点 compose profile 未落地**，因为本机无 Docker，未验证的编排文件不纳入仓库。需要容器化双节点时，以 `scripts/seed-two-nodes.ts` 的配置为模板自行扩展。
+- `deploy/docker-compose.yml` 提供教程用 PostgreSQL。社区 Compose 以一站一项目部署，多站可用独立项目名和持久卷。[社区 Docker 部署](../guides/community-docker.md)
 
 ### 4.3 Matrix / IM
 
 - `MatrixImAdapter` 直接使用 Matrix Client-Server API（`/_matrix/client/v3`），不依赖 `matrix-js-sdk` 或 `matrix-bot-sdk`（ADR-0003）。
 - P0 只做单向发现：把 peer 能力目录作为一条 `m.room.message` 发到房间；不做房间内调用、不解析命令。
 - 不支持加密房间（E2EE）；不支持以非 bot 身份加入房间；房间管理、分页历史（`/messages` 只取最近 N 条）超出 P0。
-- 本环境无 Docker，Synapse 未实际部署；adapter 以本地 stub HTTP 服务验证请求/响应与错误映射，独立性别验（停 IM 后 A→B 调用成功）使用同一 stub 完成。真实 Synapse 验证登记为 P1。
+- 社区房间端口另有真实 Synapse 的 AS 双向连通、成员身份、频道发布与恢复验证。P0 目录发布使用本地 Matrix HTTP 测试端。 [P1 后端证据](../evidence/p1-community-backend.md) · [P0 目录发布回归](../../tests/e2e/im-independence.spec.ts)
 
 ### 4.4 Windows 平台
 
@@ -203,5 +203,5 @@ applies_to: 当前 main
 
 ## 6. 缺口索引
 
-未实现与未验证项（真实 Synapse、testcontainers 多连接并发、DSH 实机面板与完整工具链、用户级 API、限流与配额、密钥轮换、审计留存、出站白名单、目录分页等）不在本文维护，统一登记在 [`evidence/gaps.md`](../evidence/gaps.md)。本文只保留当前版本仍成立的限制与取舍，避免"事实"和"待办"混在一处。
+DSH 实机面板、云厂商 S3、旧能力目录发布实机及其他待验证事项统一登记在[缺口清单](../evidence/gaps.md)。
 

@@ -43,4 +43,4 @@ applies_to: dsh.community/1
 | `POST /v1/community/rooms/{id}/media/{uploadId}/finish` | 确认分片齐全、大小和文件类型，存入私有 S3 桶，回 `{mediaId}`。群消息或频道公告以 `mediaIds` 引用已完成上传。 |
 | `GET /v1/community/rooms/{id}/media/{mediaId}` | 节点先校验账户对关联消息的当前可见性，再读对象并返回字节流。支持单一 Range 和 `?download=1`。普通文件作为附件下载。 |
 
-媒体分片为 512 KiB，单文件大小由部署配置约束，每条消息最多四个附件。首版识别 PNG、JPEG、GIF、WebP、AVIF、WAV、MP3、Ogg、Opus、M4A、FLAC、AAC、MP4 和 WebM 的容器类型。普通文件返回 `application/octet-stream`。节点按房间和消息控制媒体读取，对象存储凭证不会发给客户端。[媒体校验和下载](../../apps/node-server/src/community/media.ts)
+媒体分片为 512 KiB，单文件大小由部署配置约束，每条消息最多四个附件。首版识别 PNG、JPEG、GIF、WebP、AVIF、WAV、MP3、Ogg、Opus、M4A、FLAC、AAC、MP4 和 WebM 的容器类型。普通文件返回 `application/octet-stream`。节点按房间和消息控制媒体读取，对象存储凭证不会发给客户端。[媒体校验和下载](../../apps/node-server/src/community/media.ts) · [部署指南](../../docs/guides/community-docker.md)

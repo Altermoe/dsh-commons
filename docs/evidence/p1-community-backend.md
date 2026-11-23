@@ -1,0 +1,40 @@
+---
+title: P1 社区节点与 Docker 验证
+type: evidence
+status: current
+audience: [operator, contributor, agent]
+owner: cyrene
+verified: 2026-11-23
+applies_to: P1 社区后端、Synapse 和 S3 部署
+---
+
+# P1 社区节点与 Docker 验证
+
+## 2026-11-23
+
+### 离线测试
+
+Windows 上用 Node 26.13.1、pnpm 10.34.9 执行 `pnpm verify`，格式、Lint、构建以及 411 个单元、19 个契约、37 个集成和 90 个端到端测试通过。`pnpm test:coverage` 的总体行覆盖率为 91.49%，社区节点目录为 90.75%。文档和生成配置校验均通过。集成测试通过真实 Nest HTTP 路由、PGlite、虚拟 ES256 认证器及本地 Matrix、S3 HTTP 测试端。
+
+| 验收项 | 实际检查与证据 |
+| --- | --- |
+| C1 数据迁移与站内身份 | 空库迁移、P0 升级保留数据、回滚重跑。用真实签名验证 challenge、origin、RP ID 和用户验证标记。检查刷新令牌轮换、备用凭证、恢复码单次使用、恢复后撤销旧会话。[迁移用例](../../tests/integration/migrations.spec.ts) · [身份用例](../../tests/integration/community.spec.ts) |
+| C2 与 C3 房间、公告和授权 | Matrix 已建房或已收公告后断开 HTTP 回包，用原操作键确认只有一个房间或事件。核对角色隔离、跨包移动、频道署名与真实操作者审计、慢速模式、个人清空、共享清空、封禁撤销排队写入。Matrix AS 入站鉴权与重复批次也经过检查。[社区 HTTP 用例](../../tests/integration/community.spec.ts) |
+| C4 名片、邀请与多安装 | 核验原文签名及站点身份，拒绝伪造字段和跨站令牌。并发兑换只放行一个成员，预览不消耗名额。第二安装用同一通行密钥读回账号，撤销后第一安装仍可读。[名片契约](../../packages/protocol/src/community.spec.ts) · [发现与设备用例](../../tests/integration/community.spec.ts) |
+| 媒体与存储失败 | 分片乱序和重传、私有下载、按关联消息校验、范围请求、媒体转发、内容类型校验、存储失败后重试及过期回收。[媒体用例](../../tests/integration/community.spec.ts) |
+| P0 独立性 | Matrix 离线时用既有 Ed25519 签名信封与 grant 成功执行 echo，`/ready` 持续返回数据库健康。旧节点省略社区发现入口，旧目录发布回归仍运行。[社区故障用例](../../tests/e2e/community-independence.spec.ts) · [目录发布用例](../../tests/e2e/im-independence.spec.ts) |
+
+### 本机 Docker
+
+Docker Desktop 4.89.0、Engine 29.7.2、Compose 5.5.0，Linux amd64 容器。节点镜像经冻结依赖构建，同一脚本分别使用默认 RustFS 和独立 S3 兼容端点执行。镜像摘要由部署清单固定。[节点与 PostgreSQL](../../deploy/community.compose.yml) · [Synapse](../../deploy/community.synapse.yml) · [RustFS](../../deploy/community.rustfs.yml)
+
+| 场景 | 实测结果 |
+| --- | --- |
+| 默认部署 | 全新 PostgreSQL 18.4、Synapse 1.165.0、RustFS 1.0.6 起栈并建桶，社区探针确认 AS 双向工作。并发邀请与慢速模式各只允许一笔写入，独立设备可以读公告并单独撤销。群和频道图片、群内 WAV 音频可由获权成员下载。 |
+| 外部 S3 | 给第二个 Compose 项目配置独立启动的 RustFS S3 端点和私有桶。`config --services` 只列节点、PostgreSQL、迁移和 Synapse 相关容器。媒体传到独立端点，鉴权下载和 Range 请求通过。 |
+| 持久化与恢复 | 先重启节点、Synapse 和 RustFS，重读原 `nodeId`、会话、公告、审计和媒体。再备份两套 PostgreSQL 数据库与三个持久卷，到隔离项目恢复。原账号与审计仍可读，恢复站可下载原对象并发布新公告。 |
+| Synapse 停机 | 在 Docker 停止 Synapse，观测社区探针降级。对已签发 grant 的调用方发送签名 echo 请求，调用成功。重新启动 Synapse 后社区探针恢复。 |
+
+复跑命令和接入配置见[部署指南](../guides/community-docker.md)。[Docker 验收脚本](../../tests/support/community-docker-smoke.ts) · [隔离恢复演练](../../tests/support/community-backup.ts)
+
+真实 DSH Host 的生产桥接、推荐来源、面板发媒体和宿主验收，以及云厂商 S3 与托管 Matrix 的实测继续在[缺口清单](gaps.md)跟踪。首发服务包计划保留在[现行计划](../plans/p1-service-package.md)。

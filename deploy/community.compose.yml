@@ -1,0 +1,88 @@
+x-commons: &commons
+  image: ${COMMONS_IMAGE:-dsh-commons-community:local}
+  build:
+    context: ..
+    dockerfile: deploy/Community.Dockerfile
+  environment: &commons-env
+    PORT: 8080
+    HOST: 0.0.0.0
+    DSH_DB_DRIVER: pg
+    DSH_DATABASE_URL: postgresql://commons:${COMMONS_DB_PASSWORD:?}@postgres:5432/commons
+    DSH_AUTO_MIGRATE: 'false'
+    DSH_NODE_NAME:
+    DSH_PUBLIC_BASE_URL: ${DSH_PUBLIC_BASE_URL:?}
+    DSH_ADMIN_TOKEN: ${DSH_ADMIN_TOKEN:?}
+    DSH_KEY_FILE: /data/node-key.json
+    DSH_IM_DRIVER:
+    DSH_MATRIX_HOMESERVER:
+    DSH_MATRIX_ACCESS_TOKEN:
+    DSH_MATRIX_ROOM_ID:
+    DSH_COMMUNITY_ENABLED: ${DSH_COMMUNITY_ENABLED:-true}
+    DSH_COMMUNITY_MATRIX_URL: ${DSH_COMMUNITY_MATRIX_URL:-http://synapse:8008}
+    DSH_COMMUNITY_MATRIX_SERVER: ${DSH_COMMUNITY_MATRIX_SERVER:-synapse}
+    DSH_COMMUNITY_MATRIX_NAMESPACE: ${DSH_COMMUNITY_MATRIX_NAMESPACE:-dsh}
+    DSH_COMMUNITY_MATRIX_AS_TOKEN:
+    DSH_COMMUNITY_MATRIX_HS_TOKEN:
+    DSH_S3_ENDPOINT:
+    DSH_S3_BUCKET:
+    DSH_S3_REGION:
+    DSH_S3_ACCESS_KEY_ID:
+    DSH_S3_SECRET_ACCESS_KEY:
+    DSH_S3_SESSION_TOKEN:
+    DSH_S3_FORCE_PATH_STYLE:
+    DSH_S3_MAX_BYTES:
+    AWS_ACCESS_KEY_ID:
+    AWS_SECRET_ACCESS_KEY:
+    AWS_SESSION_TOKEN:
+    AWS_ROLE_ARN:
+    AWS_WEB_IDENTITY_TOKEN_FILE:
+
+services:
+  postgres:
+    image: postgres:18.4@sha256:8ff36f3c66371cba71d20ceedccfc3de9669a68737607888c4ef0af93abe8e39
+    environment:
+      POSTGRES_USER: commons
+      POSTGRES_DB: commons
+      POSTGRES_PASSWORD: ${COMMONS_DB_PASSWORD:?}
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'commons', '-d', 'commons']
+      interval: 2s
+      timeout: 3s
+      retries: 40
+    restart: unless-stopped
+    volumes:
+      - postgres-data:/var/lib/postgresql
+
+  migrate:
+    <<: *commons
+    command: ['node', 'dist/cli/migrate.js', 'up']
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  node:
+    <<: *commons
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - '${COMMONS_BIND:-127.0.0.1}:${COMMONS_PORT:-18090}:8080'
+    volumes:
+      - node-data:/data
+    restart: unless-stopped
+    stop_grace_period: 35s
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:8080/ready',{signal:AbortSignal.timeout(2000)}).then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres-data:
+  node-data:
