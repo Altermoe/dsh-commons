@@ -1,5 +1,5 @@
 /**
- * Chats root tab: headlines, search entry, folder capsules, stories and the
+ * Chats root tab: headlines, search entry, folder capsules and the
  * dense conversation list, including the verified capability channels.
  *
  * The list is a projection of the optional community bootstrap plus the Host
@@ -18,7 +18,6 @@ import { CapabilitySection } from './chats/capability-section.js';
 import { ChatRow } from './chats/chat-row.js';
 import { CommunityRow } from './chats/community-row.js';
 import { FolderBar } from './chats/folder-bar.js';
-import { StoryStrip } from './chats/story-strip.js';
 import { archivedChats, folderById, listRows } from './chats/rows.js';
 import { useImApp } from './context.js';
 import { Icon } from './icons.js';
@@ -98,12 +97,6 @@ export function ChatsScreen(): ReactNode {
           disabled: unread === 0,
           onSelect: markAllRead,
         },
-        {
-          id: 'settings',
-          icon: 'settings',
-          label: t('Settings'),
-          onSelect: () => ui.push({ name: 'settings' }),
-        },
       ],
     });
   };
@@ -137,7 +130,6 @@ export function ChatsScreen(): ReactNode {
       >
         <div className="dshc-im-chats">
           <FolderBar />
-          <StoryStrip />
           {state.discovery === undefined ? null : hasJoined ? (
             <Section>
               <ListRow icon="search" title={t('Discover & join')} chevron onClick={openDiscovery} />

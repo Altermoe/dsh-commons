@@ -31,8 +31,6 @@ export interface AvatarProps {
   online?: boolean;
   /** Renders the verified check beside nothing; the badge belongs to headers. */
   verified?: boolean;
-  /** Draws the story ring around the avatar. */
-  ring?: 'none' | 'unseen' | 'seen';
   /** Accessible label; avatars are decorative by default. */
   title?: string;
 }
@@ -53,11 +51,9 @@ export function Avatar({
   emoji,
   icon,
   online = false,
-  ring = 'none',
   title,
 }: AvatarProps): ReactNode {
   const classes = [`dshc-im-avatar`, `dshc-im-avatar--${size}`];
-  if (ring !== 'none') classes.push(`dshc-im-avatar--ring-${ring}`);
   const style =
     color === undefined ? undefined : ({ ['--dshc-im-avatar-color']: color } as CSSProperties);
   return (
@@ -625,7 +621,7 @@ export interface TabHeaderProps {
   title: string;
   subtitle?: ReactNode;
   actions?: ReactNode;
-  /** Search/story/folder strip rendered below the title row. */
+  /** Additional controls below the title row. */
   children?: ReactNode;
 }
 

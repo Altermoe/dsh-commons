@@ -1,6 +1,6 @@
 /**
  * Chinese strings for the chats area: the root tab header, folder capsules,
- * story strip, conversation rows, archive, context sheets and the capability
+ * conversation rows, archive, context sheets and the capability
  * channel block. English source text stays the key; this fragment only adds the
  * Chinese rendering.
  * @module
@@ -23,21 +23,6 @@ export const IM_CHATS_ZH: Record<string, string> = {
   '{count} chats': '{count} 个会话',
   '1 chat': '1 个会话',
   'New chat': '新建聊天',
-
-  // Story strip
-  Stories: '故事',
-  'Your story': '你的故事',
-  'Add to my story': '添加到我的故事',
-  'Open your story': '查看你的故事',
-  'Open story of {name}': '查看 {name} 的故事',
-  'Sunset story': '日落故事',
-  'Ocean story': '海浪故事',
-  'Text story': '文字故事',
-  'Golden hour': '黄金时刻',
-  Ocean: '海浪',
-  'Hello from Commons': '来自 Commons 的问候',
-  'Choose a background for the new story.': '为新故事选择一个背景。',
-  'Story added': '故事已发布',
 
   // Conversation row
   'Chat actions': '聊天操作',

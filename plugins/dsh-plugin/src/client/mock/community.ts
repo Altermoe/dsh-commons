@@ -13,8 +13,7 @@
  * binary assets, so the preview remains one self-contained script.
  *
  * Ids are stable strings; the UI never parses them. Referential integrity
- * (message senders, chat members, community chat ids, poll ids, story
- * users) is exercised by the preview's own smoke check.
+ * (message senders, chat members, community chat ids, poll ids) is exercised by the preview's own smoke check.
  * @module
  */
 import type {
@@ -27,7 +26,6 @@ import type {
   ImMembership,
   ImPoll,
   ImStickerPack,
-  ImStory,
   ImUser,
 } from '../im/types.js';
 import { POLL_IDS, buildMessages, minutesAgoIso } from './community-messages.js';
@@ -40,12 +38,11 @@ const ME: ImMe = {
   id: 'me',
   name: '林晚',
   username: 'linwan',
-  phone: '+86 138 0013 8000',
   bio: '独立开发者。白天做产品，晚上写点东西。',
   color: '#e17076',
 };
 
-/** One gradient pair used by story slides and GIF tiles. */
+/** One gradient pair used by GIF tiles. */
 type Gradient = [string, string];
 
 const SUNSET: Gradient = ['#f6d365', '#fda085'];
@@ -370,112 +367,15 @@ const POLLS: Record<string, ImPoll> = {
     options: [
       { id: 'opt-search', text: '全局搜索', votes: 86 },
       { id: 'opt-folders', text: '聊天文件夹', votes: 54 },
-      { id: 'opt-stories', text: '故事与状态', votes: 31 },
+      { id: 'opt-search', text: '消息搜索', votes: 31 },
       { id: 'opt-announcements', text: '频道公告', votes: 42 },
     ],
     multiple: true,
     anonymous: false,
     quiz: false,
-    myVotes: ['opt-folders', 'opt-stories'],
+    myVotes: ['opt-folders', 'opt-search'],
   },
 };
-
-/** Story strips: the signed-in account plus two members, mixed seen state. */
-function buildStories(now: number): ImStory[] {
-  const at = (minutes: number): string => minutesAgoIso(now, minutes);
-  return [
-    {
-      id: 'story-me',
-      userId: ME.id,
-      items: [
-        {
-          id: 'story-me-1',
-          gradient: SUNSET,
-          emoji: '🌇',
-          caption: '今天的天',
-          createdAt: at(180),
-          viewers: 12,
-          seen: true,
-        },
-        {
-          id: 'story-me-2',
-          gradient: PURPLE,
-          emoji: '💻',
-          caption: '上线前的最后一晚',
-          createdAt: at(DAY_MINUTES + 120),
-          viewers: 8,
-          seen: true,
-        },
-        {
-          id: 'story-me-3',
-          gradient: MINT,
-          emoji: '🪴',
-          caption: '桌面整理',
-          createdAt: at(3 * DAY_MINUTES),
-          viewers: 21,
-          seen: true,
-        },
-      ],
-    },
-    {
-      id: 'story-qiaomu',
-      userId: 'u-qiaomu',
-      items: [
-        {
-          id: 'story-qiaomu-1',
-          gradient: PINK,
-          emoji: '📐',
-          caption: '评审现场',
-          createdAt: at(300),
-          viewers: 40,
-          seen: false,
-        },
-        {
-          id: 'story-qiaomu-2',
-          gradient: SKY,
-          emoji: '🖼️',
-          caption: '新的方案',
-          createdAt: at(240),
-          viewers: 33,
-          seen: false,
-        },
-      ],
-    },
-    {
-      id: 'story-xiaoman',
-      userId: 'u-xiaoman',
-      items: [
-        {
-          id: 'story-xiaoman-1',
-          gradient: CANDY,
-          emoji: '🎨',
-          caption: '新插画',
-          createdAt: at(480),
-          viewers: 128,
-          seen: true,
-        },
-        {
-          id: 'story-xiaoman-2',
-          gradient: OCEAN,
-          emoji: '🐬',
-          caption: '表情包预告',
-          createdAt: at(420),
-          viewers: 96,
-          seen: false,
-        },
-        {
-          id: 'story-xiaoman-3',
-          gradient: LAVENDER,
-          emoji: '🖌️',
-          caption: '下周的海报',
-          createdAt: at(360),
-          viewers: 64,
-          seen: false,
-        },
-      ],
-    },
-  ];
-}
 
 /** Chat-list folders: only `all` and `unread` are built in. */
 const FOLDERS: ImFolder[] = [
@@ -541,7 +441,6 @@ export function buildCommunity(now: number = Date.now()): ImBootstrap {
     memberships,
     messages: buildMessages(now),
     polls: POLLS,
-    stories: buildStories(now),
     folders: FOLDERS,
     communities: COMMUNITIES,
     stickerPacks: STICKER_PACKS,

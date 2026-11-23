@@ -14,7 +14,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { STORY_GRADIENTS, gradientCss } from '../content.js';
+import { MEDIA_GRADIENTS, gradientCss } from '../content.js';
 import { useImApp } from '../context.js';
 import { Icon } from '../icons.js';
 import {
@@ -363,7 +363,7 @@ function FileBody({ content }: { content: Extract<ImContent, { type: 'file' }> }
 /** Deterministic content gradient for a GIF glyph. */
 function gifGradient(seed: string): [string, string] {
   const point = seed.codePointAt(0) ?? 0;
-  const pair = STORY_GRADIENTS[point % STORY_GRADIENTS.length];
+  const pair = MEDIA_GRADIENTS[point % MEDIA_GRADIENTS.length];
   if (pair === undefined) return ['#f6d365', '#fda085'];
   return [pair[0], pair[1]];
 }

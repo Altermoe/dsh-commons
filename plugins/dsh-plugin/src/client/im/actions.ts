@@ -1,4 +1,4 @@
-import type { ImBootstrap, ImFolder, ImProfileDraft, ImSettings, ImStoryItem } from './types.js';
+import type { ImBootstrap, ImFolder, ImProfileDraft, ImSettings } from './types.js';
 
 /** View transitions and per-panel preferences. Shared writes return a snapshot. */
 export type ImAction =
@@ -8,9 +8,6 @@ export type ImAction =
   | { type: 'vote'; pollId: string; optionId: string }
   | { type: 'set-draft'; chatId: string; text: string }
   | { type: 'read' | 'mark-unread'; chatId: string }
-  | { type: 'see-story'; storyId: string; itemId?: string }
-  | { type: 'add-story'; item: ImStoryItem }
-  | { type: 'delete-story'; storyId: string }
   | { type: 'set-profile'; draft: ImProfileDraft }
   | { type: 'create-folder' | 'update-folder'; folder: ImFolder }
   | { type: 'delete-folder'; folderId: string }

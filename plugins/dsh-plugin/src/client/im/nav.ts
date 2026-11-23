@@ -3,8 +3,7 @@
  *
  * The app is a small stack navigator: the three bottom tabs are roots, and every
  * drill-in screen (conversation, info, profile, community, settings, search…)
- * is a route pushed on top. Sheets, media viewing and stories are
- * overlays owned by the shell, not routes.
+ * is a route pushed on top. The shell also owns sheets and media overlays.
  *
  * The Host only supplies the panel props (`t`, `sessionId`, `target`). The
  * community dataset arrives inside the optional `StatusPayload.community`
@@ -45,6 +44,9 @@ export type ImSearchFilter = 'chats' | 'messages' | 'media' | 'files' | 'links' 
 
 /** Settings pages reachable from the profile tab. */
 export type ImSettingsPage =
+  | 'account'
+  | 'avatar'
+  | 'passkeys'
   | 'edit-profile'
   | 'notifications'
   | 'privacy'
@@ -54,8 +56,7 @@ export type ImSettingsPage =
   | 'devices'
   | 'language'
   | 'stickers'
-  | 'about'
-  | 'commons';
+  | 'about';
 
 /** Creation flows opened from the new-item sheet or members screen. */
 export type ImCreateKind = 'group' | 'channel' | 'community' | 'folder';
@@ -74,7 +75,7 @@ export type ImRoute =
   | { name: 'community-preview'; previewId: string }
   | { name: 'archived' }
   | { name: 'search'; mode: 'global' | 'chat'; chatId?: string; filter?: ImSearchFilter }
-  | { name: 'settings'; page?: ImSettingsPage }
+  | { name: 'settings'; page: ImSettingsPage }
   | { name: 'create'; kind: ImCreateKind; folderId?: string; communityId?: string }
   | { name: 'community-operations'; communityId: string }
   | { name: 'operations'; chatId: string }
@@ -115,12 +116,6 @@ export interface ImMediaRequest {
   messageId?: string;
 }
 
-/** Request to open the story viewer at one slide. */
-export interface ImStoryRequest {
-  storyId: string;
-  index?: number;
-}
-
 /** Imperative shell operations available to every screen. */
 export interface ImUi {
   push(route: ImRoute): void;
@@ -131,7 +126,6 @@ export interface ImUi {
   sheet(config: ImSheetConfig): void;
   toast(text: string, emoji?: string): void;
   openMedia(request: ImMediaRequest): void;
-  openStory(request: ImStoryRequest): void;
   /** Open the creation sheet for the authorized scope. */
   compose(communityId?: string): void;
   setFolder(folderId: string): void;

@@ -45,7 +45,6 @@ import {
   sharedLinks,
   sharedMedia,
   sortChats,
-  sortStories,
   totalUnread,
 } from './model.js';
 
@@ -77,7 +76,6 @@ function bootstrap(): ImBootstrap {
       id: 'me',
       name: 'Me',
       username: 'me',
-      phone: '',
       bio: '',
       color: '#111',
     },
@@ -191,34 +189,6 @@ function bootstrap(): ImBootstrap {
         myVotes: [],
       },
     },
-    stories: [
-      {
-        id: 'story-alice',
-        userId: 'alice',
-        items: [
-          {
-            id: 's1',
-            gradient: ['#000', '#111'],
-            createdAt: new Date(NOW - 60_000).toISOString(),
-            viewers: 5,
-            seen: false,
-          },
-        ],
-      },
-      {
-        id: 'story-me',
-        userId: 'me',
-        items: [
-          {
-            id: 's2',
-            gradient: ['#000', '#111'],
-            createdAt: new Date(NOW - 120_000).toISOString(),
-            viewers: 1,
-            seen: true,
-          },
-        ],
-      },
-    ],
     folders: [
       { id: 'all', name: 'All', builtin: true },
       { id: 'unread', name: 'Unread', builtin: true, unreadOnly: true },
@@ -395,18 +365,11 @@ describe('message bodies', () => {
   });
 });
 
-describe('members and stories', () => {
+describe('members', () => {
   it('groups members into letters with a hash bucket', () => {
     const s = state();
     const sections = groupUsersByLetter(s.users);
     expect(sections.map((section) => section.key)).toEqual(['A', 'B']);
-  });
-
-  it('puts my story first and unseen stories before seen ones', () => {
-    const s = state();
-    const ordered = sortStories(s, s.stories);
-    expect(ordered[0]?.userId).toBe('me');
-    expect(ordered[1]?.userId).toBe('alice');
   });
 
   it('derives initials from latin and CJK names', () => {

@@ -95,7 +95,7 @@ export const SHELL_CSS = `
   animation:dshc-im-slideup .16s ease-out;
 }
 
-/* -- Generic overlay (media / story viewers) ---------------------- */
+/* -- Media viewer overlay ---------------------- */
 .dshc-im-overlay{
   position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;
   background:var(--dsw-alias-bg-base);animation:dshc-im-fade .16s ease-out;

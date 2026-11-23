@@ -111,8 +111,8 @@ function actor(state: CommunityState, id: string): ImUser {
 }
 
 function account(person: ImUser): ImMe {
-  const { id, name, color, username = '', phone = '', bio = '' } = person;
-  return { id, name, color, username, phone, bio };
+  const { id, name, color, username = '', bio = '' } = person;
+  return { id, name, color, username, bio };
 }
 
 function creationPackages(state: CommunityState, id: string): ImServicePackage[] {
@@ -207,7 +207,7 @@ function snapshot(state: CommunityState, id: string, clientId: string, now: numb
   const memberships: ImBootstrap['memberships'] = [];
   const messages: ImBootstrap['messages'] = {};
   const pollIds = new Set<string>();
-  const knownPeople = new Set(seed.stories.map(({ userId }) => userId));
+  const knownPeople = new Set<string>();
   for (const chat of seed.chats) {
     if (!canAccessRoom(state, id, clientId, chat.id)) continue;
     const joined = canRead(state, id, chat);
@@ -292,13 +292,6 @@ function snapshot(state: CommunityState, id: string, clientId: string, now: numb
         .filter(([pollId]) => pollIds.has(pollId))
         .map(([pollId, poll]) => [pollId, id === seed.me.id ? poll : { ...poll, myVotes: [] }]),
     ),
-    stories:
-      id === seed.me.id
-        ? seed.stories
-        : seed.stories.map((story) => ({
-            ...story,
-            items: story.items.map((item) => ({ ...item, seen: story.userId === id })),
-          })),
     recentSearches: id === seed.me.id ? seed.recentSearches : [],
     communities,
     discovery: discoverySnapshot(

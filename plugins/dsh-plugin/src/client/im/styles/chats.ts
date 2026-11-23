@@ -1,11 +1,11 @@
 /**
- * Chats-tab stylesheet: search entry, folder capsules, story strip, the dense
+ * Chats-tab stylesheet: search entry, folder capsules, the dense
  * conversation rows, community rows and the capability-channel block.
  *
  * Hand-authored structure on top of the shared IM primitives. Colours resolve
  * through host `--dsw-*` tokens (light/dark and accent stay owned by the host);
  * the only literal colours are content colours delivered inline by the
- * payload (story gradients, avatars). All selectors carry the `dshc-im-`
+ * payload (avatar colours). All selectors carry the `dshc-im-`
  * namespace and are validated by `im-css.spec.ts`.
  * @module
  */
@@ -42,35 +42,6 @@ export const CHATS_CSS = `
   background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);cursor:pointer;
 }
 .dshc-im-folderbar__edit:hover{background:var(--dsw-alias-interactive-bg-hover)}
-
-/* -- Story strip ---------------------------------------------------------- */
-.dshc-im-stories{
-  display:flex;flex:none;gap:6px;padding:4px 12px 8px;
-  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;
-}
-.dshc-im-stories::-webkit-scrollbar{display:none}
-.dshc-im-story{
-  display:flex;flex:none;width:68px;flex-direction:column;align-items:center;gap:5px;
-  padding:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;
-}
-.dshc-im-story__avatar{position:relative;display:inline-flex;flex:none}
-.dshc-im-story__add{
-  position:absolute;right:-3px;bottom:-3px;
-  display:inline-flex;align-items:center;justify-content:center;
-  width:20px;height:20px;border-radius:50%;
-  background:var(--dshc-im-accent);color:var(--dshc-im-accent-fg);
-  border:2px solid var(--dsw-alias-bg-base);
-}
-.dshc-im-story__count{
-  position:absolute;right:-5px;top:-5px;min-width:18px;height:18px;padding:0 4px;
-  border-radius:9px;background:var(--dshc-im-accent);color:var(--dshc-im-accent-fg);
-  border:2px solid var(--dsw-alias-bg-base);
-  font-size:10px;font-weight:700;line-height:18px;text-align:center;
-}
-.dshc-im-story__name{
-  max-width:100%;font-size:11px;color:var(--dsw-alias-label-secondary);
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
 
 /* -- Conversation list ---------------------------------------------------- */
 .dshc-im-chatlist{display:flex;flex:none;flex-direction:column}

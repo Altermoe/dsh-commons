@@ -2,7 +2,7 @@
  * Community-IM domain model for the experience-first MVP.
  *
  * The panel's IM surface is a client for a federated community: conversations,
- * communities, stories and settings. The current view arrives as one optional payload
+ * communities and settings. The current view arrives as one optional payload
  * (`StatusPayload.community`), which the developer preview answers from
  * `src/client/mock/`. The real Host does not send it yet, so every screen must
  * keep working with the capability-plane data alone (empty community).
@@ -84,7 +84,6 @@ export interface ImMe {
   id: string;
   name: string;
   username: string;
-  phone: string;
   bio: string;
   color: string;
 }
@@ -183,25 +182,6 @@ export interface ImPoll {
   /** Option ids chosen by the signed-in account. */
   myVotes: string[];
   closed?: boolean;
-}
-
-/** One story slide. */
-export interface ImStoryItem {
-  id: string;
-  gradient: [string, string];
-  emoji?: string;
-  caption?: string;
-  createdAt: ImIsoTime;
-  viewers: number;
-  /** Whether the signed-in account has seen this slide. */
-  seen: boolean;
-}
-
-/** All slides of one user's story, in playback order. */
-export interface ImStory {
-  id: string;
-  userId: string;
-  items: ImStoryItem[];
 }
 
 /** Chat-folder definition; folders are chat-list filters. */
@@ -318,7 +298,6 @@ export interface ImBootstrap {
   /** Message history keyed by chat id, oldest first. */
   messages: Record<string, ImMessage[]>;
   polls: Record<string, ImPoll>;
-  stories: ImStory[];
   folders: ImFolder[];
   communities: ImCommunity[];
   stickerPacks: ImStickerPack[];
@@ -331,7 +310,7 @@ export interface ImBootstrap {
 }
 
 /** Editable profile fields of the signed-in account. */
-export type ImProfileDraft = Pick<ImMe, 'name' | 'username' | 'bio' | 'color'>;
+export type ImProfileDraft = Pick<ImMe, 'name' | 'username' | 'bio'>;
 
 /** Projected snapshot and panel-local state. */
 export interface ImState extends Omit<ImBootstrap, 'permissions' | 'personal' | 'audit'> {

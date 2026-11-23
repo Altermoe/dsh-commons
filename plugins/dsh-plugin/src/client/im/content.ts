@@ -1,7 +1,7 @@
 /**
  * Product-owned content palettes and pickers.
  *
- * These are not mock fixtures: emoji, reaction sets, story gradients and avatar
+ * These are not mock fixtures: emoji, reaction sets, media gradients and avatar
  * colours are UI content the user picks from, so they belong to the product
  * (the mock payload only carries the rows that reference them). The palettes
  * are deliberately small; the point is a complete picker interaction, not a
@@ -100,8 +100,8 @@ export const REACTION_CHOICES: readonly string[] = [
   '🥴',
 ];
 
-/** Story slide gradients (content colours, not theme colours). */
-export const STORY_GRADIENTS: readonly (readonly [string, string])[] = [
+/** Media gradients (content colours, not theme colours). */
+export const MEDIA_GRADIENTS: readonly (readonly [string, string])[] = [
   ['#f6d365', '#fda085'],
   ['#a1c4fd', '#c2e9fb'],
   ['#84fab0', '#8fd3f4'],
@@ -124,8 +124,8 @@ export const AVATAR_COLORS: readonly string[] = [
   '#faa774',
 ];
 
-/** Sticker glyphs for "my story"/photo mock content creation. */
-export const CONTENT_EMOJI: readonly string[] = [
+/** Glyphs for the media placeholders in the composer. */
+export const MEDIA_EMOJI: readonly string[] = [
   '🌅',
   '🏞️',
   '🌊',

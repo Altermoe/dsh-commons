@@ -48,26 +48,48 @@ export const IM_SETTINGS_ZH: Record<string, string> = {
   Settings: '设置',
   Account: '账号',
   'Edit profile': '编辑资料',
-  'Name, username and avatar': '名字、用户名和头像',
+  'Profile photo and passkeys': '头像和通行密钥',
   Devices: '设备',
   'This DSH session': '当前 DSH 会话',
-  Preferences: '偏好设置',
   'Notifications and sounds': '通知和声音',
   'Privacy and security': '隐私和安全',
   'Data and storage': '数据和存储',
   Appearance: '外观',
   'Chat folders': '聊天文件夹',
   'Stickers and emoji': '贴纸和表情',
-  'Capability channels, tools and administration': '能力频道、工具与管理',
-  'Version, protocol and license': '版本、协议与许可',
   About: '关于',
   Language: '语言',
-  'Settings are local to this client in the MVP.': 'MVP 中设置仅保存在当前客户端。',
+  'Chat text size and wallpaper': '聊天字号和背景',
 
-  // -- Edit profile ---------------------------------------------------------
+  // -- Profile and account --------------------------------------------------
   'Public profile': '公开资料',
   'Avatar colour': '头像颜色',
-  'Pick an avatar colour': '选择一个头像颜色',
+  'Choose and crop a photo': '选择图片并裁剪头像',
+  'Choose photo': '选择图片',
+  'Save photo': '保存头像',
+  'Crop preview': '裁剪预览',
+  'Sample avatar crop': '示例头像裁剪',
+  Zoom: '缩放',
+  'Try cropping the sample image. Choosing and saving a photo are unavailable in this example.':
+    '可以缩放示例图查看裁剪效果。选择图片和保存头像将在后续开放。',
+  Passkeys: '通行密钥',
+  'Create or recover a passkey': '创建或恢复通行密钥',
+  'Passkey setup': '通行密钥配置',
+  Authenticator: 'Authenticator 验证器',
+  'Chrome Password Manager': 'Chrome 密码管理器',
+  'Edge Password Manager': 'Edge 密码管理器',
+  'Save passkey to': '保存通行密钥到',
+  'Use a passkey from': '从哪里恢复通行密钥',
+  'Create passkey': '创建通行密钥',
+  'Set up': '创建',
+  'Recover passkey': '恢复通行密钥',
+  Recover: '恢复',
+  'Passkeys are used to sign in. Creation and recovery are shown here as an example.':
+    '通行密钥用于登录。此页展示创建和恢复流程，实际操作将在后续开放。',
+  'Choose where to save your new passkey. Then confirm the request on your device.':
+    '选择保存通行密钥的验证器或密码管理器，再在设备上确认。',
+  'Choose the provider where you saved your passkey and confirm your identity to use it again.':
+    '选择原先保存通行密钥的验证器或密码管理器，再验证身份。',
   Name: '名字',
   Username: '用户名',
   Bio: '简介',
@@ -106,7 +128,6 @@ export const IM_SETTINGS_ZH: Record<string, string> = {
   'Share your last visit time with members': '向成员分享你的最后上线时间',
   'Profile photo': '头像',
   'Show your avatar to other users': '向其他用户展示你的头像',
-  'Phone number': '手机号',
   'Group invites': '群组邀请',
   'Allow members to add you to groups': '允许成员把你加入群组',
   'Read receipts': '已读回执',
@@ -115,7 +136,6 @@ export const IM_SETTINGS_ZH: Record<string, string> = {
   'No blocked users.': '没有被拉黑的用户。',
   Unblock: '解除',
   '{name} unblocked': '已解除对 {name} 的拉黑',
-  'Active sessions': '活跃会话',
   'This session': '当前会话',
   'No session attached': '未附加会话',
   Current: '当前',
@@ -130,11 +150,8 @@ export const IM_SETTINGS_ZH: Record<string, string> = {
   // -- Language -------------------------------------------------------------
   'Display language': '显示语言',
   English: 'English',
-  'English interface': '英文界面',
   'Simplified Chinese': '简体中文',
-  'Chinese interface': '中文界面',
-  'The messenger follows the DSH host language and does not switch it itself.':
-    '消息界面跟随 DSH 宿主的语言，不会自行切换。',
+  'Change the display language in DSH settings.': '可在 DSH 设置中更改显示语言。',
 
   // -- Data and storage -----------------------------------------------------
   Storage: '存储',
@@ -169,8 +186,7 @@ export const IM_SETTINGS_ZH: Record<string, string> = {
   Default: '默认',
   Round: '圆角',
   Square: '直角',
-  'Theme and language follow the DSH host; only the text size and chat surface are set here.':
-    '主题和语言跟随 DSH 宿主，这里只设置文字大小和聊天外观。',
+  'Change the theme in DSH settings.': '可在 DSH 设置中更改主题。',
 
   // -- Chat folders ---------------------------------------------------------
   Folders: '文件夹',
@@ -210,9 +226,6 @@ export const IM_SETTINGS_ZH: Record<string, string> = {
 
   // -- About ----------------------------------------------------------------
   'Commons Messenger': 'Commons 消息',
-  Product: '产品',
-  'Community messenger for the capability plane': '能力平面的社区消息客户端',
-  'Chats, communities and capabilities in one panel.': '在一个面板中承载会话、社区与能力。',
   Configured: '已配置',
   Yes: '是',
   No: '否',
@@ -221,8 +234,6 @@ export const IM_SETTINGS_ZH: Record<string, string> = {
     '独立节点签署信封并直接互相调用，没有中心服务。',
   License: '许可',
   'To be decided': '待定',
-  'The about page reads the live capability status; it falls back to "not configured".':
-    '关于页读取实时能力状态；未配置时显示“未配置”。',
 
   // -- Creation flows -------------------------------------------------------
   'Create group': '创建群组',

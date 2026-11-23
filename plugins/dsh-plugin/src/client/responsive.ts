@@ -110,7 +110,13 @@ const MINI = `
   .dshc-root .dshc-im-composer__action{width:32px;height:32px}
   .dshc-root .dshc-im-msg__bubble{max-width:100%}
   .dshc-root .dshc-im-media-grid{max-width:100%}
-  .dshc-root .dshc-im-settingsme,.dshc-root .dshc-im-profilecard{padding-inline:10px}
+  .dshc-root .dshc-im-profilecard{grid-template-columns:auto minmax(0,1fr);gap:6px;padding:10px}
+  .dshc-root .dshc-im-profilecard>.dshc-im-avatar{width:34px;height:34px;font-size:13px}
+  .dshc-root .dshc-im-profilecard__identity{grid-column:1/-1;grid-row:2}
+  .dshc-root .dshc-im-profilecard__name{font-size:15px}
+  .dshc-root .dshc-im-profilecard>.dshc-im-button{grid-column:2;grid-row:1;justify-self:end;padding-inline:4px}
+  .dshc-root .dshc-im-profile-pane .dshc-im-row{gap:8px;padding-inline:10px}
+  .dshc-root .dshc-im-profile-pane .dshc-im-row__tile{width:28px;height:28px}
   .dshc-root .dshc-im-album{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 `;

@@ -2,9 +2,7 @@
  * Shared chrome of the settings sub-pages.
  *
  * Every settings page is a drill-in screen with a back header; the pages differ
- * in body only. The colour picker is shared by profile editing and the creation
- * flows, and `InfoNote` is the one place explanatory copy renders so the note
- * spacing stays consistent.
+ * in body only. The colour picker is used by community and room forms.
  * @module
  */
 
@@ -27,7 +25,7 @@ export function SettingsPageShell({ title, children, footer }: SettingsPageShell
   const { ui } = useImApp();
   return (
     <Screen header={<ScreenHeader title={title} onBack={() => ui.back()} />} footer={footer}>
-      {children}
+      <div className="dshc-im-pane">{children}</div>
     </Screen>
   );
 }

@@ -15,6 +15,7 @@ import type { ReactNode } from 'react';
 import { ManifestInfo } from '../components/catalog.js';
 import { AdminSection, SecretsSection } from '../components/admin.js';
 import { InvokeSection } from '../components/invoke.js';
+import { ErrorBlock, Loading } from '../components/primitives.js';
 import { ToolsSection } from '../components/tools.js';
 import { useImApp } from './context.js';
 import { Icon } from './icons.js';
@@ -31,6 +32,7 @@ import {
   ScreenHeader,
   Section,
 } from './primitives.js';
+import { InfoNote } from './settings/shared.js';
 
 /** Chat id under which a verified catalog entry appears in the conversation list. */
 export function capabilityChatId(entry: CatalogEntry): string {
@@ -46,45 +48,38 @@ export function capabilityEntry(entries: CatalogEntry[], chatId: string): Catalo
 
 /** Capability links shown on a profile/settings surface. */
 export function CapabilityLinks(): ReactNode {
-  const { t, ui, capability } = useImApp();
-  const tools = capability.enabledTools.length;
+  const { t, ui } = useImApp();
   return (
-    <Section
-      title={t('Commons')}
-      footnote={t('Capabilities are reachable without leaving the messenger.')}
-    >
+    <Section title={t('Commons')}>
       <ListRow
         icon="sparkle"
         tone="accent"
-        title={t('Capability channels')}
-        subtitle={t('{count} verified channels', { count: capability.entries.length })}
-        right={t('{count} enabled', { count: tools })}
+        title={t('Session tools')}
+        subtitle={t('Choose what the assistant can use in this chat')}
         chevron
         onClick={() => ui.push({ name: 'tools' })}
       />
       <ListRow
         icon="send"
         tone="success"
-        title={t('Invoke a peer capability')}
-        subtitle={t('Call a capability with a signed request.')}
+        title={t('Run a capability')}
+        subtitle={t('Send a request to another node and see the result')}
         chevron
         onClick={() => ui.push({ name: 'invoke' })}
       />
       <ListRow
-        icon="settings"
+        icon="shield"
         tone="idle"
-        title={t('Administration')}
-        subtitle={t('Grants, peers, audit and publishing.')}
+        title={t('Manage node')}
+        subtitle={t('Manage access, trusted nodes and published capabilities')}
         chevron
         onClick={() => ui.push({ name: 'admin' })}
       />
       <ListRow
-        icon="lock"
+        icon="key"
         tone="warn"
         title={t('Admin token')}
-        subtitle={
-          capability.admin?.tokenConfigured === true ? t('Token configured') : t('Token missing')
-        }
+        subtitle={t('Set the token required to manage this node')}
         chevron
         onClick={() => ui.push({ name: 'secrets' })}
       />
@@ -122,6 +117,10 @@ export function CapabilityChatScreen({ chatId }: { chatId: string }): ReactNode 
   const title = String(manifest.title ?? manifest.id);
   const provider = String(manifest.provider?.id ?? entry.nodeAlias ?? 'peer');
   const scopes = Array.isArray(manifest.requiredScopes) ? manifest.requiredScopes : [];
+  const nodeIsLocal =
+    entry.nodeAlias === undefined || entry.nodeAlias === capability.status.data?.node?.alias;
+  const sessionActive = capability.sessionId !== undefined;
+  const changingTool = capability.busy !== '' || capability.tools.phase === 'loading';
   const enabled = capability.enabledTools.find(
     (tool) =>
       tool.node === entry.nodeAlias &&
@@ -184,32 +183,28 @@ export function CapabilityChatScreen({ chatId }: { chatId: string }): ReactNode 
             </span>
           ))}
         </div>
-        <div className="dshc-im-post__footer">
-          <span className="dshc-im-muted">
-            {t('{count} members', { count: capability.nodes.length + 1 })}
-          </span>
-        </div>
       </div>
       <div className="dshc-im-post__action">
-        {enabled === undefined ? (
+        {nodeIsLocal ? (
+          <span className="dshc-im-muted">
+            {t('Local capabilities cannot be invoked by this node; browse only.')}
+          </span>
+        ) : !sessionActive ? (
+          <span className="dshc-im-muted">{t('Enable needs a live session.')}</span>
+        ) : enabled === undefined ? (
           <PrimaryButton
             label={t('Enable for this session')}
-            disabled={capability.busy !== '' || capability.sessionId === undefined}
+            disabled={changingTool}
             onClick={() => capability.enable(manifest)}
           />
         ) : (
           <PrimaryButton
             label={t('Disable for this session')}
             tone="danger"
-            disabled={capability.busy !== ''}
+            disabled={changingTool}
             onClick={() => capability.disable(enabled.toolName)}
           />
         )}
-        <span className="dshc-im-muted">
-          {enabled === undefined
-            ? t('Enabling registers one tool in this session.')
-            : t('Enabled for this session')}
-        </span>
       </div>
       {capability.actionError === null ? null : (
         <div className="dshc-im-errorbox">
@@ -217,11 +212,6 @@ export function CapabilityChatScreen({ chatId }: { chatId: string }): ReactNode 
           <p className="dshc-im-errorbox__message">{capability.actionError.message}</p>
         </div>
       )}
-      <div className="dshc-im-post">
-        <p className="dshc-im-post__text">
-          {t('Channel history is provided by the capability catalog in the MVP.')}
-        </p>
-      </div>
     </Screen>
   );
 }
@@ -374,68 +364,47 @@ export function CapabilityInfoScreen({
   );
 }
 
-/** Settings page listing the capability-plane surfaces. */
-export function CommonsSettingsScreen(): ReactNode {
-  const { t, ui, capability } = useImApp();
-  const status = capability.status.data;
-  return (
-    <Screen header={<ScreenHeader title={t('Commons')} onBack={() => ui.back()} />}>
-      <Section title={t('Connection')}>
-        <ListRow
-          icon="profile"
-          tone="accent"
-          title={t('Local node')}
-          subtitle={status?.node?.endpoint ?? t('not configured')}
-          right={status?.node?.online === true ? t('online') : t('offline')}
-        />
-        <ListRow
-          icon="users"
-          tone="success"
-          title={t('Peers')}
-          subtitle={t('{count} trusted nodes', { count: status?.peers?.length ?? 0 })}
-          right={`${status?.peers?.length ?? 0}`}
-        />
-        <ListRow
-          icon="shield"
-          tone="warn"
-          title={t('Administration')}
-          subtitle={status?.admin?.enabled === true ? t('admin: on') : t('admin: off')}
-          right={
-            status?.admin?.tokenConfigured === true ? t('Token configured') : t('Token missing')
-          }
-        />
-      </Section>
-      <CapabilityLinks />
-      <Section title={t('Channel catalog')}>
-        <ListRow
-          icon="channel"
-          tone="neutral"
-          title={t('Verified channels')}
-          subtitle={t('{count} entries dropped by verification', {
-            count: capability.dropped.length,
-          })}
-          right={`${capability.entries.length}`}
-        />
-      </Section>
-      <div className="dshc-im-pad">
-        <PrimaryButton label={t('Refresh')} onClick={() => capability.refresh()} />
-      </div>
-    </Screen>
-  );
-}
-
-/** Enabled-tools screen. */
+/** The tools the assistant can use and capability channels the user can open. */
 export function ToolsScreen(): ReactNode {
   const { t, ui, capability } = useImApp();
+  const { catalog, entries, status } = capability;
   return (
-    <Screen header={<ScreenHeader title={t('Tools')} onBack={() => ui.back()} />}>
-      <div className="dshc-im-pad dshc-im-pad--legacy">
-        <ToolsSection
-          t={t}
-          tools={capability.tools}
-          disable={(toolName) => capability.disable(toolName)}
-          sessionActive={capability.sessionId !== undefined}
-        />
+    <Screen header={<ScreenHeader title={t('Session tools')} onBack={() => ui.back()} />}>
+      <div className="dshc-im-pane">
+        <ToolsSection />
+        {status.data?.configured === true ? (
+          <Section title={t('Browse capabilities')}>
+            {catalog.error !== null ? (
+              <div className="dshc-im-pad">
+                <ErrorBlock
+                  t={t}
+                  failure={catalog.error}
+                  onRetry={() => capability.loadCatalog()}
+                />
+              </div>
+            ) : catalog.phase === 'loading' ? (
+              <div className="dshc-im-pad">
+                <Loading t={t} />
+              </div>
+            ) : entries.length === 0 ? (
+              <InfoNote>{t('This node published no capabilities.')}</InfoNote>
+            ) : (
+              entries.map((entry) => {
+                const chatId = capabilityChatId(entry);
+                return (
+                  <ListRow
+                    key={chatId}
+                    icon="channel"
+                    title={entry.manifest.title ?? entry.manifest.id}
+                    subtitle={entry.manifest.description}
+                    chevron
+                    onClick={() => ui.push({ name: 'chat', chatId })}
+                  />
+                );
+              })
+            )}
+          </Section>
+        ) : null}
       </div>
     </Screen>
   );
@@ -446,28 +415,62 @@ export function InvokeScreen(): ReactNode {
   const { t, ui, capability } = useImApp();
   const peers = capability.nodes.filter((node) => node.local !== true);
   return (
-    <Screen header={<ScreenHeader title={t('Invoke')} onBack={() => ui.back()} />}>
-      <div className="dshc-im-pad dshc-im-pad--legacy">
-        {peers.length === 0 ? (
-          <EmptyState icon="send" title={t('No peer configured.')} />
-        ) : (
+    <Screen header={<ScreenHeader title={t('Run a capability')} onBack={() => ui.back()} />}>
+      {peers.length === 0 ? (
+        <EmptyState
+          icon="send"
+          title={t('No remote nodes available')}
+          text={t('Connect this Commons installation to another node before running a capability.')}
+        />
+      ) : (
+        <div className="dshc-im-pane dshc-im-pad--legacy">
           <InvokeSection t={t} peers={peers} />
-        )}
-      </div>
+        </div>
+      )}
     </Screen>
   );
 }
 
-/** Admin token + administration screens. */
+/** Node management, with a direct route to token setup when needed. */
 export function AdminScreen(): ReactNode {
   const { t, ui, capability } = useImApp();
+  const admin = capability.admin;
   return (
-    <Screen header={<ScreenHeader title={t('Administration')} onBack={() => ui.back()} />}>
-      <div className="dshc-im-pad dshc-im-pad--legacy">
-        <SecretsSection t={t} />
-        {capability.admin?.enabled === true ? (
-          <AdminSection t={t} admin={capability.admin} />
-        ) : null}
+    <Screen header={<ScreenHeader title={t('Manage node')} onBack={() => ui.back()} />}>
+      {admin?.enabled !== true ? (
+        <EmptyState
+          icon="shield"
+          title={t('Node management is turned off')}
+          text={t('Ask the node administrator to enable management for this DSH profile.')}
+        />
+      ) : admin.tokenConfigured !== true ? (
+        <EmptyState
+          icon="key"
+          title={t('An admin token is required')}
+          text={t('Ask the node administrator for the token.')}
+          action={
+            <PrimaryButton
+              label={t('Set admin token')}
+              onClick={() => ui.push({ name: 'secrets' })}
+            />
+          }
+        />
+      ) : (
+        <div className="dshc-im-pane dshc-im-pad--legacy">
+          <AdminSection t={t} />
+        </div>
+      )}
+    </Screen>
+  );
+}
+
+/** Credential settings for node management. */
+export function SecretsScreen(): ReactNode {
+  const { t, ui } = useImApp();
+  return (
+    <Screen header={<ScreenHeader title={t('Admin token')} onBack={() => ui.back()} />}>
+      <div className="dshc-im-pane dshc-im-pad--legacy">
+        <SecretsSection />
       </div>
     </Screen>
   );

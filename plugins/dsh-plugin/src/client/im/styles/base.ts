@@ -97,12 +97,6 @@ export const BASE_CSS = `
 .dshc-im-avatar--xl{width:72px;height:72px;font-size:24px}
 .dshc-im-avatar--hero{width:96px;height:96px;font-size:34px}
 .dshc-im-avatar--hero .dshc-im-avatar__emoji{font-size:44px}
-.dshc-im-avatar--ring-unseen,.dshc-im-avatar--ring-seen{overflow:visible}
-.dshc-im-avatar--ring-unseen::after,.dshc-im-avatar--ring-seen::after{
-  content:"";position:absolute;inset:-3px;border-radius:50%;pointer-events:none;
-  border:2px solid var(--dshc-im-accent);
-}
-.dshc-im-avatar--ring-seen::after{border-color:var(--dshc-im-hairline)}
 .dshc-im-presence{
   position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;
   background:var(--dshc-im-success);border:2px solid var(--dsw-alias-bg-base);

@@ -14,7 +14,7 @@ import {
 function bootstrap(): ImBootstrap {
   const at = '2026-11-20T10:00:00.000Z';
   return {
-    me: { id: 'me', name: 'Me', username: 'me', phone: '', bio: '', color: '#111' },
+    me: { id: 'me', name: 'Me', username: 'me', bio: '', color: '#111' },
     users: [{ id: 'alice', name: 'Alice', color: '#222', online: true }],
     chats: [
       { id: 'room', kind: 'group', title: 'Room', color: '#222', unreadCount: 2 },
@@ -84,13 +84,6 @@ function bootstrap(): ImBootstrap {
         myVotes: [],
       },
     },
-    stories: [
-      {
-        id: 'story-alice',
-        userId: 'alice',
-        items: [{ id: 's1', gradient: ['#000', '#111'], createdAt: at, viewers: 1, seen: false }],
-      },
-    ],
     folders: [{ id: 'all', name: 'All', builtin: true }],
     communities: [
       {
@@ -310,29 +303,16 @@ describe('polls', () => {
   });
 });
 
-describe('stories and profile', () => {
-  it('marks story items seen and adds/deletes my story', () => {
-    let s = imReducer(state(), { type: 'see-story', storyId: 'story-alice' });
-    expect(s.stories[0]?.items[0]?.seen).toBe(true);
-    s = imReducer(s, {
-      type: 'add-story',
-      item: {
-        id: 'mine',
-        gradient: ['#000', '#111'],
-        createdAt: '2026-11-20T11:00:00.000Z',
-        viewers: 0,
-        seen: false,
-      },
-    });
-    expect(s.stories[0]?.userId).toBe('me');
-    s = imReducer(s, { type: 'delete-story', storyId: 'story-me' });
-    expect(s.stories.some((story) => story.userId === 'me')).toBe(false);
-  });
-
+describe('profile and legacy payloads', () => {
   it('ignores retired records and supports an absent snapshot', () => {
     const payload = bootstrap();
     const oldCall = { id: 'call-1', kind: 'voice', userId: 'alice' };
-    const legacy = { ...payload, calls: [oldCall] };
+    const legacy = {
+      ...payload,
+      calls: [oldCall],
+      stories: [{ id: 'old-story', userId: 'alice' }],
+      me: { ...payload.me, phone: 'legacy-phone' },
+    };
     for (const kind of ['dm', 'bot', 'community']) {
       legacy.chats.push({
         id: kind,
@@ -354,6 +334,8 @@ describe('stories and profile', () => {
     });
     const s = createImState(legacy);
     expect(s).not.toHaveProperty('calls');
+    expect(s).not.toHaveProperty('stories');
+    expect(s.me).not.toHaveProperty('phone');
     expect(s.chats.map(({ id }) => id)).toEqual(['room', 'group']);
     expect(s.folders.map(({ id }) => id)).toEqual(['all']);
     expect(searchMessages(s, 'retired preview text')).toEqual([]);
@@ -365,9 +347,9 @@ describe('stories and profile', () => {
   it('updates the profile and blocks users', () => {
     let s = imReducer(state(), {
       type: 'set-profile',
-      draft: { name: 'New', username: 'new', bio: 'bio', color: '#111' },
+      draft: { name: 'New', username: 'new', bio: 'bio' },
     });
-    expect(s.me.name).toBe('New');
+    expect(s.me).toMatchObject({ name: 'New', username: 'new', bio: 'bio', color: '#111' });
     s = imReducer(s, { type: 'block-user', userId: 'alice', blocked: true });
     expect(s.blockedUsers).toEqual(['alice']);
     s = imReducer(s, { type: 'block-user', userId: 'alice', blocked: false });

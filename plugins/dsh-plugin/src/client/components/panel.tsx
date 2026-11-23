@@ -6,7 +6,7 @@
  * `ImApp` as one `CapabilityBridge`; the app itself is the Telegram-style
  * community shell with capability channels folded into the conversation list.
  *
- * The community dataset (conversations, communities, stories, calls) arrives as
+ * The community dataset (conversations, communities and members) arrives as
  * the optional `StatusPayload.community` field. The developer preview's mock
  * transport is the only producer in the MVP, so a real Host shows the same shell
  * with empty community lists and the capability channels from the catalog.
@@ -94,7 +94,17 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
   const loadCatalog = useCallback(() => {
     if (selectedAlias === undefined) return;
     const body = selectedLocal ? { action: 'local' } : { action: 'peer', node: selectedAlias };
-    void runCatalog(() => postJson('catalog', body));
+    void runCatalog(async () => {
+      const data = await postJson<CatalogPayload>('catalog', body);
+      if (!Array.isArray(data?.entries)) return data;
+      return {
+        ...data,
+        entries: data.entries.map((entry) => ({
+          ...entry,
+          nodeAlias: entry.nodeAlias ?? selectedAlias,
+        })),
+      };
+    });
   }, [selectedAlias, selectedLocal, runCatalog]);
   useEffect(() => {
     loadCatalog();

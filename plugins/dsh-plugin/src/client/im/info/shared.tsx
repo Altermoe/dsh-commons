@@ -163,7 +163,6 @@ export function Hero({
   name,
   color,
   emoji,
-  ring = 'none',
   online = false,
   title,
   meta,
@@ -173,7 +172,6 @@ export function Hero({
   name: string;
   color?: string;
   emoji?: string;
-  ring?: 'none' | 'unseen' | 'seen';
   online?: boolean;
   title: ReactNode;
   meta?: ReactNode;
@@ -182,7 +180,7 @@ export function Hero({
 }): ReactNode {
   return (
     <div className="dshc-im-hero">
-      <Avatar name={name} color={color} emoji={emoji} size="hero" ring={ring} online={online} />
+      <Avatar name={name} color={color} emoji={emoji} size="hero" online={online} />
       <div className="dshc-im-hero__title">{title}</div>
       {meta === undefined ? null : <div className="dshc-im-hero__meta">{meta}</div>}
       {badges === undefined ? null : <div className="dshc-im-hero__badges">{badges}</div>}

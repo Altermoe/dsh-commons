@@ -7,12 +7,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { failureOf, getJson, invalidJson, postJson, useRequest } from '../api.js';
+import { useImApp } from '../im/context.js';
+import { ChipTabs } from '../im/primitives.js';
 import type {
   AdminFormState,
   AdminPayload,
-  AdminStatus,
   Failure,
   RequestState,
+  SecretsPayload,
   Translate,
 } from '../types.js';
 import {
@@ -20,15 +22,17 @@ import {
   Empty,
   ErrorBlock,
   Field,
+  KV,
   Loading,
-  SectionHead,
   TextArea,
   TextInput,
   PasswordInput,
 } from './primitives.js';
 
 /** Guided admin actions with a data-driven form. */
-type GuidedAction = 'grants.create' | 'peers.upsert';
+type PublishAction = 'catalog.publish' | 'catalog.retire' | 'im.publish';
+type GuidedAction = 'grants.create' | 'peers.upsert' | PublishAction;
+type AdminTab = 'grants' | 'peers' | 'audit' | 'publishing';
 
 /** One guided form: field list, labels, and the request body it builds. */
 interface AdminFormSpec {
@@ -40,11 +44,11 @@ interface AdminFormSpec {
 /** Action forms; `build` turns the shared form object into the admin request body. */
 const ADMIN_FORMS: Record<GuidedAction, AdminFormSpec> = {
   'grants.create': {
-    title: 'Create grant',
+    title: 'Grant access',
     fields: [
-      ['subject', 'Subject'],
-      ['capabilityId', 'Capability id'],
-      ['scopes', 'Scopes (comma separated)'],
+      ['subject', 'Who gets access (identity ID)'],
+      ['capabilityId', 'Capability ID'],
+      ['scopes', 'Allowed permissions (comma separated)'],
       ['expiresAt', 'Expires at (ISO 8601, optional)'],
     ],
     build: (state) => ({
@@ -58,35 +62,53 @@ const ADMIN_FORMS: Record<GuidedAction, AdminFormSpec> = {
     }),
   },
   'peers.upsert': {
-    title: 'Upsert peer',
+    title: 'Save trusted node',
     fields: [
-      ['nodeId', 'Node id'],
+      ['nodeId', 'Node ID'],
       ['name', 'Name'],
-      ['endpoint', 'Endpoint'],
-      ['publicKeyJwk', 'Public key JWK (JSON)', true],
-      ['trustLevel', 'Trust level'],
+      ['endpoint', 'Node address (URL)'],
+      ['publicKeyJwk', 'Node public key (JWK JSON)', true],
+      ['trustLevel', 'Allow this node to'],
     ],
     build: (state) => ({
       nodeId: state.nodeId ?? '',
       name: state.name ?? '',
       endpoint: state.endpoint ?? '',
       publicKeyJwk: JSON.parse(String(state.publicKeyJwk ?? '')),
-      trustLevel: state.trustLevel === 'catalog' ? 'catalog' : 'invoke',
+      trustLevel: state.trustLevel === 'invoke' ? 'invoke' : 'catalog',
+    }),
+  },
+  'catalog.publish': {
+    title: 'Publish capability',
+    fields: [['manifest', 'Capability manifest (JSON)', true]],
+    build: (state) => ({ manifest: JSON.parse(state.manifest ?? '') }),
+  },
+  'catalog.retire': {
+    title: 'Retire capability',
+    fields: [
+      ['capabilityId', 'Capability ID'],
+      ['version', 'Version'],
+    ],
+    build: (state) => ({ capabilityId: state.capabilityId ?? '', version: state.version ?? '' }),
+  },
+  'im.publish': {
+    title: 'Publish catalog to a chat',
+    fields: [
+      ['channelId', 'Destination chat ID'],
+      ['peerNodeId', 'Receiving node ID'],
+    ],
+    build: (state) => ({
+      channelId: state.channelId ?? '',
+      peerNodeId: state.peerNodeId ?? '',
     }),
   },
 };
 
-/** Other admin actions run from one labelled JSON request form. */
-const ADMIN_ACTIONS = [
+const PUBLISH_ACTIONS: readonly PublishAction[] = [
   'catalog.publish',
   'catalog.retire',
   'im.publish',
-  'grants.revoke',
-  'peers.revoke',
-  'grants.list',
-  'peers.list',
-  'audit.list',
-] as const;
+];
 
 /** Which list a successful mutation refreshes. */
 const ADMIN_RELOAD: Record<string, string> = {
@@ -97,13 +119,9 @@ const ADMIN_RELOAD: Record<string, string> = {
 };
 
 /** Admin token status and one-way value write; the value itself never returns. */
-export function SecretsSection({ t }: { t: Translate }): ReactNode {
-  const [state, run] = useRequest<{
-    configured?: boolean;
-    key?: string;
-    source?: string;
-    writable?: boolean;
-  }>();
+export function SecretsSection(): ReactNode {
+  const { t, ui, capability } = useImApp();
+  const [state, run] = useRequest<SecretsPayload>(true);
   const [value, setValue] = useState('');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -112,12 +130,14 @@ export function SecretsSection({ t }: { t: Translate }): ReactNode {
     void load();
   }, [load]);
   const write = async (clearing: boolean): Promise<void> => {
+    if (busy || state.data?.writable !== true || (!clearing && value.trim() === '')) return;
     setBusy(true);
     setNotice(null);
     try {
       await postJson('secrets', clearing ? { clear: true } : { value });
       setValue('');
       await load();
+      capability.refresh();
       setNotice(t(clearing ? 'Token cleared.' : 'Token saved.'));
     } catch (error) {
       setNotice(t('Request failed: {message}', { message: failureOf(error).message }));
@@ -127,53 +147,64 @@ export function SecretsSection({ t }: { t: Translate }): ReactNode {
   };
   const save = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    void write(value === '');
+    void write(false);
   };
   const data = state.data;
-  let statusLine: ReactNode = <Loading t={t} />;
-  if (state.phase === 'error') {
-    statusLine =
-      state.error === null ? null : <ErrorBlock t={t} failure={state.error} onRetry={load} />;
-  } else if (data !== null && data !== undefined) {
-    statusLine = (
-      <div className="dshc-u-actions">
-        <span className="dshc-u-badge">
-          {data.configured === true ? t('Token configured') : t('Token missing')}
-        </span>
-        {typeof data.key === 'string' ? (
-          <span className="dshc-u-muted dshc-u-code">{data.key}</span>
-        ) : null}
-        {data.source === undefined ? null : (
-          <span className="dshc-u-muted">
-            {t('source: {source}', { source: String(data.source) })}
-          </span>
-        )}
-        <span className="dshc-u-muted">
-          {data.writable === true
-            ? t('Credentials are writable in this profile.')
-            : t('Credentials are read-only in this profile.')}
-        </span>
-      </div>
-    );
-  }
-  const clear = (): void => {
-    void write(true);
-  };
+  if (state.error !== null) return <ErrorBlock t={t} failure={state.error} onRetry={load} />;
+  if (data === null) return <Loading t={t} />;
+  const confirmClear = (): void =>
+    ui.sheet({
+      title: t('Remove the saved admin token?'),
+      items: [
+        {
+          id: 'clear-token',
+          label: t('Remove token'),
+          icon: 'trash',
+          danger: true,
+          onSelect: () => void write(true),
+        },
+      ],
+    });
   return (
     <div className="dshc-u-section">
-      <h3 className="dshc-u-title">{t('Admin token')}</h3>
-      {statusLine}
-      <p className="dshc-u-muted">{t('The token value is never read back or displayed.')}</p>
-      <form className="dshc-u-form" onSubmit={save}>
-        <Field label={t('Token value')}>
-          <PasswordInput value={value} onChange={setValue} />
-        </Field>
-        <div className="dshc-u-actions">
-          <Button type="submit" primary label={t('Save')} disabled={busy} />
-          <Button small label={t('Clear token')} onClick={clear} disabled={busy} />
-        </div>
-      </form>
-      {notice === null ? null : <p className="dshc-u-muted">{notice}</p>}
+      <strong>{t(data.configured === true ? 'Token configured' : 'Token missing')}</strong>
+      {data.writable === true ? (
+        <>
+          <p className="dshc-im-commons-copy">
+            {t('Ask the node administrator for a token, then save it in this DSH profile.')}
+          </p>
+          <form className="dshc-u-form" onSubmit={save}>
+            <Field label={t('New admin token')}>
+              <PasswordInput value={value} onChange={setValue} />
+            </Field>
+            <div className="dshc-u-actions">
+              <Button
+                type="submit"
+                primary
+                label={t('Save token')}
+                disabled={busy || value.trim() === ''}
+              />
+              {data.configured === true && data.source !== 'environment' ? (
+                <Button label={t('Remove token')} onClick={confirmClear} disabled={busy} />
+              ) : null}
+            </div>
+          </form>
+        </>
+      ) : (
+        <p className="dshc-im-commons-copy">
+          {t('This profile can only read token status. Set the token in the DSH host environment.')}
+        </p>
+      )}
+      {notice === null ? null : (
+        <p className="dshc-im-commons-copy" role="status">
+          {notice}
+        </p>
+      )}
+      <details className="dshc-im-commons-details">
+        <summary>{t('Token storage details')}</summary>
+        <KV label={t('Configuration key')} value={data.key ?? t('Not set')} />
+        <KV label={t('Source')} value={data.source ? t(data.source) : t('Not set')} />
+      </details>
     </div>
   );
 }
@@ -210,11 +241,19 @@ function AdminForm({
   };
   return (
     <form className="dshc-u-form dshc-u-formgrid" onSubmit={onSubmit}>
-      <h4 className="dshc-u-subtitle">{t(spec.title)}</h4>
       {spec.fields.map(([name, label, multiline]) => (
         <Field key={name} label={t(label)} wide={multiline === true}>
           {multiline === true ? (
             <TextArea value={formState[name] ?? ''} onChange={bind(name)} />
+          ) : name === 'trustLevel' ? (
+            <select
+              className="dshc-u-select"
+              value={formState[name] ?? 'catalog'}
+              onChange={(event) => bind(name)(event.currentTarget.value)}
+            >
+              <option value="catalog">{t('Read the catalog')}</option>
+              <option value="invoke">{t('Read the catalog and run capabilities')}</option>
+            </select>
           ) : (
             <TextInput value={formState[name] ?? ''} onChange={bind(name)} />
           )}
@@ -225,8 +264,8 @@ function AdminForm({
   );
 }
 
-/** Free-form admin request: action select plus JSON body. */
-function AdminConsole({
+/** Publishing controls for the existing catalog and IM operations. */
+function PublishForm({
   t,
   busy,
   submit,
@@ -235,40 +274,27 @@ function AdminConsole({
   busy: boolean;
   submit: (action: string, body: unknown) => void;
 }): ReactNode {
-  const [action, setAction] = useState<string>(ADMIN_ACTIONS[0]);
-  const [body, setBody] = useState('{}');
-  const onSubmit = (event: FormEvent<HTMLFormElement>): void => {
-    event.preventDefault();
-    let parsed: unknown;
-    try {
-      parsed = body.trim() === '' ? {} : JSON.parse(body);
-    } catch {
-      submit('invalid', invalidJson(t));
-      return;
-    }
-    submit(action, parsed);
-  };
+  const [action, setAction] = useState<PublishAction>('catalog.publish');
   return (
-    <form className="dshc-u-form" onSubmit={onSubmit}>
-      <h4 className="dshc-u-subtitle">{t('Other admin action')}</h4>
-      <Field label={t('Action')}>
+    <>
+      <Field label={t('Publishing action')}>
         <select
           className="dshc-u-select"
           value={action}
-          onChange={(event) => setAction(event.target.value)}
+          onChange={(event) => {
+            const next = PUBLISH_ACTIONS.find((id) => id === event.currentTarget.value);
+            if (next !== undefined) setAction(next);
+          }}
         >
-          {ADMIN_ACTIONS.map((id) => (
+          {PUBLISH_ACTIONS.map((id) => (
             <option key={id} value={id}>
-              {id}
+              {t(ADMIN_FORMS[id].title)}
             </option>
           ))}
         </select>
       </Field>
-      <Field label={t('JSON body')}>
-        <TextArea value={body} onChange={setBody} placeholder="{}" />
-      </Field>
-      <Button type="submit" primary label={t('Run')} disabled={busy} />
-    </form>
+      <AdminForm key={action} t={t} action={action} busy={busy} submit={submit} />
+    </>
   );
 }
 
@@ -286,7 +312,7 @@ function AdminList<T>({
   rows: ReactNode[];
   reload: () => void;
 }): ReactNode {
-  if (state.phase === 'loading') return <Loading t={t} />;
+  if (state.phase === 'loading' || state.phase === 'idle') return <Loading t={t} />;
   if (state.phase === 'error') {
     return state.error === null ? null : (
       <ErrorBlock t={t} failure={state.error} onRetry={reload} />
@@ -299,11 +325,11 @@ function AdminList<T>({
  * Administration: grants, peers, audit, and publishing. Every request goes
  * through the Host's admin route, which owns the token and the node link.
  */
-export function AdminSection({ t, admin }: { t: Translate; admin: AdminStatus }): ReactNode {
-  const [tab, setTab] = useState('grants');
+export function AdminSection({ t }: { t: Translate }): ReactNode {
+  const [tab, setTab] = useState<AdminTab>('grants');
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
-  const [response, setResponse] = useState<{ action: string; data: AdminPayload } | null>(null);
+  const [response, setResponse] = useState<AdminPayload | null>(null);
   const [grants, runGrants] = useRequest<AdminPayload>();
   const [peers, runPeers] = useRequest<AdminPayload>();
   const [audit, runAudit] = useRequest<AdminPayload>();
@@ -325,16 +351,17 @@ export function AdminSection({ t, admin }: { t: Translate; admin: AdminStatus })
     else if (tab === 'audit') void reloadAudit();
   }, [tab, reloadGrants, reloadPeers, reloadAudit]);
   const submit = async (action: string, body: unknown): Promise<void> => {
+    if (busy) return;
+    setResponse(null);
     if (action === 'invalid') {
       setFailure(body as Failure);
       return;
     }
     setBusy(true);
     setFailure(null);
-    setResponse(null);
     try {
       const data = await postJson<AdminPayload>('admin', { action, ...(body as object) });
-      setResponse({ action, data });
+      setResponse(data);
       const reload = ADMIN_RELOAD[action];
       if (reload === 'grants') await reloadGrants();
       else if (reload === 'peers') await reloadPeers();
@@ -345,31 +372,40 @@ export function AdminSection({ t, admin }: { t: Translate; admin: AdminStatus })
       setBusy(false);
     }
   };
-  const labels: Record<string, string> = {
-    grants: 'Grants',
-    peers: 'Peers',
-    audit: 'Audit',
-    publishing: 'Publishing',
+  const descriptions: Record<AdminTab, string> = {
+    grants: 'Choose which identities can run a capability on this node.',
+    peers: 'Review which nodes you trust and what they can do.',
+    audit: 'Review recent requests and whether they were allowed.',
+    publishing: 'Publish or retire a capability, or share the catalog with an IM chat.',
   };
-  let body: ReactNode = null;
+  let body: ReactNode;
   if (tab === 'grants') {
     const rows = (grants.data?.grants ?? []).map((grant, index) => (
       <div className="dshc-u-listitem" key={grant.grantId ?? `grant-${index}`}>
         <div className="dshc-u-row">
-          <span className="dshc-u-code">{String(grant.grantId ?? `grant-${index}`)}</span>
+          <strong className="dshc-im-commons-copy">
+            {grant.capabilityId ?? t('Unknown capability')}
+          </strong>
           <span className="dshc-u-spacer" />
-          <Button
-            small
-            label={t('Revoke')}
-            onClick={() => void submit('grants.revoke', { grantId: grant.grantId })}
-          />
+          {grant.revokedAt ? (
+            <span className="dshc-u-muted">{t('Revoked')}</span>
+          ) : (
+            <Button
+              small
+              label={t('Revoke')}
+              disabled={busy || grant.grantId === undefined}
+              onClick={() => void submit('grants.revoke', { grantId: grant.grantId })}
+            />
+          )}
         </div>
-        <span className="dshc-u-muted">
-          {`${grant.subject ?? '?'} · ${grant.capabilityId ?? '?'} · ${Array.isArray(grant.scopes) ? grant.scopes.join(', ') : '?'}`}
-        </span>
-        <span className="dshc-u-muted">
-          {`issued ${grant.issuedAt ?? '?'} · expires ${grant.expiresAt ?? 'never'}${grant.revokedAt ? ` · revoked ${grant.revokedAt}` : ''}`}
-        </span>
+        <KV label={t('Granted to')} value={grant.subject ?? t('Not set')} />
+        <KV label={t('Expires')} value={grant.expiresAt ?? t('No expiration')} />
+        <details className="dshc-im-commons-details">
+          <summary>{t('Technical details')}</summary>
+          <KV label={t('Grant ID')} value={grant.grantId} />
+          <KV label={t('Permissions')} value={grant.scopes?.join(', ')} />
+          <KV label={t('Granted at')} value={grant.issuedAt} />
+        </details>
       </div>
     ));
     body = (
@@ -377,31 +413,56 @@ export function AdminSection({ t, admin }: { t: Translate; admin: AdminStatus })
         <AdminList
           t={t}
           state={grants}
-          emptyText={t('No grants returned.')}
+          emptyText={t('No access grants yet.')}
           rows={rows}
           reload={reloadGrants}
         />
-        <AdminForm t={t} action="grants.create" busy={busy} submit={(a, b) => void submit(a, b)} />
+        <details className="dshc-im-commons-details">
+          <summary>{t('New access grant')}</summary>
+          <AdminForm
+            t={t}
+            action="grants.create"
+            busy={busy}
+            submit={(a, b) => void submit(a, b)}
+          />
+        </details>
       </div>
     );
   } else if (tab === 'peers') {
     const rows = (peers.data?.peers ?? []).map((peer, index) => (
       <div className="dshc-u-listitem" key={peer.nodeId ?? `peer-${index}`}>
         <div className="dshc-u-row">
-          <span className="dshc-u-code">{String(peer.nodeId ?? `peer-${index}`)}</span>
+          <strong className="dshc-im-commons-copy">
+            {peer.name ?? peer.nodeId ?? t('Unknown node')}
+          </strong>
           <span className="dshc-u-spacer" />
-          <Button
-            small
-            label={t('Revoke')}
-            onClick={() => void submit('peers.revoke', { nodeId: peer.nodeId })}
-          />
+          {peer.revokedAt ? (
+            <span className="dshc-u-muted">{t('Revoked')}</span>
+          ) : (
+            <Button
+              small
+              label={t('Revoke trust')}
+              disabled={busy || peer.nodeId === undefined}
+              onClick={() => void submit('peers.revoke', { nodeId: peer.nodeId })}
+            />
+          )}
         </div>
-        <span className="dshc-u-muted">
-          {`${peer.name ?? '?'} · ${peer.endpoint ?? '?'} · ${peer.trustLevel ?? '?'}`}
-        </span>
-        <span className="dshc-u-muted">
-          {`${peer.createdAt ?? '?'}${peer.revokedAt ? ` · revoked ${peer.revokedAt}` : ''}`}
-        </span>
+        <KV label={t('Node address')} value={peer.endpoint} />
+        <details className="dshc-im-commons-details">
+          <summary>{t('Technical details')}</summary>
+          <KV label={t('Node ID')} value={peer.nodeId} />
+          <KV
+            label={t('Trust level')}
+            value={
+              peer.trustLevel === 'catalog'
+                ? t('Read the catalog')
+                : peer.trustLevel === 'invoke'
+                  ? t('Read the catalog and run capabilities')
+                  : peer.trustLevel
+            }
+          />
+          <KV label={t('Added at')} value={peer.createdAt} />
+        </details>
       </div>
     ));
     body = (
@@ -409,37 +470,51 @@ export function AdminSection({ t, admin }: { t: Translate; admin: AdminStatus })
         <AdminList
           t={t}
           state={peers}
-          emptyText={t('No peers returned.')}
+          emptyText={t('No trusted nodes yet.')}
           rows={rows}
           reload={reloadPeers}
         />
-        <AdminForm t={t} action="peers.upsert" busy={busy} submit={(a, b) => void submit(a, b)} />
+        <details className="dshc-im-commons-details">
+          <summary>{t('Add or update a trusted node')}</summary>
+          <AdminForm t={t} action="peers.upsert" busy={busy} submit={(a, b) => void submit(a, b)} />
+        </details>
       </div>
     );
   } else if (tab === 'audit') {
     const rows = (audit.data?.invocations ?? []).map((record, index) => (
       <div className="dshc-u-listitem" key={record.requestId ?? `audit-${index}`}>
-        <span className="dshc-u-code">
-          {`${record.requestId ?? '?'} · ${record.capabilityId ?? '?'}@${record.capabilityVersion ?? '?'}`}
-        </span>
-        <span className="dshc-u-muted">
-          {`${record.outcome ?? '?'} · ${record.decision ?? '?'} · ${record.durationMs ?? '?'} ms · ${record.createdAt ?? '?'}`}
-        </span>
+        <strong className="dshc-im-commons-copy">
+          {record.capabilityId ?? t('Unknown capability')}
+        </strong>
+        <KV
+          label={t('Result')}
+          value={record.outcome === undefined ? t('Not set') : t(record.outcome)}
+        />
+        <KV label={t('Time')} value={record.createdAt} />
+        <details className="dshc-im-commons-details">
+          <summary>{t('Technical details')}</summary>
+          <KV label={t('Version')} value={record.capabilityVersion} />
+          <KV label={t('Request ID')} value={record.requestId} />
+          <KV label={t('Decision')} value={record.decision} />
+          {record.durationMs === undefined ? null : (
+            <KV label={t('Duration')} value={t('{duration} ms', { duration: record.durationMs })} />
+          )}
+        </details>
       </div>
     ));
     body = (
       <AdminList
         t={t}
         state={audit}
-        emptyText={t('No audit records returned.')}
+        emptyText={t('No requests recorded yet.')}
         rows={rows}
         reload={reloadAudit}
       />
     );
   } else {
-    body = <AdminConsole t={t} busy={busy} submit={(a, b) => void submit(a, b)} />;
+    body = <PublishForm t={t} busy={busy} submit={(a, b) => void submit(a, b)} />;
   }
-  const data = response?.data ?? {};
+  const data = response ?? {};
   let responseLine: ReactNode = null;
   if (response !== null) {
     if (data.peer) {
@@ -470,15 +545,24 @@ export function AdminSection({ t, admin }: { t: Translate; admin: AdminStatus })
   }
   return (
     <div className="dshc-u-section">
-      <SectionHead title={t('Administration')} />
-      {admin.tokenConfigured !== true ? (
-        <p className="dshc-u-warn">{t('Write the admin token below.')}</p>
-      ) : null}
-      <div className="dshc-u-tabs">
-        {Object.entries(labels).map(([id, label]) => (
-          <Button key={id} small primary={tab === id} label={t(label)} onClick={() => setTab(id)} />
-        ))}
+      <div className="dshc-im-commons-tabs">
+        <ChipTabs
+          label={t('Node management sections')}
+          value={tab}
+          options={[
+            { value: 'grants', label: t('Access grants') },
+            { value: 'peers', label: t('Trusted nodes') },
+            { value: 'audit', label: t('Call history') },
+            { value: 'publishing', label: t('Publishing') },
+          ]}
+          onChange={(next) => {
+            setTab(next);
+            setFailure(null);
+            setResponse(null);
+          }}
+        />
       </div>
+      <p className="dshc-im-commons-copy">{t(descriptions[tab])}</p>
       {busy ? <Loading t={t} /> : null}
       {failure === null ? null : <ErrorBlock t={t} failure={failure} />}
       {body}

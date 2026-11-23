@@ -15,7 +15,6 @@ import { Icon } from '../icons.js';
 import { chatInFolder, formatBytes } from '../model.js';
 import type { ImFolder } from '../types.js';
 import {
-  Avatar,
   ChipTabs,
   EmptyState,
   IconButton,
@@ -195,11 +194,7 @@ export function AppearancePage(): ReactNode {
           />
         </div>
       </Section>
-      <InfoNote>
-        {t(
-          'Theme and language follow the DSH host; only the text size and chat surface are set here.',
-        )}
-      </InfoNote>
+      <InfoNote>{t('Change the theme in DSH settings.')}</InfoNote>
     </SettingsPageShell>
   );
 }
@@ -345,29 +340,14 @@ export function StickersPage(): ReactNode {
 
 /** About page: product, protocol, version and license status. */
 export function AboutPage(): ReactNode {
-  const { t, capability, state } = useImApp();
+  const { t, capability } = useImApp();
   const status = capability.status.data;
   const version = status?.version ?? t('not configured');
   return (
     <SettingsPageShell title={t('About')}>
-      <div className="dshc-im-abouthero">
-        <Avatar name={state.me.name} color={state.me.color} size="xl" />
-        <h2 className="dshc-im-abouthero__title">{t('Commons Messenger')}</h2>
-        <span className="dshc-im-abouthero__meta">{version}</span>
-      </div>
-      <Section title={t('Product')}>
-        <ListRow
-          icon="sparkle"
-          tone="accent"
-          title={t('Community messenger for the capability plane')}
-          subtitle={t('Chats, communities and capabilities in one panel.')}
-        />
+      <Section title={t('Commons Messenger')}>
         <StatLine label={t('Version')} value={version} />
-        <StatLine label={t('Node')} value={status?.node?.alias ?? t('not configured')} />
-        <StatLine
-          label={t('Configured')}
-          value={status?.configured === true ? t('Yes') : t('No')}
-        />
+        <StatLine label={t('License')} value={t('To be decided')} />
       </Section>
       <Section title={t('Protocol')}>
         <p className="dshc-im-note">
@@ -375,20 +355,7 @@ export function AboutPage(): ReactNode {
             'Independent nodes sign envelopes and call each other directly; there is no central service.',
           )}
         </p>
-        <StatLine label={t('License')} value={t('To be decided')} />
       </Section>
-      <div className="dshc-im-pad">
-        <PrimaryButton label={t('Refresh')} onClick={() => capability.refresh()} />
-      </div>
-      {capability.status.error === null ? null : (
-        <div className="dshc-im-errorbox">
-          <span className="dshc-im-errorbox__code">{capability.status.error.code}</span>
-          <p className="dshc-im-errorbox__message">{capability.status.error.message}</p>
-        </div>
-      )}
-      <InfoNote>
-        {t('The about page reads the live capability status; it falls back to "not configured".')}
-      </InfoNote>
     </SettingsPageShell>
   );
 }

@@ -17,7 +17,7 @@ import type { ComposerPickerTab } from './composer/picker-panel.js';
 import { PollEditor } from './composer/poll-editor.js';
 import type { ComposerPollDraft } from './composer/poll-editor.js';
 import type { ComposerProps } from './contracts.js';
-import { CONTENT_EMOJI, STORY_GRADIENTS } from './content.js';
+import { MEDIA_EMOJI, MEDIA_GRADIENTS } from './content.js';
 import { useImApp } from './context.js';
 import { Icon } from './icons.js';
 import { excerptOf, formatDuration, localId, memberDirectory, userName } from './model.js';
@@ -32,13 +32,13 @@ const VOICE_BARS = 24;
 
 /** A gradient pair from the product content palette, cycling deterministically. */
 function paletteGradient(index: number): [string, string] {
-  const gradient = STORY_GRADIENTS[index % STORY_GRADIENTS.length];
+  const gradient = MEDIA_GRADIENTS[index % MEDIA_GRADIENTS.length];
   return gradient === undefined ? ['#a1c4fd', '#c2e9fb'] : [gradient[0], gradient[1]];
 }
 
 /** An emoji from the product content palette, cycling deterministically. */
 function paletteEmoji(index: number): string {
-  return CONTENT_EMOJI[index % CONTENT_EMOJI.length] ?? '🌅';
+  return MEDIA_EMOJI[index % MEDIA_EMOJI.length] ?? '🌅';
 }
 
 /**

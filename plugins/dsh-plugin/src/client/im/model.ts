@@ -21,7 +21,6 @@ import type {
   ImMessage,
   ImPoll,
   ImState,
-  ImStory,
   ImUser,
 } from './types.js';
 
@@ -742,29 +741,6 @@ export function groupUsersByLetter(users: ImUser[]): ImUserSection[] {
       key,
       users: [...bucketUsers].sort((left, right) => left.name.localeCompare(right.name)),
     }));
-}
-
-/** Stories ordered for the strip: the signed-in account first, then unseen, then recency. */
-export function sortStories(state: ImState, stories: ImStory[]): ImStory[] {
-  return [...stories].sort((left, right) => {
-    const mine = Number(right.userId === state.me.id) - Number(left.userId === state.me.id);
-    if (mine !== 0) return mine;
-    const leftSeen = left.items.every((item) => item.seen);
-    const rightSeen = right.items.every((item) => item.seen);
-    const seen = Number(leftSeen) - Number(rightSeen);
-    if (seen !== 0) return seen;
-    return Date.parse(right.items[0]?.createdAt ?? '') - Date.parse(left.items[0]?.createdAt ?? '');
-  });
-}
-
-/** The signed-in account's own story, when it has one. */
-export function myStory(state: ImState): ImStory | undefined {
-  return state.stories.find((story) => story.userId === state.me.id);
-}
-
-/** Story id of one user, if any. */
-export function storyOfUser(state: ImState, userId: string): ImStory | undefined {
-  return state.stories.find((story) => story.userId === userId);
 }
 
 /** Kind label of a chat used by contact/creation sheets. */

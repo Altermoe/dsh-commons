@@ -8,7 +8,6 @@ import type {
   ImPoll,
   ImSettings,
   ImState,
-  ImStory,
 } from './types.js';
 
 /** Default local preferences for a fresh profile. */
@@ -38,7 +37,6 @@ function fallbackMe(me?: Partial<ImState['me']>): ImState['me'] {
     id: me?.id ?? 'me',
     name: me?.name ?? 'You',
     username: me?.username ?? 'you',
-    phone: me?.phone ?? '',
     bio: me?.bio ?? '',
     color: me?.color ?? 'var(--dsw-alias-button-primary-fill)',
   };
@@ -64,7 +62,7 @@ export function createImState(
 ): ImState {
   const rooms = (bootstrap?.chats ?? []).filter((chat) => isSupported(chat.kind));
   const roomsById = new Map(rooms.map((chat) => [chat.id, chat]));
-  const account = { ...fallbackMe(me), ...bootstrap?.me };
+  const account = fallbackMe({ ...me, ...bootstrap?.me });
   const memberships = (bootstrap?.memberships ?? []).filter(({ chatId }) => roomsById.has(chatId));
   const chats = rooms.map((chat): ImChat => {
     const personal = bootstrap?.personal?.[chat.id];
@@ -107,7 +105,6 @@ export function createImState(
     messages,
     memberships,
     polls: bootstrap?.polls ?? {},
-    stories: bootstrap?.stories ?? [],
     folders: normalizeFolders(bootstrap?.folders ?? []),
     communities,
     stickerPacks: bootstrap?.stickerPacks ?? [],
@@ -167,7 +164,6 @@ function applySnapshot(
     }),
     messages,
     polls: { ...next.polls, ...pollOverrides },
-    stories: state.stories,
     folders: state.folders,
     recentSearches: state.recentSearches,
     drafts: state.drafts,
@@ -232,19 +228,6 @@ export function applyVote(poll: ImPoll, optionId: string): ImPoll {
   return { ...poll, options: adjusted, myVotes: [optionId] };
 }
 
-/** Mark every slide of one story as seen. */
-function seeStory(stories: ImStory[], storyId: string, itemId?: string): ImStory[] {
-  return stories.map((story) => {
-    if (story.id !== storyId) return story;
-    return {
-      ...story,
-      items: story.items.map((item) =>
-        itemId === undefined || item.id === itemId ? { ...item, seen: true } : item,
-      ),
-    };
-  });
-}
-
 export function imReducer(state: ImState, action: ImAction): ImState {
   switch (action.type) {
     case 'snapshot':
@@ -292,33 +275,6 @@ export function imReducer(state: ImState, action: ImAction): ImState {
           ...state.readOverrides,
           [action.chatId]: { lastId: state.messages[action.chatId]?.at(-1)?.id, manuallyUnread },
         },
-      };
-    }
-    case 'see-story': {
-      return { ...state, stories: seeStory(state.stories, action.storyId, action.itemId) };
-    }
-    case 'add-story': {
-      const existing = state.stories.find((story) => story.userId === state.me.id);
-      if (existing === undefined) {
-        return {
-          ...state,
-          stories: [
-            { id: `story-${state.me.id}`, userId: state.me.id, items: [action.item] },
-            ...state.stories,
-          ],
-        };
-      }
-      return {
-        ...state,
-        stories: state.stories.map((story) =>
-          story.id === existing.id ? { ...story, items: [action.item, ...story.items] } : story,
-        ),
-      };
-    }
-    case 'delete-story': {
-      return {
-        ...state,
-        stories: state.stories.filter((story) => story.id !== action.storyId),
       };
     }
     case 'set-profile': {

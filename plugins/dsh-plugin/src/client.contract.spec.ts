@@ -656,6 +656,10 @@ describe('DSH Commons community-IM surface contract', () => {
     expect(source).toContain('dshc-im-ops-audit');
     for (const retired of [
       'dshc-im-calloverlay',
+      'dshc-im-stories',
+      'dshc-im-storyview',
+      'add-story',
+      'Add to my story',
       'Reply to story',
       'New contact',
       'privateNotifications',
@@ -666,6 +670,16 @@ describe('DSH Commons community-IM surface contract', () => {
     ]) {
       expect(source).not.toContain(retired);
     }
+  });
+
+  it('ships the account examples without calling browser credential APIs', async () => {
+    const source = await readFile(CLIENT_PATH, 'utf8');
+    expect(source).toContain('dshc-im-avatar-editor');
+    expect(source).toContain('Chrome Password Manager');
+    expect(source).toContain('Edge Password Manager');
+    expect(source).not.toContain('Pick an avatar colour');
+    expect(source).not.toContain('navigator.credentials.create');
+    expect(source).not.toContain('navigator.credentials.get');
   });
 });
 

@@ -2,7 +2,7 @@
  * One dense conversation row of the chat list.
  *
  * The row follows the latest Android Telegram list rhythm: a large avatar with
- * presence/story decorations, a title line with state marks, one excerpt line
+ * presence decorations, a title line with state marks, one excerpt line
  * with delivery ticks and the unread counter, and a timestamp. The row is a
  * plain `<div>` that wraps the tappable main button and the trailing action
  * button, so no button is ever nested inside another one. Long press, right

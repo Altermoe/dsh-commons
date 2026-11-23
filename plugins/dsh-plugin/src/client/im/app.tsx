@@ -2,7 +2,7 @@
  * Community-IM app shell.
  *
  * Owns the reducer, the navigation stack, the bottom tab bar and every overlay
- * (action sheet, toast, media viewer, story viewer). Screens read the
+ * (action sheet, toast, media viewer). Screens read the
  * shell through `ImAppContext`; the Host capability data comes in as one
  * `CapabilityBridge` so capability channels, tools, invocation and admin stay
  * reachable without any screen knowing about Host routes.
@@ -39,7 +39,6 @@ import type {
   ImMediaRequest,
   ImRoute,
   ImSheetConfig,
-  ImStoryRequest,
   ImTab,
   ImUi,
   CapabilityBridge,
@@ -47,8 +46,7 @@ import type {
 import { ImAppContext } from './context.js';
 import { ProfileScreen, UserProfileScreen } from './profile-screen.js';
 import { SearchScreen } from './search-screen.js';
-import { SettingsPageScreen, SettingsScreen } from './settings-screen.js';
-import { StoryViewer } from './story-viewer.js';
+import { SettingsPageScreen } from './settings-screen.js';
 import { canCreateRoom, communityById, totalUnread } from './model.js';
 import { CommunityOperationsScreen, RoomOperationsScreen } from './ops/screen.js';
 import { TextButton } from './primitives.js';
@@ -58,8 +56,8 @@ import {
   AdminScreen,
   CapabilityChatScreen,
   CapabilityInfoScreen,
-  CommonsSettingsScreen,
   InvokeScreen,
+  SecretsScreen,
   ToolsScreen,
 } from './capability-screens.js';
 
@@ -237,7 +235,6 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
   const [sheet, setSheet] = useState<ImSheetConfig | null>(null);
   const [toasts, setToasts] = useState<ToastRow[]>([]);
   const [media, setMedia] = useState<ImMediaRequest | null>(null);
-  const [story, setStory] = useState<ImStoryRequest | null>(null);
   const toastId = useRef(0);
   const route = stack[stack.length - 1] ?? tabRoute(tab);
 
@@ -286,7 +283,6 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
       sheet: setSheet,
       toast,
       openMedia: setMedia,
-      openStory: setStory,
       compose: (communityId) => {
         const community = communityId === undefined ? undefined : communityById(state, communityId);
         if (
@@ -329,10 +325,6 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape') return;
-      if (story !== null) {
-        setStory(null);
-        return;
-      }
       if (media !== null) {
         setMedia(null);
         return;
@@ -345,7 +337,7 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [back, media, sheet, stack.length, story]);
+  }, [back, media, sheet, stack.length]);
 
   const contextValue: ImAppContextValue = useMemo(
     () => ({
@@ -414,11 +406,7 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
       }
       return <SearchScreen mode="global" filter={route.filter} />;
     }
-    if (route.name === 'settings') {
-      if (route.page === undefined) return <SettingsScreen />;
-      if (route.page === 'commons') return <CommonsSettingsScreen />;
-      return <SettingsPageScreen page={route.page} />;
-    }
+    if (route.name === 'settings') return <SettingsPageScreen page={route.page} />;
     if (route.name === 'create')
       return (
         <CreateScreen kind={route.kind} folderId={route.folderId} communityId={route.communityId} />
@@ -429,7 +417,8 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
     if (route.name === 'operations') return <RoomOperationsScreen chatId={route.chatId} />;
     if (route.name === 'tools') return <ToolsScreen />;
     if (route.name === 'invoke') return <InvokeScreen />;
-    if (route.name === 'admin' || route.name === 'secrets') return <AdminScreen />;
+    if (route.name === 'admin') return <AdminScreen />;
+    if (route.name === 'secrets') return <SecretsScreen />;
     if (route.tab === 'members') return <MembersScreen />;
     if (route.tab === 'profile') return <ProfileScreen />;
     return <ChatsScreen />;
@@ -498,7 +487,6 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
           <ToastHost toasts={toasts} />
         </div>
         {media === null ? null : <MediaViewer request={media} onClose={() => setMedia(null)} />}
-        {story === null ? null : <StoryViewer request={story} onClose={() => setStory(null)} />}
       </div>
     </ImAppContext.Provider>
   );

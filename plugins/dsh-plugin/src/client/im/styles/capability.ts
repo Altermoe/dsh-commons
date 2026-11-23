@@ -20,10 +20,26 @@ export const CAPABILITY_CSS = `
 .dshc-im-post__name{color:var(--dshc-im-accent)}
 .dshc-im-post__text{margin:0;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 .dshc-im-post__chips{display:flex;flex-wrap:wrap;gap:5px}
-.dshc-im-post__footer{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px}
 .dshc-im-post__action{display:flex;flex-direction:column;gap:6px;padding:0 14px 8px;align-items:flex-start}
 .dshc-im-pad{padding:10px 14px}
 .dshc-im-pad--legacy{padding:0 12px 16px}
+.dshc-im-commons-copy{
+  min-width:0;margin:0;line-height:1.45;overflow-wrap:anywhere;
+}
+.dshc-im-commons-details{
+  min-width:0;padding:8px 10px;border:1px solid var(--dshc-im-hairline);
+  border-radius:9px;font-size:12px;overflow-wrap:anywhere;
+}
+.dshc-im-commons-details>summary{cursor:pointer;font-weight:600}
+.dshc-im-commons-details[open]>summary{margin-bottom:8px}
+.dshc-im-commons-details>.dshc-u-field{margin-top:8px}
+.dshc-im-commons-fields{
+  display:flex;flex-direction:column;gap:8px;min-width:0;margin:0;padding:0;border:0;
+}
+.dshc-im-commons-fields[hidden]{display:none}
+.dshc-im-commons-check{display:flex;align-items:center;gap:6px;padding-bottom:8px;cursor:pointer}
+.dshc-im-commons-check>input{accent-color:var(--dshc-im-accent)}
+.dshc-im-commons-tabs .dshc-im-chips{flex-wrap:wrap;padding:0}
 .dshc-im-channelhero{
   display:flex;flex:none;flex-direction:column;align-items:center;gap:6px;
   padding:18px 16px 10px;text-align:center;

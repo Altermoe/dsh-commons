@@ -107,7 +107,7 @@ export interface Manifest {
 /** One verified catalog entry. */
 export interface CatalogEntry {
   manifest: Manifest;
-  /** Node alias stamped by the Host when the entry came from a peer list. */
+  /** Source node alias filled when the panel loads that node's catalog. */
   nodeAlias?: string;
 }
 

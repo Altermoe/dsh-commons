@@ -4,10 +4,8 @@
  *
  * Same rules as every other IM stylesheet: selectors are scoped under
  * `.dshc-im-*`, colours resolve through host `--dsw-*` tokens, and the only
- * content colours (avatar fill, media gradient, story slide) arrive inline from
- * the payload. Dark-overlay controls use `currentColor` mixes instead of a
- * literal palette so the forced-dark story surfaces stay readable without
- * owning a theme.
+ * content colours (avatar fill, media gradient) arrive inline from
+ * the payload.
  * @module
  */
 
@@ -109,45 +107,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
   position:absolute;right:5px;bottom:5px;padding:1px 5px;border-radius:7px;
   background:var(--dsw-alias-label-primary);color:var(--dsw-alias-bg-base);
   font-size:10px;font-variant-numeric:tabular-nums;
-}
-
-/* -- Story viewer --------------------------------------------------------- */
-.dshc-im-storyview{
-  align-items:stretch;justify-content:flex-start;gap:8px;padding:10px 10px 12px;
-}
-.dshc-im-storyview__bars{display:flex;flex:none;gap:4px;padding:2px 0}
-.dshc-im-storyview__bar{
-  position:relative;flex:1;height:3px;border-radius:2px;overflow:hidden;
-  background:color-mix(in srgb, currentColor 28%, transparent);
-}
-.dshc-im-storyview__fill{display:block;height:100%;background:currentColor}
-.dshc-im-storyview__top{display:flex;flex:none;align-items:center;gap:8px;padding:2px 2px 0}
-.dshc-im-storyview__who{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
-.dshc-im-storyview__name{
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;
-}
-.dshc-im-storyview__time{font-size:11px;opacity:.7}
-.dshc-im-storyview__stage{
-  position:relative;display:flex;flex:1;min-height:0;align-items:center;justify-content:center;
-  border-radius:18px;overflow:hidden;background-size:cover;background-position:center;
-}
-.dshc-im-storyview__emoji{font-size:min(22vmin, 112px);line-height:1}
-.dshc-im-storyview__caption{
-  position:absolute;left:12px;right:12px;bottom:12px;margin:0;padding:8px 12px;
-  border-radius:12px;background:var(--dsw-alias-label-primary);color:var(--dsw-alias-bg-base);
-  font-size:13px;line-height:1.4;text-align:left;
-}
-.dshc-im-storyview__nav{
-  position:absolute;top:0;bottom:0;width:30%;border:0;background:transparent;
-  color:inherit;cursor:pointer;padding:0;
-}
-.dshc-im-storyview__nav--prev{left:0}
-.dshc-im-storyview__nav--next{right:0}
-.dshc-im-storyview__nav:hover{background:color-mix(in srgb, currentColor 8%, transparent)}
-.dshc-im-storyview__bottom{display:flex;flex:none;align-items:center;gap:8px}
-.dshc-im-storyview__views{
-  display:inline-flex;flex:none;align-items:center;gap:4px;font-size:12px;opacity:.8;
-  font-variant-numeric:tabular-nums;
 }
 
 `;

@@ -1,30 +1,19 @@
 /**
  * Signed-in profile tab and other users' profile pages.
  *
- * `ProfileScreen` is a root tab: the signed-in identity, the story
- * shortcut, the capability links that keep the Commons plane reachable, and the
- * settings entries. `UserProfileScreen` is the drill-in opened from a chat, a
- * member list or a story: identity and
- * the mutual rooms that connect the two accounts.
+ * The signed-in tab links to profile editing, account settings and Commons.
+ * Other members' profiles show their identity and shared rooms.
  * @module
  */
 
 import type { ReactNode } from 'react';
 import { CapabilityLinks } from './capability-screens.js';
-import { CONTENT_EMOJI, STORY_GRADIENTS } from './content.js';
 import { useImApp } from './context.js';
 import type { IconName } from './icons.js';
-import {
-  localId,
-  myStory,
-  nowIso,
-  presenceText,
-  mutualChats,
-  storyOfUser,
-  userById,
-} from './model.js';
+import { mutualChats, presenceText, userById } from './model.js';
 import type { ImSettingsPage } from './nav.js';
 import {
+  Avatar,
   EmptyState,
   IconButton,
   ListRow,
@@ -33,10 +22,11 @@ import {
   Section,
   StatLine,
   TabHeader,
+  TextButton,
   VerifiedBadge,
 } from './primitives.js';
 import type { RowTone } from './primitives.js';
-import { ChatRow, Hero, QuickActions } from './info/shared.js';
+import { ChatRow, Hero } from './info/shared.js';
 
 /** One row of the profile settings section. */
 interface SettingsEntry {
@@ -50,47 +40,8 @@ interface SettingsEntry {
 
 /** Profile tab root. */
 export function ProfileScreen(): ReactNode {
-  const { t, state, dispatch, ui } = useImApp();
+  const { t, state, ui } = useImApp();
   const me = state.me;
-  const story = myStory(state);
-
-  const addStory = (): void => {
-    ui.sheet({
-      title: t('Add to my story'),
-      subtitle: t('Story slides are local to the MVP.'),
-      items: CONTENT_EMOJI.slice(0, 6).map((emoji, index) => ({
-        id: `${emoji}-${index}`,
-        emoji,
-        label: t('Photo'),
-        onSelect: () => {
-          const gradient = STORY_GRADIENTS[index % STORY_GRADIENTS.length] ?? [
-            '#667eea',
-            '#764ba2',
-          ];
-          dispatch({
-            type: 'add-story',
-            item: {
-              id: localId('story-item'),
-              gradient: [gradient[0], gradient[1]],
-              emoji,
-              createdAt: nowIso(),
-              viewers: 0,
-              seen: false,
-            },
-          });
-          ui.toast(t('Story added'), emoji);
-        },
-      })),
-    });
-  };
-
-  const openStory = (): void => {
-    if (story === undefined) {
-      addStory();
-      return;
-    }
-    ui.openStory({ storyId: story.id });
-  };
 
   const entries: readonly SettingsEntry[] = [
     {
@@ -98,8 +49,8 @@ export function ProfileScreen(): ReactNode {
       icon: 'profile',
       tone: 'accent',
       title: t('Account'),
-      subtitle: me.username === '' ? t('Not set') : `@${me.username}`,
-      page: 'edit-profile',
+      subtitle: t('Profile photo and passkeys'),
+      page: 'account',
     },
     {
       id: 'notifications',
@@ -130,7 +81,7 @@ export function ProfileScreen(): ReactNode {
       icon: 'palette',
       tone: 'accent',
       title: t('Appearance'),
-      subtitle: t('Theme, text size, wallpaper'),
+      subtitle: t('Chat text size and wallpaper'),
       page: 'appearance',
     },
     {
@@ -146,7 +97,7 @@ export function ProfileScreen(): ReactNode {
       icon: 'devices',
       tone: 'neutral',
       title: t('Devices'),
-      subtitle: t('Active sessions'),
+      subtitle: t('This DSH session'),
       page: 'devices',
     },
     {
@@ -166,14 +117,6 @@ export function ProfileScreen(): ReactNode {
       page: 'stickers',
     },
     {
-      id: 'commons',
-      icon: 'sparkle',
-      tone: 'accent',
-      title: t('Commons'),
-      subtitle: t('Capabilities and nodes'),
-      page: 'commons',
-    },
-    {
       id: 'about',
       icon: 'info',
       tone: 'neutral',
@@ -184,60 +127,22 @@ export function ProfileScreen(): ReactNode {
   ];
 
   return (
-    <Screen
-      header={
-        <TabHeader
-          title={t('My profile')}
-          subtitle={t('Your account and preferences.')}
-          actions={
-            <IconButton
-              icon="settings"
-              label={t('Settings')}
-              onClick={() => ui.push({ name: 'settings' })}
-            />
-          }
-        />
-      }
-    >
-      <div className="dshc-im-pane">
-        <Hero
-          name={me.name}
-          color={me.color}
-          online
-          title={
-            <>
-              <span>{me.name}</span>
-            </>
-          }
-          meta={
-            <>
-              {me.username === '' ? null : <span>@{me.username}</span>}
-              {me.phone === '' ? null : (
-                <span>
-                  {t('Phone')}: {me.phone}
-                </span>
-              )}
-              <span>{t('online')}</span>
-            </>
-          }
-          description={me.bio === '' ? t('Add a short bio in Edit profile.') : me.bio}
-        />
-        <QuickActions
-          actions={[
-            {
-              id: 'edit',
-              icon: 'edit',
-              label: t('Edit profile'),
-              onClick: () => ui.push({ name: 'settings', page: 'edit-profile' }),
-            },
-            {
-              id: 'story',
-              icon: 'camera',
-              label: story === undefined ? t('Add story') : t('My story'),
-              onClick: openStory,
-            },
-          ]}
-        />
+    <Screen header={<TabHeader title={t('My profile')} />}>
+      <div className="dshc-im-pane dshc-im-profile-pane">
+        <div className="dshc-im-profilecard">
+          <Avatar name={me.name} color={me.color} size="lg" />
+          <div className="dshc-im-profilecard__identity">
+            <h2 className="dshc-im-profilecard__name">{me.name}</h2>
+            {me.username === '' ? null : (
+              <span className="dshc-im-profilecard__meta">@{me.username}</span>
+            )}
+          </div>
+          <TextButton
+            label={t('Edit profile')}
+            onClick={() => ui.push({ name: 'settings', page: 'edit-profile' })}
+          />
+          {me.bio === '' ? null : <p className="dshc-im-profilecard__bio">{me.bio}</p>}
+        </div>
         <CapabilityLinks />
         <Section title={t('Settings')}>
           {entries.map((entry) => (
@@ -280,9 +185,6 @@ export function UserProfileScreen({ userId }: UserProfileScreenProps): ReactNode
   }
 
   const blocked = state.blockedUsers.includes(user.id);
-  const story = storyOfUser(state, user.id);
-  const ring =
-    story === undefined ? 'none' : story.items.every((item) => item.seen) ? 'seen' : 'unseen';
   const mutual = mutualChats(state, user.id);
 
   const toggleBlock = (): void => {
@@ -334,7 +236,6 @@ export function UserProfileScreen({ userId }: UserProfileScreenProps): ReactNode
         <Hero
           name={user.name}
           color={user.color}
-          ring={ring}
           online={user.online}
           title={
             <>
@@ -356,7 +257,6 @@ export function UserProfileScreen({ userId }: UserProfileScreenProps): ReactNode
             value={user.username === undefined ? t('Not set') : `@${user.username}`}
           />
           <StatLine label={t('Phone')} value={user.phone ?? t('Hidden')} />
-          <StatLine label={t('Last seen')} value={presenceText(user, t)} />
         </Section>
         <Section title={t('Shared groups and channels')}>
           {mutual.length === 0 ? (

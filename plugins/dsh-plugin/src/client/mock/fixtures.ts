@@ -501,12 +501,18 @@ export function createMockTransport(
           });
         }
         if (action === 'enable') {
+          const node = field(body, 'node');
+          const capabilityId = field(body, 'capabilityId');
+          const version = field(body, 'version');
+          const entry = CATALOGS[node]?.find(
+            ({ manifest }) => manifest.id === capabilityId && manifest.version === version,
+          );
           const tool: ToolEntry = {
-            toolName: `commons_${field(body, 'capabilityId').replace(/\W/g, '_')}`,
-            node: field(body, 'node'),
-            capabilityId: field(body, 'capabilityId'),
-            version: field(body, 'version'),
-            title: field(body, 'capabilityId'),
+            toolName: `commons_${capabilityId.replace(/\W/g, '_')}`,
+            node,
+            capabilityId,
+            version,
+            title: entry?.manifest.title ?? capabilityId,
           };
           if (!state.tools.some((item) => item.toolName === tool.toolName)) {
             state.tools = [...state.tools, tool];

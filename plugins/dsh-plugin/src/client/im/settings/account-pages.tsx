@@ -4,15 +4,13 @@
  * Notification toggles and appearance preferences persist through the reducer's
  * `set-setting` action (in-memory for the MVP). Privacy visibility switches are
  * display-only local state, because the community model has no visibility
- * fields yet; blocked users and the current session do come from shared state
- * and the capability bridge.
+ * fields yet. Blocked users come from shared state.
  * @module
  */
 
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { useImApp } from '../context.js';
-import { Icon } from '../icons.js';
 import { userById } from '../model.js';
 import { ListRow, PrimaryButton, Section, StatLine, TextButton, ToggleRow } from '../primitives.js';
 import { InfoNote, SettingsPageShell } from './shared.js';
@@ -100,9 +98,9 @@ export function NotificationsPage(): ReactNode {
   );
 }
 
-/** Privacy visibility switches plus the blocked-user list and current session. */
+/** Privacy visibility switches and the blocked-user list. */
 export function PrivacyPage(): ReactNode {
-  const { t, state, dispatch, ui, capability } = useImApp();
+  const { t, state, dispatch, ui } = useImApp();
   const [lastSeen, setLastSeen] = useState(true);
   const [profilePhoto, setProfilePhoto] = useState(true);
   const [groupInvites, setGroupInvites] = useState(true);
@@ -110,8 +108,6 @@ export function PrivacyPage(): ReactNode {
   const blocked = state.blockedUsers
     .map((userId) => userById(state, userId))
     .filter((user): user is NonNullable<typeof user> => user !== undefined);
-  const status = capability.status.data;
-  const node = status?.node;
   return (
     <SettingsPageShell title={t('Privacy and security')}>
       <Section title={t('Who can see my information')}>
@@ -164,17 +160,6 @@ export function PrivacyPage(): ReactNode {
           ))
         )}
       </Section>
-      <Section title={t('Active sessions')}>
-        <ListRow
-          icon="devices"
-          tone="accent"
-          title={t('This DSH session')}
-          subtitle={capability.sessionId ?? t('No session attached')}
-          right={t('Current')}
-        />
-        <StatLine label={t('Node')} value={node?.alias ?? t('not configured')} />
-        <StatLine label={t('Node id')} value={status?.identity?.nodeId ?? t('not configured')} />
-      </Section>
       <InfoNote>
         {t(
           'Visibility switches are display-only in the MVP; only blocked users are kept in state.',
@@ -204,7 +189,6 @@ export function DevicesPage(): ReactNode {
         <StatLine label={t('Node id')} value={identity ?? t('not configured')} />
         <StatLine label={t('Subject')} value={status?.subject ?? t('not configured')} />
         <StatLine label={t('Endpoint')} value={node?.endpoint ?? t('not configured')} />
-        <StatLine label={t('Version')} value={status?.version ?? t('not configured')} />
       </Section>
       <div className="dshc-im-pad">
         <PrimaryButton label={t('Refresh')} onClick={() => capability.refresh()} />
@@ -222,25 +206,13 @@ export function LanguagePage(): ReactNode {
   const chinese = t('Members') !== 'Members';
   return (
     <SettingsPageShell title={t('Language')}>
-      <Section title={t('Display language')}>
-        <ListRow
-          icon="language"
-          tone="accent"
-          title={t('English')}
-          subtitle={t('English interface')}
-          right={chinese ? undefined : <Icon name="check" size={18} />}
-        />
-        <ListRow
-          icon="language"
-          tone="success"
-          title={t('Simplified Chinese')}
-          subtitle={t('Chinese interface')}
-          right={chinese ? <Icon name="check" size={18} /> : undefined}
+      <Section>
+        <StatLine
+          label={t('Display language')}
+          value={t(chinese ? 'Simplified Chinese' : 'English')}
         />
       </Section>
-      <InfoNote>
-        {t('The messenger follows the DSH host language and does not switch it itself.')}
-      </InfoNote>
+      <InfoNote>{t('Change the display language in DSH settings.')}</InfoNote>
     </SettingsPageShell>
   );
 }
