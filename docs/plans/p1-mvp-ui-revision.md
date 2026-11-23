@@ -120,8 +120,8 @@ B 的 mock 写动作包括 `im.channel` 下的 `create/update/archive/delete/slo
 
 ## 6. 后续里程碑 C · 真实 Host 与节点接线
 
-C 单独立项、单独 PR。A、B 完成预览验收即可交付。后续 C 按以下顺序建立真实读写链路。
+C 单独立项、单独 PR。A、B 完成预览验收即可交付。C 的部署、读写契约与逐阶段验收已展开为[社区服务包设计](p1-service-package.md)。
 
-1. **身份与资源。** 先以 ADR 确认 IM 操作者身份、凭证和撤权方式，定义服务包、社区、客户端会话 ID 与实际房间 ID 的映射。节点按操作验证相应服务包、会话和社区的权限，并对映射后的房间执行操作。`cap:` 标识专用于能力目录导航。[能力频道标识](../../plugins/dsh-plugin/src/client/im/capability-screens.tsx#L35)
+1. **身份与资源。** IM 操作者身份、凭证、撤权及服务包、社区、客户端会话 ID 与实际房间 ID 的映射见 ADR-0006。节点按操作验证相应服务包、会话和社区的权限，并对映射后的房间执行操作。`cap:` 标识专用于能力目录导航。[身份与房间映射决策](../adr/0006-community-service-identity-and-rooms.md) · [能力频道标识](../../plugins/dsh-plugin/src/client/im/capability-screens.tsx#L35)
 2. **读取与写入。** 节点先提供可创建范围、可管理房间、成员角色与权限的查询，Host 把结果投影到 `StatusPayload.community`。再对接房间生命周期、成员与内容运营、公告和审计，按需扩展 `ImAdapter`。公告走独立契约，目录发布继续兼容 P0 的请求、回包和目录元数据。
 3. **验收。** 通过真实 Host 列出授权频道 → 执行运营操作 → 另一名成员读回 → 运营者查询审计。覆盖跨房间、无凭证及撤权后的拒绝，回归 `im.publish` 与 IM 单向发现。新增错误路径应有稳定错误码、兼容表登记和对应测试。除基础门禁外显式运行 `pnpm test:contract`、`pnpm test:integration` 和 `pnpm test:e2e`，记录真实环境与适配器的验证结果。[兼容表](../reference/compatibility.md)

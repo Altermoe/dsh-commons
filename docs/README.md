@@ -4,7 +4,7 @@ type: index
 status: current
 audience: [user, operator, contributor, agent]
 owner: cyrene
-verified: 2026-11-20
+verified: 2026-11-23
 applies_to: 当前 main
 ---
 
@@ -24,6 +24,7 @@ applies_to: 当前 main
 | 理解调用链、授权与签名怎么落地 | [explanation/architecture.md](explanation/architecture.md) | explanation |
 | 看某个技术决定和它的代价 | [adr/](adr/) | adr |
 | 看 P0 怎么做的、P1 要做什么 | [plans/p0.md](plans/p0.md)、[plans/p1.md](plans/p1.md)、[P1 MVP 界面修改计划](plans/p1-mvp-ui-revision.md) | plan |
+| 从 MVP 开始实现可自托管的社区服务包 | [服务包设计与首发验收](plans/p1-service-package.md)、[站内身份与房间映射决策](adr/0006-community-service-identity-and-rooms.md) | plan / adr |
 | 看某次验证实际跑了什么命令 | [evidence/p0-verification.md](evidence/p0-verification.md) | evidence |
 | 看社区 IM 面板做了什么、怎么验证 | [evidence/p1-im-ui.md](evidence/p1-im-ui.md) | evidence |
 | 看安全声明逐条对应的实现与测试 | [evidence/security-review.md](evidence/security-review.md) | evidence |

@@ -28,14 +28,14 @@ R4 的落点：文档里每条"已实现"都要有证据指针；拿不出证据
 | 非 DeepSeek 模型 route 的 mid-conversation 工具变更 | 只在 DeepSeek Messages route 上验证过 | [p0-verification.md](p0-verification.md) §7.4 |
 | DSH Desktop profile | 未在 Desktop 中安装验证 | [p0-verification.md](p0-verification.md) §7.4 |
 | 预览页点击后在真实编辑器窗口打开并定位光标（WSL → Windows IDE） | 无头环境无法观察 GUI；只验证到 `launch-ide` 的 spawn 参数与 `CODE_EDITOR` 解析 | [p0-verification.md](p0-verification.md) §10 |
-| 真实 Host 的社区 IM 读取和写入 | 社区会话和频道运营闭环仅由预览 mock 提供。真实 Host 当前缺省社区载荷，面板呈现能力平面和社区空态 | [P1 MVP 修改计划](../plans/p1-mvp-ui-revision.md) §6 记录身份、资源映射和真实命令接线 |
 | 社区 IM 面在真实 DSH 宿主内的视觉与交互验收 | 依赖装好 DSH 的 profile；预览页不等同实机（P1-08 的子项） | [p1-im-ui.md](p1-im-ui.md) §5 记录预览结果与边界 |
-| IM 消息后端 / Matrix 房间同步 | 预览内的共享写入和审计只在本轮内存状态中保留 | [P1 MVP 修改计划](../plans/p1-mvp-ui-revision.md) §6 |
 
 ## 2. 功能缺口（P0 明确排除，P1 再评估）
 
 | 项 | 风险 | 建议 / 去向 |
 | --- | --- | --- |
+| 服务包开设、站内授权与真实 Host 社区读写 | 包、成员和频道运营由预览内存状态提供。真实 Host 缺省社区载荷 | [服务包设计](../plans/p1-service-package.md) C1–C3、[站内身份与资源映射](../adr/0006-community-service-identity-and-rooms.md) |
+| 社区消息后端与 Matrix 房间同步 | P0 适配器以 bot 身份发布目录，社区成员身份、房间写入对账与正式部署恢复待实现 | [服务包设计](../plans/p1-service-package.md) C2、C5 |
 | 入站限流与配额 | 单节点可被高频调用拖垮 provider | 固定窗口限流，按 issuer + capability 维度；P1 |
 | 密钥轮换 | 私钥泄漏后只能手工替换并重新分发 peer 配置 | 多 kid 并存 + 旧 key 过期窗口；P1 |
 | 审计留存、导出与分区 | 表无限增长，且无归档 | 保留期 + 分区 + 导出接口；P1 |
@@ -46,8 +46,8 @@ R4 的落点：文档里每条"已实现"都要有证据指针；拿不出证据
 | 用户级节点 API（grant/audit 按 subject 查询） | 需要用户鉴权模型 | P1 |
 | 目录分页与条目上限 | 恶意 peer 可返回大量条目消耗内存 | 分页 + 条目上限；见 [compatibility.md](../reference/compatibility.md) §3 |
 | 能力市场 UI、自动节点发现、多 IM 适配、Workflow | 非 P0/P1 MVP 范围 | 路线图见根 `README.md` |
-| IM 数据的持久化与服务端同步（草稿、已读、静音、归档、反应） | 草稿、已读与反应保留在面板内存，静音与个人归档保留在本轮 mock 状态 | MVP 有意做 UI 先行；P2 随 IM 适配器接线 |
-| 社区发现与加入的节点及 Host 接线 | 名片核验、来源订阅、站内登录和邀请兑换使用预览内存状态 | 后续验证 HTTPS 名片签名、发布与邀请管理、索引出站限制、持久化成员、Passkey 恢复和跨安装回读。 [P1.1 改进计划](../plans/p1.1-community-discovery-and-join.md) |
+| IM 数据的持久化与服务端同步（草稿、已读、静音、归档、反应） | 草稿、已读与反应保留在面板内存，静音与个人归档保留在本轮 mock 状态 | 个人房间操作随 C3 接入，草稿、共享反应与跨安装偏好的数据归属和开放条件见[服务包设计](../plans/p1-service-package.md) §7 |
+| 社区发现与加入的节点及 Host 接线 | 名片核验、来源订阅、站内登录和邀请兑换使用预览内存状态 | 后续验证 HTTPS 名片签名、发布与邀请管理、索引出站限制、持久化成员、Passkey 恢复和跨安装回读。[P1.1 改进计划](../plans/p1.1-community-discovery-and-join.md) · [服务包设计](../plans/p1-service-package.md) C4 |
 | 账号头像上传与通行密钥配置 | 头像页可预览裁剪，通行密钥页可切换创建和恢复示例 | 头像文件读取与保存、通行密钥注册与恢复待接线。 [账号页](../../plugins/dsh-plugin/src/client/im/settings/account.tsx) |
 
 ## 3. 口径
