@@ -38,9 +38,17 @@ import { CommonsPanel } from '../components/panel.js';
 import { panelBand } from '../layout.js';
 import type { PanelBand } from '../layout.js';
 import { ZH } from '../locale.js';
+import {
+  ALUMNI_SOURCE,
+  ASSOCIATION_SOURCE,
+  ASTRO_SITE,
+  FIRST_INVITE,
+  OFFLINE_SITE,
+} from '../mock/discovery-fixtures.js';
+import type { MockSourceResponse } from '../mock/discovery-fixtures.js';
 import { createMockTransport, initialState } from '../mock/fixtures.js';
-import type { PreviewScenario } from '../mock/fixtures.js';
-import type { Translate, TranslateParams, Transport } from '../types.js';
+import type { MockState, PreviewScenario } from '../mock/fixtures.js';
+import type { Translate, TranslateParams } from '../types.js';
 import {
   FRAME_LIMITS,
   FRAME_WIDTH_PRESETS,
@@ -60,6 +68,7 @@ type Locale = 'zh' | 'en';
 
 /** Theme applied to the host-token shim and to the inspector. */
 type Theme = 'light' | 'dark';
+type PreviewClient = 'pv-client-home' | 'pv-client-work';
 
 /** Which borders the current pointer drag is moving. */
 type ResizeAxis = 'width' | 'height' | 'both';
@@ -147,27 +156,31 @@ const StablePanel = memo(function StablePanel({
  */
 function PanelMount({
   scenario,
-  runId,
+  client,
+  sourceResponse,
   locale,
   session,
   target,
 }: {
   scenario: PreviewScenario;
-  runId: number;
+  client: PreviewClient;
+  sourceResponse: MockSourceResponse;
   locale: Locale;
   session: boolean;
   target: PreviewTarget;
 }): ReactNode {
-  const installed = useRef<{ key: string; transport: Transport } | null>(null);
-  const key = `${scenario}:${runId}`;
-  if (installed.current === null || installed.current.key !== key) {
-    installed.current = { key, transport: createMockTransport(initialState(), { scenario }) };
-    setTransport(installed.current.transport);
+  const shared = useRef<MockState | null>(null);
+  const installed = useRef<PreviewClient>();
+  if (shared.current === null) shared.current = initialState();
+  shared.current.sourceResponse = sourceResponse;
+  if (installed.current !== client) {
+    setTransport(createMockTransport(shared.current, { scenario, clientId: client }));
+    installed.current = client;
   }
   const t = useMemo(() => translate(locale === 'zh'), [locale]);
   return (
     <StablePanel
-      key={session ? 'on' : 'off'}
+      key={`${client}:${session ? 'on' : 'off'}`}
       t={t}
       sessionId={session ? 'preview-session' : undefined}
       target={target}
@@ -213,6 +226,8 @@ export function PreviewShell(): ReactNode {
   const [locale, setLocale] = useState<Locale>(INITIAL_LOCALE);
   const [theme, setTheme] = useState<Theme>(INITIAL_THEME);
   const [session, setSession] = useState(INITIAL_SESSION);
+  const [client, setClient] = useState<PreviewClient>('pv-client-home');
+  const [sourceResponse, setSourceResponse] = useState<MockSourceResponse>('ready');
   const [target, setTarget] = useState(INITIAL_TARGET);
   const [width, setWidth] = useState(INITIAL_WIDTH);
   const [height, setHeight] = useState(INITIAL_HEIGHT);
@@ -459,7 +474,12 @@ export function PreviewShell(): ReactNode {
                 role="radio"
                 aria-checked={entry.id === scenario}
                 className="pv-scene"
-                onClick={() => setScenario(entry.id)}
+                onClick={() => {
+                  if (entry.id === scenario) return;
+                  setScenario(entry.id);
+                  setClient('pv-client-home');
+                  setSourceResponse('ready');
+                }}
               >
                 <span className="pv-scenename">
                   {entry.name}
@@ -470,6 +490,50 @@ export function PreviewShell(): ReactNode {
             ))}
           </div>
         </section>
+
+        {scenario === 'discovery' ? (
+          <section className="pv-section pv-discovery-controls">
+            <h2 className="pv-heading">社区发现</h2>
+            <Segmented<PreviewClient>
+              label="同一账号的 DSH 客户端"
+              value={client}
+              options={[
+                { value: 'pv-client-home', label: '家里 DSH' },
+                { value: 'pv-client-work', label: '公司 DSH' },
+              ]}
+              onChange={setClient}
+            />
+            <Segmented<MockSourceResponse>
+              label="校友会索引响应（下次刷新生效）"
+              value={sourceResponse}
+              options={[
+                { value: 'ready', label: '正常' },
+                { value: 'timeout', label: '超时' },
+                { value: 'invalid', label: '损坏' },
+                { value: 'unsupported', label: '版本不支持' },
+                { value: 'withdrawn', label: '空清单' },
+              ]}
+              onChange={setSourceResponse}
+            />
+            {[
+              ['站点地址', ASTRO_SITE],
+              ['一次性邀请', FIRST_INVITE],
+              ['校友会来源', ALUMNI_SOURCE],
+              ['天文协会来源', ASSOCIATION_SOURCE],
+              ['离线站点', OFFLINE_SITE],
+            ].map(([label, url]) => (
+              <label key={label} className="pv-field">
+                <span className="pv-fieldlabel">{label}</span>
+                <input
+                  className="pv-sample-address"
+                  readOnly
+                  value={url}
+                  onFocus={(event) => event.currentTarget.select()}
+                />
+              </label>
+            ))}
+          </section>
+        ) : null}
 
         <section className="pv-section">
           <h2 className="pv-heading">
@@ -580,6 +644,8 @@ export function PreviewShell(): ReactNode {
             onClick={() => {
               setRunId((n) => n + 1);
               setResetFlash(true);
+              setClient('pv-client-home');
+              setSourceResponse('ready');
             }}
           >
             {resetFlash ? '已重置' : '重置 mock 数据'}
@@ -612,7 +678,8 @@ export function PreviewShell(): ReactNode {
                 <PanelMount
                   key={scenario + ':' + runId}
                   scenario={scenario}
-                  runId={runId}
+                  client={scenario === 'discovery' ? client : 'pv-client-home'}
+                  sourceResponse={scenario === 'discovery' ? sourceResponse : 'ready'}
                   locale={locale}
                   session={session}
                   target={target}

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { ImCommand } from '../im/commands.js';
+import type { ImCommand, ImDiscoveryCommand } from '../im/commands.js';
 
 const id = z.string().min(1).max(160);
 const ids = z.array(id).min(1);
@@ -76,6 +76,31 @@ const personal = z.discriminatedUnion('operation', [
 ]);
 const room = z.object({ chatId: id });
 const is = <T extends string>(action: T) => z.literal(action);
+const address = z.string().trim().min(1).max(2_048);
+
+const discoveryCommands = z.discriminatedUnion('action', [
+  z.object({ action: is('im.discovery.browse-site'), address }),
+  z.object({
+    action: is('im.discovery.preview-community'),
+    url: address,
+    fromDirectory: z.boolean(),
+  }),
+  z.object({
+    action: is('im.discovery.sign-in'),
+    origin: address,
+    mode: z.enum(['create', 'existing']),
+  }),
+  z.object({ action: is('im.discovery.join'), previewId: id }),
+  z.object({
+    action: z.enum([
+      'im.discovery.preview-source',
+      'im.discovery.subscribe',
+      'im.discovery.refresh-source',
+      'im.discovery.remove-source',
+    ]),
+    url: address,
+  }),
+]);
 
 const commands = z.discriminatedUnion('action', [
   z.object({ action: is('im.community.create'), packageId: id, title, description, color }),
@@ -112,6 +137,15 @@ const commands = z.discriminatedUnion('action', [
   room.extend({ action: is('im.messages.clear') }),
 ]);
 
+function parseDiscoveryCommand(input: unknown): ImDiscoveryCommand | null {
+  const result = discoveryCommands.safeParse(input);
+  return result.success ? result.data : null;
+}
+
+export function isDiscoveryCommand(command: ImCommand): command is ImDiscoveryCommand {
+  return command.action.startsWith('im.discovery.');
+}
+
 export function parseImCommand(input: unknown): ImCommand | null {
   if (
     input !== null &&
@@ -126,5 +160,5 @@ export function parseImCommand(input: unknown): ImCommand | null {
       : null;
   }
   const result = commands.safeParse(input);
-  return result.success ? result.data : null;
+  return result.success ? result.data : parseDiscoveryCommand(input);
 }

@@ -115,6 +115,7 @@ export function createImState(
     recentSearches: bootstrap?.recentSearches ?? [],
     permissions: bootstrap?.permissions ?? { credentialValid: false, createPackages: [] },
     audit: bootstrap?.audit ?? [],
+    discovery: bootstrap?.discovery,
     drafts: {},
     settings: { ...DEFAULT_SETTINGS },
     blockedUsers: [],

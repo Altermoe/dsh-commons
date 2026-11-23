@@ -33,6 +33,7 @@ export function listRows(state: ImState, folderId: string): ImListRow[] {
   const folder = folderById(state, folderId);
   const byActivity: { row: ImListRow; at: number; pinned: boolean }[] = [];
   for (const community of state.communities) {
+    if (!community.isMember) continue;
     const children = communityChats(state, community).filter((chat) =>
       matchesFolder(state, chat, folder),
     );
@@ -44,7 +45,11 @@ export function listRows(state: ImState, folderId: string): ImListRow[] {
     });
   }
   for (const chat of visibleChats(state)) {
-    if (communityForChat(state, chat.id) !== undefined || !matchesFolder(state, chat, folder))
+    const community = communityForChat(state, chat.id);
+    if (
+      (community !== undefined && (community.isMember || chat.myRole === undefined)) ||
+      !matchesFolder(state, chat, folder)
+    )
       continue;
     byActivity.push({
       row: { kind: 'chat', chat },

@@ -10,6 +10,7 @@
 
 import type { ReactNode } from 'react';
 import { useImApp } from './context.js';
+import { addressHost } from './discovery.js';
 import {
   communityById,
   communityChats,
@@ -84,7 +85,12 @@ export function CommunityScreen({ communityId }: CommunityScreenProps): ReactNod
           name={community.title}
           color={community.color}
           title={<span>{community.title}</span>}
-          meta={<span>{t('{count} members', { count: community.memberCount })}</span>}
+          meta={
+            <>
+              {community.site === undefined ? null : <span>{addressHost(community.site)}</span>}
+              <span>{t('{count} members', { count: community.memberCount })}</span>
+            </>
+          }
           badges={
             joined ? (
               <span className="dshc-im-badge dshc-im-badge--accent">{t('Joined')}</span>

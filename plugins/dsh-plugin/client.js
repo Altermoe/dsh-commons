@@ -653,6 +653,24 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
 .dshc-im-members>.dshc-im-row+.dshc-im-row{border-top:1px solid var(--dshc-im-hairline)}
 
 
+.dshc-im-discovery-results{display:grid;gap:8px;padding:10px 12px}
+.dshc-im-discovery-card{
+  min-width:0;overflow:hidden;border-radius:14px;background:var(--dsw-alias-bg-layer-1);
+}
+.dshc-im-discovery-attribution,.dshc-im-discovery-source-status{
+  display:grid;gap:8px;margin:0;padding:0 14px 10px;list-style:none;
+  font-size:12px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;
+}
+.dshc-im-discovery-attribution li{
+  display:grid;gap:2px;padding-top:8px;border-top:1px solid var(--dshc-im-hairline);
+}
+.dshc-im-discovery-attribution strong{color:var(--dsw-alias-label-primary);font-weight:600}
+.dshc-im-discovery-tags{color:var(--dshc-im-accent)}
+.dshc-im-discovery-error{color:var(--dshc-im-danger)}
+p.dshc-im-discovery-error{margin:0;padding:10px 14px;font-size:13px}
+.dshc-im-discovery-actions{display:flex;flex-wrap:wrap;gap:4px;padding:0 8px 8px}
+
+
 /* -- Conversation frame --------------------------------------------------- */
 .dshc-im-chat{position:relative;min-height:0}
 
@@ -5744,6 +5762,72 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				})]
 			});
 		}
+		// src/client/im/discovery.ts
+		const DISCOVERY_ERRORS = {
+			IM_COMMUNITY_UNVERIFIED: [422, "The address could not be verified as this community."],
+			IM_COMMUNITY_OFFLINE: [503, "The community site is offline. Try again later."],
+			IM_COMMUNITY_NOT_LISTED: [404, "This community is no longer publicly listed."],
+			IM_COMMUNITY_SIGN_IN_REQUIRED: [401, "Sign in to the community site first."],
+			IM_COMMUNITY_ACCOUNT_EXISTS: [409, "You already have a site account. Sign in to it instead."],
+			IM_COMMUNITY_ACCOUNT_NOT_FOUND: [404, "This site account does not exist yet. Create one first."],
+			IM_INVITE_REQUIRED: [403, "An invitation is required to join this community."],
+			IM_INVITE_EXPIRED: [410, "This invitation has expired."],
+			IM_INVITE_REVOKED: [410, "This invitation was revoked."],
+			IM_INVITE_EXHAUSTED: [409, "There are no places left on this invitation."],
+			IM_SOURCE_UNREACHABLE: [504, "The community index could not be reached."],
+			IM_SOURCE_INVALID: [422, "The community index is invalid."],
+			IM_SOURCE_VERSION_UNSUPPORTED: [422, "This community index version is unsupported."]
+		};
+		/** URL preserves path case, percent encoding and query parameters. */
+		function httpsAddress(input) {
+			const trimmed = input.trim();
+			if (!/^https:\/\/[^/\\]/i.test(trimmed)) return null;
+			try {
+				const url = new URL(trimmed);
+				if (url.username !== "" || url.password !== "") return null;
+				url.hash = "";
+				return url;
+			} catch {
+				return null;
+			}
+		}
+		function communitySiteOrigin(input) {
+			const trimmed = input.trim();
+			const url = httpsAddress(trimmed.includes("://") ? trimmed : `https://${trimmed}`);
+			return url?.pathname === "/" && url.search === "" ? url.origin : null;
+		}
+		function addressHost(address) {
+			return httpsAddress(address)?.host ?? address;
+		}
+		function discoveryCards(discovery, sourceUrl = "", query = "") {
+			const cards = /* @__PURE__ */ new Map();
+			for (const source of discovery.sources) {
+				if (sourceUrl !== "" && source.url !== sourceUrl) continue;
+				for (const entry of source.entries) {
+					const address = httpsAddress(entry.url)?.href;
+					if (address === void 0) continue;
+					const binding = discovery.verified[address];
+					if (binding?.listed === false) continue;
+					const url = binding?.url ?? address;
+					const card = cards.get(url) ?? {
+						url,
+						recommendations: []
+					};
+					card.recommendations.push({
+						...entry,
+						sourceUrl: source.url,
+						sourceTitle: source.title
+					});
+					cards.set(url, card);
+				}
+			}
+			const needle = query.trim().toLowerCase();
+			return [...cards.values()].filter((card) => card.recommendations.some(({ title, tags }) => [
+				title,
+				...tags ?? [],
+				addressHost(card.url)
+			].some((value) => value?.toLowerCase().includes(needle) === true)));
+		}
 		// src/client/im/chats/community-row.tsx
 		/** One community hub row with its expand/collapse chevron. */
 		function CommunityRow({ children, unread, community, expanded }) {
@@ -5789,9 +5873,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 										name: "community",
 										size: 13
 									})
-								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
 									className: "dshc-im-chatrow__text",
-									children: chatCount === 1 ? t("1 chat") : t("{count} chats", { count: chatCount })
+									children: [community.site === void 0 ? null : `${addressHost(community.site)} · `, chatCount === 1 ? t("1 chat") : t("{count} chats", { count: chatCount })]
 								})]
 							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(UnreadBadge, { count: unread })]
 						})]
@@ -5823,6 +5907,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const folder = folderById(state, folderId);
 			const byActivity = [];
 			for (const community of state.communities) {
+				if (!community.isMember) continue;
 				const children = communityChats(state, community).filter((chat) => matchesFolder(state, chat, folder));
 				if (folder !== void 0 && folder.id !== "all" && children.length === 0) continue;
 				byActivity.push({
@@ -5837,7 +5922,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				});
 			}
 			for (const chat of visibleChats(state)) {
-				if (communityForChat(state, chat.id) !== void 0 || !matchesFolder(state, chat, folder)) continue;
+				const community = communityForChat(state, chat.id);
+				if (community !== void 0 && (community.isMember || chat.myRole === void 0) || !matchesFolder(state, chat, folder)) continue;
 				byActivity.push({
 					row: {
 						kind: "chat",
@@ -6173,7 +6259,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		/** Conversation list root tab (the app's default page). */
 		function ChatsScreen() {
-			const { t, state, dispatch, ui, folderId, expandedCommunities } = useImApp();
+			const { t, state, dispatch, ui, capability, folderId, expandedCommunities } = useImApp();
 			const folder = folderById(state, folderId);
 			const rows = listRows(state, folderId);
 			const archived = archivedChats(state);
@@ -6182,12 +6268,15 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const summary = [unread > 0 ? t("{count} unread", { count: unread }) : t("All caught up")];
 			if (online > 0) summary.push(t("{count} online", { count: online }));
 			const showCapability = showsCapabilityChannels(folder);
-			const hasVisibleChats = visibleChats(state).some((chat) => chat.archived !== true) || state.communities.length > 0;
+			const hasCommunityService = capability.status.data?.community != null;
+			const hasJoined = state.communities.some((community) => community.isMember);
+			const hasOtherChats = rows.length === 0 && folderId !== "all" && listRows(state, "all").length > 0;
 			const canCreate = canCreateRoom(state);
 			const openSearch = () => ui.push({
 				name: "search",
 				mode: "global"
 			});
+			const openDiscovery = () => ui.push({ name: "discovery" });
 			const markAllRead = () => {
 				for (const chat of visibleChats(state)) if (chatUnread(state, chat) > 0) dispatch({
 					type: "read",
@@ -6263,6 +6352,19 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					children: [
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(FolderBar, {}),
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StoryStrip, {}),
+						state.discovery === void 0 ? null : hasJoined ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "search",
+							title: t("Discover & join"),
+							chevron: true,
+							onClick: openDiscovery
+						}) }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+							icon: "community",
+							title: t("No communities yet"),
+							action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+								label: t("Join your first community"),
+								onClick: openDiscovery
+							})
+						}),
 						rows.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 							className: "dshc-im-chatlist",
 							children: rows.map((row) => {
@@ -6281,7 +6383,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							})
 						}),
 						showCapability ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilitySection, {}) : null,
-						rows.length === 0 ? hasVisibleChats ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+						!hasCommunityService ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+							icon: "community",
+							title: t("This Host does not provide community services yet.")
+						}) : rows.length === 0 && (hasOtherChats || state.discovery === void 0) ? hasOtherChats ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 							icon: "folder",
 							title: t("No chats in this folder"),
 							text: t("Pick another folder or create a new one."),
@@ -8997,7 +9102,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							name: community.title,
 							color: community.color,
 							title: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: community.title }),
-							meta: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("{count} members", { count: community.memberCount }) }),
+							meta: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [community.site === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: addressHost(community.site) }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("{count} members", { count: community.memberCount }) })] }),
 							badges: joined ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 								className: "dshc-im-badge dshc-im-badge--accent",
 								children: t("Joined")
@@ -9067,6 +9172,476 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 								onClick: () => void toggleMembership()
 							})
 						}) : null
+					]
+				})
+			});
+		}
+		// src/client/im/discovery-screen.tsx
+		function useOpenCommunityPreview() {
+			const { commands, ui } = useImApp();
+			return async (url, fromDirectory) => {
+				const receipt = await commands.submit({
+					action: "im.discovery.preview-community",
+					url,
+					fromDirectory
+				});
+				if (receipt?.id === void 0) return;
+				const route = {
+					name: "community-preview",
+					previewId: receipt.id
+				};
+				if (fromDirectory) ui.push(route);
+				else ui.replace(route);
+			};
+		}
+		function DiscoveryCard({ card, onOpen }) {
+			const { commands } = useImApp();
+			const host = addressHost(card.url);
+			const title = card.recommendations.find((entry) => entry.title !== void 0)?.title ?? host;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("article", {
+				className: "dshc-im-discovery-card",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+					icon: "community",
+					title,
+					subtitle: host,
+					chevron: true,
+					disabled: commands.busy,
+					onClick: onOpen
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("ul", {
+					className: "dshc-im-discovery-attribution",
+					children: card.recommendations.map((entry, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("li", { children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: entry.sourceTitle }),
+						entry.title !== void 0 && entry.title !== title ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: entry.title }) : null,
+						entry.note === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: entry.note }),
+						entry.tags === void 0 || entry.tags.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-discovery-tags",
+							children: entry.tags.map((tag) => `#${tag}`).join(" · ")
+						})
+					] }, `${entry.sourceUrl}:${entry.url}:${index}`))
+				})]
+			});
+		}
+		function DiscoveryScreen() {
+			const { t, state, ui } = useImApp();
+			const [query, setQuery] = (0, react.useState)("");
+			const [source, setSource] = (0, react.useState)("");
+			const openCommunity = useOpenCommunityPreview();
+			const discovery = state.discovery;
+			const openSources = () => ui.push({ name: "discovery-sources" });
+			const sourceUrl = discovery?.sources.some(({ url }) => url === source) === true ? source : "";
+			const cards = discovery === void 0 ? [] : discoveryCards(discovery, sourceUrl, query);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Discover & join"),
+					onBack: ui.back,
+					actions: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+						icon: "settings",
+						label: t("Community sources"),
+						onClick: openSources
+					})
+				}),
+				children: discovery === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-pane",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+						icon: "link",
+						title: t("Paste an invitation link"),
+						chevron: true,
+						onClick: () => ui.push({
+							name: "discovery-address",
+							mode: "link"
+						})
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+						icon: "search",
+						title: t("Browse by domain"),
+						chevron: true,
+						onClick: () => ui.push({
+							name: "discovery-address",
+							mode: "site"
+						})
+					})] }), discovery.sources.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+						icon: "community",
+						title: t("No community sources yet"),
+						action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							label: t("Add a community source"),
+							onClick: openSources
+						})
+					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+							label: t("Search by name or tag"),
+							value: query,
+							onChange: setQuery
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SelectField, {
+							label: t("Filter by source"),
+							value: sourceUrl,
+							onChange: setSource,
+							options: [{
+								id: "",
+								title: t("All sources")
+							}, ...discovery.sources.map(({ url, title }) => ({
+								id: url,
+								title: `${title} · ${addressHost(url)}`
+							}))]
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-discovery-results",
+							children: [discovery.sources.filter((entry) => entry.error !== void 0).map((entry) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "warning",
+								tone: "warn",
+								title: entry.title,
+								subtitle: t(entry.cacheExpired ? "Source cache expired" : "Showing cached recommendations"),
+								chevron: true,
+								onClick: openSources
+							}, entry.url)), cards.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+								icon: "search",
+								title: t("No matching communities")
+							}) : cards.map((card) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DiscoveryCard, {
+								card,
+								onOpen: () => void openCommunity(card.url, true)
+							}, card.url))]
+						})
+					] })]
+				})
+			});
+		}
+		function SiteSignIn({ origin }) {
+			const { t, commands } = useImApp();
+			const signIn = (mode) => void commands.submit({
+				action: "im.discovery.sign-in",
+				origin,
+				mode
+			});
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+				title: t("Account on {site}", { site: addressHost(origin) }),
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+					icon: "profile",
+					title: t("Sign in to an existing account"),
+					chevron: true,
+					disabled: commands.busy,
+					onClick: () => signIn("existing")
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+					icon: "add-user",
+					title: t("Create a site account"),
+					chevron: true,
+					disabled: commands.busy,
+					onClick: () => signIn("create")
+				})]
+			});
+		}
+		function DiscoveryAddressScreen({ mode }) {
+			const { t, commands, ui } = useImApp();
+			const [address, setAddress] = (0, react.useState)("");
+			const browse = mode === "site";
+			const origin = browse ? communitySiteOrigin(address) : httpsAddress(address)?.href;
+			const validAddress = typeof origin === "string";
+			const openCommunity = useOpenCommunityPreview();
+			const find = async () => {
+				if (!validAddress) return;
+				if (browse) {
+					const receipt = await commands.submit({
+						action: "im.discovery.browse-site",
+						address: origin
+					});
+					if (receipt?.id !== void 0) ui.replace({
+						name: "discovery-site",
+						origin: receipt.id
+					});
+				} else await openCommunity(origin, false);
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t(browse ? "Browse by domain" : "Paste an invitation link"),
+					onBack: ui.back
+				}),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-im-pane",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("form", {
+						onSubmit: (event) => {
+							event.preventDefault();
+							find();
+						},
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+							label: t(browse ? "Community service domain" : "Community or invitation link"),
+							value: address,
+							onChange: setAddress,
+							placeholder: browse ? "community.example.org" : "https://…",
+							hint: address.trim() !== "" && !validAddress ? t(browse ? "Enter a domain or HTTPS site address." : "Enter a valid HTTPS link.") : void 0,
+							maxLength: 2048
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-im-pad",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+								type: "submit",
+								label: t(browse ? "Browse communities" : "Preview community"),
+								disabled: !validAddress || commands.busy
+							})
+						})]
+					})
+				})
+			});
+		}
+		function DiscoverySiteScreen({ origin }) {
+			const { t, state, commands, ui } = useImApp();
+			const site = state.discovery?.site;
+			const openCommunity = useOpenCommunityPreview();
+			const host = addressHost(origin);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Public communities"),
+					subtitle: host,
+					onBack: ui.back
+				}),
+				children: site?.origin !== origin ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-pane",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: site.communities.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-im-emptyinline",
+						children: t("No publicly listed communities")
+					}) : site.communities.map(({ url, title }) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+						icon: "community",
+						title: title ?? host,
+						subtitle: host,
+						chevron: true,
+						disabled: commands.busy,
+						onClick: () => void openCommunity(url, true)
+					}, url)) }), site.signedIn ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-pad",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+							label: t("View my communities"),
+							onClick: () => {
+								ui.setFolder("all");
+								ui.reset("chats");
+							}
+						})
+					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SiteSignIn, { origin })]
+				})
+			});
+		}
+		function CommunityPreviewScreen({ previewId }) {
+			const { t, state, commands, ui } = useImApp();
+			const preview = state.discovery?.communityPreview;
+			const header = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+				title: t("Community preview"),
+				onBack: ui.back
+			});
+			if (preview?.id !== previewId) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					icon: "community",
+					title: t("Community preview is unavailable.")
+				})
+			});
+			const openCommunity = (communityId) => ui.replace({
+				name: "community",
+				communityId
+			});
+			const join = async () => {
+				const receipt = await commands.submit({
+					action: "im.discovery.join",
+					previewId
+				});
+				if (receipt?.id !== void 0) {
+					openCommunity(receipt.id);
+					ui.toast(t("Joined the community"));
+				}
+			};
+			const { card, origin, issue, joinedCommunityId, signedIn } = preview;
+			let action = null;
+			if (joinedCommunityId !== void 0) action = /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-im-pad",
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+					label: t("Open community"),
+					onClick: () => openCommunity(joinedCommunityId)
+				})
+			});
+			else if (signedIn && issue === void 0) action = /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-im-pad",
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+					label: t("Confirm join"),
+					disabled: commands.busy,
+					onClick: () => void join()
+				})
+			});
+			else if (!signedIn && issue !== "IM_COMMUNITY_NOT_LISTED") action = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SiteSignIn, { origin });
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-pane",
+					children: [
+						card === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Hero, {
+							name: card.title,
+							title: card.title,
+							meta: addressHost(origin),
+							description: card.description
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "eye",
+							title: t(card.listed ? "Publicly listed" : "Only discoverable by link")
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: card.joinMode === "invite" ? "lock" : "add-user",
+							title: t(card.joinMode === "invite" ? "Invitation required" : "Open to join")
+						})] })] }),
+						issue === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+							className: "dshc-im-discovery-error",
+							role: "status",
+							children: t(DISCOVERY_ERRORS[issue][1])
+						}),
+						action
+					]
+				})
+			});
+		}
+		// src/client/im/discovery-sources-screen.tsx
+		function SourceTime({ at }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("time", {
+				dateTime: at,
+				children: new Date(at).toLocaleString()
+			});
+		}
+		function SubscribedSource({ source }) {
+			const { t, commands } = useImApp();
+			const refresh = () => void commands.submit({
+				action: "im.discovery.refresh-source",
+				url: source.url
+			});
+			const remove = () => void commands.submit({
+				action: "im.discovery.remove-source",
+				url: source.url
+			});
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("article", {
+				className: "dshc-im-discovery-card",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+						icon: "data",
+						title: source.title,
+						subtitle: addressHost(source.url)
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-discovery-source-status",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", { children: [
+							t("Last successful refresh"),
+							" ",
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SourceTime, { at: source.lastSuccessAt })
+						] }), source.error === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-discovery-error",
+							role: "status",
+							children: t(DISCOVERY_ERRORS[source.error][1])
+						}), source.cacheExpired ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Source cache expired") }) : source.cacheExpiresAt === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", { children: [
+							t("Cached until"),
+							" ",
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SourceTime, { at: source.cacheExpiresAt })
+						] })] })]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-discovery-actions",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+							label: t(source.error === void 0 ? "Refresh" : "Retry"),
+							disabled: commands.busy,
+							onClick: refresh
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+							label: t("Remove source"),
+							tone: "danger",
+							disabled: commands.busy,
+							onClick: remove
+						})]
+					})
+				]
+			});
+		}
+		function DiscoverySourcesScreen() {
+			const { t, state, commands, ui } = useImApp();
+			const [address, setAddress] = (0, react.useState)("");
+			const [previewedUrl, setPreviewedUrl] = (0, react.useState)();
+			const normalized = httpsAddress(address)?.href;
+			const discovery = state.discovery;
+			const sourcePreview = discovery?.sourcePreview;
+			const preview = sourcePreview?.url === normalized && previewedUrl === normalized ? sourcePreview : void 0;
+			const alreadySubscribed = discovery?.sources.some(({ url }) => normalized === url) === true;
+			const previewSource = async (url) => {
+				setPreviewedUrl(void 0);
+				const receipt = await commands.submit({
+					action: "im.discovery.preview-source",
+					url
+				});
+				setPreviewedUrl(receipt?.id);
+			};
+			const subscribe = async (url) => {
+				if (await commands.submit({
+					action: "im.discovery.subscribe",
+					url
+				}) !== null) setAddress((current) => httpsAddress(current)?.href === url ? "" : current);
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Community sources"),
+					onBack: ui.back
+				}),
+				children: discovery === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-pane",
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("form", {
+							onSubmit: (event) => {
+								event.preventDefault();
+								if (normalized !== void 0) previewSource(normalized);
+							},
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								label: t("Community index URL"),
+								value: address,
+								onChange: setAddress,
+								placeholder: "https://…",
+								maxLength: 2048,
+								hint: address.trim() !== "" && normalized === void 0 ? t("Enter a valid HTTPS link.") : void 0
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+								className: "dshc-im-pad",
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+									type: "submit",
+									label: t("Preview source"),
+									disabled: commands.busy || normalized === void 0 || alreadySubscribed
+								})
+							})]
+						}),
+						alreadySubscribed ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+							className: "dshc-im-emptyinline",
+							role: "status",
+							children: t("You already subscribe to this source.")
+						}) : null,
+						preview === void 0 || alreadySubscribed ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+							title: t("Source preview"),
+							children: [
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+									icon: "data",
+									title: preview.title,
+									subtitle: addressHost(preview.url)
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+									className: "dshc-im-emptyinline",
+									children: t("{count} valid entries", { count: preview.entryCount })
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+									className: "dshc-im-pad",
+									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+										label: t("Subscribe"),
+										disabled: commands.busy,
+										onClick: () => void subscribe(preview.url)
+									})
+								})
+							]
+						}),
+						discovery.sources.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-im-discovery-results",
+							children: discovery.sources.map((source) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SubscribedSource, { source }, source.url))
+						}),
+						discovery.recommendedSources.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+							title: t("Recommended sources"),
+							children: discovery.recommendedSources.map(({ url, title }) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "star",
+								title: title ?? addressHost(url),
+								subtitle: addressHost(url),
+								chevron: true,
+								disabled: commands.busy,
+								onClick: () => {
+									setAddress(url);
+									previewSource(url);
+								}
+							}, url))
+						})
 					]
 				})
 			});
@@ -9356,6 +9931,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					createPackages: []
 				},
 				audit: bootstrap?.audit ?? [],
+				discovery: bootstrap?.discovery,
 				drafts: {},
 				settings: { ...DEFAULT_SETTINGS },
 				blockedUsers: [],
@@ -12964,9 +13540,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const toastId = (0, react.useRef)(0);
 			const route = stack[stack.length - 1] ?? tabRoute(tab);
 			const push = (0, react.useCallback)((next) => {
-				setStack((current) => [...current, next]);
+				setStack((current) => current.at(-1) === route ? [...current, next] : current);
 				if (next.name === "tabs") setTab(next.tab);
-			}, []);
+			}, [route]);
 			const back = (0, react.useCallback)(() => {
 				setStack((current) => current.length > 1 ? current.slice(0, -1) : current);
 			}, []);
@@ -13129,6 +13705,11 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}
 				if (route.name === "user") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(UserProfileScreen, { userId: route.userId });
 				if (route.name === "community") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityScreen, { communityId: route.communityId });
+				if (route.name === "discovery") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DiscoveryScreen, {});
+				if (route.name === "discovery-address") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DiscoveryAddressScreen, { mode: route.mode });
+				if (route.name === "discovery-site") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DiscoverySiteScreen, { origin: route.origin });
+				if (route.name === "discovery-sources") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DiscoverySourcesScreen, {});
+				if (route.name === "community-preview") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityPreviewScreen, { previewId: route.previewId });
 				if (route.name === "archived") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ArchivedScreen, {});
 				if (route.name === "search") {
 					if (route.mode === "chat" && route.chatId !== void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatSearchScreen, {
@@ -13755,6 +14336,67 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			Forwarded: "已转发",
 			"Nothing to show": "没有可显示的内容",
 			"This message has no media.": "此消息不包含媒体。"
+		};
+		// src/client/im/locale/discovery.ts
+		const IM_DISCOVERY_ZH = {
+			"Discover & join": "发现与加入",
+			"No communities yet": "还没有加入社区",
+			"Join your first community": "加入第一个社区",
+			"This Host does not provide community services yet.": "当前 Host 尚未提供社区服务。",
+			"Community sources": "社区来源",
+			"Paste an invitation link": "粘贴邀请链接",
+			"Browse by domain": "按域名浏览",
+			"No community sources yet": "还没有订阅社区来源",
+			"Add a community source": "添加社区来源",
+			"Search by name or tag": "按名称或标签搜索",
+			"Filter by source": "按来源筛选",
+			"All sources": "全部来源",
+			"Showing cached recommendations": "正在显示缓存的推荐",
+			"Source cache expired": "来源缓存已过期",
+			"No matching communities": "没有匹配的社区",
+			"Account on {site}": "{site} 上的账号",
+			"Sign in to an existing account": "登录已有账号",
+			"Create a site account": "创建站内账号",
+			"Community service domain": "社区服务域名",
+			"Community or invitation link": "社区主页或邀请链接",
+			"Enter a domain or HTTPS site address.": "请输入域名或 HTTPS 站点地址。",
+			"Enter a valid HTTPS link.": "请输入有效的 HTTPS 链接。",
+			"Browse communities": "浏览社区",
+			"Preview community": "查看社区名片",
+			"Public communities": "公开社区",
+			"No publicly listed communities": "此站点没有公开收录的社区",
+			"View my communities": "查看我加入的社区",
+			"Community preview": "社区名片",
+			"Community preview is unavailable.": "暂时无法显示社区名片。",
+			"Publicly listed": "已公开收录",
+			"Only discoverable by link": "仅通过链接发现",
+			"Invitation required": "加入需要邀请",
+			"Open to join": "可以直接加入",
+			"Open community": "打开社区",
+			"Confirm join": "确认加入",
+			"Last successful refresh": "最近一次成功刷新",
+			"Cached until": "缓存有效期至",
+			"Remove source": "移除来源",
+			"Community index URL": "社区索引地址",
+			"Preview source": "预览来源",
+			"Source preview": "来源预览",
+			"You already subscribe to this source.": "你已订阅此来源。",
+			"{count} valid entries": "{count} 条有效推荐",
+			Subscribe: "确认订阅",
+			"Recommended sources": "推荐来源",
+			"The address could not be verified as this community.": "无法核验此地址所指的社区。",
+			"The community site is offline. Try again later.": "社区站点离线，请稍后重试。",
+			"This community is no longer publicly listed.": "此社区已关闭公开收录。",
+			"Sign in to the community site first.": "请先登录社区站点。",
+			"You already have a site account. Sign in to it instead.": "你已有站内账号，请登录已有账号。",
+			"This site account does not exist yet. Create one first.": "本站还没有你的账号，请先创建账号。",
+			"An invitation is required to join this community.": "请使用有效邀请加入此社区。",
+			"This invitation has expired.": "此邀请已过期。",
+			"This invitation was revoked.": "此邀请已撤销。",
+			"There are no places left on this invitation.": "此邀请的名额已用完。",
+			"The community index could not be reached.": "无法连接此社区索引。",
+			"The community index is invalid.": "此社区索引的格式无效。",
+			"This community index version is unsupported.": "不支持此社区索引的版本。"
 		};
 		// src/client/im/locale/info.ts
 		/**
@@ -14399,7 +15041,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			...IM_COMPOSER_ZH,
 			...IM_INFO_ZH,
 			...IM_SETTINGS_ZH,
-			...IM_OPS_ZH
+			...IM_OPS_ZH,
+			...IM_DISCOVERY_ZH
 		};
 		// src/client/index.tsx
 		/**

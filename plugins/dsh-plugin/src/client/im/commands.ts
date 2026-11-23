@@ -1,4 +1,5 @@
 import type { ImContent, ImPoll, ImRoomKind } from './types.js';
+import type { ImDiscoveryErrorCode } from './discovery.js';
 
 export interface ImRoomDetails {
   title: string;
@@ -12,8 +13,25 @@ type ImPersonalChange =
   | { operation: 'hide' | 'clear' }
   | { operation: 'hide-messages'; messageIds: string[] };
 
+export interface ImDiscoverySourceCommand {
+  action:
+    | 'im.discovery.preview-source'
+    | 'im.discovery.subscribe'
+    | 'im.discovery.refresh-source'
+    | 'im.discovery.remove-source';
+  url: string;
+}
+
+export type ImDiscoveryCommand =
+  | { action: 'im.discovery.browse-site'; address: string }
+  | { action: 'im.discovery.preview-community'; url: string; fromDirectory: boolean }
+  | { action: 'im.discovery.sign-in'; origin: string; mode: 'create' | 'existing' }
+  | { action: 'im.discovery.join'; previewId: string }
+  | ImDiscoverySourceCommand;
+
 /** The panel-to-preview command contract. The transport binds the actor. */
 export type ImCommand =
+  | ImDiscoveryCommand
   | {
       action: 'im.community.create';
       packageId: string;
@@ -61,6 +79,7 @@ export interface ImCommandReceipt {
 }
 
 export type ImErrorCode =
+  | ImDiscoveryErrorCode
   | 'IM_FORBIDDEN'
   | 'IM_NOT_FOUND'
   | 'IM_INVALID_INPUT'

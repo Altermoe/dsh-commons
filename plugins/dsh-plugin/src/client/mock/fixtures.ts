@@ -24,7 +24,10 @@ import type {
   Transport,
   TransportResponse,
 } from '../types.js';
-import { createMockCommunity, MockImError } from './im-store.js';
+import { DISCOVERY_USER } from './discovery-fixtures.js';
+import type { MockSourceResponse } from './discovery-fixtures.js';
+import { MockImError } from './im-error.js';
+import { createMockCommunity } from './im-store.js';
 import type { MockCommunity } from './im-store.js';
 
 /** Read one untrusted body field as text without Object's default stringification. */
@@ -50,6 +53,7 @@ export const OFFLINE_ALIAS = 'archive';
  */
 export type PreviewScenario =
   | 'ready'
+  | 'discovery'
   | 'nocommunity'
   | 'skeleton'
   | 'slow'
@@ -67,6 +71,8 @@ export interface MockTransportOptions {
   delayMs?: number;
   /** Bind this transport to an actor in the shared preview. */
   identityId?: string;
+  /** Independent DSH client within the shared preview run. */
+  clientId?: string;
 }
 
 /** Health view shared by status and the target picker. */
@@ -227,6 +233,7 @@ export const DROPPED: DroppedEntry[] = [
 /** Mutable session state so enable/disable and revoke really change the UI. */
 export interface MockState {
   community?: MockCommunity;
+  sourceResponse?: MockSourceResponse;
   clock: () => number;
   tools: ToolEntry[];
   grants: GrantRecord[];
@@ -376,11 +383,24 @@ export function createMockTransport(
   options: MockTransportOptions = {},
 ): Transport {
   const scenario = options.scenario ?? 'ready';
-  const hasCommunity = ['ready', 'slow', 'offline', 'operator', 'nonoperator'].includes(scenario);
+  const hasCommunity = [
+    'ready',
+    'discovery',
+    'slow',
+    'offline',
+    'operator',
+    'nonoperator',
+  ].includes(scenario);
   const im = hasCommunity
-    ? (state.community ??= createMockCommunity(scenario !== 'nonoperator', state.clock))
+    ? (state.community ??= createMockCommunity(
+        scenario !== 'nonoperator' && scenario !== 'discovery',
+        state.clock,
+        () => state.sourceResponse ?? 'ready',
+      ))
     : undefined;
-  const identityId = options.identityId ?? im?.defaultIdentity;
+  const identityId =
+    options.identityId ?? (scenario === 'discovery' ? DISCOVERY_USER : im?.defaultIdentity);
+  const clientId = options.clientId ?? 'default';
   const delayMs = scenario === 'slow' ? 2_400 : (options.delayMs ?? 90);
   const wait = delayMs > 0 ? () => new Promise((resolve) => setTimeout(resolve, delayMs)) : null;
   return async (path, init) => {
@@ -413,7 +433,7 @@ export function createMockTransport(
         );
       }
     }
-    const readIm = () => im?.read(identityId ?? '');
+    const readIm = () => im?.read(identityId ?? '', clientId);
     switch (path) {
       case 'status': {
         if (scenario === 'unconfigured') return reply(UNCONFIGURED);
@@ -453,7 +473,7 @@ export function createMockTransport(
         if (init?.method !== 'POST')
           return fail('IM_INVALID_INPUT', 'Use POST to submit a community action.');
         try {
-          return reply(im.execute(identityId, body));
+          return reply(im.execute(identityId, clientId, body));
         } catch (error) {
           if (error instanceof MockImError)
             return fail(error.code, error.message, error.status, error.details);

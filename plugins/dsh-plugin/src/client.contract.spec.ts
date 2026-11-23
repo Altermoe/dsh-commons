@@ -636,6 +636,21 @@ describe('DSH Commons community-IM surface contract', () => {
     expect(panel).not.toMatch(/from\s+['"]\.\.?\/(?:mock|preview)(?:\/|['"])/);
   });
 
+  it('ships community discovery without its sample sites, indexes or invitation credentials', async () => {
+    const source = await readFile(CLIENT_PATH, 'utf8');
+    expect(source).toContain('dshc-im-discovery-card');
+    expect(source).toContain('im.discovery.preview-community');
+    for (const fixture of [
+      'astro.example.test',
+      'alumni.example.test',
+      'astronomy.example.test',
+      'u-discovery-newcomer',
+      'first-observation',
+    ]) {
+      expect(source).not.toContain(fixture);
+    }
+  });
+
   it('ships the room operations surface without retired IM entry points or preview identities', async () => {
     const source = await readFile(CLIENT_PATH, 'utf8');
     expect(source).toContain('dshc-im-ops-audit');

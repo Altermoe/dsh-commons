@@ -14,6 +14,8 @@
  * @module
  */
 
+import type { ImDiscovery } from './discovery.js';
+
 /** ISO-8601 instant as delivered by the Host/mock. */
 export type ImIsoTime = string;
 
@@ -218,6 +220,8 @@ export interface ImFolder {
 /** A community that groups several chats under one hub. */
 export interface ImCommunity {
   id: string;
+  /** Canonical site of a community joined through discovery. */
+  site?: string;
   packageId: string;
   title: string;
   description: string;
@@ -323,6 +327,7 @@ export interface ImBootstrap {
   permissions?: ImPermissions;
   personal?: Record<string, ImPersonalChat>;
   audit?: ImAuditEntry[];
+  discovery?: ImDiscovery;
 }
 
 /** Editable profile fields of the signed-in account. */

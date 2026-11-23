@@ -14,6 +14,7 @@ import { CAPABILITY_CSS } from './capability.js';
 import { CHAT_CSS } from './chat.js';
 import { CHATS_CSS } from './chats.js';
 import { COMPOSER_CSS } from './composer.js';
+import { DISCOVERY_CSS } from './discovery.js';
 import { INFO_CSS } from './info.js';
 import { OPS_CSS } from './ops.js';
 import { SETTINGS_CSS } from './settings.js';
@@ -24,6 +25,7 @@ export const IM_CSS = `${BASE_CSS}
 ${SHELL_CSS}
 ${CHATS_CSS}
 ${CAPABILITY_CSS}
+${DISCOVERY_CSS}
 ${CHAT_CSS}
 ${COMPOSER_CSS}
 ${INFO_CSS}

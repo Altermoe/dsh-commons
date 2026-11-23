@@ -26,9 +26,11 @@ import { canCreateRoom, chatUnread, totalUnread, visibleChats } from './model.js
 import {
   EmptyState,
   IconButton,
+  ListRow,
   PrimaryButton,
   Screen,
   ScreenHeader,
+  Section,
   TabHeader,
   TextButton,
 } from './primitives.js';
@@ -42,7 +44,7 @@ function showsCapabilityChannels(folder: ImFolder | undefined): boolean {
 
 /** Conversation list root tab (the app's default page). */
 export function ChatsScreen(): ReactNode {
-  const { t, state, dispatch, ui, folderId, expandedCommunities } = useImApp();
+  const { t, state, dispatch, ui, capability, folderId, expandedCommunities } = useImApp();
   const folder = folderById(state, folderId);
   const rows = listRows(state, folderId);
   const archived = archivedChats(state);
@@ -52,11 +54,14 @@ export function ChatsScreen(): ReactNode {
   if (online > 0) summary.push(t('{count} online', { count: online }));
 
   const showCapability = showsCapabilityChannels(folder);
-  const hasVisibleChats =
-    visibleChats(state).some((chat) => chat.archived !== true) || state.communities.length > 0;
+  const hasCommunityService = capability.status.data?.community != null;
+  const hasJoined = state.communities.some((community) => community.isMember);
+  const hasOtherChats =
+    rows.length === 0 && folderId !== 'all' && listRows(state, 'all').length > 0;
   const canCreate = canCreateRoom(state);
 
   const openSearch = (): void => ui.push({ name: 'search', mode: 'global' });
+  const openDiscovery = (): void => ui.push({ name: 'discovery' });
 
   const markAllRead = (): void => {
     for (const chat of visibleChats(state)) {
@@ -133,6 +138,19 @@ export function ChatsScreen(): ReactNode {
         <div className="dshc-im-chats">
           <FolderBar />
           <StoryStrip />
+          {state.discovery === undefined ? null : hasJoined ? (
+            <Section>
+              <ListRow icon="search" title={t('Discover & join')} chevron onClick={openDiscovery} />
+            </Section>
+          ) : (
+            <EmptyState
+              icon="community"
+              title={t('No communities yet')}
+              action={
+                <PrimaryButton label={t('Join your first community')} onClick={openDiscovery} />
+              }
+            />
+          )}
           {rows.length === 0 ? null : (
             <div className="dshc-im-chatlist">
               {rows.map((row) => {
@@ -158,8 +176,13 @@ export function ChatsScreen(): ReactNode {
             </div>
           )}
           {showCapability ? <CapabilitySection /> : null}
-          {rows.length === 0 ? (
-            hasVisibleChats ? (
+          {!hasCommunityService ? (
+            <EmptyState
+              icon="community"
+              title={t('This Host does not provide community services yet.')}
+            />
+          ) : rows.length === 0 && (hasOtherChats || state.discovery === undefined) ? (
+            hasOtherChats ? (
               <EmptyState
                 icon="folder"
                 title={t('No chats in this folder')}

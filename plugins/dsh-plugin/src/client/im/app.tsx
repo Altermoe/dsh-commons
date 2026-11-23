@@ -21,6 +21,13 @@ import { ArchivedScreen, ChatsScreen } from './chats-screen.js';
 import { ChatSearchScreen } from './chat-search-screen.js';
 import { ChatScreen } from './chat-screen.js';
 import { CommunityScreen } from './community-screen.js';
+import {
+  CommunityPreviewScreen,
+  DiscoveryAddressScreen,
+  DiscoveryScreen,
+  DiscoverySiteScreen,
+} from './discovery-screen.js';
+import { DiscoverySourcesScreen } from './discovery-sources-screen.js';
 import { MembersScreen } from './members-screen.js';
 import { createImState, imReducer } from './reducer.js';
 import { CreateScreen } from './create-screen.js';
@@ -234,10 +241,14 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
   const toastId = useRef(0);
   const route = stack[stack.length - 1] ?? tabRoute(tab);
 
-  const push = useCallback((next: ImRoute) => {
-    setStack((current) => [...current, next]);
-    if (next.name === 'tabs') setTab(next.tab);
-  }, []);
+  // A lookup can finish after the user has backed out of its screen.
+  const push = useCallback(
+    (next: ImRoute) => {
+      setStack((current) => (current.at(-1) === route ? [...current, next] : current));
+      if (next.name === 'tabs') setTab(next.tab);
+    },
+    [route],
+  );
   const back = useCallback(() => {
     setStack((current) => (current.length > 1 ? current.slice(0, -1) : current));
   }, []);
@@ -380,6 +391,12 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
     }
     if (route.name === 'user') return <UserProfileScreen userId={route.userId} />;
     if (route.name === 'community') return <CommunityScreen communityId={route.communityId} />;
+    if (route.name === 'discovery') return <DiscoveryScreen />;
+    if (route.name === 'discovery-address') return <DiscoveryAddressScreen mode={route.mode} />;
+    if (route.name === 'discovery-site') return <DiscoverySiteScreen origin={route.origin} />;
+    if (route.name === 'discovery-sources') return <DiscoverySourcesScreen />;
+    if (route.name === 'community-preview')
+      return <CommunityPreviewScreen previewId={route.previewId} />;
     if (route.name === 'archived') return <ArchivedScreen />;
     if (route.name === 'search') {
       if (route.mode === 'chat' && route.chatId !== undefined) {

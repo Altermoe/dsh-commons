@@ -10,6 +10,7 @@
 
 import type { ReactNode } from 'react';
 import { useImApp } from '../context.js';
+import { addressHost } from '../discovery.js';
 import { Icon } from '../icons.js';
 import { chatLastAt, formatListTime } from '../model.js';
 import { Avatar, UnreadBadge } from '../primitives.js';
@@ -58,6 +59,7 @@ export function CommunityRow({
                 <Icon name="community" size={13} />
               </span>
               <span className="dshc-im-chatrow__text">
+                {community.site === undefined ? null : `${addressHost(community.site)} · `}
                 {chatCount === 1 ? t('1 chat') : t('{count} chats', { count: chatCount })}
               </span>
             </span>

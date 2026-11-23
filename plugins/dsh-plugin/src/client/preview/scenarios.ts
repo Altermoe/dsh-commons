@@ -25,6 +25,7 @@ export interface ScenarioMeta {
 /** Scene buttons, in review order: happy path first, failures last. */
 export const SCENARIOS: readonly ScenarioMeta[] = [
   { id: 'ready', name: '完整数据', effect: '会话、社区、故事与能力频道' },
+  { id: 'discovery', name: '社区发现与加入', effect: '普通新人，双客户端登录和索引刷新' },
   {
     id: 'nocommunity',
     name: '无社区数据',

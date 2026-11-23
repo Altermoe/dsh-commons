@@ -67,6 +67,11 @@ export type ImRoute =
   | { name: 'info'; chatId: string; tab?: ImInfoTab }
   | { name: 'user'; userId: string }
   | { name: 'community'; communityId: string }
+  | { name: 'discovery' }
+  | { name: 'discovery-address'; mode: 'link' | 'site' }
+  | { name: 'discovery-site'; origin: string }
+  | { name: 'discovery-sources' }
+  | { name: 'community-preview'; previewId: string }
   | { name: 'archived' }
   | { name: 'search'; mode: 'global' | 'chat'; chatId?: string; filter?: ImSearchFilter }
   | { name: 'settings'; page?: ImSettingsPage }

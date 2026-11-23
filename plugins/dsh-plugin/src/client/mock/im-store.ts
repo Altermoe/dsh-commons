@@ -1,4 +1,4 @@
-import type { ImCommand, ImCommandReceipt, ImErrorCode } from '../im/commands.js';
+import type { ImCommand, ImCommandReceipt, ImDiscoveryCommand } from '../im/commands.js';
 import { chatTitle, localId, newMessage } from '../im/model.js';
 import type {
   ImAuditEntry,
@@ -13,28 +13,17 @@ import type {
   ImUser,
 } from '../im/types.js';
 import { buildCommunity } from './community.js';
-import { parseImCommand } from './im-input.js';
-
-const ERROR_INFO = {
-  IM_FORBIDDEN: [403, 'You do not have permission for this community action.'],
-  IM_NOT_FOUND: [404, 'This community resource is no longer available.'],
-  IM_INVALID_INPUT: [400, 'Review the fields and try again.'],
-  IM_CONFLICT: [409, 'This change conflicts with the current community state.'],
-  IM_ROOM_ARCHIVED: [409, 'This room is archived and read-only.'],
-  IM_SLOWMODE: [429, 'Slow mode is active. Try again in {seconds}s.'],
-} as const satisfies Record<ImErrorCode, readonly [number, string]>;
-
-export class MockImError extends Error {
-  readonly status: number;
-  constructor(
-    readonly code: ImErrorCode,
-    readonly details?: { seconds: number },
-  ) {
-    const [status, message] = ERROR_INFO[code];
-    super(message);
-    this.status = status;
-  }
-}
+import { seedDiscoveryRooms } from './discovery-fixtures.js';
+import type { MockSourceResponse } from './discovery-fixtures.js';
+import {
+  discoverySnapshot,
+  hasSiteSession,
+  initialDiscovery,
+  performDiscovery,
+} from './discovery-store.js';
+import type { MockDiscoveryState } from './discovery-store.js';
+import { MockImError } from './im-error.js';
+import { isDiscoveryCommand, parseImCommand } from './im-input.js';
 
 const PACKAGES: readonly (ImServicePackage & { ownerId: string })[] = [
   { id: 'pkg-indie', title: 'Indie Commons', ownerId: 'u-shenyi' },
@@ -49,6 +38,7 @@ interface Grant {
 
 interface CommunityState {
   seed: ImBootstrap;
+  discovery: MockDiscoveryState;
   people: Map<string, ImUser>;
   grants: Map<string, Grant>;
   communities: Map<string, Set<string>>;
@@ -62,6 +52,7 @@ interface CommunityState {
 
 function initialize(now: number, operator: boolean): CommunityState {
   const seed = structuredClone(buildCommunity(now));
+  seedDiscoveryRooms(seed);
   const me = seed.me.id;
   const people = new Map(
     [...seed.users, { ...seed.me, online: true }].map((user) => [user.id, user]),
@@ -95,13 +86,17 @@ function initialize(now: number, operator: boolean): CommunityState {
   }
   return {
     seed,
+    discovery: initialDiscovery(now),
     people,
     grants,
     personal: new Map([[me, personal]]),
     unread,
     unpublished,
     communities: new Map(
-      seed.communities.map((community) => [community.id, new Set([me, community.ownerId])]),
+      seed.communities.map(({ id, ownerId, site }) => [
+        id,
+        new Set(site === undefined ? [me, ownerId] : [ownerId]),
+      ]),
     ),
     bans: new Map(),
     lastSent: new Map(),
@@ -180,7 +175,30 @@ function canRead(state: CommunityState, id: string, chat: ImChat): boolean {
   return roleFor(state, id, chat.id) !== undefined;
 }
 
-function snapshot(state: CommunityState, id: string): ImBootstrap {
+function canAccessCommunity(
+  state: CommunityState,
+  id: string,
+  clientId: string,
+  entry: ImCommunity,
+): boolean {
+  return (
+    entry.site === undefined ||
+    (state.communities.get(entry.id)?.has(id) === true &&
+      hasSiteSession(state.discovery, id, clientId, entry.site))
+  );
+}
+
+function canAccessRoom(
+  state: CommunityState,
+  id: string,
+  clientId: string,
+  chatId: string,
+): boolean {
+  const entry = state.seed.communities.find(({ chatIds }) => chatIds.includes(chatId));
+  return entry === undefined || canAccessCommunity(state, id, clientId, entry);
+}
+
+function snapshot(state: CommunityState, id: string, clientId: string, now: number): ImBootstrap {
   const user = actor(state, id);
   const { seed } = state;
   const personal = state.personal.get(id) ?? new Map<string, ImPersonalChat>();
@@ -191,6 +209,7 @@ function snapshot(state: CommunityState, id: string): ImBootstrap {
   const pollIds = new Set<string>();
   const knownPeople = new Set(seed.stories.map(({ userId }) => userId));
   for (const chat of seed.chats) {
+    if (!canAccessRoom(state, id, clientId, chat.id)) continue;
     const joined = canRead(state, id, chat);
     const joinable = canJoin(state, id, chat);
     if (!joined && !joinable) continue;
@@ -241,16 +260,18 @@ function snapshot(state: CommunityState, id: string): ImBootstrap {
     });
   }
   const visible = new Set(chats.map((chat) => chat.id));
-  const communities = seed.communities.map((entry) => {
-    knownPeople.add(entry.ownerId);
-    const members = state.communities.get(entry.id);
-    return {
-      ...entry,
-      chatIds: entry.chatIds.filter((chatId) => visible.has(chatId)),
-      isMember: members?.has(id) === true,
-      canAddChats: canLink(state, id, entry),
-    };
-  });
+  const communities = seed.communities
+    .filter((entry) => canAccessCommunity(state, id, clientId, entry))
+    .map((entry) => {
+      knownPeople.add(entry.ownerId);
+      const members = state.communities.get(entry.id);
+      return {
+        ...entry,
+        chatIds: entry.chatIds.filter((chatId) => visible.has(chatId)),
+        isMember: members?.has(id) === true,
+        canAddChats: canLink(state, id, entry),
+      };
+    });
   const managed = new Set(
     chats.filter((chat) => canManage(state, id, chat)).map((chat) => chat.id),
   );
@@ -280,6 +301,13 @@ function snapshot(state: CommunityState, id: string): ImBootstrap {
           })),
     recentSearches: id === seed.me.id ? seed.recentSearches : [],
     communities,
+    discovery: discoverySnapshot(
+      state.discovery,
+      id,
+      clientId,
+      (communityId) => state.communities.get(communityId)?.has(id) === true,
+      now,
+    ),
     personal: Object.fromEntries([...personal].filter(([chatId]) => visible.has(chatId))),
     permissions: { credentialValid, createPackages: creationPackages(state, id) },
     audit: credentialValid
@@ -569,7 +597,8 @@ function updatePersonal(
 function perform(
   state: CommunityState,
   user: ImUser,
-  command: ImCommand,
+  clientId: string,
+  command: Exclude<ImCommand, ImDiscoveryCommand>,
   now: number,
 ): string | undefined {
   const { id } = user;
@@ -593,12 +622,12 @@ function perform(
     return entry.id;
   }
   if (command.action === 'im.community.join' || command.action === 'im.community.leave') {
-    updateCommunityMembership(
-      state,
-      id,
-      community(state, command.communityId),
-      command.action === 'im.community.join',
-    );
+    const entry = community(state, command.communityId);
+    const joining = command.action === 'im.community.join';
+    if (entry.site !== undefined && (joining || !canAccessCommunity(state, id, clientId, entry))) {
+      throw new MockImError('IM_FORBIDDEN');
+    }
+    updateCommunityMembership(state, id, entry, joining);
     return;
   }
   if (command.action === 'im.channel.create') {
@@ -630,6 +659,7 @@ function perform(
   }
   if (!('chatId' in command)) throw new MockImError('IM_INVALID_INPUT');
   const chat = room(state, command.chatId);
+  if (!canAccessRoom(state, id, clientId, chat.id)) throw new MockImError('IM_FORBIDDEN');
   switch (command.action) {
     case 'im.members.join':
     case 'im.members.leave':
@@ -687,7 +717,9 @@ function perform(
     case 'im.messages.forward': {
       requireSend(state, id, chat, now);
       const source = room(state, command.fromChatId);
-      if (!canRead(state, id, source)) throw new MockImError('IM_FORBIDDEN');
+      if (!canAccessRoom(state, id, clientId, source.id) || !canRead(state, id, source)) {
+        throw new MockImError('IM_FORBIDDEN');
+      }
       const history = requireMessages(state, source.id, command.messageIds);
       if (history.some((message) => message.content.type === 'service'))
         throw new MockImError('IM_INVALID_INPUT');
@@ -722,24 +754,39 @@ function perform(
 
 export interface MockCommunity {
   defaultIdentity: string;
-  read(identityId: string): ImBootstrap;
-  execute(identityId: string, input: unknown): ImCommandReceipt;
+  read(identityId: string, clientId: string): ImBootstrap;
+  execute(identityId: string, clientId: string, input: unknown): ImCommandReceipt;
 }
 
 /** Bind multiple preview transports to a single transactional in-memory store. */
 export function createMockCommunity(
   operator = true,
   clock: () => number = Date.now,
+  sourceResponse: () => MockSourceResponse = () => 'ready',
 ): MockCommunity {
   let state = initialize(clock(), operator);
   return {
     defaultIdentity: state.seed.me.id,
-    read: (identityId) => snapshot(state, identityId),
-    execute(identityId, input) {
+    read: (identityId, clientId) => snapshot(state, identityId, clientId, clock()),
+    execute(identityId, clientId, input) {
       const command = parseImCommand(input);
       if (command === null) throw new MockImError('IM_INVALID_INPUT');
       const draft = structuredClone(state);
-      const id = perform(draft, actor(draft, identityId), command, clock());
+      const user = actor(draft, identityId);
+      const now = clock();
+      const id = isDiscoveryCommand(command)
+        ? performDiscovery(
+            draft.discovery,
+            identityId,
+            clientId,
+            command,
+            now,
+            sourceResponse(),
+            (communityId) => draft.communities.get(communityId)?.has(identityId) === true,
+            (communityId) =>
+              updateCommunityMembership(draft, identityId, community(draft, communityId), true),
+          )
+        : perform(draft, user, clientId, command, now);
       state = draft;
       return id === undefined ? { ok: true } : { ok: true, id };
     },
