@@ -1,0 +1,86 @@
+import * as React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { CatalogEntry } from '../types.js';
+import {
+  CapabilityChatScreen,
+  CapabilityInfoScreen,
+  capabilityChatId,
+} from './capability-screens.js';
+import { CapabilitySection } from './chats/capability-section.js';
+import { ImAppContext } from './context.js';
+import type { ImAppContextValue } from './nav.js';
+import { createImState } from './reducer.js';
+
+describe('verified capability channels without community data', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const entry: CatalogEntry = {
+    nodeAlias: 'b',
+    manifest: { id: 'echo.echo', version: '1.0.0', requiredScopes: ['echo.read'] },
+  };
+  const chatId = capabilityChatId(entry);
+  const ready = { phase: 'ready', data: null, error: null } as const;
+  const noop = () => {};
+  const app: ImAppContextValue = {
+    t: (key, params) => key.replace('{count}', String(params?.count ?? '')),
+    state: createImState(),
+    dispatch: noop,
+    commands: { busy: false, submit: async () => null },
+    ui: {
+      push: noop,
+      replace: noop,
+      back: noop,
+      reset: noop,
+      sheet: noop,
+      toast: noop,
+      openMedia: noop,
+      compose: noop,
+      setFolder: noop,
+      toggleCommunity: noop,
+    },
+    capability: {
+      entries: [entry],
+      dropped: [],
+      nodes: [{ alias: 'b', name: 'Peer B', online: true }],
+      enabledTools: [],
+      status: ready,
+      catalog: ready,
+      tools: ready,
+      detail: ready,
+      busy: '',
+      actionError: null,
+      admin: null,
+      refresh: noop,
+      loadCatalog: noop,
+      viewManifest: noop,
+      enable: noop,
+      disable: noop,
+    },
+    tab: 'chats',
+    route: { name: 'tabs', tab: 'chats' },
+    folderId: 'all',
+    expandedCommunities: [],
+  };
+
+  it('shows catalog scope counts and keeps node health out of community membership', () => {
+    // The unit project's JSX transform expects React in scope at render time.
+    vi.stubGlobal('React', React);
+    const html = renderToStaticMarkup(
+      React.createElement(
+        ImAppContext.Provider,
+        { value: app },
+        React.createElement(CapabilitySection),
+        React.createElement(CapabilityChatScreen, { chatId }),
+        React.createElement(CapabilityInfoScreen, { chatId, tab: 'members' }),
+      ),
+    );
+    expect(html).toContain('Scopes (1)');
+    expect(html).toContain('dshc-im-header__subtitle">b<');
+    expect(html).toContain('echo.read');
+    expect(html).toContain('>Function</button>');
+    expect(html).not.toContain('subscribers');
+    expect(html).not.toContain('>Members</button>');
+    expect(html).not.toContain('Peer B');
+  });
+});

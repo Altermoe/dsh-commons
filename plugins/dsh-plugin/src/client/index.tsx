@@ -13,14 +13,37 @@
  * configured/writable state.
  * @module
  */
+import type { ReactNode } from 'react';
 import { CommonsHeaderAction } from './components/header-action.js';
-import { CommonsPanel } from './components/panel.js';
+import { CommonsPanel, type CommonsPanelProps } from './components/panel.js';
 import { ACTION_ID, NS, TAB_ID, TAB_KIND } from './constants.js';
 import type { PluginContext } from './context.js';
 import { ZH } from './locale.js';
 
 /** Services this plugin waits for before touching any registry. */
 export const inject = ['slots'];
+
+interface CommonsTabProps extends Omit<CommonsPanelProps, 'target'> {
+  useTabInfo?: () => { tab: { navigation?: { params?: unknown } } } | undefined;
+}
+
+function useNoTabInfo(): undefined {
+  return undefined;
+}
+
+/** Forward the sidebar opener's node alias to the panel and reset on navigation to another node. */
+function CommonsTab({ t, sessionId, useTabInfo = useNoTabInfo }: CommonsTabProps): ReactNode {
+  const params = useTabInfo()?.tab.navigation?.params;
+  const target =
+    params !== null &&
+    typeof params === 'object' &&
+    'target' in params &&
+    typeof params.target === 'string' &&
+    params.target !== ''
+      ? params.target
+      : undefined;
+  return <CommonsPanel key={target} t={t} sessionId={sessionId} target={target} />;
+}
 
 /** Register the tab type, the panel body, and the session-header shortcut. */
 export function apply(ctx: PluginContext): void {
@@ -56,7 +79,7 @@ export function apply(ctx: PluginContext): void {
         scoped.slots.inject('sidebar.right.pane.tab', () =>
           scoped.slots.register(
             { name: 'sidebar.right.pane.tab', key: TAB_ID, locale: NS },
-            CommonsPanel,
+            CommonsTab,
           ),
         ),
       'dsh-commons: panel body',

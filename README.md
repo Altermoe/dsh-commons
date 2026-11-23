@@ -132,7 +132,7 @@ its own authorization decision.
     [`docs/evidence/p0-verification.md`](docs/evidence/p0-verification.md).
 -   **P1 — Operable capability network (in progress):** product UI and the
     native DSH plugin first, then versioning, quotas, and key rotation; see
-    [`docs/plans/p1.md`](docs/plans/p1.md). The MVP panel is a community-IM
+    [`docs/plans/archive/p1.md`](docs/plans/archive/p1.md). The MVP panel is a community-IM
     client (chat list, conversations, communities, stories, calls, search,
     settings) with mock data; see
     [`docs/evidence/p1-im-ui.md`](docs/evidence/p1-im-ui.md).

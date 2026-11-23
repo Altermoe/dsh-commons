@@ -4,13 +4,13 @@ type: guide
 status: current
 audience: [user, operator, agent]
 owner: cyrene
-verified: 2026-11-23
-applies_to: DSH 0.2.2-rc.2
+verified: 2026-11-24
+applies_to: DSH 0.2.2-rc.5 CLI
 ---
 
 # DSH Commons 插件
 
-> 关联：[`ADR-0005`](../adr/0005-dsh-native-plugin-bundle.md) · [`兼容性与限制`](../reference/compatibility.md) · [`specs/001`](../../specs/001-cross-node-invocation/spec.md) · [`plans/p1.md`](../plans/p1.md)
+> 关联：[`ADR-0005`](../adr/0005-dsh-native-plugin-bundle.md) · [`兼容性与限制`](../reference/compatibility.md) · [`specs/001`](../../specs/001-cross-node-invocation/spec.md) · [P1 实施计划](../plans/archive/p1.md)
 
 DSH Commons 插件把 Commons 能力平面接进 DSH：一个常驻的只读目录工具、按会话显式启用的能力工具，以及一个右侧栏面板（用户视图 + 管理视图）。
 
@@ -80,7 +80,7 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 
 打开 `?scene=discovery`，从聊天页点「加入第一个社区」。左侧可复制站点地址、一次性邀请和索引地址。用邀请创建站内账号并确认加入，再从左侧切换「公司 DSH」，按域名浏览并登录已有账号，点「查看我加入的社区」回到聊天页。在「社区来源」预览并订阅两份索引，切换左侧的校友会索引响应后刷新该来源，即可查看缓存提示或空清单撤回。 [发现与加入验证](../evidence/p1-im-ui.md)
 
-- `target` 选择面板展示的节点目录（`local` / `peer-b` / `archive`）。**这是调试开关，不是业务控件**：产品面板里没有节点切换器，`CommonsPanel` 只接受 `target` 属性（缺省本机；Host 半尚未接线，登记在 [gaps.md](../evidence/gaps.md)）；右侧画幅只渲染真实业务会出现的控件。
+- 预览控制台的 `target` 选择面板展示的节点目录（`local` / `peer-b` / `archive`）。产品入口由 DSH 右栏导航将目标别名传给 `CommonsPanel`，缺省时使用本机目录。 [右栏接线](../../plugins/dsh-plugin/src/client/index.tsx)
 - `session` 开关控制是否传入 `sessionId`，用于验证会话级操作被禁用的形态。
 - 画幅可拖拽：右句柄改宽、下句柄改高、右下角句柄同时改两轴（指针便利，不参与键盘）；右/下句柄可聚焦，方向键 ±8、Shift ±32、Home/End 到边界、双击重置、拖拽中 Esc 取消，拖拽时显示实时尺寸/档位徽标。宽 220–1200（默认 390）、高 420–1100（默认 844），预设 220 / 300 / 390 / 480 / 720 / 1000。
 - 拖拽时被拖边缘始终贴着指针：画幅居中对称增长，被拖边缘移动 1px 时宽高变化 2px；画幅超过舞台可用宽高后改为 1:1（锚定在内容起点）。拖拽期间覆盖一层全视口透明蒙层接管光标，面板内容退出命中测试，控件与原生滚动条在指针下方扫过也不会让光标闪烁。
@@ -95,7 +95,7 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 
 前置：
 
-- DSH 0.2.2-rc.2（当前验证版本，见 [`reference/compatibility.md`](../reference/compatibility.md) §5）；
+- DSH 0.2.2-rc.5（PowerShell CLI 验收版本，见 [兼容性说明](../reference/compatibility.md#5-dsh-插件集成)）；
 - 本仓库已 `pnpm install && pnpm build`；
 - 一个 Commons 节点身份（`pnpm node:keygen` 生成，或复用已运行节点的 key 文件）。
 
@@ -110,6 +110,15 @@ pnpm build
 - Web：**Plugins** → **Add plugin** → 选择 `plugins/dsh-plugin` 目录；
 - 或 CLI：`dsh plugin --profile <profile> add link:/path/to/dsh-commons/plugins/dsh-plugin`。
 
+在 Windows PowerShell 中可用隔离的 profile 复验。启动命令会输出本机 Web 登录地址。
+
+```powershell
+$env:DSH_HOME = Join-Path (Get-Location).Path '.data/dsh-cli-verification'
+$bundle = (Resolve-Path -LiteralPath 'plugins/dsh-plugin').Path.Replace('\', '/')
+dsh plugin --profile web add "link:$bundle" --offline
+dsh --profile web --no-open --host 127.0.0.1 --port 0
+```
+
 若 profile 里还装着 P0 时期的验证桥 `@local/dsh-commons-mcp`，先停用或移除它，避免两套 Commons 工具同时出现在模型工具列表里。
 
 安装后 `cordis.patch.yml` 出现：
@@ -123,6 +132,8 @@ pnpm build
 首次安装时插件处于"未配置"状态：**不会注册任何工具，但会注册状态路由**，右侧面板会显示缺少哪些配置。补全配置后重启 DSH（或依赖 HMR 重新加载该行）。
 
 本地 `link:` 安装直接引用仓库文件；改动 Host/Client 代码后需要重新 `pnpm build`，并重启 DSH 或重新加载该行。只改面板时可以跑 `pnpm --filter @dsh-commons/dsh-plugin build:client`（类型检查 + 打包），比全量构建快。
+
+DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: 'b' } })` 打开配置中别名为 `b` 的 peer 目录。会话头和指引页打开本机目录。 [右栏接线](../../plugins/dsh-plugin/src/client/index.tsx) · [实测记录](../evidence/p1-dsh-cli.md)
 
 ## 2. 配置
 
@@ -264,16 +275,14 @@ pnpm build
 
 ## 8. 验证状态
 
-自动测试、活体进程检查与 DSH 安装已执行，结果见 [`evidence/p0-verification.md`](../evidence/p0-verification.md) §7：
+2026-11-24 在 PowerShell DSH CLI 0.2.2-rc.5 验收 `web`、`headless` profile、真实侧栏、会话工具与同源 Host 路由。 [P1 DSH CLI 验收](../evidence/p1-dsh-cli.md)
+
+2026-11-16 的自动测试、活体进程检查与 DSH 安装见 [历史验证记录](../evidence/p0-verification.md#7-dsh-插件p12026-11-16)：
 
 - 适配器单测 144 个、适配器 e2e 19 个、插件 Host e2e 32 个、Client bundle 契约测试 7 个，全部通过；
 - 适配器对真实双节点进程的目录/调用/管理链路通过；
 - 插件 Host 半在 fake DSH context + 真实双节点进程下走通 `/api/dsh-commons/*` 全链路；
 - bundle 已安装进 web profile 并处于 active；boot graph 包含 Client 半，真实 `/api/dsh-commons/status` 与 `catalog` 路由可达（未配置状态）。
 
-**尚未执行**：追加配置后的完整工具链、右侧面板视觉与交互、Desktop profile。这些由用户在实际 DSH 中确认；未确认前不声称通过。
-
-Client 半在 2026-11-17 改写为 TSX + rolldown 构建（判定逻辑与注册面保持不变，契约测试增至 8 个并全部通过；P1 后续扩至 12 项，响应式改造后为 15 项）。这次改动之后还没有在运行中的 DSH 里重新安装验证，面板交互与视觉仍沿用上面的"尚未执行"结论。
-
-2026-11-20 完成响应式断点体系与预览画幅拖拽：Client bundle 契约测试 15 项、`layout.spec.ts` / `responsive.spec.ts` 响应式单测 32 项、`preview/scenarios.spec.ts` 拖拽映射单测 5 项通过；预览页真实浏览器验证已执行（画幅拖拽跟手与光标锁定、键盘/双击/Esc、各档宽度布局审计，拖拽 1895 项断言 + `file://` 产物冒烟）。这些仍是**预览页**验证；DSH 宿主体内的面板视觉与交互（P1-08）仍未执行。
+2026-11-17 至 2026-11-20 完成客户端 TSX 与 rolldown 构建、容器断点和预览画幅拖拽。测试数据与当时的验收范围见证据记录。 [P1 MVP 预览边界](../evidence/p0-verification.md)
 

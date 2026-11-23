@@ -2,7 +2,7 @@
  * Verified capability channels inside the conversation list.
  *
  * The catalog is the second data source of the panel: every verified entry is a
- * read-only subscriber channel. The rows reuse the conversation-row rhythm so
+ * read-only capability channel. The rows reuse the conversation-row rhythm so
  * the capability plane reads as part of the messenger, while the catalog's
  * loading, error and dropped-entry states stay visible instead of hiding the
  * list behind a spinner.
@@ -19,11 +19,6 @@ import { VerifiedBadge } from '../primitives.js';
 import { openCapabilityMenu } from './sheets.js';
 import { useLongPress } from './use-long-press.js';
 
-/** Deterministic subscriber count of a catalog entry (the catalog publishes none). */
-function subscriberCount(entry: CatalogEntry): number {
-  return 128 + (entry.manifest.requiredScopes?.length ?? 0);
-}
-
 /** One verified capability channel row. */
 function CapabilityRow({ entry }: { entry: CatalogEntry }): ReactNode {
   const app = useImApp();
@@ -32,7 +27,7 @@ function CapabilityRow({ entry }: { entry: CatalogEntry }): ReactNode {
   const chatId = capabilityChatId(entry);
   const title = String(manifest.title ?? manifest.id);
   const description = String(manifest.description ?? '');
-  const subscribers = subscriberCount(entry);
+  const scopeCount = manifest.requiredScopes?.length ?? 0;
   const published =
     manifest.publishedAt === undefined ? '' : formatRelative(manifest.publishedAt, t);
   const openMenu = (): void => openCapabilityMenu(app, entry);
@@ -73,13 +68,9 @@ function CapabilityRow({ entry }: { entry: CatalogEntry }): ReactNode {
                   : description}
               </span>
             </span>
-            <span
-              className="dshc-im-badge"
-              title={t('{count} subscribers', { count: subscribers })}
-            >
-              <Icon name="users" size={11} />
-              {subscribers}
-            </span>
+            {scopeCount === 0 ? null : (
+              <span className="dshc-im-badge">{t('Scopes ({count})', { count: scopeCount })}</span>
+            )}
           </span>
         </span>
       </button>

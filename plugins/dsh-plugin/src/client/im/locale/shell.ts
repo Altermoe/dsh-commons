@@ -42,6 +42,7 @@ export const IM_SHELL_ZH: Record<string, string> = {
   offline: '离线',
   'last seen {time}': '最后在线 {time}',
   '{count} subscribers': '{count} 位订阅者',
+  'Scopes ({count})': '{count} 项权限',
   '{count} members': '{count} 位成员',
   'Not configured': '未配置',
   'not configured': '未配置',

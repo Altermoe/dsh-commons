@@ -1,0 +1,39 @@
+---
+title: P1 DSH CLI 验收记录
+type: evidence
+status: current
+audience: [contributor, operator, agent]
+owner: cyrene
+verified: 2026-11-24
+applies_to: DSH 0.2.2-rc.5，Windows PowerShell 的 web 与 headless profile
+---
+
+# P1 DSH CLI 验收记录（2026-11-24）
+
+在 Windows PowerShell 中运行已安装的 `dsh` 0.2.2-rc.5，用隔离的 `DSH_HOME` 分别链接仓库构建后的插件到 `web` 和 `headless` profile。Web 验收使用 `dsh --profile web --no-open` 启动的真实页面和无头 Chrome 157.0.8103.79。节点 A、B 各自使用独立的 PGlite 数据库和测试密钥，经 loopback HTTP 处理真实目录与签名调用。会话用本机 OpenAI Chat Completions 测试端返回确定性的工具请求，DSH agent 负责真实的工具注册、执行和结果投影。 [插件安装与配置](../guides/dsh-plugin.md) · [节点测试入口](../../apps/node-server/src/testing/node-harness.ts)
+
+## P1-08 宿主面板与会话工具
+
+- 未配置时，从右侧栏指引打开 Commons，看到 `COMMONS_PLUGIN_KEY_UNAVAILABLE` 和配置提示。配置后会话头按钮打开本机目录。按 DSH 右栏导航 API 指定 `params.target = 'b'` 后显示 peer 的已验证目录。传未知别名或从会话头重新打开会回到本机目录。能力频道显示 manifest 权限范围及数量。真实 Host 缺省 `community` 时显示社区空态。 [右栏接线](../../plugins/dsh-plugin/src/client/index.tsx) · [渲染回归](../../plugins/dsh-plugin/src/client/im/capability-screens.spec.ts)
+- 实际拖动侧栏从 604 到 299 CSS px，将 Commons 标签拖出形成 380 CSS px 浮动栏，再收回到侧栏，保持 peer 目录。实际切换宿主浅色、深色和英文、简体中文。检查面板横向尺寸、宿主颜色 token、底栏、目录和详情。 [断点](../../plugins/dsh-plugin/src/client/layout.ts)
+- 新会话发送给模型的 Commons 工具只有 `commons_catalog`。工具返回两节点共三条测试能力。经频道操作启用 `b/echo.echo@1.0.0` 后，下一轮请求带 `message` 字段的 manifest schema，工具实际执行并回显文本。第二个会话保持空的已启用工具列表。停用后原会话下一轮工具声明回到 `commons_catalog`。另用 `dsh --profile headless --json` 对相同测试节点运行了目录工具。 [Host 工具注册](../../plugins/dsh-plugin/src/index.ts) · [工具构造](../../packages/dsh-adapter/src/tool.ts)
+
+## P1-09 真实 Host 路由
+
+| 路径 | 结果 |
+| --- | --- |
+| `status` | 匿名请求返回 401。owner 会话读取配置状态与本机、peer 的健康信息。 |
+| `catalog` | 本机目录 1 条、peer 目录 2 条，签名校验通过。单个 manifest 返回稳定工具名及输入 schema。 |
+| `invoke` | 面板和 PowerShell 请求均走真实 Host 签名调用，返回 echo 输出。无授权返回 `NO_GRANT`，本机自调用返回 `COMMONS_PLUGIN_LOCAL_NOT_INVOCABLE`。 |
+| `tools` | 会话列表、显式启停和独立会话隔离通过。对无 live agent 的会话启用返回 `COMMONS_PLUGIN_SESSION_NOT_LIVE`。 |
+| `secrets`、`admin` | 临时管理凭证写入、配置状态读取和清除通过。持有凭证时可读 peers、grants 和 audit，清除后管理请求返回 403。响应中未发现测试 token 或私钥。 |
+
+浏览器记录的 Commons 请求均走同源 `/api/dsh-commons/*`，未直连测试节点。走查未出现未捕获的浏览器异常。 [Host 路由实现](../../plugins/dsh-plugin/src/routes.ts) · [插件自动 e2e](../../tests/e2e/dsh-plugin.spec.ts)
+
+## 仓库门禁
+
+`pnpm verify` 通过，包含 413 项单元、19 项契约、37 项集成和 90 项 e2e 测试。`pnpm test:coverage` 的 559 项测试通过，全仓行覆盖率 91.49%。`pnpm docs:check --strict` 和 `pnpm docs:config:check` 通过。 [CI 配置](../../.github/workflows/ci.yml) · [覆盖率配置](../../vitest.config.ts)
+
+## 复跑与边界
+
+复跑时，用局部 profile 配置指向带可调用能力和授权的本机双节点，按插件指南安装 bundle。使用真实节点返回目录，与提供确定性工具请求的本机模型端配合，可以离线复验会话工具注册和调用。Windows Desktop profile 和带真实社区房间数据的交互仍登记在缺口清单。 [插件指南](../guides/dsh-plugin.md) · [缺口清单](gaps.md)

@@ -186,7 +186,7 @@ applies_to: 当前 main
 
 | 项 | 实际值 | 说明 |
 | --- | --- | --- |
-| 目标 DSH 版本 | `0.2.2-rc.2`（源码 checkout） | 插件 API 与槽位契约随该版本验证 |
+| 已验 DSH 版本 | `0.2.2-rc.5`（Windows PowerShell CLI） | 已验 Web 与 Headless profile。[P1 DSH CLI 验收](../evidence/p1-dsh-cli.md) |
 | 插件格式 | `dsh.bundle.patch` + `dsh.client` | Host 半 `lib/index.js`；Client 半由 `src/client/` 的 TSX 构建为 `client.js`（rolldown） |
 | Host 依赖 | 仅 `@dsh-commons/dsh-adapter` + Node 内置 + `zod` | 不 import `@deepseek-ai/*`；DSH API 用结构化类型声明 |
 | 面板数据通路 | `ctx.connection.fetch.register` → `/api/dsh-commons/*` | 仅 owner peer；浏览器不直连节点 |
@@ -199,9 +199,9 @@ applies_to: 当前 main
 - 本地节点不能调用自己的 capability（协议要求 issuer 是已登记 peer）。
 - 无 admin token 时看不到 grants/audit 汇总；用户级节点 API 尚未实现。
 - 不做自动密钥生成；插件复用 node-server 的 key 文件或 `DSH_PRIVATE_KEY_JWK`。
-- bundle 已安装到 web profile（`link:`）且 Host 行 `fiberPhase=active`，状态路由在真实 `/api` bridge 上可达；配置追加后的工具链、面板视觉与 Desktop 仍未验证。自动测试使用真实节点 HTTP + fake DSH context，见 [`evidence/p0-verification.md`](../evidence/p0-verification.md) §7。
+- PowerShell CLI 已验 bundle 链接、真实 Web 面板、会话工具以及 `/api` 同源桥。Desktop profile 的运行验证见缺口清单。 [验收记录](../evidence/p1-dsh-cli.md) · [缺口清单](../evidence/gaps.md)
 
 ## 6. 缺口索引
 
-DSH 实机面板、云厂商 S3、旧能力目录发布实机及其他待验证事项统一登记在[缺口清单](../evidence/gaps.md)。
+DSH Desktop profile、云厂商 S3、旧能力目录发布及其他待验证事项见 [缺口清单](../evidence/gaps.md)。
 

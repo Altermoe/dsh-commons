@@ -38,11 +38,8 @@ export interface CommonsPanelProps {
   t?: Translate;
   sessionId?: string;
   /**
-   * Node alias whose catalogue the panel shows. The developer preview supplies
-   * it; the Host half does not wire it yet, so a shipped panel shows the local
-   * node. There is deliberately no in-panel target switch: selecting a node is
-   * demo chrome, not a business control, so it lives in the preview's own left
-   * console instead.
+   * Node alias from the sidebar opener or the developer preview. When omitted,
+   * the panel starts with the local node if one is configured.
    */
   target?: string;
 }

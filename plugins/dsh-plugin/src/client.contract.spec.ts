@@ -9,8 +9,8 @@
  * returned plugin shape, the tab type, the body slot key, the header action, the
  * dictionaries and the disposal contract.
  *
- * No React rendering and no DOM: the panel component is never invoked; only the
- * registrations and their injected faces are inspected.
+ * No React rendering and no DOM: the panel body is inspected as a JSX element
+ * and its data-loading component is never invoked.
  */
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -487,6 +487,29 @@ describe('DSH Commons client bundle contract', () => {
     expect(body[0]?.options.key).toBe(PLUGIN_ID);
     expect(body[0]?.options.locale).toBe(LOCALE_NS);
     expect(typeof body[0]?.component).toBe('function');
+  });
+
+  it('binds the panel to the sidebar navigation target and resets when the opener omits it', async () => {
+    const { log } = await loadWorld();
+    const body = log.slots.find((entry) => entry.name === 'sidebar.right.pane.tab');
+    if (typeof body?.component !== 'function') throw new Error('missing Commons tab body');
+    const t = (key: string) => key;
+    const sessionId = 'session-a';
+    let params: unknown = { target: 'b' };
+    const useTabInfo = () => ({ tab: { navigation: { params } } });
+
+    expect(body.component({ t, sessionId, useTabInfo })).toMatchObject({
+      key: 'b',
+      props: { t, sessionId, target: 'b' },
+    });
+    params = undefined;
+    expect(body.component({ t, sessionId, useTabInfo })).toMatchObject({
+      key: undefined,
+      props: { t, sessionId, target: undefined },
+    });
+    params = { target: 42 };
+    expect(body.component({ useTabInfo })).toMatchObject({ props: { target: undefined } });
+    expect(body.component({})).toMatchObject({ props: { target: undefined } });
   });
 
   it('registers the session header action id and opens the Commons tab on click', async () => {

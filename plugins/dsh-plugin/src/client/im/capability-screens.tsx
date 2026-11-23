@@ -2,7 +2,7 @@
  * Capability-plane screens inside the community shell.
  *
  * The IM metaphor carries the capability plane: every verified catalog entry is
- * a read-only subscriber channel, its info page keeps the manifest and the
+ * a read-only capability channel, its info page keeps the manifest and the
  * session-scoped enable/disable control, and the tools/invoke/admin surfaces
  * stay reachable from the profile tab. This module is the only place where the
  * community UI touches `CapabilityBridge`, so feature screens never see Host
@@ -133,7 +133,7 @@ export function CapabilityChatScreen({ chatId }: { chatId: string }): ReactNode 
       header={
         <ScreenHeader
           title={title}
-          subtitle={t('{count} members', { count: capability.nodes.length + 1 })}
+          subtitle={entry.nodeAlias}
           avatar={
             <span className="dshc-im-avatar dshc-im-avatar--sm">
               <span className="dshc-im-avatar__text">{initials(title)}</span>
@@ -216,7 +216,7 @@ export function CapabilityChatScreen({ chatId }: { chatId: string }): ReactNode 
   );
 }
 
-/** Info page of one capability channel: members, manifest, media/files/links. */
+/** Info page of one capability channel: manifest, media, files and links. */
 export function CapabilityInfoScreen({
   chatId,
   tab,
@@ -225,7 +225,9 @@ export function CapabilityInfoScreen({
   tab?: ImInfoTab;
 }): ReactNode {
   const { t, ui, capability } = useImApp();
-  const [active, setActive] = useState(tab ?? 'function');
+  const [active, setActive] = useState(
+    tab === 'media' || tab === 'files' || tab === 'links' ? tab : 'function',
+  );
   const [muted, setMuted] = useState(false);
   const entry = capabilityEntry(capability.entries, chatId);
   if (entry === undefined) {
@@ -237,7 +239,6 @@ export function CapabilityInfoScreen({
   }
   const manifest = entry.manifest;
   const title = String(manifest.title ?? manifest.id);
-  const provider = String(manifest.provider?.id ?? entry.nodeAlias ?? 'peer');
   const localAlias = capability.status.data?.node?.alias;
   const nodeIsLocal = entry.nodeAlias === undefined || entry.nodeAlias === localAlias;
   const enabled = capability.enabledTools.find(
@@ -246,15 +247,6 @@ export function CapabilityInfoScreen({
       tool.capabilityId === manifest.id &&
       tool.version === manifest.version,
   );
-  const members = [
-    { id: 'provider', name: provider, status: t('Provider'), badge: t('Owner') },
-    ...capability.nodes.map((node) => ({
-      id: node.alias,
-      name: node.name ?? node.alias,
-      status: node.online === true ? t('online') : node.online === false ? t('offline') : t('none'),
-      badge: node.local === true ? t('local') : undefined,
-    })),
-  ];
   return (
     <Screen header={<ScreenHeader title={t('Channel details')} onBack={() => ui.back()} />} fixed>
       <div className="dshc-im-channelhero">
@@ -307,7 +299,6 @@ export function CapabilityInfoScreen({
         onChange={(next) => setActive(next)}
         options={[
           { value: 'function', label: t('Function') },
-          { value: 'members', label: t('Members') },
           { value: 'media', label: t('Media') },
           { value: 'files', label: t('Files') },
           { value: 'links', label: t('Links') },
@@ -326,22 +317,6 @@ export function CapabilityInfoScreen({
             enabledTools={capability.enabledTools}
             sessionId={capability.sessionId}
           />
-        ) : null}
-        {active === 'members' ? (
-          <div className="dshc-im-members">
-            {members.map((member) => (
-              <ListRow
-                key={member.id}
-                title={member.name}
-                subtitle={member.status}
-                right={
-                  member.badge === undefined ? undefined : (
-                    <span className="dshc-im-badge">{member.badge}</span>
-                  )
-                }
-              />
-            ))}
-          </div>
         ) : null}
         {active === 'media' || active === 'files' || active === 'links' ? (
           <EmptyState

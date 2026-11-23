@@ -265,7 +265,7 @@ POST /api/dsh-commons/catalog                            500 同一错误信封�
 
 > 由 `docs/reference/compatibility.md` §6.1 迁入的当日快照。新增验证追加新小节，不改写本表。
 
-P1 的 MVP 采用体验先行，实现范围与验收见 [`plans/p1.md`](../plans/p1.md)。已实际执行与未执行的边界如下：
+P1 的 MVP 采用体验先行，实现范围与验收见 [P1 实施计划](../plans/archive/p1.md)。已实际执行与未执行的边界如下：
 
 | 已执行 | 未执行 |
 | --- | --- |

@@ -5046,7 +5046,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		* Capability-plane screens inside the community shell.
 		*
 		* The IM metaphor carries the capability plane: every verified catalog entry is
-		* a read-only subscriber channel, its info page keeps the manifest and the
+		* a read-only capability channel, its info page keeps the manifest and the
 		* session-scoped enable/disable control, and the tools/invoke/admin surfaces
 		* stay reachable from the profile tab. This module is the only place where the
 		* community UI touches `CapabilityBridge`, so feature screens never see Host
@@ -5140,7 +5140,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Screen, {
 				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
 					title,
-					subtitle: t("{count} members", { count: capability.nodes.length + 1 }),
+					subtitle: entry.nodeAlias,
 					avatar: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 						className: "dshc-im-avatar dshc-im-avatar--sm",
 						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
@@ -5251,10 +5251,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				]
 			});
 		}
-		/** Info page of one capability channel: members, manifest, media/files/links. */
+		/** Info page of one capability channel: manifest, media, files and links. */
 		function CapabilityInfoScreen({ chatId, tab }) {
 			const { t, ui, capability } = useImApp();
-			const [active, setActive] = (0, react.useState)(tab ?? "function");
+			const [active, setActive] = (0, react.useState)(tab === "media" || tab === "files" || tab === "links" ? tab : "function");
 			const [muted, setMuted] = (0, react.useState)(false);
 			const entry = capabilityEntry(capability.entries, chatId);
 			if (entry === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
@@ -5269,21 +5269,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 			const manifest = entry.manifest;
 			const title = String(manifest.title ?? manifest.id);
-			const provider = String(manifest.provider?.id ?? entry.nodeAlias ?? "peer");
 			const localAlias = capability.status.data?.node?.alias;
 			const nodeIsLocal = entry.nodeAlias === void 0 || entry.nodeAlias === localAlias;
 			const enabled = capability.enabledTools.find((tool) => tool.node === entry.nodeAlias && tool.capabilityId === manifest.id && tool.version === manifest.version);
-			const members = [{
-				id: "provider",
-				name: provider,
-				status: t("Provider"),
-				badge: t("Owner")
-			}, ...capability.nodes.map((node) => ({
-				id: node.alias,
-				name: node.name ?? node.alias,
-				status: node.online === true ? t("online") : node.online === false ? t("offline") : t("none"),
-				badge: node.local === true ? t("local") : void 0
-			}))];
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Screen, {
 				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
 					title: t("Channel details"),
@@ -5371,10 +5359,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 								label: t("Function")
 							},
 							{
-								value: "members",
-								label: t("Members")
-							},
-							{
 								value: "media",
 								label: t("Media")
 							},
@@ -5401,17 +5385,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 								busy: capability.busy,
 								enabledTools: capability.enabledTools,
 								sessionId: capability.sessionId
-							}) : null,
-							active === "members" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-								className: "dshc-im-members",
-								children: members.map((member) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-									title: member.name,
-									subtitle: member.status,
-									right: member.badge === void 0 ? void 0 : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-										className: "dshc-im-badge",
-										children: member.badge
-									})
-								}, member.id))
 							}) : null,
 							active === "media" || active === "files" || active === "links" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 								icon: active === "media" ? "image" : active === "files" ? "file" : "link",
@@ -5768,10 +5741,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			};
 		}
 		// src/client/im/chats/capability-section.tsx
-		/** Deterministic subscriber count of a catalog entry (the catalog publishes none). */
-		function subscriberCount(entry) {
-			return 128 + (entry.manifest.requiredScopes?.length ?? 0);
-		}
 		/** One verified capability channel row. */
 		function CapabilityRow({ entry }) {
 			const app = useImApp();
@@ -5780,7 +5749,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const chatId = capabilityChatId(entry);
 			const title = String(manifest.title ?? manifest.id);
 			const description = String(manifest.description ?? "");
-			const subscribers = subscriberCount(entry);
+			const scopeCount = manifest.requiredScopes?.length ?? 0;
 			const published = manifest.publishedAt === void 0 ? "" : formatRelative(manifest.publishedAt, t);
 			const openMenu = () => openCapabilityMenu(app, entry);
 			const { pressHandlers, consumeClick } = useLongPress(openMenu);
@@ -5830,13 +5799,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 									className: "dshc-im-chatrow__text",
 									children: description === "" ? t("No description published for this capability.") : description
 								})
-							}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+							}), scopeCount === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 								className: "dshc-im-badge",
-								title: t("{count} subscribers", { count: subscribers }),
-								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
-									name: "users",
-									size: 11
-								}), subscribers]
+								children: t("Scopes ({count})", { count: scopeCount })
 							})]
 						})]
 					})]
@@ -14522,6 +14487,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			offline: "离线",
 			"last seen {time}": "最后在线 {time}",
 			"{count} subscribers": "{count} 位订阅者",
+			"Scopes ({count})": "{count} 项权限",
 			"{count} members": "{count} 位成员",
 			"Not configured": "未配置",
 			"not configured": "未配置",
@@ -14590,23 +14556,19 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			...IM_DISCOVERY_ZH
 		};
 		// src/client/index.tsx
-		/**
-		* DSH Commons browser half.
-		*
-		* Built by `scripts/build-client.mjs` into `client.js`, which registers this
-		* module with the page through `window.__ModuleLoader__.load`. The factory gets
-		* React from the browser module table and returns an ordinary Cordis plugin
-		* (`inject` + `apply`); every other dependency is inlined by the bundle.
-		*
-		* The panel reaches the Host half only through relative `api/dsh-commons/*`
-		* routes on the page's own origin. It never contacts a Commons node directly,
-		* never receives the node private key, and never reads back the admin token
-		* value: the token form posts a value once and afterwards reads only the
-		* configured/writable state.
-		* @module
-		*/
 		/** Services this plugin waits for before touching any registry. */
 		const inject = ["slots"];
+		function useNoTabInfo() {}
+		/** Forward the sidebar opener's node alias to the panel and reset on navigation to another node. */
+		function CommonsTab({ t, sessionId, useTabInfo = useNoTabInfo }) {
+			const params = useTabInfo()?.tab.navigation?.params;
+			const target = params !== null && typeof params === "object" && "target" in params && typeof params.target === "string" && params.target !== "" ? params.target : void 0;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommonsPanel, {
+				t,
+				sessionId,
+				target
+			}, target);
+		}
 		/** Register the tab type, the panel body, and the session-header shortcut. */
 		function apply(ctx) {
 			ctx.inject([
@@ -14633,7 +14595,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					name: "sidebar.right.pane.tab",
 					key: TAB_ID,
 					locale: NS
-				}, CommonsPanel)), "dsh-commons: panel body");
+				}, CommonsTab)), "dsh-commons: panel body");
 				const openCommons = () => {
 					try {
 						scoped.sidebarRight.openTab(TAB_KIND);

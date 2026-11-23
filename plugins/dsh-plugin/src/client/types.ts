@@ -84,7 +84,7 @@ export interface StatusPayload {
    * The MVP has no IM backend: only the developer preview's mock transport
    * answers this field. A real Host omits it and the panel degrades to the
    * capability-plane surfaces with empty community lists. See
-   * `docs/plans/p1.md` for the UI-first contract and `docs/evidence/gaps.md`
+   * `docs/plans/archive/p1.md` for the UI-first contract and `docs/evidence/gaps.md`
    * for the pending Host integration.
    */
   community?: ImBootstrap;

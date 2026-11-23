@@ -151,3 +151,7 @@ Playwright 用 Chromium 打开独立预览产物。在 `ready`、`nocommunity`�
 - 同一场景验证会话工具停用和重新启用，使用普通字段和 JSON 调用能力，并检查无授权、非法 JSON、远程节点离线时的提示。保存、确认移除再设置预览令牌，回到节点管理验证新增和撤销授权，查看信任节点、调用记录和发布表单。 [Commons 入口](../../plugins/dsh-plugin/src/client/im/capability-screens.tsx)
 - 在 220px 深色英文的 `nocommunity` 无会话场景检查「我的」、账号和 Commons 四页，在 1200px 深色英文画幅复验调用表单、关于和语言。上述检查未出现横向溢出、浏览器异常或外部 HTTP 请求。 [预览指南](../guides/dsh-plugin.md)
 - `pnpm verify` 通过，含 400 项单元测试、19 项契约测试、30 项 PGlite 集成测试和 89 项 e2e 测试。经典脚本与独立预览均已重建。真实 DSH 宿主验收仍待执行。 [客户端产物测试](../../plugins/dsh-plugin/src/client.contract.spec.ts) · [缺口清单](gaps.md)
+
+## 10. 2026-11-24 · DSH CLI Web 面板
+
+在 PowerShell 启动真实 DSH Web Host，验收能力频道与社区空态、实际侧栏和浮动栏、主题和语言。能力频道列表显示 manifest 的权限数量，详情页保留 manifest 和本会话工具操作。带真实社区房间数据的验收条件见缺口清单。 [P1 DSH CLI 验收](p1-dsh-cli.md) · [缺口清单](gaps.md)
