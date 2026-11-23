@@ -145,3 +145,4 @@ applies_to: dsh.envelope/1
 2. 新增字段必须可选，读取方忽略未知字段。
 3. 错误码只增不改；删除或改语义视为破坏性变更。
 4. 目录条目签名算法固定 `EdDSA`（Ed25519）；算法协商留待 P1。
+5. 启用社区服务的节点可在 `/.well-known/dsh-commons` 的 `endpoints` 中增加可选的 `community` 目录地址。社区身份和资源访问使用独立契约。[社区服务接口](../002-community-service/spec.md)

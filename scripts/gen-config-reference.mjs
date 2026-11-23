@@ -21,7 +21,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE = 'apps/node-server/src/config/env.ts';
 const DIST = 'apps/node-server/dist/config/env.js';
 const TARGET = 'docs/reference/configuration.md';
-const VERIFIED = '2026-11-20';
+const VERIFIED = '2026-11-23';
 const CHECK = process.argv.includes('--check');
 
 /**
@@ -40,6 +40,14 @@ const CROSS_FIELD = [
   {
     marker: 'the development admin token is not allowed in production',
     text: '当 `NODE_ENV=production` 时，`DSH_ADMIN_TOKEN` 不能是默认的 `dev-admin-token`。',
+  },
+  {
+    marker: 'required when DSH_COMMUNITY_ENABLED=true',
+    text: '启用社区时设置 `DSH_PUBLIC_BASE_URL`、`DSH_COMMUNITY_MATRIX_URL`、`DSH_COMMUNITY_MATRIX_SERVER` 和两个不同的 AS 凭证。社区站点地址为规范 HTTPS origin，回环开发环境可用 HTTP。社区在测试外使用 PostgreSQL。',
+  },
+  {
+    marker: 'S3 static access key and secret must be provided together',
+    text: 'S3 静态访问密钥 ID 与密钥一起提供，会话令牌只与这一对凭证一起设置。使用自定义端点或静态凭证时设置 `DSH_S3_BUCKET`。',
   },
 ];
 

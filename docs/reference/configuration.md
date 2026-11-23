@@ -4,11 +4,11 @@ type: reference
 status: current
 audience: [operator, contributor, agent]
 owner: cyrene
-verified: 2026-11-20
+verified: 2026-11-23
 applies_to: 当前 main
 generated_by: scripts/gen-config-reference.mjs
 source: apps/node-server/src/config/env.ts
-source_sha256: e7fce69a05eb10d7d2935570ac46b37fd209581ae267fda2a4146e62af1a1dd8
+source_sha256: ee5fed2f044eca66afd77c939e74bcec70ccb69dd4eeaee72b14a1916a3e8e7a
 ---
 
 # 环境变量参考
@@ -19,7 +19,7 @@ source_sha256: e7fce69a05eb10d7d2935570ac46b37fd209581ae267fda2a4146e62af1a1dd8
 
 `loadConfig(env)` 是唯一配置入口：解析失败抛 `ConfigError` 并拒绝启动，不做部分降级。进程启动时会从工作目录向上查找并加载最近的 `.env`，已存在的环境变量优先。
 
-## 1. 变量（共 19 个）
+## 1. 变量（共 33 个）
 
 | 变量 | 类型 | 默认 | 约束 | 说明 |
 | --- | --- | --- | --- | --- |
@@ -42,6 +42,20 @@ source_sha256: e7fce69a05eb10d7d2935570ac46b37fd209581ae267fda2a4146e62af1a1dd8
 | `DSH_MATRIX_HOMESERVER` | URL | — | — | Matrix homeserver 基地址；DSH_IM_DRIVER=matrix 时必填 |
 | `DSH_MATRIX_ACCESS_TOKEN` | string | — | 非空 | Matrix bot access token；DSH_IM_DRIVER=matrix 时必填 |
 | `DSH_MATRIX_ROOM_ID` | string | — | 非空 | 默认发布房间 ID（可选） |
+| `DSH_COMMUNITY_ENABLED` | boolean | false | — | 启用社区站点、身份与 Matrix AS |
+| `DSH_COMMUNITY_MATRIX_URL` | URL | — | — | 社区 Matrix CS API 基地址 |
+| `DSH_COMMUNITY_MATRIX_SERVER` | string | — | — | Matrix server_name，与 AS 注册一致 |
+| `DSH_COMMUNITY_MATRIX_NAMESPACE` | string | `dsh` | — | Matrix AS 专属用户和房间别名前缀 |
+| `DSH_COMMUNITY_MATRIX_AS_TOKEN` | string | — | 长度 ≥ 24 | 社区 AS 请求 homeserver 的凭证 |
+| `DSH_COMMUNITY_MATRIX_HS_TOKEN` | string | — | 长度 ≥ 24 | homeserver 请求社区 AS 的凭证 |
+| `DSH_S3_BUCKET` | string | — | 长度 3–63 | 社区媒体的私有存储桶，省略时 Docker 部署附带 RustFS |
+| `DSH_S3_ENDPOINT` | URL | — | — | S3 兼容服务地址，AWS 默认端点可省略 |
+| `DSH_S3_REGION` | string | `us-east-1` | 非空 | 存储桶所属区域 |
+| `DSH_S3_ACCESS_KEY_ID` | string | — | 非空 | S3 访问密钥 ID，可改用 AWS 凭证链 |
+| `DSH_S3_SECRET_ACCESS_KEY` | string | — | 非空 | S3 访问密钥 |
+| `DSH_S3_SESSION_TOKEN` | string | — | 非空 | S3 临时凭证会话令牌 |
+| `DSH_S3_FORCE_PATH_STYLE` | boolean | — | — | 以路径指定存储桶，定制端点默认为 true |
+| `DSH_S3_MAX_BYTES` | integer | `20971520` | 范围 1–67108864 | 单个媒体文件的字节上限 |
 
 ## 2. 跨字段约束
 
@@ -50,6 +64,8 @@ source_sha256: e7fce69a05eb10d7d2935570ac46b37fd209581ae267fda2a4146e62af1a1dd8
 - 当 `DSH_DB_DRIVER=pg` 时，`DSH_DATABASE_URL` 必填。
 - 当 `DSH_IM_DRIVER=matrix` 时，`DSH_MATRIX_HOMESERVER` 与 `DSH_MATRIX_ACCESS_TOKEN` 必填。
 - 当 `NODE_ENV=production` 时，`DSH_ADMIN_TOKEN` 不能是默认的 `dev-admin-token`。
+- 启用社区时设置 `DSH_PUBLIC_BASE_URL`、`DSH_COMMUNITY_MATRIX_URL`、`DSH_COMMUNITY_MATRIX_SERVER` 和两个不同的 AS 凭证。社区站点地址为规范 HTTPS origin，回环开发环境可用 HTTP。社区在测试外使用 PostgreSQL。
+- S3 静态访问密钥 ID 与密钥一起提供，会话令牌只与这一对凭证一起设置。使用自定义端点或静态凭证时设置 `DSH_S3_BUCKET`。
 
 ## 3. 相关事实
 

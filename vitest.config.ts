@@ -11,6 +11,7 @@ const resolveLocal = (path: string) => fileURLToPath(new URL(path, import.meta.u
  * tsconfig `paths` are involved (see AGENTS.md).
  */
 const workspaceAliases = {
+  '@dsh-commons/protocol/community': resolveLocal('./packages/protocol/src/community.ts'),
   '@dsh-commons/protocol': resolveLocal('./packages/protocol/src/index.ts'),
   '@dsh-commons/sdk': resolveLocal('./packages/sdk/src/index.ts'),
   '@dsh-commons/im-adapter': resolveLocal('./packages/im-adapter/src/index.ts'),

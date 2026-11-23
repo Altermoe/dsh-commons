@@ -1,0 +1,497 @@
+import { createHmac } from 'node:crypto';
+import { DshError, constantTimeEqual } from '@dsh-commons/protocol';
+import { COMMUNITY_VERSION } from '@dsh-commons/protocol/community';
+import { Injectable } from '@nestjs/common';
+import { sql } from 'drizzle-orm';
+import { DbService } from '../db/db.service.js';
+import { IdentityService } from '../identity/identity.service.js';
+import { CommunityAuth, type Session } from './auth.js';
+import { CommunityMedia } from './media.js';
+import {
+  canReadRoom,
+  getPackage,
+  getRoom,
+  getSpace,
+  hasScope,
+  manageRoom,
+  packagesActive,
+  readRoom,
+  selectRooms,
+  visibleMessages,
+  withinSpace,
+  type Message,
+  type Room,
+  type Scope,
+  type Space,
+} from './resources.js';
+import { change, forbidden, iso, missing, one, rows, type Queryable } from './store.js';
+import { visibleAnchor } from './timeline.js';
+
+const PAGE = 30;
+type Page = { cursor?: string; limit?: number };
+type Profile = { id: string; display_name: string; role?: string };
+type Personal = {
+  pinned: boolean;
+  muted: boolean;
+  archived: boolean;
+  hidden: boolean;
+  read_through: string;
+};
+type Attachment = { id: string; name: string; kind: string; content_type: string; size: number };
+type TimelineRow = Message & { visible_reply_id: string | null };
+type AuditRow = {
+  seq: string;
+  actor_id: string;
+  package_id: string;
+  space_id: string | null;
+  room_id: string | null;
+  operation_id: string | null;
+  action: string;
+  title: string;
+  created_at: Date;
+};
+
+@Injectable()
+export class CommunityRead {
+  constructor(
+    private readonly database: DbService,
+    private readonly auth: CommunityAuth,
+    private readonly identity: IdentityService,
+    private readonly media: CommunityMedia,
+  ) {}
+
+  private read<T>(token: string | undefined, run: (tx: Queryable, session: Session) => Promise<T>) {
+    return this.database.db.transaction(async (tx) => run(tx, await this.auth.session(tx, token)), {
+      isolationLevel: 'repeatable read',
+      accessMode: 'read only',
+    });
+  }
+
+  private cursor(scope: string, account: string, position: string) {
+    const mac = createHmac('sha256', this.identity.privateKeyJwk.d)
+      .update(JSON.stringify(['community-cursor/1', scope, account, position]))
+      .digest('base64url');
+    return `${position}.${mac}`;
+  }
+
+  private position(scope: string, account: string, cursor?: string) {
+    if (!cursor) return undefined;
+    const part = /^([a-f0-9-]{1,36})\.[A-Za-z0-9_-]{43}$/.exec(cursor)?.[1];
+    if (
+      !part ||
+      !constantTimeEqual(Buffer.from(cursor), Buffer.from(this.cursor(scope, account, part)))
+    ) {
+      throw new DshError('IM_INVALID_INPUT', 'cursor does not belong to this query');
+    }
+    return part;
+  }
+
+  private page<T, O>(
+    list: T[],
+    page: Page,
+    actor: string,
+    scope: string,
+    key: (row: T) => string,
+    convert: (row: T) => O,
+  ) {
+    const limit = page.limit ?? PAGE;
+    const items = list.slice(0, limit);
+    return {
+      items: items.map(convert),
+      next: list.length > limit ? this.cursor(scope, actor, key(items.at(-1)!)) : undefined,
+    };
+  }
+
+  async snapshot(token?: string, operatorDigest?: string) {
+    return this.read(token, async (tx, session) => {
+      const actor = session.account_id;
+      const profile = await one<Profile>(
+        tx,
+        sql`SELECT id, display_name FROM community_accounts WHERE id = ${actor}`,
+      );
+      let operatorValid = false;
+      if (operatorDigest) {
+        try {
+          await this.auth.operator(tx, session, operatorDigest);
+          operatorValid = true;
+        } catch (error) {
+          if (!(error instanceof DshError)) throw error;
+        }
+      }
+      const packages = await this.listPackages(tx, actor, {});
+      const communities = await this.listSpaces(tx, actor, {});
+      const rooms = await this.listRooms(tx, actor, {}, operatorValid);
+      return {
+        version: COMMUNITY_VERSION,
+        account: { id: actor, displayName: profile?.display_name },
+        sessionId: session.id,
+        operatorValid,
+        features: {
+          devices: true,
+          invitations: true,
+          text: true,
+          media: this.media.enabled,
+          personalViews: true,
+        },
+        packages,
+        communities,
+        rooms,
+      };
+    });
+  }
+
+  async profile(token: string | undefined, displayName: string) {
+    return change(this.database.db, async (tx) => {
+      const session = await this.auth.session(tx, token);
+      await tx.execute(
+        sql`UPDATE community_accounts SET display_name = ${displayName} WHERE id = ${session.account_id}`,
+      );
+      return { id: session.account_id, displayName };
+    });
+  }
+
+  async packages(page: Page, token?: string) {
+    return this.read(token, (tx, session) => this.listPackages(tx, session.account_id, page));
+  }
+
+  private async listPackages(tx: Queryable, actor: string, page: Page) {
+    const scope = 'packages';
+    const pos = this.position(scope, actor, page.cursor);
+    const result = await rows<{
+      id: string;
+      owner: boolean;
+      scopes: Scope[] | null;
+      title: string;
+      state: string;
+      version: number;
+    }>(
+      tx,
+      sql`
+      SELECT p.id, p.owner_id = ${actor} AS owner, d.scopes, p.title, p.state, p.version
+      FROM community_packages p LEFT JOIN community_delegations d
+        ON d.package_id = p.id AND d.account_id = ${actor} AND d.expires_at > now()
+      WHERE (p.owner_id = ${actor} OR d.account_id IS NOT NULL)
+        ${pos ? sql`AND p.id > ${pos}` : sql``}
+      ORDER BY p.id LIMIT ${(page.limit ?? PAGE) + 1}
+    `,
+    );
+    return this.page(
+      result,
+      page,
+      actor,
+      scope,
+      (row) => row.id,
+      (row) => ({
+        id: row.id,
+        owner: row.owner,
+        title: row.title,
+        state: row.state,
+        version: row.version,
+        scopes: row.owner ? ['create', 'communities', 'rooms'] : (row.scopes ?? []),
+        canCreate: row.state === 'active' && (row.owner || !!row.scopes?.includes('create')),
+      }),
+    );
+  }
+
+  async spaces(page: Page, token?: string) {
+    return this.read(token, (tx, session) => this.listSpaces(tx, session.account_id, page));
+  }
+
+  private async listSpaces(tx: Queryable, actor: string, page: Page) {
+    const scope = 'communities';
+    const pos = this.position(scope, actor, page.cursor);
+    const result = await rows<Space>(
+      tx,
+      sql`SELECT s.*, p.state AS package_state, m.role
+      FROM community_space_members m JOIN community_spaces s ON s.id = m.space_id
+      JOIN community_packages p ON p.id = s.package_id
+      WHERE m.account_id = ${actor} AND m.state = 'active' ${pos ? sql`AND s.id > ${pos}` : sql``}
+      ORDER BY s.id LIMIT ${(page.limit ?? PAGE) + 1}`,
+    );
+    return this.page(
+      result,
+      page,
+      actor,
+      scope,
+      (row) => row.id,
+      (row) => ({
+        id: row.id,
+        packageId: row.package_id,
+        title: row.title,
+        slug: row.slug,
+        color: row.color,
+        description: row.description,
+        role: row.role,
+        version: row.version,
+        listed: row.listed,
+        joinPolicy: row.join_policy,
+        packageState: row.package_state,
+      }),
+    );
+  }
+
+  async rooms(page: Page, token?: string, operatorDigest?: string) {
+    return this.read(token, async (tx, session) => {
+      if (operatorDigest) await this.auth.operator(tx, session, operatorDigest);
+      return this.listRooms(tx, session.account_id, page, !!operatorDigest);
+    });
+  }
+
+  private async listRooms(tx: Queryable, actor: string, page: Page, operator: boolean) {
+    const scope = 'rooms';
+    const pos = this.position(scope, actor, page.cursor);
+    const result = await rows<Room>(
+      tx,
+      sql`${selectRooms(actor)}
+      WHERE r.matrix_id IS NOT NULL AND r.state IN ('active', 'archived') AND NOT r.encrypted
+        AND (r.space_id IS NULL OR sm.state = 'active')
+        AND (m.state = 'active' OR (r.state = 'active' AND r.public_join
+          AND p.state = 'active' AND coalesce(sp.state, 'active') = 'active'
+          AND coalesce(m.state, 'left') <> 'banned'))
+        ${pos ? sql`AND r.position > ${pos}::bigint` : sql``}
+      ORDER BY r.position LIMIT ${(page.limit ?? PAGE) + 1}`,
+    );
+    const resultPage = this.page(
+      result,
+      page,
+      actor,
+      scope,
+      (row) => String(row.position),
+      (row) => row,
+    );
+    return {
+      items: await Promise.all(
+        resultPage.items.map((room) => this.roomSummary(tx, actor, room, operator)),
+      ),
+      next: resultPage.next,
+    };
+  }
+
+  async room(id: string, token?: string, operatorDigest?: string) {
+    return this.read(token, async (tx, session) => {
+      const actor = session.account_id;
+      if (operatorDigest) await this.auth.operator(tx, session, operatorDigest);
+      const room = await getRoom(tx, id, actor);
+      if (!canReadRoom(room) && !this.joinable(room)) throw missing();
+      return this.roomSummary(tx, actor, room, !!operatorDigest);
+    });
+  }
+
+  private joinable(room: Room) {
+    return (
+      room.state === 'active' &&
+      !!room.matrix_id &&
+      !room.encrypted &&
+      room.public_join &&
+      room.member_state !== 'banned' &&
+      withinSpace(room) &&
+      packagesActive(room)
+    );
+  }
+
+  private async roomSummary(tx: Queryable, actor: string, room: Room, operator: boolean) {
+    const base = {
+      id: room.id,
+      title: room.title,
+      kind: room.kind,
+      communityId: room.space_id,
+      joined: canReadRoom(room),
+      canJoin:
+        this.joinable(room) && room.member_state !== 'active' && room.member_state !== 'pending',
+    };
+    if (!base.joined) return base;
+    const personal = await one<Personal>(
+      tx,
+      sql`SELECT * FROM community_personal_views
+      WHERE account_id = ${actor} AND room_id = ${room.id}`,
+    );
+    const text = await this.messagePage(tx, room, actor, { limit: 1 });
+    const count = await one<{ count: string }>(
+      tx,
+      sql`SELECT count(*) AS count FROM community_messages m
+      WHERE ${visibleMessages(room, actor)} AND m.seq > ${personal?.read_through ?? '0'}::bigint AND m.author_id <> ${actor}`,
+    );
+    const pinned =
+      room.pinned_id &&
+      (await one(tx, sql`SELECT 1 WHERE ${visibleAnchor(room, actor, room.pinned_id)}`));
+    const manage =
+      operator && room.role !== 'member' && (await hasScope(tx, room.package_id, actor, 'rooms'));
+    return {
+      ...base,
+      description: room.description,
+      color: room.color,
+      packageId: room.package_id,
+      state: room.state,
+      role: room.role,
+      version: room.version,
+      slowSeconds: room.slow_seconds,
+      pinnedMessageId: pinned ? room.pinned_id : null,
+      unreadCount: Number(count?.count ?? 0),
+      latestMessage: text.items[0],
+      personal: {
+        pinned: !!personal?.pinned,
+        muted: !!personal?.muted,
+        archived: !!personal?.archived,
+        hidden: !!personal?.hidden,
+      },
+      allowedActions: {
+        send: room.state === 'active' && room.kind === 'group' && packagesActive(room),
+        announce:
+          manage && room.state === 'active' && room.kind === 'channel' && packagesActive(room),
+        manage,
+        role: manage && room.role === 'owner',
+        leave: room.role !== 'owner',
+      },
+    };
+  }
+
+  async messages(roomId: string, page: Page, query?: string, token?: string) {
+    return this.read(token, async (tx, session) => {
+      const actor = session.account_id;
+      const room = await getRoom(tx, roomId, actor);
+      readRoom(room);
+      return this.messagePage(tx, room, actor, page, query);
+    });
+  }
+
+  private async messagePage(tx: Queryable, room: Room, actor: string, page: Page, query?: string) {
+    const scope = JSON.stringify(['messages', room.id, query]);
+    const pos = this.position(scope, actor, page.cursor);
+    const result = await rows<TimelineRow>(
+      tx,
+      sql`
+      SELECT m.*, CASE WHEN m.reply_to_id IN (
+        SELECT m.id FROM community_messages m WHERE ${visibleMessages(room, actor)}
+      ) THEN m.reply_to_id ELSE NULL END AS visible_reply_id
+      FROM community_messages m WHERE ${visibleMessages(room, actor)}
+        ${pos ? sql`AND m.seq < ${pos}::bigint` : sql``}
+        ${query ? sql`AND strpos(lower(m.text), lower(${query})) > 0` : sql``}
+      ORDER BY m.seq DESC LIMIT ${(page.limit ?? PAGE) + 1}`,
+    );
+    const resultPage = this.page(
+      result,
+      page,
+      actor,
+      scope,
+      (row) => String(row.seq),
+      (row) => row,
+    );
+    const items = await Promise.all(
+      resultPage.items.map(async (row) => {
+        const attachments = await rows<Attachment>(
+          tx,
+          sql`SELECT u.id, u.name, u.kind, u.content_type, u.size
+        FROM community_message_media mm JOIN community_uploads u ON u.id = mm.upload_id
+        WHERE mm.message_id = ${row.id} ORDER BY u.id`,
+        );
+        return {
+          id: row.id,
+          text: row.text,
+          authorId: row.announcement ? null : row.author_id,
+          announcement: row.announcement,
+          forwarded: row.forwarded,
+          replyToId: row.visible_reply_id,
+          createdAt: iso(row.created_at),
+          editedAt: row.edited_at ? iso(row.edited_at) : null,
+          attachments: attachments.map((item) => ({
+            id: item.id,
+            name: item.name,
+            kind: item.kind,
+            contentType: item.content_type,
+            size: item.size,
+            path: `/v1/community/rooms/${room.id}/media/${item.id}`,
+          })),
+        };
+      }),
+    );
+    return { items, next: resultPage.next, version: room.version };
+  }
+
+  async members(target: { roomId: string } | { spaceId: string }, page: Page, token?: string) {
+    return this.read(token, async (tx, session) => {
+      const actor = session.account_id;
+      let condition;
+      let scope;
+      if ('roomId' in target) {
+        const room = await getRoom(tx, target.roomId, actor);
+        readRoom(room);
+        scope = `members:room:${room.id}`;
+        condition = sql`community_room_members m WHERE m.room_id = ${room.id}`;
+      } else {
+        const space = await getSpace(tx, target.spaceId, actor);
+        if (space.member_state !== 'active') throw missing();
+        scope = `members:space:${space.id}`;
+        condition = sql`community_space_members m WHERE m.space_id = ${space.id}`;
+      }
+      const pos = this.position(scope, actor, page.cursor);
+      const list = await rows<Profile>(
+        tx,
+        sql`SELECT a.id, a.display_name, m.role
+        FROM community_accounts a, ${condition} AND m.account_id = a.id AND m.state = 'active'
+        ${pos ? sql`AND a.id > ${pos}` : sql``}
+        ORDER BY a.id LIMIT ${(page.limit ?? PAGE) + 1}`,
+      );
+      return this.page(
+        list,
+        page,
+        actor,
+        scope,
+        (row) => row.id,
+        (row) => ({
+          id: row.id,
+          displayName: row.display_name,
+          role: row.role,
+        }),
+      );
+    });
+  }
+
+  async audit(
+    target: { packageId: string } | { roomId: string },
+    page: Page,
+    token?: string,
+    operatorDigest?: string,
+  ) {
+    return this.read(token, async (tx, session) => {
+      await this.auth.operator(tx, session, operatorDigest);
+      const actor = session.account_id;
+      let condition;
+      let scope;
+      if ('packageId' in target) {
+        const pack = await getPackage(tx, target.packageId);
+        if (pack.owner_id !== actor) throw forbidden();
+        scope = `audit:package:${pack.id}`;
+        condition = sql`package_id = ${pack.id}`;
+      } else {
+        const room = await getRoom(tx, target.roomId, actor);
+        await manageRoom(tx, room, actor);
+        scope = `audit:room:${room.id}`;
+        condition = sql`room_id = ${room.id}`;
+      }
+      const pos = this.position(scope, actor, page.cursor);
+      const list = await rows<AuditRow>(
+        tx,
+        sql`SELECT * FROM community_audit
+        WHERE ${condition} ${pos ? sql`AND seq < ${pos}::bigint` : sql``}
+        ORDER BY seq DESC LIMIT ${(page.limit ?? PAGE) + 1}`,
+      );
+      return this.page(
+        list,
+        page,
+        actor,
+        scope,
+        (row) => String(row.seq),
+        (row) => ({
+          actorId: row.actor_id,
+          operationId: row.operation_id,
+          packageId: row.package_id,
+          communityId: row.space_id,
+          roomId: row.room_id,
+          action: row.action,
+          title: row.title,
+          createdAt: iso(row.created_at),
+        }),
+      );
+    });
+  }
+}

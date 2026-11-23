@@ -123,6 +123,23 @@ applies_to: 当前 main
 | `IM_SOURCE_INVALID` | 422 | 社区索引 JSON、清单结构或有效条目校验失败 |
 | `IM_SOURCE_VERSION_UNSUPPORTED` | 422 | 社区索引的格式版本不受支持 |
 
+### 2.4 社区节点错误码
+
+社区节点使用 `{error:{code,message,details?}}`。`IM_COMMUNITY_SIGN_IN_REQUIRED`、`IM_FORBIDDEN`、`IM_NOT_FOUND`、`IM_INVALID_INPUT`、`IM_CONFLICT`、`IM_ROOM_ARCHIVED`、`IM_SLOWMODE` 和已有邀请错误码的 HTTP 状态沿用前表。`IM_NOT_FOUND` 也用于当前账号无权读取的私有资源。慢速模式的 `details.seconds` 和 `Retry-After` 给出剩余秒数。[节点协议](../../specs/002-community-service/spec.md) · [HTTP 测试](../../tests/integration/community.spec.ts)
+
+| 错误码 | HTTP | 触发条件 |
+| --- | --- | --- |
+| `IM_OPERATOR_REQUIRED` | 403 | 当前会话需要近期 Passkey 验证 |
+| `IM_INVITE_INVALID` | 404 | 邀请摘要与目标社区不匹配，或邀请不可用 |
+| `IM_FEATURE_UNAVAILABLE` | 409 | 媒体功能未配置，或 Matrix 房间标记不匹配、启用了不受支持的加密 |
+| `IM_BACKEND_UNAVAILABLE` | 503 | S3 读取或写入未能完成 |
+| `IM_AUTH_PENDING` | 428 | 设备授权等待用户确认 |
+| `IM_AUTH_EXPIRED` | 410 | 设备授权过期、已拒绝或已兑换 |
+| `IM_RATE_LIMITED` | 429 | 设备登录、验证、恢复、轮询或未发送媒体超过上限 |
+| `IM_MEDIA_TOO_LARGE` | 413 | 声明文件长度或上传分片超出上限 |
+| `IM_MEDIA_TYPE_UNSUPPORTED` | 415 | 文件类型识别失败或分片使用了不支持的请求类型 |
+| `IM_MEDIA_RANGE_INVALID` | 416 | 媒体下载 Range 无效 |
+
 ## 3. 时间与容量边界
 
 | 项 | 默认 | 配置 |

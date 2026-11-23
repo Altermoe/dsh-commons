@@ -24,6 +24,7 @@ export const nodeDescriptorSchema = z.object({
     invocations: z.string().min(1),
     catalog: z.string().min(1),
     wellKnown: z.string().min(1),
+    community: z.url().optional(),
   }),
   generatedAt: z.iso.datetime(),
 });

@@ -1,0 +1,237 @@
+import { z } from 'zod';
+import {
+  nodeIdFromPublicKey,
+  nodeIdSchema,
+  verifyCanonical,
+  type Ed25519PublicJwk,
+} from './signing.js';
+
+export const COMMUNITY_VERSION = 'dsh.community/1';
+export const communityIdSchema = z.uuid().toLowerCase();
+export const communitySlugSchema = z
+  .string()
+  .min(1)
+  .max(80)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+export const communitySecretSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
+export const communityDigestSchema = z.string().regex(/^[a-f0-9]{64}$/);
+export const isCommunityText = (value: string) =>
+  !value.includes('\0') && !/[\uD800-\uDFFF]/u.test(value);
+export const communityNameSchema = z.string().trim().min(1).max(120).refine(isCommunityText);
+export const communityKindSchema = z.enum(['group', 'channel']);
+export const communityAttachmentKindSchema = z.enum(['image', 'audio', 'video', 'file']);
+
+export function isCommunityOrigin(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return (
+      value === url.origin &&
+      (url.protocol === 'https:' ||
+        (url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)))
+    );
+  } catch {
+    return false;
+  }
+}
+
+const spacePolicy = {
+  listed: z.boolean(),
+  joinPolicy: z.enum(['open', 'invite']),
+};
+
+export const communityCardSchema = z.strictObject({
+  version: z.literal(COMMUNITY_VERSION),
+  nodeId: nodeIdSchema,
+  communityId: communityIdSchema,
+  origin: z.string().refine(isCommunityOrigin),
+  slug: communitySlugSchema,
+  title: communityNameSchema,
+  description: z.string().max(2_000).refine(isCommunityText),
+  ...spacePolicy,
+  expiresAt: z.iso.datetime(),
+});
+
+export type CommunityCard = z.infer<typeof communityCardSchema>;
+
+export async function verifyCommunityCard(
+  input: { card: unknown; signature: string },
+  expected: { origin: string; nodeId: string; publicKey: Ed25519PublicJwk; now?: number },
+): Promise<CommunityCard | null> {
+  const parsed = communityCardSchema.safeParse(input.card);
+  if (!parsed.success) return null;
+  const card = parsed.data;
+  if (
+    card.origin !== expected.origin ||
+    card.nodeId !== expected.nodeId ||
+    nodeIdFromPublicKey(expected.publicKey) !== expected.nodeId ||
+    Date.parse(card.expiresAt) <= (expected.now ?? Date.now())
+  ) {
+    return null;
+  }
+  const proof = await verifyCanonical(input.card, input.signature, expected.publicKey);
+  return proof.ok ? card : null;
+}
+
+const id = communityIdSchema;
+const room = { chatId: id };
+const space = { communityId: id };
+const version = { expectedVersion: z.number().int().positive() };
+const roomVersion = { ...room, ...version };
+const spaceVersion = { ...space, ...version };
+const named = {
+  title: communityNameSchema,
+  description: z.string().max(2_000).refine(isCommunityText).default(''),
+  color: z
+    .string()
+    .regex(/^#[A-Fa-f0-9]{6}$/)
+    .default('#5865f2'),
+};
+const roomDetails = { ...named, kind: communityKindSchema };
+const text = z.string().trim().min(1).max(8_000).refine(isCommunityText);
+const messageIds = z
+  .array(id)
+  .min(1)
+  .max(20)
+  .refine((ids) => new Set(ids).size === ids.length);
+const mediaIds = z
+  .array(id)
+  .max(4)
+  .refine((ids) => new Set(ids).size === ids.length);
+const when = z.iso.datetime();
+
+export const communityCommandSchema = z.discriminatedUnion('action', [
+  z.strictObject({
+    action: z.literal('im.package.delegate'),
+    packageId: id,
+    userId: id,
+    scopes: z
+      .array(z.enum(['create', 'communities', 'rooms']))
+      .min(1)
+      .max(3),
+    expiresAt: when,
+  }),
+  z.strictObject({ action: z.literal('im.package.revoke'), packageId: id, userId: id }),
+  z.strictObject({
+    action: z.literal('im.package.transfer'),
+    packageId: id,
+    userId: id,
+    ...version,
+  }),
+  z.strictObject({
+    action: z.literal('im.package.state'),
+    packageId: id,
+    ...version,
+    state: z.enum(['active', 'paused', 'retired']),
+  }),
+  z.strictObject({
+    action: z.literal('im.community.create'),
+    packageId: id,
+    slug: communitySlugSchema,
+    ...named,
+  }),
+  z.strictObject({ action: z.literal('im.community.policy'), ...spaceVersion, ...spacePolicy }),
+  z.strictObject({
+    action: z.literal('im.community.invite'),
+    ...space,
+    digest: communityDigestSchema,
+    expiresAt: when,
+    maxUses: z.number().int().min(1).max(10_000),
+  }),
+  z.strictObject({ action: z.literal('im.community.revoke-invite'), ...space, inviteId: id }),
+  z.strictObject({
+    action: z.enum(['im.discovery.join', 'im.community.join']),
+    ...space,
+    inviteDigest: communityDigestSchema.optional(),
+  }),
+  z.strictObject({ action: z.literal('im.community.leave'), ...space }),
+  z.strictObject({
+    action: z.enum(['im.community.ban', 'im.community.remove']),
+    ...space,
+    userId: id,
+  }),
+  z.strictObject({
+    action: z.literal('im.community.role'),
+    ...space,
+    userId: id,
+    role: z.enum(['admin', 'member']),
+  }),
+  z.strictObject({
+    action: z.literal('im.channel.create'),
+    packageId: id,
+    communityId: id.optional(),
+    ...roomDetails,
+    isPublic: z.boolean(),
+  }),
+  z.strictObject({ action: z.literal('im.channel.update'), ...roomVersion, ...roomDetails }),
+  z.strictObject({
+    action: z.literal('im.channel.move'),
+    ...roomVersion,
+    communityId: id.nullable(),
+  }),
+  z.strictObject({
+    action: z.literal('im.channel.archive'),
+    ...roomVersion,
+    archived: z.boolean(),
+  }),
+  z.strictObject({ action: z.literal('im.channel.delete'), ...roomVersion }),
+  z.strictObject({
+    action: z.literal('im.channel.slowmode'),
+    ...roomVersion,
+    seconds: z.number().int().min(0).max(3_600),
+  }),
+  z.strictObject({ action: z.enum(['im.members.join', 'im.members.leave']), ...room }),
+  z.strictObject({
+    action: z.enum(['im.members.add', 'im.members.remove', 'im.members.ban']),
+    ...room,
+    userId: id,
+  }),
+  z.strictObject({
+    action: z.literal('im.members.role'),
+    ...room,
+    userId: id,
+    role: z.enum(['admin', 'member']),
+  }),
+  z.strictObject({
+    action: z.literal('im.messages.send'),
+    ...room,
+    text: text.optional(),
+    replyToId: id.optional(),
+    mediaIds: mediaIds.default([]),
+  }),
+  z.strictObject({ action: z.literal('im.messages.edit'), ...room, messageId: id, text }),
+  z.strictObject({
+    action: z.literal('im.messages.forward'),
+    ...room,
+    fromChatId: id,
+    messageIds,
+  }),
+  z.strictObject({
+    action: z.literal('im.messages.announce'),
+    ...room,
+    text: text.optional(),
+    mediaIds: mediaIds.default([]),
+  }),
+  z.strictObject({
+    action: z.literal('im.messages.pin'),
+    ...roomVersion,
+    messageId: id.nullable(),
+  }),
+  z.strictObject({ action: z.literal('im.messages.delete'), ...room, messageIds }),
+  z.strictObject({ action: z.literal('im.messages.clear'), ...roomVersion }),
+  z.strictObject({
+    action: z.literal('im.personal.update'),
+    ...room,
+    change: z.discriminatedUnion('operation', [
+      z.strictObject({ operation: z.enum(['pin', 'mute', 'archive']), value: z.boolean() }),
+      z.strictObject({ operation: z.enum(['hide', 'clear', 'mark-unread']) }),
+      z.strictObject({ operation: z.literal('hide-messages'), messageIds }),
+      z.strictObject({ operation: z.literal('read'), messageId: id }),
+    ]),
+  }),
+]);
+
+export type CommunityCommand = z.infer<typeof communityCommandSchema>;
+
+export type CommunityReceipt =
+  | { ok: true; id?: string }
+  | { state: 'pending'; operationId: string };

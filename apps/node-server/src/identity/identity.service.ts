@@ -60,6 +60,7 @@ export class IdentityService implements OnModuleInit {
         invocations: `${root}/v1/invocations`,
         catalog: `${root}/v1/catalog/capabilities`,
         wellKnown: `${root}/.well-known/dsh-commons`,
+        ...(this.config.community ? { community: `${root}/v1/community/directory` } : {}),
       },
       generatedAt: new Date().toISOString(),
     };

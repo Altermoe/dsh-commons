@@ -4,6 +4,14 @@ import { ConfigError, loadConfig } from './env.ts';
 const basePg = {
   DSH_DATABASE_URL: 'postgres://commons:commons@127.0.0.1:5432/commons',
 };
+const community = {
+  DSH_COMMUNITY_ENABLED: 'true',
+  DSH_PUBLIC_BASE_URL: 'https://community.example.org',
+  DSH_COMMUNITY_MATRIX_URL: 'http://synapse:8008',
+  DSH_COMMUNITY_MATRIX_SERVER: 'matrix.example.org',
+  DSH_COMMUNITY_MATRIX_AS_TOKEN: 'outbound-test-token-123456',
+  DSH_COMMUNITY_MATRIX_HS_TOKEN: 'inbound-test-token-1234567',
+};
 
 describe('loadConfig', () => {
   it('requires a database url for the pg driver', () => {
@@ -21,6 +29,7 @@ describe('loadConfig', () => {
     expect(config.clockSkewMs).toBe(60_000);
     expect(config.providerTimeoutMs).toBe(5_000);
     expect(config.im.driver).toBe('memory');
+    expect(config.community).toBeUndefined();
   });
 
   it('parses explicit values and coerces types', () => {
@@ -110,5 +119,58 @@ describe('loadConfig', () => {
       expect(issues).toContain('DSH_MATRIX_HOMESERVER');
       expect(issues).toContain('DSH_MATRIX_ACCESS_TOKEN');
     }
+  });
+
+  it('requires persistent storage, a canonical origin and separate AS tokens for community mode', () => {
+    expect(() => loadConfig({ ...basePg, DSH_COMMUNITY_ENABLED: 'true' })).toThrow(
+      /DSH_COMMUNITY_MATRIX_AS_TOKEN/,
+    );
+    expect(() => loadConfig({ ...community, DSH_DB_DRIVER: 'pglite' })).toThrow(
+      /requires PostgreSQL/,
+    );
+    expect(() =>
+      loadConfig({
+        ...basePg,
+        ...community,
+        DSH_PUBLIC_BASE_URL: 'https://community.example.org/login',
+      }),
+    ).toThrow(/canonical HTTPS/);
+    expect(() =>
+      loadConfig({
+        ...basePg,
+        ...community,
+        DSH_COMMUNITY_MATRIX_HS_TOKEN: community.DSH_COMMUNITY_MATRIX_AS_TOKEN,
+      }),
+    ).toThrow(/tokens must differ/);
+    expect(loadConfig({ ...basePg, ...community })).toMatchObject({
+      community: {
+        origin: community.DSH_PUBLIC_BASE_URL,
+        matrix: { namespace: 'dsh', serverName: 'matrix.example.org' },
+      },
+    });
+  });
+
+  it('configures AWS default endpoints or custom S3 and rejects partial credentials', () => {
+    expect(loadConfig({ ...basePg, DSH_S3_BUCKET: 'media' }).s3).toMatchObject({
+      region: 'us-east-1',
+      forcePathStyle: false,
+    });
+    const custom = { DSH_S3_BUCKET: 'media', DSH_S3_ENDPOINT: 'https://s3.example.org' };
+    expect(loadConfig({ ...basePg, ...custom }).s3).toMatchObject({
+      endpoint: custom.DSH_S3_ENDPOINT,
+      forcePathStyle: true,
+    });
+    expect(() => loadConfig({ ...basePg, ...custom, DSH_S3_ACCESS_KEY_ID: 'access' })).toThrow(
+      /provided together/,
+    );
+    expect(() => loadConfig({ ...basePg, ...custom, DSH_S3_SESSION_TOKEN: 'temporary' })).toThrow(
+      /provided together/,
+    );
+    expect(() => loadConfig({ ...basePg, DSH_S3_ENDPOINT: custom.DSH_S3_ENDPOINT })).toThrow(
+      /DSH_S3_BUCKET/,
+    );
+    expect(() =>
+      loadConfig({ ...basePg, ...custom, DSH_S3_ENDPOINT: 'https://secret@s3.example.org/' }),
+    ).toThrow(/cannot contain credentials/);
   });
 });

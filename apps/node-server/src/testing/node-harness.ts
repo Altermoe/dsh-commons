@@ -1,11 +1,12 @@
 import type { AddressInfo } from 'node:net';
 import type { INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from '../app.module.js';
-import { DshExceptionFilter } from '../common/dsh-exception.filter.js';
 import { loadConfig, type AppConfig } from '../config/env.js';
 import { DbService } from '../db/db.service.js';
 import { IdentityService } from '../identity/identity.service.js';
+import { configureHttp } from '../http.js';
 
 export interface NodeInstance {
   app: INestApplication;
@@ -29,11 +30,11 @@ export async function createNodeApp(
   config: AppConfig,
   options: CreateNodeOptions = {},
 ): Promise<NodeInstance> {
-  const app = await NestFactory.create(AppModule.forRoot(config), {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule.forRoot(config), {
     logger: false,
     abortOnError: true,
   });
-  app.useGlobalFilters(new DshExceptionFilter());
+  configureHttp(app, config);
   await app.init();
 
   let baseUrl = '';

@@ -1,4 +1,10 @@
 import { z } from 'zod';
+import { isCommunityOrigin } from '@dsh-commons/protocol/community';
+
+const serviceUrl = z.url({ protocol: /^https?$/ }).refine((value) => {
+  const url = new URL(value);
+  return !url.username && !url.password && !url.search && !url.hash;
+}, 'service URL cannot contain credentials, query or fragment');
 
 export const envSchema = z
   .object({
@@ -85,6 +91,55 @@ export const envSchema = z
       .optional()
       .describe('Matrix bot access token；DSH_IM_DRIVER=matrix 时必填'),
     DSH_MATRIX_ROOM_ID: z.string().min(1).optional().describe('默认发布房间 ID（可选）'),
+    DSH_COMMUNITY_ENABLED: z.stringbool().default(false).describe('启用社区站点、身份与 Matrix AS'),
+    DSH_COMMUNITY_MATRIX_URL: serviceUrl.optional().describe('社区 Matrix CS API 基地址'),
+    DSH_COMMUNITY_MATRIX_SERVER: z
+      .string()
+      .regex(/^[a-z0-9][a-z0-9.-]*(?::[0-9]{1,5})?$/)
+      .optional()
+      .describe('Matrix server_name，与 AS 注册一致'),
+    DSH_COMMUNITY_MATRIX_NAMESPACE: z
+      .string()
+      .regex(/^[a-z][a-z0-9_]{1,31}$/)
+      .default('dsh')
+      .describe('Matrix AS 专属用户和房间别名前缀'),
+    DSH_COMMUNITY_MATRIX_AS_TOKEN: z
+      .string()
+      .min(24)
+      .optional()
+      .describe('社区 AS 请求 homeserver 的凭证'),
+    DSH_COMMUNITY_MATRIX_HS_TOKEN: z
+      .string()
+      .min(24)
+      .optional()
+      .describe('homeserver 请求社区 AS 的凭证'),
+    DSH_S3_BUCKET: z
+      .string()
+      .min(3)
+      .max(63)
+      .regex(/^[a-z0-9][a-z0-9.-]*[a-z0-9]$/)
+      .optional()
+      .describe('社区媒体的私有存储桶，省略时 Docker 部署附带 RustFS'),
+    DSH_S3_ENDPOINT: serviceUrl.optional().describe('S3 兼容服务地址，AWS 默认端点可省略'),
+    DSH_S3_REGION: z.string().min(1).default('us-east-1').describe('存储桶所属区域'),
+    DSH_S3_ACCESS_KEY_ID: z
+      .string()
+      .min(1)
+      .optional()
+      .describe('S3 访问密钥 ID，可改用 AWS 凭证链'),
+    DSH_S3_SECRET_ACCESS_KEY: z.string().min(1).optional().describe('S3 访问密钥'),
+    DSH_S3_SESSION_TOKEN: z.string().min(1).optional().describe('S3 临时凭证会话令牌'),
+    DSH_S3_FORCE_PATH_STYLE: z
+      .stringbool()
+      .optional()
+      .describe('以路径指定存储桶，定制端点默认为 true'),
+    DSH_S3_MAX_BYTES: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(64 * 1024 * 1024)
+      .default(20 * 1024 * 1024)
+      .describe('单个媒体文件的字节上限'),
   })
   .superRefine((value, ctx) => {
     if (value.DSH_DB_DRIVER === 'pg' && !value.DSH_DATABASE_URL) {
@@ -115,6 +170,63 @@ export const envSchema = z
         code: 'custom',
         path: ['DSH_ADMIN_TOKEN'],
         message: 'the development admin token is not allowed in production',
+      });
+    }
+    if (value.DSH_COMMUNITY_ENABLED) {
+      for (const key of [
+        'DSH_PUBLIC_BASE_URL',
+        'DSH_COMMUNITY_MATRIX_URL',
+        'DSH_COMMUNITY_MATRIX_SERVER',
+        'DSH_COMMUNITY_MATRIX_AS_TOKEN',
+        'DSH_COMMUNITY_MATRIX_HS_TOKEN',
+      ] as const) {
+        if (!value[key])
+          ctx.addIssue({
+            code: 'custom',
+            path: [key],
+            message: 'required when DSH_COMMUNITY_ENABLED=true',
+          });
+      }
+      if (value.DSH_PUBLIC_BASE_URL && !isCommunityOrigin(value.DSH_PUBLIC_BASE_URL)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['DSH_PUBLIC_BASE_URL'],
+          message: 'community requires a canonical HTTPS origin or loopback HTTP',
+        });
+      }
+      if (value.NODE_ENV !== 'test' && value.DSH_DB_DRIVER !== 'pg') {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['DSH_DB_DRIVER'],
+          message: 'community requires PostgreSQL outside tests',
+        });
+      }
+      if (
+        value.DSH_COMMUNITY_MATRIX_AS_TOKEN &&
+        value.DSH_COMMUNITY_MATRIX_AS_TOKEN === value.DSH_COMMUNITY_MATRIX_HS_TOKEN
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['DSH_COMMUNITY_MATRIX_HS_TOKEN'],
+          message: 'Matrix AS and HS tokens must differ',
+        });
+      }
+    }
+    if (
+      Boolean(value.DSH_S3_ACCESS_KEY_ID) !== Boolean(value.DSH_S3_SECRET_ACCESS_KEY) ||
+      (value.DSH_S3_SESSION_TOKEN && !value.DSH_S3_ACCESS_KEY_ID)
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['DSH_S3_ACCESS_KEY_ID'],
+        message: 'S3 static access key and secret must be provided together',
+      });
+    }
+    if (!value.DSH_S3_BUCKET && (value.DSH_S3_ENDPOINT || value.DSH_S3_ACCESS_KEY_ID)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['DSH_S3_BUCKET'],
+        message: 'required with a custom S3 endpoint or static credentials',
       });
     }
   });
@@ -149,6 +261,29 @@ export interface AppConfig {
     autoMigrate: boolean;
   };
   im: ImConfig;
+  community?: CommunityConfig;
+  s3?: S3Config;
+}
+
+export interface CommunityConfig {
+  origin: string;
+  name: string;
+  matrix: {
+    homeserver: string;
+    serverName: string;
+    namespace: string;
+    asToken: string;
+    hsToken: string;
+  };
+}
+
+export interface S3Config {
+  bucket: string;
+  region: string;
+  endpoint?: string;
+  credentials?: { accessKeyId: string; secretAccessKey: string; sessionToken?: string };
+  forcePathStyle: boolean;
+  maxBytes: number;
 }
 
 export class ConfigError extends Error {
@@ -202,5 +337,40 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
           }
         : {}),
     },
+    ...(value.DSH_COMMUNITY_ENABLED
+      ? {
+          community: {
+            origin: value.DSH_PUBLIC_BASE_URL as string,
+            name: value.DSH_NODE_NAME,
+            matrix: {
+              homeserver: value.DSH_COMMUNITY_MATRIX_URL as string,
+              serverName: value.DSH_COMMUNITY_MATRIX_SERVER as string,
+              namespace: value.DSH_COMMUNITY_MATRIX_NAMESPACE,
+              asToken: value.DSH_COMMUNITY_MATRIX_AS_TOKEN as string,
+              hsToken: value.DSH_COMMUNITY_MATRIX_HS_TOKEN as string,
+            },
+          },
+        }
+      : {}),
+    ...(value.DSH_S3_BUCKET
+      ? {
+          s3: {
+            bucket: value.DSH_S3_BUCKET,
+            region: value.DSH_S3_REGION,
+            endpoint: value.DSH_S3_ENDPOINT,
+            forcePathStyle: value.DSH_S3_FORCE_PATH_STYLE ?? Boolean(value.DSH_S3_ENDPOINT),
+            maxBytes: value.DSH_S3_MAX_BYTES,
+            ...(value.DSH_S3_ACCESS_KEY_ID
+              ? {
+                  credentials: {
+                    accessKeyId: value.DSH_S3_ACCESS_KEY_ID,
+                    secretAccessKey: value.DSH_S3_SECRET_ACCESS_KEY as string,
+                    sessionToken: value.DSH_S3_SESSION_TOKEN,
+                  },
+                }
+              : {}),
+          },
+        }
+      : {}),
   };
 }

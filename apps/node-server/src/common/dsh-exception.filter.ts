@@ -7,7 +7,7 @@ import {
   Logger,
   type ExceptionFilter,
 } from '@nestjs/common';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import { ZodError } from 'zod';
 
 /**
@@ -23,6 +23,13 @@ export class DshExceptionFilter implements ExceptionFilter {
     if (response.headersSent) return;
 
     if (exception instanceof DshError) {
+      const details = exception.details as
+        | { seconds?: number; retryAfterSeconds?: number }
+        | undefined;
+      const retry = details?.seconds ?? details?.retryAfterSeconds;
+      if (exception.httpStatus === 429 && typeof retry === 'number') {
+        response.setHeader('Retry-After', String(retry));
+      }
       response.status(exception.httpStatus).json(exception.toBody());
       return;
     }
@@ -50,10 +57,15 @@ export class DshExceptionFilter implements ExceptionFilter {
       return;
     }
 
-    this.logger.error(
-      'unhandled exception',
-      exception instanceof Error ? exception.stack : String(exception),
-    );
+    const path = host.switchToHttp().getRequest<Request>().path;
+    if (/^\/(?:v1\/community|_matrix\/app\/v1|community|c\/|invite\/)/.test(path)) {
+      this.logger.error('unhandled community exception');
+    } else {
+      this.logger.error(
+        'unhandled exception',
+        exception instanceof Error ? exception.stack : String(exception),
+      );
+    }
     response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
       error: { code: 'INTERNAL_ERROR', message: 'internal server error' },
     });
