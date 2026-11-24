@@ -67,3 +67,5 @@ jobs:
       - run: pnpm test:integration
       - run: pnpm test:e2e
       - run: pnpm test:coverage
+      - run: pnpm --filter @dsh-commons/dsh-plugin exec playwright install --with-deps chromium
+      - run: pnpm --filter @dsh-commons/dsh-plugin test:preview
