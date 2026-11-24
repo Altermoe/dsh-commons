@@ -177,6 +177,20 @@ export class CommunityController {
     return this.read.snapshot(token(req), operator(req));
   }
 
+  @Get('me/members')
+  memberDirectory(@Query() query: unknown, @Req() req: Request) {
+    const { q, ...options } = parse(
+      z.strictObject({ ...page, q: communityNameSchema.optional() }),
+      query,
+    );
+    return this.read.memberDirectory(options, q, token(req));
+  }
+
+  @Get('me/members/:id')
+  memberProfile(@Param('id') id: string, @Query() query: unknown, @Req() req: Request) {
+    return this.read.memberProfile(parse(uuid, id), parse(pageSchema, query), token(req));
+  }
+
   @Patch('me/profile')
   profile(@Body() body: unknown, @Req() req: Request) {
     return this.read.profile(
@@ -223,7 +237,7 @@ export class CommunityController {
   @Get('rooms/:id/messages')
   messages(@Param('id') id: string, @Query() query: unknown, @Req() req: Request) {
     const { q, ...options } = parse(
-      z.strictObject({ ...page, q: communityNameSchema.optional() }),
+      z.strictObject({ ...page, q: communityNameSchema.optional(), anchor: uuid.optional() }),
       query,
     );
     return this.read.messages(parse(uuid, id), options, q, token(req));
@@ -236,9 +250,9 @@ export class CommunityController {
 
   @Post('rooms/:id/messages/selection')
   @HttpCode(200)
-  selectedText(@Param('id') id: string, @Body() body: unknown, @Req() req: Request) {
+  selectedMessages(@Param('id') id: string, @Body() body: unknown, @Req() req: Request) {
     const input = parse(z.strictObject({ ids: z.array(uuid).min(1).max(20) }), body);
-    return this.read.selectMessageText(parse(uuid, id), input.ids, token(req));
+    return this.read.selectedMessages(parse(uuid, id), input.ids, token(req));
   }
 
   @Get('communities/:id/members')

@@ -33,6 +33,7 @@ import { messageInteractions } from './interactions.js';
 
 const PAGE = 30;
 type Page = { cursor?: string; limit?: number };
+type MessagePage = Page & { anchor?: string };
 type Profile = { id: string; display_name: string; role?: string; has_avatar: boolean };
 type Personal = {
   pinned: boolean;
@@ -56,6 +57,33 @@ type AuditRow = {
   title: string;
   created_at: Date;
 };
+
+const visibleRooms = sql`r.matrix_id IS NOT NULL AND r.state IN ('active', 'archived')
+  AND NOT r.encrypted AND (r.space_id IS NULL OR sm.state = 'active')`;
+
+function currentRoomMembers() {
+  return sql`member.room_id = r.id AND member.state = 'active'
+    AND (r.space_id IS NULL OR EXISTS (
+      SELECT 1 FROM community_space_members space_member
+      WHERE space_member.space_id = r.space_id AND space_member.account_id = member.account_id
+        AND space_member.state = 'active'))`;
+}
+
+function sharedMemberships(actor: string) {
+  return sql`WITH readable_rooms AS (
+    ${selectRooms(actor)} WHERE ${visibleRooms} AND m.state = 'active'
+      AND NOT EXISTS (SELECT 1 FROM community_personal_views v
+        WHERE v.room_id = r.id AND v.account_id = ${actor} AND v.hidden)
+  ), shared_memberships AS (
+    SELECT r.id AS room_id, member.account_id
+    FROM readable_rooms r JOIN community_room_members member ON ${currentRoomMembers()}
+    WHERE member.account_id <> ${actor}
+  )`;
+}
+
+function profileView(row: Profile) {
+  return { id: row.id, displayName: row.display_name, hasAvatar: row.has_avatar };
+}
 
 @Injectable()
 export class CommunityRead {
@@ -143,6 +171,8 @@ export class CommunityRead {
           media: this.media.enabled,
           personalViews: true,
           interactions: true,
+          memberDirectory: true,
+          anchoredHistory: true,
         },
         packages,
         communities,
@@ -248,9 +278,11 @@ export class CommunityRead {
   private async listSpaces(tx: Queryable, actor: string, page: Page, operator: boolean) {
     const scope = 'communities';
     const pos = this.position(scope, actor, page.cursor);
-    const result = await rows<Space>(
+    const result = await rows<Space & { member_count: string }>(
       tx,
-      sql`SELECT s.*, p.state AS package_state, m.role, m.state AS member_state
+      sql`SELECT s.*, p.state AS package_state, m.role, m.state AS member_state,
+        (SELECT count(*) FROM community_space_members member
+          WHERE member.space_id = s.id AND member.state = 'active') AS member_count
       FROM community_space_members m JOIN community_spaces s ON s.id = m.space_id
       JOIN community_packages p ON p.id = s.package_id
       WHERE m.account_id = ${actor} AND m.state = 'active' ${pos ? sql`AND s.id > ${pos}` : sql``}
@@ -277,6 +309,7 @@ export class CommunityRead {
         listed: row.listed,
         joinPolicy: row.join_policy,
         packageState: row.package_state,
+        memberCount: Number(row.member_count),
         canManage: operator && (await canManageSpace(tx, row, actor)),
       })),
     );
@@ -296,8 +329,7 @@ export class CommunityRead {
     const result = await rows<Room>(
       tx,
       sql`${selectRooms(actor)}
-      WHERE r.matrix_id IS NOT NULL AND r.state IN ('active', 'archived') AND NOT r.encrypted
-        AND (r.space_id IS NULL OR sm.state = 'active')
+      WHERE ${visibleRooms}
         AND (m.state = 'active' OR (r.state = 'active' AND r.public_join
           AND p.state = 'active' AND coalesce(sp.state, 'active') = 'active'
           AND coalesce(m.state, 'left') <> 'banned'))
@@ -364,6 +396,11 @@ export class CommunityRead {
       sql`SELECT count(*) AS count FROM community_messages m
       WHERE ${visibleMessages(room, actor)} AND m.seq > ${personal?.read_through ?? '0'}::bigint AND m.author_id <> ${actor}`,
     );
+    const memberCount = await one<{ count: string }>(
+      tx,
+      sql`SELECT count(*) AS count FROM community_rooms r
+      JOIN community_room_members member ON ${currentRoomMembers()} WHERE r.id = ${room.id}`,
+    );
     const pinned =
       room.pinned_id &&
       (await one(tx, sql`SELECT 1 WHERE ${visibleAnchor(room, actor, room.pinned_id)}`));
@@ -380,6 +417,7 @@ export class CommunityRead {
       slowSeconds: room.slow_seconds,
       pinnedMessageId: pinned ? room.pinned_id : null,
       unreadCount: Number(count?.count ?? 0),
+      memberCount: Number(memberCount?.count ?? 0),
       latestMessage: text.items[0],
       personal: {
         pinned: !!personal?.pinned,
@@ -399,7 +437,7 @@ export class CommunityRead {
     };
   }
 
-  async messages(roomId: string, page: Page, query?: string, token?: string) {
+  async messages(roomId: string, page: MessagePage, query?: string, token?: string) {
     return this.read(token, async (tx, session) => {
       const actor = session.account_id;
       const room = await getRoom(tx, roomId, actor);
@@ -408,25 +446,53 @@ export class CommunityRead {
     });
   }
 
-  async selectMessageText(roomId: string, ids: string[], token?: string) {
+  async selectedMessages(roomId: string, ids: string[], token?: string) {
     return this.read(token, async (tx, session) => {
       const room = await getRoom(tx, roomId, session.account_id);
       readRoom(room);
       const messages = await getVisibleMessages(tx, room, session.account_id, ids);
-      return messages.map(({ id, text }) => ({ id, text }));
+      return Promise.all(
+        messages.map(async ({ id, text }) => ({
+          id,
+          text,
+          attachments: await this.messageAttachments(tx, room.id, id),
+        })),
+      );
     });
+  }
+
+  private async messageAttachments(tx: Queryable, roomId: string, messageId: string) {
+    const attachments = await rows<Attachment>(
+      tx,
+      sql`SELECT u.id, u.name, u.kind, u.content_type, u.size
+        FROM community_message_media mm JOIN community_uploads u ON u.id = mm.upload_id
+        WHERE mm.message_id = ${messageId} ORDER BY u.id`,
+    );
+    return attachments.map((item) => ({
+      id: item.id,
+      name: item.name,
+      kind: item.kind,
+      contentType: item.content_type,
+      size: item.size,
+      path: `/v1/community/rooms/${roomId}/media/${item.id}`,
+    }));
   }
 
   private async messagePage(
     tx: Queryable,
     room: Room,
     actor: string,
-    page: Page,
+    page: MessagePage,
     query?: string,
     includeInteractions = true,
   ) {
-    const scope = JSON.stringify(['messages', room.id, query]);
+    const scope = JSON.stringify(
+      page.anchor ? ['messages', room.id, query, page.anchor] : ['messages', room.id, query],
+    );
     const pos = this.position(scope, actor, page.cursor);
+    const anchor = page.anchor
+      ? (await getVisibleMessages(tx, room, actor, [page.anchor]))[0]!.seq
+      : undefined;
     const result = await rows<TimelineRow>(
       tx,
       sql`
@@ -436,7 +502,14 @@ export class CommunityRead {
       ) THEN m.reply_to_id ELSE NULL END AS visible_reply_id
       FROM community_messages m WHERE ${visibleMessages(room, actor)}
         ${pos ? sql`AND m.seq < ${pos}::bigint` : sql``}
-        ${query ? sql`AND strpos(lower(m.text), lower(${query})) > 0` : sql``}
+        ${anchor ? sql`AND m.seq <= ${anchor}::bigint` : sql``}
+        ${
+          query
+            ? sql`AND (strpos(lower(m.text), lower(${query})) > 0 OR EXISTS (
+          SELECT 1 FROM community_message_media mm JOIN community_uploads u ON u.id = mm.upload_id
+          WHERE mm.message_id = m.id AND strpos(lower(u.name), lower(${query})) > 0))`
+            : sql``
+        }
       ORDER BY m.seq DESC LIMIT ${(page.limit ?? PAGE) + 1}`,
     );
     const resultPage = this.page(
@@ -455,12 +528,6 @@ export class CommunityRead {
     );
     const items = await Promise.all(
       resultPage.items.map(async (row) => {
-        const attachments = await rows<Attachment>(
-          tx,
-          sql`SELECT u.id, u.name, u.kind, u.content_type, u.size
-        FROM community_message_media mm JOIN community_uploads u ON u.id = mm.upload_id
-        WHERE mm.message_id = ${row.id} ORDER BY u.id`,
-        );
         return {
           id: row.id,
           text: row.text,
@@ -471,20 +538,68 @@ export class CommunityRead {
           replyToId: row.visible_reply_id,
           createdAt: iso(row.created_at),
           editedAt: row.edited_at ? iso(row.edited_at) : null,
-          attachments: attachments.map((item) => ({
-            id: item.id,
-            name: item.name,
-            kind: item.kind,
-            contentType: item.content_type,
-            size: item.size,
-            path: `/v1/community/rooms/${room.id}/media/${item.id}`,
-          })),
+          attachments: await this.messageAttachments(tx, room.id, row.id),
           ...(reactions.has(row.id) ? { reactions: reactions.get(row.id) } : {}),
           ...(polls.has(row.id) ? { poll: polls.get(row.id) } : {}),
         };
       }),
     );
     return { items, next: resultPage.next, version: room.version };
+  }
+
+  async memberDirectory(page: Page, query?: string, token?: string) {
+    return this.read(token, async (tx, session) => {
+      const actor = session.account_id;
+      const scope = JSON.stringify(['member-directory', query]);
+      const pos = this.position(scope, actor, page.cursor);
+      const list = await rows<Profile>(
+        tx,
+        sql`${sharedMemberships(actor)}
+        SELECT a.id, a.display_name, a.avatar_png IS NOT NULL AS has_avatar
+        FROM community_accounts a
+        WHERE EXISTS (SELECT 1 FROM shared_memberships WHERE account_id = a.id)
+          ${pos ? sql`AND a.id > ${pos}` : sql``}
+          ${query ? sql`AND strpos(lower(a.display_name), lower(${query})) > 0` : sql``}
+        ORDER BY a.id LIMIT ${(page.limit ?? PAGE) + 1}`,
+      );
+      return this.page(list, page, actor, scope, (row) => row.id, profileView);
+    });
+  }
+
+  async memberProfile(memberId: string, page: Page, token?: string) {
+    return this.read(token, async (tx, session) => {
+      const actor = session.account_id;
+      const person = await one<Profile>(
+        tx,
+        sql`${sharedMemberships(actor)}
+        SELECT a.id, a.display_name, a.avatar_png IS NOT NULL AS has_avatar
+        FROM community_accounts a WHERE a.id = ${memberId} AND a.id <> ${actor} AND (
+          EXISTS (SELECT 1 FROM shared_memberships WHERE account_id = a.id) OR EXISTS (
+            SELECT 1 FROM community_space_members viewer JOIN community_space_members member
+              ON member.space_id = viewer.space_id AND member.account_id = a.id
+                AND member.state = 'active'
+            WHERE viewer.account_id = ${actor} AND viewer.state = 'active'))`,
+      );
+      if (!person) throw missing();
+      const scope = `member-profile:${memberId}`;
+      const pos = this.position(scope, actor, page.cursor);
+      const list = await rows<{ room_id: string }>(
+        tx,
+        sql`${sharedMemberships(actor)}
+        SELECT room_id FROM shared_memberships WHERE account_id = ${memberId}
+          ${pos ? sql`AND room_id > ${pos}` : sql``}
+        ORDER BY room_id LIMIT ${(page.limit ?? PAGE) + 1}`,
+      );
+      const rooms = this.page(
+        list,
+        page,
+        actor,
+        scope,
+        (row) => row.room_id,
+        (row) => row.room_id,
+      );
+      return { member: profileView(person), ...rooms };
+    });
   }
 
   async members(target: { roomId: string } | { spaceId: string }, page: Page, token?: string) {
@@ -496,7 +611,10 @@ export class CommunityRead {
         const room = await getRoom(tx, target.roomId, actor);
         readRoom(room);
         scope = `members:room:${room.id}`;
-        condition = sql`community_room_members m WHERE m.room_id = ${room.id}`;
+        condition = sql`community_room_members m WHERE m.room_id = ${room.id}
+          AND (${room.space_id}::uuid IS NULL OR EXISTS (
+            SELECT 1 FROM community_space_members sm WHERE sm.space_id = ${room.space_id}
+              AND sm.account_id = m.account_id AND sm.state = 'active'))`;
       } else {
         const space = await getSpace(tx, target.spaceId, actor);
         if (space.member_state !== 'active') throw missing();
@@ -517,12 +635,7 @@ export class CommunityRead {
         actor,
         scope,
         (row) => row.id,
-        (row) => ({
-          id: row.id,
-          displayName: row.display_name,
-          role: row.role,
-          hasAvatar: row.has_avatar,
-        }),
+        (row) => ({ ...profileView(row), role: row.role }),
       );
     });
   }

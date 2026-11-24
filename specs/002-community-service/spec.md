@@ -31,6 +31,10 @@ applies_to: dsh.community/1
 
 所有私有读写使用站内 Bearer，运营动作加短期运营凭证。`GET /v1/community/me` 返回账号、本人社区、可见房间和包创建范围。`GET /v1/community/{packages,communities,rooms}` 可继续分页。`PATCH /v1/community/me/profile` 修改当前账号显示名。房间和社区下有成员分页，房间下有消息分页与 `q` 搜索。审计通过 `/v1/community/{packages,rooms}/{id}/audit` 读取，房间运营权限或包所属人权限均由节点逐页校验。私有页返回 `{items,next?}`，用 `cursor` 传回不透明游标，读取时重查权限。 [读模型](../../apps/node-server/src/community/read.ts)
 
+声明 `features.memberDirectory` 的站点提供 `GET /v1/community/me/members?q=&cursor=`，按站内账号去重列出与本人共享可见房间的其他成员。`GET /v1/community/me/members/{id}?cursor=` 返回 `{member,items,next?}`，`items` 为共享房间 ID。当前共有社区的成员也可打开资料，且共享房间列表可以为空。房间和社区摘要可附 `memberCount`。 [名录权限与投影](../../apps/node-server/src/community/read.ts) · [Host 回归](../../tests/e2e/community-host.spec.ts)
+
+声明 `features.anchoredHistory` 的站点支持 `GET /v1/community/rooms/{id}/messages?anchor={messageId}`。首项从当前可见的锚点消息开始，后续页向前读取。每页校验锚点、当前成员资格与个人历史边界。`q` 匹配消息正文和附件名。`POST /v1/community/rooms/{id}/messages/selection` 读取可见的选中消息及其附件元数据，附件下载仍逐次校验原房间中的可见性。 [历史查询](../../apps/node-server/src/community/read.ts) · [附件读权限](../../apps/node-server/src/community/media.ts)
+
 `POST /v1/community/commands` 携带 UUID `Idempotency-Key`。成功回 `200 {"ok":true,"id":"…"}`，已受理待 Matrix 确认回 `202 {"state":"pending","operationId":"…"}`。运行期间或回包丢失，使用原键访问 `GET /v1/community/operations/{id}`。只有原提交账号在权限仍满足时能读回。重复键与相同输入复用原操作，不同输入返回 `IM_CONFLICT`。更新包、房间设定、挂载和共享清空时传当前 `expectedVersion`。
 
 邀请创建动作接收随机令牌的 SHA-256 十六进制摘要。加入时同样提交摘要，首次加入与扣减名额原子提交。房间读取要求本站会话、当前社区资格和已确认房间成员身份，房间历史从获准入房起算。群可以用 `im.messages.send` 发文字或添加媒体；频道运营者通过 `im.messages.announce` 发布公告。转发仅适用同站同时可读与可写的房间。账号私有的隐藏、清空、已读等通过 `im.personal.update`，共享删除和清空同步移除下载资格。错误回执使用 `{error:{code,message,details?}}`。[命令验证与回执](../../apps/node-server/src/community/operations.ts) · [错误码](../../docs/reference/compatibility.md#24-社区节点错误码)
