@@ -1,11 +1,13 @@
 import { DshError, type ErrorCode, type JsonValue } from '@dsh-commons/protocol';
 import { Injectable, Logger } from '@nestjs/common';
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
+import { z } from 'zod';
 import { DbService } from '../db/db.service.js';
 import { invocations, type InvocationRow } from '../db/schema.js';
 
 export type AuditDecision = 'allowed' | 'denied';
 export type AuditOutcome = 'succeeded' | 'failed' | 'timed_out' | 'rejected';
+const exportCursor = z.tuple([z.iso.datetime(), z.uuid()]);
 
 export interface AuditEntry {
   requestId: string;
@@ -60,22 +62,65 @@ export class AuditService {
     }
   }
 
-  async list(filter: { requestId?: string; limit?: number } = {}): Promise<InvocationRow[]> {
+  async list(
+    filter: { requestId?: string; subject?: string; limit?: number } = {},
+  ): Promise<InvocationRow[]> {
     const limit = filter.limit ?? 50;
-    if (filter.requestId !== undefined) {
-      return this.db.db
-        .select()
-        .from(invocations)
-        .where(eq(invocations.requestId, filter.requestId))
-        .orderBy(desc(invocations.createdAt))
-        .limit(limit);
-    }
-    return this.db.db.select().from(invocations).orderBy(desc(invocations.createdAt)).limit(limit);
+    return this.db.db
+      .select()
+      .from(invocations)
+      .where(
+        and(
+          filter.requestId !== undefined ? eq(invocations.requestId, filter.requestId) : undefined,
+          filter.subject !== undefined ? eq(invocations.subject, filter.subject) : undefined,
+        ),
+      )
+      .orderBy(desc(invocations.createdAt), desc(invocations.invocationId))
+      .limit(limit);
   }
 
   async latestFor(requestId: string): Promise<InvocationRow | null> {
     const rows = await this.list({ requestId, limit: 1 });
     return rows[0] ?? null;
+  }
+
+  async exportPage(filter: { cursor?: string; requestId?: string; limit: number }) {
+    let position: z.infer<typeof exportCursor> | undefined;
+    if (filter.cursor) {
+      try {
+        const raw = Buffer.from(filter.cursor, 'base64url').toString('utf8');
+        position = exportCursor.parse(JSON.parse(raw) as unknown);
+      } catch {
+        throw new DshError('BAD_REQUEST', 'Invalid audit export cursor');
+      }
+    }
+    const rows = await this.db.db
+      .select({
+        data: invocations,
+        cursorTime: sql<string>`to_char(${invocations.createdAt} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`,
+      })
+      .from(invocations)
+      .where(
+        and(
+          filter.requestId === undefined ? undefined : eq(invocations.requestId, filter.requestId),
+          position
+            ? sql`(${invocations.createdAt}, ${invocations.invocationId}) < (${position[0]}::timestamptz, ${position[1]}::uuid)`
+            : undefined,
+        ),
+      )
+      .orderBy(desc(invocations.createdAt), desc(invocations.invocationId))
+      .limit(filter.limit + 1);
+    const page = rows.slice(0, filter.limit);
+    const last = page.at(-1);
+    return {
+      items: page.map((row) => row.data),
+      next:
+        last && rows.length > filter.limit
+          ? Buffer.from(JSON.stringify([last.cursorTime, last.data.invocationId])).toString(
+              'base64url',
+            )
+          : undefined,
+    };
   }
 }
 

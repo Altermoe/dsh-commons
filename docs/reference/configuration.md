@@ -8,7 +8,7 @@ verified: 2026-11-23
 applies_to: 当前 main
 generated_by: scripts/gen-config-reference.mjs
 source: apps/node-server/src/config/env.ts
-source_sha256: ee5fed2f044eca66afd77c939e74bcec70ccb69dd4eeaee72b14a1916a3e8e7a
+source_sha256: c7a5018740f2f01d34b26be38408e4f326afc6f6dfc2c366aedbc51a038f54da
 ---
 
 # 环境变量参考
@@ -19,7 +19,7 @@ source_sha256: ee5fed2f044eca66afd77c939e74bcec70ccb69dd4eeaee72b14a1916a3e8e7a
 
 `loadConfig(env)` 是唯一配置入口：解析失败抛 `ConfigError` 并拒绝启动，不做部分降级。进程启动时会从工作目录向上查找并加载最近的 `.env`，已存在的环境变量优先。
 
-## 1. 变量（共 33 个）
+## 1. 变量（共 40 个）
 
 | 变量 | 类型 | 默认 | 约束 | 说明 |
 | --- | --- | --- | --- | --- |
@@ -35,9 +35,16 @@ source_sha256: ee5fed2f044eca66afd77c939e74bcec70ccb69dd4eeaee72b14a1916a3e8e7a
 | `DSH_PGLITE_DIR` | string | — | 非空 | PGlite 数据目录；省略时使用进程内内存库 |
 | `DSH_AUTO_MIGRATE` | boolean | true | — | 启动时自动应用未执行的迁移（布尔字符串，如 true/false）；生产建议单独跑 pnpm db:migrate |
 | `DSH_ADMIN_TOKEN` | string | `dev-admin-token` | 长度 ≥ 8 | 运维接口 token（x-dsh-admin-token）；production 禁止默认值 |
+| `DSH_IAM_ISSUER` | URL | — | — | IAM access token 的签发方 HTTPS URL |
+| `DSH_IAM_AUDIENCE` | string | — | 长度 1–256 | IAM access token 的节点 audience |
+| `DSH_IAM_JWKS` | string | — | 长度 ≤ 65536 | IAM 签发方的公开 JWKS，JSON 字符串 |
 | `DSH_CLOCK_SKEW_SECONDS` | integer | `60` | 范围 0–600 | 信封时间戳容差（秒） |
 | `DSH_ENVELOPE_TTL_SECONDS` | integer | `60` | 范围 1–3600 | SDK 生成信封的默认有效期（秒） |
 | `DSH_PROVIDER_TIMEOUT_MS` | integer | `5000` | 范围 1–600000 | provider 执行超时（毫秒）；超时返回 504 |
+| `DSH_INVOCATION_LIMIT_PER_MINUTE` | integer | `120` | 范围 1–1000000 | 每个调用节点对每项能力的每分钟调用上限，所有实例共享配额 |
+| `DSH_AUDIT_RETENTION_DAYS` | integer | `90` | 范围 1–3650 | 能力调用审计保留天数，过期记录由节点定期清理 |
+| `DSH_PEER_ALLOWED_ORIGINS` | string | — | 长度 ≤ 8192 | 出站能力目录的精确 origin，逗号分隔；生产未配置时默认拒绝 |
+| `DSH_PEER_PRIVATE_ORIGINS` | string | — | 长度 ≤ 8192 | 显式允许访问私网的 peer origin，逗号分隔 |
 | `DSH_IM_DRIVER` | `memory` / `matrix` | `memory` | — | IM 驱动：memory 仅进程内，matrix 走 Matrix CS API |
 | `DSH_MATRIX_HOMESERVER` | URL | — | — | Matrix homeserver 基地址；DSH_IM_DRIVER=matrix 时必填 |
 | `DSH_MATRIX_ACCESS_TOKEN` | string | — | 非空 | Matrix bot access token；DSH_IM_DRIVER=matrix 时必填 |
@@ -63,7 +70,8 @@ source_sha256: ee5fed2f044eca66afd77c939e74bcec70ccb69dd4eeaee72b14a1916a3e8e7a
 
 - 当 `DSH_DB_DRIVER=pg` 时，`DSH_DATABASE_URL` 必填。
 - 当 `DSH_IM_DRIVER=matrix` 时，`DSH_MATRIX_HOMESERVER` 与 `DSH_MATRIX_ACCESS_TOKEN` 必填。
-- 当 `NODE_ENV=production` 时，`DSH_ADMIN_TOKEN` 不能是默认的 `dev-admin-token`。
+- 生产启用共享令牌鉴权时，`DSH_ADMIN_TOKEN` 需要自定义值。
+- IAM 需要同时配置 `DSH_IAM_ISSUER`、`DSH_IAM_AUDIENCE` 和 `DSH_IAM_JWKS`。启用后，管理接口使用 IAM access token。
 - 启用社区时设置 `DSH_PUBLIC_BASE_URL`、`DSH_COMMUNITY_MATRIX_URL`、`DSH_COMMUNITY_MATRIX_SERVER` 和两个不同的 AS 凭证。社区站点地址为规范 HTTPS origin，回环开发环境可用 HTTP。社区在测试外使用 PostgreSQL。
 - S3 静态访问密钥 ID 与密钥一起提供，会话令牌只与这一对凭证一起设置。使用自定义端点或静态凭证时设置 `DSH_S3_BUCKET`。
 

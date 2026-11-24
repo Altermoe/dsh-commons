@@ -17,6 +17,7 @@ RUN pnpm --filter @dsh-commons/node-server... install --frozen-lockfile
 COPY tsconfig.base.json ./
 COPY packages/protocol packages/protocol
 COPY packages/im-adapter packages/im-adapter
+COPY packages/sdk packages/sdk
 COPY apps/node-server apps/node-server
 RUN pnpm --filter @dsh-commons/node-server... build
 
@@ -26,6 +27,7 @@ RUN mkdir -p /data && chown node:node /data
 COPY --from=dependencies /workspace/ /app/
 COPY --from=build /workspace/packages/protocol/dist /app/packages/protocol/dist
 COPY --from=build /workspace/packages/im-adapter/dist /app/packages/im-adapter/dist
+COPY --from=build /workspace/packages/sdk/dist /app/packages/sdk/dist
 COPY --from=build /workspace/apps/node-server/dist /app/apps/node-server/dist
 WORKDIR /app/apps/node-server
 USER node

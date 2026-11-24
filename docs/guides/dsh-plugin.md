@@ -137,6 +137,8 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 
 ## 2. 配置
 
+使用 IAM 管理能力节点时，设置 `admin.auth: iam`，把持 `dsh.admin` 的短期 access token 存入 `admin.tokenKey` 对应凭证。 [节点配置](../reference/configuration.md)
+
 在 profile 的 `cordis.patch.yml` 覆盖该行：
 
 ```yaml
@@ -264,7 +266,7 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 - 社区 IM 读写与频道运营当前由预览 mock 提供。真实 Host 的社区载荷和 Matrix 消息同步属于后续接线。 [缺口清单](../evidence/gaps.md)
 - 社区 IM 的频道里，能力频道的内容来自已验证目录（manifest 文本），不是真实频道消息；「频道历史」在 MVP 里是说明文案。
 - 启用状态是进程内内存态；DSH 重启后回到"只注册 `commons_catalog`"。
-- 用户态（无 admin token）看不到 grants 汇总与 audit 列表；需要节点运营者提供，或等待 P1 的用户级 API。
+- 节点启用 IAM 后，持 `dsh.read` 的用户可通过节点 API 查询本人的 grant 和调用审计。面板的全局管理视图需要 `dsh.admin`。 [兼容性说明](../reference/compatibility.md#5-dsh-插件集成)
 - 本地节点不能调用自己的 capability（可让目标节点把本节点登记为 peer 作为临时绕法，但不推荐）。
 - 配置 `node.endpoint` 时，`identity.keyFile` 应当就是该节点自己的密钥：本地目录用该节点公钥验证，密钥不一致会把本地目录条目判为 `signer_mismatch`。
 - 不做自动密钥生成；`identity` 必须指向已有 key 或内联 JWK。

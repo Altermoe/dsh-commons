@@ -9,11 +9,12 @@ import { EnvelopeAuthGuard } from './envelope-auth.guard.js';
 import { InvocationController } from './invocation.controller.js';
 import { InvocationService } from './invocation.service.js';
 import { NonceService } from './nonce.service.js';
+import { InvocationAdmission } from './admission.service.js';
 
 @Module({
   imports: [AuditModule, CatalogModule, GrantsModule, IdentityModule, PeersModule, ProvidersModule],
   controllers: [InvocationController],
-  providers: [InvocationService, NonceService, EnvelopeAuthGuard],
+  providers: [InvocationService, NonceService, EnvelopeAuthGuard, InvocationAdmission],
   exports: [InvocationService],
 })
 export class InvocationsModule {}

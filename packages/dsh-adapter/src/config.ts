@@ -55,6 +55,7 @@ export const dshCommonsConfigSchema = z
     admin: z
       .object({
         enabled: z.boolean().default(false),
+        auth: z.enum(['token', 'iam']).optional(),
         /** Credential or environment variable name holding the admin token. */
         tokenKey: z
           .string()

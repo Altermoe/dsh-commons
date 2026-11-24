@@ -34,15 +34,8 @@ R4 的落点：文档里每条"已实现"都要有证据指针；拿不出证据
 | 项 | 风险 | 建议 / 去向 |
 | --- | --- | --- |
 | 真实 Host 社区读写 | 真实 Host 缺省社区载荷，生产桥接、站内身份隔离、操作查询和房间媒体接线待完成 | [社区节点契约](../../specs/002-community-service/spec.md) · [服务包设计](../plans/p1-service-package.md) C1–C3 |
-| 入站限流与配额 | 单节点可被高频调用拖垮 provider | 固定窗口限流，按 issuer + capability 维度；P1 |
-| 密钥轮换 | 私钥泄漏后只能手工替换并重新分发 peer 配置 | 多 kid 并存 + 旧 key 过期窗口；P1 |
-| 审计留存、导出与分区 | 表无限增长，且无归档 | 保留期 + 分区 + 导出接口；P1 |
-| 出站联邦白名单 | 节点可主动连接任意地址（SSRF 面） | 允许列表 + 私网地址默认拒绝；见 [security-review.md](security-review.md) 残留风险 |
 | 请求体加密 | 载荷在 TLS 之外对节点可见 | P1 评估；P0 依赖 TLS |
 | Matrix E2EE、原生客户端与已有房间接管 | 社区端口支持 AS 创建的受管明文房间 | [站内身份与房间映射](../adr/0006-community-service-identity-and-rooms.md) |
-| 管理员鉴权强度（单一共享 token） | 不区分操作者、无过期时间 | P1 接真实 IAM / mTLS |
-| 用户级节点 API（grant/audit 按 subject 查询） | 需要用户鉴权模型 | P1 |
-| 目录分页与条目上限 | 恶意 peer 可返回大量条目消耗内存 | 分页 + 条目上限；见 [compatibility.md](../reference/compatibility.md) §3 |
 | 能力市场 UI、自动节点发现、多 IM 适配、Workflow | 非 P0/P1 MVP 范围 | 路线图见根 `README.md` |
 | 共享反应、投票、富内容与 Host 私有数据 | 首版节点支持文字、附件和站内个人房间视图。客户端草稿、收藏和跨安装偏好仍待接线 | [服务包设计](../plans/p1-service-package.md) §7 |
 | 社区发现与加入的 Host 接线 | Host 来源订阅、回源核验和出站限制、已用站点清单导入导出、同源站内会话存储待接入 | [P1.1 改进计划](../plans/p1.1-community-discovery-and-join.md) · [服务包设计](../plans/p1-service-package.md) C4 |

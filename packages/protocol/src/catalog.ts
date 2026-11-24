@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { canonicalJson } from './canonical.js';
+import { DshError } from './errors.js';
 import { jsonValueSchema, type JsonObject } from './json.js';
 import {
   capabilityManifestSchema,
@@ -13,6 +14,9 @@ import { ed25519PublicJwkSchema, nodeIdSchema, verifyCanonical } from './signing
 import { isSupportedProtocolVersion } from './version.js';
 
 export const WELL_KNOWN_PATH = '/.well-known/dsh-commons';
+export const CATALOG_PAGE_SIZE = 100;
+export const CATALOG_MAX_ENTRIES = 1_000;
+export const catalogCursorSchema = z.string().regex(/^[a-zA-Z0-9_-]{1,400}$/);
 
 export const nodeDescriptorSchema = z.object({
   protocolVersion: z.string().min(1),
@@ -45,7 +49,8 @@ export const catalogResponseSchema = z.object({
   protocolVersion: z.string().min(1),
   nodeId: nodeIdSchema,
   generatedAt: z.iso.datetime(),
-  entries: z.array(signedCatalogEntrySchema),
+  entries: z.array(signedCatalogEntrySchema).max(CATALOG_MAX_ENTRIES),
+  next: catalogCursorSchema.optional(),
 });
 
 export type CatalogResponse = z.infer<typeof catalogResponseSchema>;
@@ -130,6 +135,45 @@ export async function verifyCatalogResponse(input: {
   }
 
   return { entries, dropped };
+}
+
+/** Verify and combine catalog pages, including one bounded response from an older peer. */
+export async function readVerifiedCatalog(
+  load: (cursor?: string) => Promise<unknown>,
+  identity: { expectedNodeId: string; publicKeyJwk: z.infer<typeof ed25519PublicJwkSchema> },
+): Promise<CatalogVerification> {
+  const entries = new Map<string, VerifiedCatalogEntry>();
+  const dropped: DroppedCatalogEntry[] = [];
+  const cursors = new Set<string>();
+  let count = 0;
+  let cursor: string | undefined;
+  do {
+    const parsed = catalogResponseSchema.safeParse(await load(cursor));
+    if (!parsed.success) throw new DshError('CATALOG_SIGNATURE_INVALID', 'Invalid peer catalog');
+    const page = parsed.data;
+    count += page.entries.length;
+    if (count > CATALOG_MAX_ENTRIES || cursors.size >= 20) {
+      throw new DshError('CATALOG_SIGNATURE_INVALID', 'Peer catalog exceeds the collection limit');
+    }
+    const result = await verifyCatalogResponse({
+      ...identity,
+      response: page,
+      protocolVersion: page.protocolVersion,
+    });
+    for (const item of result.entries) {
+      const key = describeCapability(item.manifest.id, item.manifest.version);
+      if (!entries.has(key)) entries.set(key, item);
+    }
+    dropped.push(...result.dropped);
+    cursor = page.next;
+    if (cursor) {
+      if (cursors.has(cursor) || page.nodeId !== identity.expectedNodeId) {
+        throw new DshError('CATALOG_SIGNATURE_INVALID', 'Invalid peer catalog continuation');
+      }
+      cursors.add(cursor);
+    }
+  } while (cursor);
+  return { entries: [...entries.values()], dropped };
 }
 
 /** Canonical payload that a node signs when publishing a catalog entry. */

@@ -1,9 +1,19 @@
-import { capabilityManifestSchema } from '@dsh-commons/protocol';
-import { Body, Controller, Delete, Get, Param, Post, UseGuards } from '@nestjs/common';
+import {
+  capabilityManifestSchema,
+  CATALOG_PAGE_SIZE,
+  catalogCursorSchema,
+} from '@dsh-commons/protocol';
+import { Body, Controller, Delete, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { z } from 'zod';
 import { AdminTokenGuard } from '../common/admin-token.guard.js';
 import { capabilityPathSchema, ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { CatalogService } from './catalog.service.js';
+
+const catalogQuery = z.object({
+  limit: z.coerce.number().int().min(1).max(CATALOG_PAGE_SIZE).default(CATALOG_PAGE_SIZE),
+  cursor: catalogCursorSchema.optional(),
+});
 
 @ApiTags('catalog')
 @Controller('v1/catalog')
@@ -21,8 +31,8 @@ export class CatalogController {
   }
 
   @Get('capabilities')
-  async list(): Promise<Awaited<ReturnType<CatalogService['buildCatalogResponse']>>> {
-    return this.catalog.buildCatalogResponse();
+  async list(@Query(new ZodValidationPipe(catalogQuery)) query: z.infer<typeof catalogQuery>) {
+    return this.catalog.buildCatalogResponse(query);
   }
 
   @Get('capabilities/:id/:version')

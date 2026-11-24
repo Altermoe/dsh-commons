@@ -66,6 +66,15 @@ export class GrantsService {
     return this.db.db.select().from(grants).orderBy(desc(grants.issuedAt)).limit(limit);
   }
 
+  async listForSubject(subject: string, limit: number): Promise<GrantRow[]> {
+    return this.db.db
+      .select()
+      .from(grants)
+      .where(eq(grants.subject, subject))
+      .orderBy(desc(grants.issuedAt), desc(grants.grantId))
+      .limit(limit);
+  }
+
   /** All grants for the pair, including revoked and expired ones, so the pure
    * decision function can report the precise denial reason. */
   async listFor(subject: string, capabilityId: string): Promise<GrantRow[]> {

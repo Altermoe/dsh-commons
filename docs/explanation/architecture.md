@@ -53,12 +53,13 @@ applies_to: 当前 main
 4. 协议版本 → `PROTOCOL_VERSION_UNSUPPORTED`。
 5. audience 必须等于本节点 → `AUDIENCE_MISMATCH`。
 6. 时间窗（±`DSH_CLOCK_SKEW_SECONDS`）→ `ENVELOPE_EXPIRED` / `ENVELOPE_NOT_YET_VALID`。
-7. `InvocationService`：写 `seen_nonces`（主键冲突 → `REPLAY_DETECTED`）。
+7. `InvocationService` 写入 `seen_nonces`，主键冲突时返回 `REPLAY_DETECTED`。
 8. peer 信任级别必须为 `invoke` → `PEER_TRUST_INSUFFICIENT`。
 9. 解析能力：不存在 404 / 版本不匹配 409 / 已下架 404。
 10. 纯函数 `decide(grants, request, now)` → 403 系列错误码。
-11. provider 执行，`AbortController` 施加 `DSH_PROVIDER_TIMEOUT_MS`；超时 → 504。
-12. 写审计（成功/失败/超时都写），返回结果。
+11. 原子扣减当前 issuer 和能力 ID 的分钟配额，配额用尽返回 429。
+12. provider 执行，`AbortController` 施加 `DSH_PROVIDER_TIMEOUT_MS`，超时返回 504。
+13. 写审计并返回结果。 [配额和审计的 HTTP 用例](../../tests/e2e/capability-operations.spec.ts)
 
 审计写入失败不会让成功的调用变成 500，但会记录错误日志；这是刻意取舍：审计可用性不应反压业务。
 
@@ -125,7 +126,7 @@ DSH Host plugin (ctx.connection.fetch 路由, owner-only)
 ## 9. 已知边界
 
 
-- 单节点限流、配额、密钥轮换自动化、目录分页未实现。
+- 能力目录以显式登记的公钥逐页验签；出站请求受精确 origin 配置约束。 [能力出站用例](../../tests/e2e/capability-operations.spec.ts)
 - PGlite 是单连接，集成测试的"并发"是串行化竞争；多连接并发需 Docker + testcontainers。
 - Matrix 不支持加密房间，`/messages` 只取最近 N 条。
 - 详细差异见 [`reference/compatibility.md`](../reference/compatibility.md)。

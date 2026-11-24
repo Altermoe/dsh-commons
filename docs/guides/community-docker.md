@@ -84,4 +84,8 @@ node deploy/community.mjs matrix-registration .data/community/commons-as.yaml
 3. 升级执行 `node deploy/community.mjs up`。迁移容器成功退出后节点启动。检查三个健康入口和站内读写。代码回退前核对迁移状态与旧版兼容性，保留同一时间点的备份。
 4. 恢复时先在隔离部署准备 PostgreSQL 角色、数据库和卷。用 `pg_restore` 恢复两库，将节点私钥与 Synapse 文件恢复到原路径并保留读写权限，恢复媒体桶的原对象键。使用原规范 origin 和 AS 配置启动，并核对 `nodeId`、房间、媒体和审计。在旧实例关停后恢复对外流量。如果备份时间点无法确认凭证或邀请的消费状态，先撤销相应会话、恢复码和邀请，再开放相关入口。
 
+Node 维护能力调用配额和审计月分区。默认保留 90 天。运营方可按 `/v1/audit/invocations/export` 的游标导出记录，并通过 `DSH_AUDIT_RETENTION_DAYS` 配置留存期限。生产对端目录访问使用 `DSH_PEER_ALLOWED_ORIGINS`，私网站点另有明确的 origin 配置。 [环境变量](../reference/configuration.md) · [配额与审计验收](../../tests/e2e/capability-operations.spec.ts)
+
+节点换钥时，先核验新公钥和新节点标识。在接收侧使用 `POST /v1/peers/{oldNodeId}/rollover` 同时登记 `replacement` 并为旧身份设置 `oldValidUntil`。期限内可验证两份凭证。用 `node:<id>` 作为授权主体的部署还需给新主体签发 grant。各客户端切换到新身份后，旧 peer 到期自动退出信任。 [轮换与 IAM 用例](../../tests/e2e/node-iam-rollover.spec.ts)
+
 真实 DSH Host 的同源桥、来源订阅、私有收藏、站点会话保存与面板发媒体仍在首发验收范围内，节点 API 可独立验证。第三方存储测试需准备可访问的私有桶。[缺口清单](../evidence/gaps.md)

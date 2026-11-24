@@ -5,6 +5,42 @@ const serviceUrl = z.url({ protocol: /^https?$/ }).refine((value) => {
   const url = new URL(value);
   return !url.username && !url.password && !url.search && !url.hash;
 }, 'service URL cannot contain credentials, query or fragment');
+const parseOrigins = (value: string) => [
+  ...new Set(
+    value
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean),
+  ),
+];
+const originList = z
+  .string()
+  .max(8192)
+  .refine(
+    (value) => parseOrigins(value).every(isCommunityOrigin),
+    'each peer origin must be an exact HTTPS origin or a loopback HTTP origin',
+  );
+const publicJwks = z.object({
+  keys: z
+    .array(
+      z
+        .record(z.string(), z.unknown())
+        .refine(
+          (key) =>
+            ['RSA', 'EC', 'OKP'].includes(String(key['kty'])) &&
+            !['d', 'p', 'q', 'dp', 'dq', 'qi', 'oth'].some((field) => field in key),
+        ),
+    )
+    .min(1)
+    .max(32),
+});
+const validJwks = (value: string) => {
+  try {
+    return publicJwks.safeParse(JSON.parse(value) as unknown).success;
+  } catch {
+    return false;
+  }
+};
 
 export const envSchema = z
   .object({
@@ -56,6 +92,22 @@ export const envSchema = z
       .min(8)
       .default('dev-admin-token')
       .describe('运维接口 token（x-dsh-admin-token）；production 禁止默认值'),
+    DSH_IAM_ISSUER: z
+      .url({ protocol: /^https$/ })
+      .optional()
+      .describe('IAM access token 的签发方 HTTPS URL'),
+    DSH_IAM_AUDIENCE: z
+      .string()
+      .min(1)
+      .max(256)
+      .optional()
+      .describe('IAM access token 的节点 audience'),
+    DSH_IAM_JWKS: z
+      .string()
+      .max(65_536)
+      .refine(validJwks, 'must be a public JWKS JSON document')
+      .optional()
+      .describe('IAM 签发方的公开 JWKS，JSON 字符串'),
     DSH_CLOCK_SKEW_SECONDS: z.coerce
       .number()
       .int()
@@ -77,6 +129,26 @@ export const envSchema = z
       .max(600_000)
       .default(5_000)
       .describe('provider 执行超时（毫秒）；超时返回 504'),
+    DSH_INVOCATION_LIMIT_PER_MINUTE: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(1_000_000)
+      .default(120)
+      .describe('每个调用节点对每项能力的每分钟调用上限，所有实例共享配额'),
+    DSH_AUDIT_RETENTION_DAYS: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(3650)
+      .default(90)
+      .describe('能力调用审计保留天数，过期记录由节点定期清理'),
+    DSH_PEER_ALLOWED_ORIGINS: originList
+      .optional()
+      .describe('出站能力目录的精确 origin，逗号分隔；生产未配置时默认拒绝'),
+    DSH_PEER_PRIVATE_ORIGINS: originList
+      .optional()
+      .describe('显式允许访问私网的 peer origin，逗号分隔'),
     DSH_IM_DRIVER: z
       .enum(['memory', 'matrix'])
       .default('memory')
@@ -165,7 +237,15 @@ export const envSchema = z
         });
       }
     }
-    if (value.NODE_ENV === 'production' && value.DSH_ADMIN_TOKEN === 'dev-admin-token') {
+    const iam = value.DSH_IAM_ISSUER && value.DSH_IAM_AUDIENCE && value.DSH_IAM_JWKS;
+    if (!iam && (value.DSH_IAM_ISSUER || value.DSH_IAM_AUDIENCE || value.DSH_IAM_JWKS)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['DSH_IAM_JWKS'],
+        message: 'IAM issuer, audience and JWKS must be configured together',
+      });
+    }
+    if (value.NODE_ENV === 'production' && !iam && value.DSH_ADMIN_TOKEN === 'dev-admin-token') {
       ctx.addIssue({
         code: 'custom',
         path: ['DSH_ADMIN_TOKEN'],
@@ -251,9 +331,14 @@ export interface AppConfig {
   keyFile: string;
   inlinePrivateKeyJwk?: string;
   adminToken: string;
+  iam?: { issuer: string; audience: string; jwks: z.infer<typeof publicJwks> };
   clockSkewMs: number;
   envelopeTtlSeconds: number;
   providerTimeoutMs: number;
+  invocationLimitPerMinute: number;
+  auditRetentionDays: number;
+  peerOrigins?: string[];
+  peerPrivateOrigins?: string[];
   db: {
     driver: 'pg' | 'pglite';
     url?: string;
@@ -314,9 +399,28 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       ? {}
       : { inlinePrivateKeyJwk: value.DSH_PRIVATE_KEY_JWK }),
     adminToken: value.DSH_ADMIN_TOKEN,
+    ...(value.DSH_IAM_ISSUER && value.DSH_IAM_AUDIENCE && value.DSH_IAM_JWKS
+      ? {
+          iam: {
+            issuer: value.DSH_IAM_ISSUER,
+            audience: value.DSH_IAM_AUDIENCE,
+            jwks: publicJwks.parse(JSON.parse(value.DSH_IAM_JWKS) as unknown),
+          },
+        }
+      : {}),
     clockSkewMs: value.DSH_CLOCK_SKEW_SECONDS * 1000,
     envelopeTtlSeconds: value.DSH_ENVELOPE_TTL_SECONDS,
     providerTimeoutMs: value.DSH_PROVIDER_TIMEOUT_MS,
+    invocationLimitPerMinute: value.DSH_INVOCATION_LIMIT_PER_MINUTE,
+    auditRetentionDays: value.DSH_AUDIT_RETENTION_DAYS,
+    peerOrigins:
+      value.DSH_PEER_ALLOWED_ORIGINS === undefined
+        ? undefined
+        : parseOrigins(value.DSH_PEER_ALLOWED_ORIGINS),
+    peerPrivateOrigins:
+      value.DSH_PEER_PRIVATE_ORIGINS === undefined
+        ? undefined
+        : parseOrigins(value.DSH_PEER_PRIVATE_ORIGINS),
     db: {
       driver: value.DSH_DB_DRIVER,
       ...(value.DSH_DATABASE_URL === undefined ? {} : { url: value.DSH_DATABASE_URL }),

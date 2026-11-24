@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AuditService } from '../../apps/node-server/src/audit/audit.service.ts';
+import { AuditMaintenance } from '../../apps/node-server/src/audit/maintenance.ts';
+import { testConfig } from '../../apps/node-server/src/testing/node-harness.ts';
 import { createDatabase, type TestDatabase } from './helpers.ts';
 
 let database: TestDatabase;
@@ -106,5 +108,46 @@ describe('AuditService', () => {
 
   it('returns an empty list for unknown requests', async () => {
     expect(await audit.list({ requestId: '22222222-2222-4222-8222-222222222222' })).toEqual([]);
+  });
+
+  it('exports every row once using timestamp precision and an independent tie breaker', async () => {
+    await database.handle.exec(`
+      INSERT INTO invocations (request_id, request_hash, decision, outcome, http_status, duration_ms, created_at)
+      VALUES ('a','1','allowed','succeeded',200,1,'2025-12-01 00:00:00.000101Z'),
+        ('b','2','allowed','succeeded',200,1,'2025-12-01 00:00:00.000102Z'),
+        ('c','3','allowed','succeeded',200,1,'2025-12-01 00:00:00.000102Z');
+    `);
+    const first = await audit.exportPage({ limit: 1 });
+    expect(['b', 'c']).toContain(first.items[0]?.requestId);
+    const second = await audit.exportPage({ limit: 2, cursor: first.next });
+    expect(second.items.at(-1)?.requestId).toBe('a');
+    expect(new Set([...first.items, ...second.items].map((item) => item.requestId))).toEqual(
+      new Set(['a', 'b', 'c']),
+    );
+    expect(second.next).toBeUndefined();
+    await expect(audit.exportPage({ limit: 2, cursor: 'invalid' })).rejects.toMatchObject({
+      code: 'BAD_REQUEST',
+    });
+  });
+
+  it('enforces retention across monthly and default partitions and preserves the skew window', async () => {
+    await database.handle.exec(`
+      CREATE TABLE invocations_m202001 PARTITION OF invocations FOR VALUES FROM ('2020-01-01Z') TO ('2020-02-01Z');
+      INSERT INTO invocations (request_id, request_hash, decision, outcome, http_status, duration_ms, created_at)
+      VALUES ('partitioned','1','allowed','succeeded',200,1,'2020-01-05Z'),
+        ('default','2','allowed','succeeded',200,1,'2020-03-05Z'),
+        ('current','3','allowed','succeeded',200,1,now());
+      INSERT INTO seen_nonces (issuer,nonce,request_id,expires_at)
+      VALUES ('peer','expired','a',now() - interval '2 minutes'),
+        ('peer','inside-skew','b',now() - interval '15 seconds');
+    `);
+    await new AuditMaintenance(database.db, testConfig()).sweep();
+    expect((await audit.list()).map((row) => row.requestId)).toEqual(['current']);
+    expect(
+      await database.handle.query("SELECT to_regclass('invocations_m202001') AS expired"),
+    ).toEqual([{ expired: null }]);
+    expect(await database.handle.query('SELECT nonce FROM seen_nonces')).toEqual([
+      { nonce: 'inside-skew' },
+    ]);
   });
 });

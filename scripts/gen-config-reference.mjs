@@ -39,7 +39,11 @@ const CROSS_FIELD = [
   },
   {
     marker: 'the development admin token is not allowed in production',
-    text: '当 `NODE_ENV=production` 时，`DSH_ADMIN_TOKEN` 不能是默认的 `dev-admin-token`。',
+    text: '生产启用共享令牌鉴权时，`DSH_ADMIN_TOKEN` 需要自定义值。',
+  },
+  {
+    marker: 'IAM issuer, audience and JWKS must be configured together',
+    text: 'IAM 需要同时配置 `DSH_IAM_ISSUER`、`DSH_IAM_AUDIENCE` 和 `DSH_IAM_JWKS`。启用后，管理接口使用 IAM access token。',
   },
   {
     marker: 'required when DSH_COMMUNITY_ENABLED=true',

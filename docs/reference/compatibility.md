@@ -39,7 +39,7 @@ applies_to: 当前 main
 | --- | --- | --- | --- |
 | `BAD_REQUEST` | 400 | 信封/请求体未通过 schema 校验 | 修正请求，不重试 |
 | `PROTOCOL_VERSION_UNSUPPORTED` | 400 | `payload.protocolVersion` 不受支持 | 升级或降级协议，不重试 |
-| `UNAUTHENTICATED` | 401 | 管理接口缺少/错误的 `x-dsh-admin-token` | 修正凭证 |
+| `UNAUTHENTICATED` | 401 | 管理凭证缺失、无效或过期，或本人查询缺少有效的 IAM access token | 修正凭证 |
 | `SIGNATURE_INVALID` | 401 | 签名不匹配、载荷被篡改或 JWS 损坏 | 检查签名私钥与规范化实现，不重试 |
 | `UNKNOWN_ISSUER` | 401 | issuer 未登记为本节点 peer，或 peer 已撤销 | 先完成 peer 登记/恢复信任 |
 | `AUDIENCE_MISMATCH` | 401 | `payload.audience` 不是本节点 | 修正目标地址 |
@@ -58,9 +58,11 @@ applies_to: 当前 main
 | `IDEMPOTENCY_CONFLICT` | 409 | 同版本重复发布不同内容 | 提升版本号 |
 | `NOT_FOUND` | 404 | 路由不存在，或管理资源不存在（如 grant/peer） | 检查路径与 id |
 | `PROVIDER_TIMEOUT` | 504 | provider 超过 `DSH_PROVIDER_TIMEOUT_MS` | 可带幂等键重试 |
+| `INVOCATION_RATE_LIMITED` | 429 | 已获授权的 issuer 达到该能力的分钟配额 | 等待 `Retry-After`，重新签名后再发 |
 | `PROVIDER_CANCELLED` | 504 | provider 被取消（通常由超时触发） | 同 `PROVIDER_TIMEOUT` |
 | `PROVIDER_ERROR` | 502 | provider 未注册或执行失败 | 检查 provider 配置 |
 | `PEER_UNREACHABLE` | 502 | 拉取 peer 目录失败（网络/非 2xx/非法 JSON） | 稍后重试 |
+| `PEER_OUTBOUND_DENIED` | 403 | 对端 origin、协议或解析地址不满足节点出站策略 | 核对节点出站配置 |
 | `CATALOG_SIGNATURE_INVALID` | 502 | 目录整体不可信（保留码，逐条丢弃时使用 `dropped`） | 检查 peer 密钥 |
 | `INTERNAL_ERROR` | 500 | 未分类的内部错误 | 记录 requestId 后重试 |
 
@@ -149,7 +151,9 @@ applies_to: 当前 main
 | provider 超时 | 5000ms | `DSH_PROVIDER_TIMEOUT_MS` |
 | 重放窗口 | 信封 TTL | `seen_nonces` 以 `(issuer, nonce)` 为主键 |
 | 请求体大小 | 100KB | Express 默认，未放宽 |
-| 目录分页 | 无（P0 一次拉全量） | P1 引入分页 |
+| 调用配额 | 每 issuer、能力 ID 120 次/分钟 | `DSH_INVOCATION_LIMIT_PER_MINUTE` |
+| 能力审计留存 | 90 天，按 UTC 月分区 | `DSH_AUDIT_RETENTION_DAYS` |
+| 能力目录 | 每页最多 100 条，读取方最多合并 1,000 条、20 页 | 可选 `limit`、`cursor`，继续页使用 `next` |
 
 ## 4. P0 已知限制与取舍
 
@@ -178,7 +182,7 @@ applies_to: 当前 main
 
 ### 4.5 其他
 
-- P0 不含限流、配额、密钥轮换自动化、grant 委派、目录分页与缓存。
+- 轮换保留节点标识与公钥一一对应。管理员登记新身份并给旧身份设定到期时间，调用双方分别更新信任和授权。 [轮换验收](../../tests/e2e/node-iam-rollover.spec.ts)
 - DSH 插件已落地为 `plugins/dsh-plugin` 原生 bundle（ADR-0005），替代 `.data/live` 下的一次性 MCP 桥；宿主版本与验证状态见 §5。
 - OpenAPI 只导出 JSON（`pnpm --filter @dsh-commons/node-server openapi`），不提供 UI。
 
@@ -197,7 +201,7 @@ applies_to: 当前 main
 
 - 启用状态不持久化：DSH 重启后能力工具回到默认关闭。
 - 本地节点不能调用自己的 capability（协议要求 issuer 是已登记 peer）。
-- 无 admin token 时看不到 grants/audit 汇总；用户级节点 API 尚未实现。
+- 节点启用 IAM 后，用户持 `dsh.read` 权限可查询本人的 grant 与调用记录。全局节点管理要求 `dsh.admin`。 [IAM HTTP 验收](../../tests/e2e/node-iam-rollover.spec.ts)
 - 不做自动密钥生成；插件复用 node-server 的 key 文件或 `DSH_PRIVATE_KEY_JWK`。
 - PowerShell CLI 已验 bundle 链接、真实 Web 面板、会话工具以及 `/api` 同源桥；DSH Desktop 已验热安装、运行时配置重载、面板读写与跨节点调用。 [CLI 验收记录](../evidence/p1-dsh-cli.md) · [Desktop 验收记录](../evidence/p1-dsh-desktop.md)
 

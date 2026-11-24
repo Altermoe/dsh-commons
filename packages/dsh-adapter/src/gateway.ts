@@ -50,7 +50,7 @@ export interface GatewayOptions {
     readonly publicKeyJwk: Ed25519PublicJwk;
   }[];
   readonly subject?: string;
-  readonly admin?: { readonly token: string };
+  readonly admin?: { readonly token: string; readonly auth?: 'token' | 'iam' };
   readonly timeoutMs?: number;
   readonly envelopeTtlSeconds?: number;
   readonly fetchImpl?: typeof fetch;
@@ -148,6 +148,7 @@ export class CommonsGateway {
   private readonly nodesValue: readonly GatewayNode[];
   private readonly localNode: { readonly alias: string; readonly endpoint: string } | undefined;
   private readonly adminToken: string | undefined;
+  private readonly adminAuth: 'token' | 'iam' | undefined;
   private readonly clients = new Map<string, DshClient>();
   private readonly adminGateway: AdminGateway | undefined;
 
@@ -160,6 +161,7 @@ export class CommonsGateway {
     this.now = options.now;
     this.localNode = options.node;
     this.adminToken = options.admin?.token;
+    this.adminAuth = options.admin?.auth;
 
     const nodes: GatewayNode[] = [];
     if (options.node !== undefined) {
@@ -474,7 +476,10 @@ export class CommonsGateway {
       endpoint: normalizeEndpoint(node.endpoint),
       nodeId: this.identityValue.nodeId,
     };
-    const headers: Record<string, string> = { [ADMIN_TOKEN_HEADER]: token };
+    const headers: Record<string, string> =
+      this.adminAuth === 'iam'
+        ? { authorization: `Bearer ${token}` }
+        : { [ADMIN_TOKEN_HEADER]: token };
     if (body !== undefined) headers['content-type'] = 'application/json';
     return this.fetchJson(target, method, path, {
       headers,
@@ -494,6 +499,7 @@ export class CommonsGateway {
     try {
       response = await this.fetchImpl(url, {
         method,
+        redirect: 'error',
         ...(init.body === undefined ? {} : { body: init.body }),
         headers: { accept: 'application/json', ...init.headers },
         signal: AbortSignal.timeout(this.timeoutMs),

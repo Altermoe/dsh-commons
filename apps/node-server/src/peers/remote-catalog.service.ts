@@ -1,11 +1,11 @@
 import {
   DshError,
-  PROTOCOL_VERSION,
-  verifyCatalogResponse,
+  readVerifiedCatalog,
   type CapabilityManifest,
   type DroppedCatalogEntry,
   type Ed25519PublicJwk,
 } from '@dsh-commons/protocol';
+import { OutboundHttp, outboundUrl } from '@dsh-commons/sdk/outbound';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { AppConfig } from '../config/env.js';
 import { APP_CONFIG } from '../common/tokens.js';
@@ -23,11 +23,21 @@ export interface RemoteCatalogResult {
 @Injectable()
 export class RemoteCatalogService {
   private readonly logger = new Logger(RemoteCatalogService.name);
+  private readonly outbound: OutboundHttp;
 
   constructor(
     private readonly peers: PeersService,
-    @Inject(APP_CONFIG) private readonly config: AppConfig,
-  ) {}
+    @Inject(APP_CONFIG) config: AppConfig,
+  ) {
+    this.outbound = new OutboundHttp({
+      allowPrivate: config.peerPrivateOrigins,
+      allowOrigins: config.peerOrigins ?? (config.env === 'production' ? [] : undefined),
+      developmentLoopback: config.env !== 'production' && config.peerOrigins === undefined,
+      deniedCode: 'PEER_OUTBOUND_DENIED',
+      failureCode: 'PEER_UNREACHABLE',
+      timeoutMs: config.providerTimeoutMs,
+    });
+  }
 
   async fetchPeerCatalog(nodeId: string): Promise<RemoteCatalogResult> {
     const peer = await this.peers.findActive(nodeId);
@@ -35,13 +45,14 @@ export class RemoteCatalogService {
       throw new DshError('UNKNOWN_ISSUER', `peer ${nodeId} is not trusted by this node`);
     }
 
-    const response = await this.getJson(`${peer.endpoint}/v1/catalog/capabilities`);
-    const verification = await verifyCatalogResponse({
-      response,
-      expectedNodeId: peer.nodeId,
-      publicKeyJwk: peer.publicKey as unknown as Ed25519PublicJwk,
-      protocolVersion: readProtocolVersion(response),
-    });
+    const url = `${peer.endpoint}/v1/catalog/capabilities`;
+    const verification = await readVerifiedCatalog(
+      (cursor) => this.getJson(cursor ? `${url}?cursor=${cursor}` : url),
+      {
+        expectedNodeId: peer.nodeId,
+        publicKeyJwk: peer.publicKey as unknown as Ed25519PublicJwk,
+      },
+    );
 
     if (verification.dropped.length > 0) {
       this.logger.warn(
@@ -69,34 +80,22 @@ export class RemoteCatalogService {
   }
 
   private async getJson(url: string): Promise<unknown> {
-    let response: Response;
+    let address: URL;
     try {
-      response = await fetch(url, {
-        headers: { accept: 'application/json' },
-        signal: AbortSignal.timeout(this.config.providerTimeoutMs),
-      });
-    } catch (error) {
-      throw new DshError('PEER_UNREACHABLE', `could not reach ${url}`, {
-        cause: error instanceof Error ? error.name : 'unknown',
-      });
+      address = outboundUrl(url);
+    } catch {
+      throw new DshError('PEER_OUTBOUND_DENIED', 'Invalid peer endpoint');
     }
-    if (!response.ok) {
+    const response = await this.outbound.request(address, { limit: 8 * 1024 * 1024 });
+    if (response.status !== 200) {
       throw new DshError('PEER_UNREACHABLE', `peer responded with ${response.status}`, {
         status: response.status,
       });
     }
     try {
-      return (await response.json()) as unknown;
+      return JSON.parse(response.body.toString('utf8')) as unknown;
     } catch {
       throw new DshError('PEER_UNREACHABLE', 'peer returned invalid JSON');
     }
   }
-}
-
-function readProtocolVersion(value: unknown): string {
-  if (typeof value === 'object' && value !== null && 'protocolVersion' in value) {
-    const version = (value as { protocolVersion?: unknown }).protocolVersion;
-    if (typeof version === 'string') return version;
-  }
-  return PROTOCOL_VERSION;
 }

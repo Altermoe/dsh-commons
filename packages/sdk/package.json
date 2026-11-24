@@ -12,6 +12,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./outbound": {
+      "types": "./dist/outbound.d.ts",
+      "default": "./dist/outbound.js"
     }
   },
   "scripts": {

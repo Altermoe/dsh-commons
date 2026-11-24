@@ -7,6 +7,7 @@ import {
   catalogResponseSchema,
   describeCapability,
   nodeDescriptorSchema,
+  readVerifiedCatalog,
   verifyCatalogResponse,
 } from './catalog.ts';
 
@@ -52,6 +53,40 @@ async function responseWith(entries: unknown[]): Promise<unknown> {
 }
 
 const raw = manifest as unknown as JsonObject;
+
+describe('readVerifiedCatalog', () => {
+  const identity = { expectedNodeId: signer.nodeId, publicKeyJwk: signer.publicKeyJwk };
+  it('collects bounded pages and retains signature failures', async () => {
+    const entry = await entryFor(raw);
+    const tampered = { ...entry, manifest: { ...raw, title: 'Tampered' } };
+    const first = {
+      protocolVersion: PROTOCOL_VERSION,
+      nodeId: signer.nodeId,
+      generatedAt: '2026-11-16T00:00:00.000Z',
+      entries: [entry],
+      next: 'second',
+    };
+    const result = await readVerifiedCatalog(
+      async (cursor) =>
+        cursor ? { ...first, next: undefined, entries: [entry, tampered] } : first,
+      identity,
+    );
+    expect(result.entries).toHaveLength(1);
+    expect(result.dropped).toMatchObject([{ reason: 'signature_invalid' }]);
+    await expect(readVerifiedCatalog(async () => first, identity)).rejects.toMatchObject({
+      code: 'CATALOG_SIGNATURE_INVALID',
+    });
+    await expect(
+      readVerifiedCatalog(async () => ({ ...first, nodeId: other.nodeId }), identity),
+    ).rejects.toMatchObject({ code: 'CATALOG_SIGNATURE_INVALID' });
+    await expect(
+      readVerifiedCatalog(
+        async () => ({ ...first, entries: Array.from({ length: 1001 }, () => entry) }),
+        identity,
+      ),
+    ).rejects.toMatchObject({ code: 'CATALOG_SIGNATURE_INVALID' });
+  });
+});
 
 describe('catalogResponseSchema', () => {
   it('requires manifest, signer and signature per entry', async () => {

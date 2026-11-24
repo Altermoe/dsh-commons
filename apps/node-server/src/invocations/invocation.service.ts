@@ -9,6 +9,7 @@ import { ProviderRegistry } from '../providers/provider.registry.js';
 import type { CapabilityProvider, ProviderResult } from '../providers/provider.js';
 import type { InvocationContext, InvocationResponse } from './invocation.types.js';
 import { NonceService } from './nonce.service.js';
+import { InvocationAdmission } from './admission.service.js';
 
 @Injectable()
 export class InvocationService {
@@ -18,6 +19,7 @@ export class InvocationService {
     private readonly providers: ProviderRegistry,
     private readonly nonces: NonceService,
     private readonly audit: AuditService,
+    private readonly admission: InvocationAdmission,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
@@ -57,6 +59,7 @@ export class InvocationService {
           missingScopes: decision.missingScopes,
         });
       }
+      await this.admission.reserve(payload.issuer, payload.capability.id);
       allowed = true;
 
       const provider = this.providers.get(capability.providerId);

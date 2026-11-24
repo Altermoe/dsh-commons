@@ -4,7 +4,7 @@ import {
   nodeDescriptorSchema,
   PROTOCOL_VERSION,
   signCanonical,
-  verifyCatalogResponse,
+  readVerifiedCatalog,
   type CatalogVerification,
   type Ed25519PrivateJwk,
   type Ed25519PublicJwk,
@@ -150,20 +150,24 @@ export class DshClient {
     publicKeyJwk: Ed25519PublicJwk;
   }): Promise<CatalogVerification> {
     const url = `${peer.endpoint.replace(/\/+$/, '')}/v1/catalog/capabilities`;
-    const response = await this.request(url, { method: 'GET' });
-    const body = (await response.json()) as unknown;
-    return verifyCatalogResponse({
-      response: body,
-      expectedNodeId: peer.nodeId,
-      publicKeyJwk: peer.publicKeyJwk,
-      protocolVersion: readProtocolVersion(body),
-    });
+    return readVerifiedCatalog(
+      async (cursor) => {
+        const response = await this.request(cursor ? `${url}?cursor=${cursor}` : url, {
+          method: 'GET',
+        });
+        return boundedJson(response, 8 * 1024 * 1024);
+      },
+      { expectedNodeId: peer.nodeId, publicKeyJwk: peer.publicKeyJwk },
+    );
   }
 
   async getDescriptor(): Promise<NodeDescriptor> {
     const url = `${this.endpoint}/.well-known/dsh-commons`;
     const response = await this.request(url, { method: 'GET' });
-    return nodeDescriptorSchema.parse(await response.json());
+    const body = await boundedJson(response, 64 * 1024).catch(() => {
+      throw new DshError('PEER_UNREACHABLE', 'Peer returned an unusable descriptor');
+    });
+    return nodeDescriptorSchema.parse(body);
   }
 
   private async attemptInvoke(input: InvokeInput, attempt: number): Promise<InvokeResult> {
@@ -172,6 +176,7 @@ export class DshClient {
     try {
       response = await this.fetchImpl(`${this.endpoint}/v1/invocations`, {
         method: 'POST',
+        redirect: 'error',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(envelope),
         signal: AbortSignal.timeout(this.options.timeoutMs ?? 10_000),
@@ -214,6 +219,7 @@ export class DshClient {
     try {
       response = await this.fetchImpl(url, {
         ...init,
+        redirect: 'error',
         signal: AbortSignal.timeout(this.options.timeoutMs ?? 10_000),
       });
     } catch {
@@ -255,10 +261,23 @@ function extractError(body: unknown, status: number): InvokeFailure['error'] {
   return { code: status >= 500 ? 'INTERNAL_ERROR' : 'BAD_REQUEST', message: `HTTP ${status}` };
 }
 
-function readProtocolVersion(value: unknown): string {
-  if (typeof value === 'object' && value !== null && 'protocolVersion' in value) {
-    const version = (value as { protocolVersion?: unknown }).protocolVersion;
-    if (typeof version === 'string') return version;
+async function boundedJson(response: Response, limit: number): Promise<unknown> {
+  if (!response.body) throw new DshError('PEER_UNREACHABLE', 'Peer returned no response body');
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > limit) throw new Error('Peer response is too large');
+      chunks.push(value);
+    }
+    return JSON.parse(Buffer.concat(chunks, size).toString('utf8')) as unknown;
+  } catch {
+    throw new DshError('PEER_UNREACHABLE', 'Peer response is invalid or too large');
+  } finally {
+    await reader.cancel().catch(() => undefined);
   }
-  return PROTOCOL_VERSION;
 }

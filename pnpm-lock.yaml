@@ -56,6 +56,9 @@ importers:
       '@dsh-commons/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
+      '@dsh-commons/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
       '@electric-sql/pglite':
         specifier: 0.5.16
         version: 0.5.16
@@ -80,6 +83,9 @@ importers:
       file-type:
         specifier: 22.0.1
         version: 22.0.1
+      jose:
+        specifier: 6.2.17
+        version: 6.2.17
       pg:
         specifier: 8.23.1
         version: 8.23.1

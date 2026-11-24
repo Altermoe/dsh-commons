@@ -3,7 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { AdminTokenGuard } from '../common/admin-token.guard.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
-import { createPeerSchema, PeersService } from './peers.service.js';
+import { createPeerSchema, PeersService, rolloverSchema } from './peers.service.js';
 import { RemoteCatalogService } from './remote-catalog.service.js';
 
 const nodeIdParamSchema = z.object({ nodeId: z.string().min(4).max(80) });
@@ -48,6 +48,14 @@ export class PeersController {
     @Param(new ZodValidationPipe(nodeIdParamSchema)) params: { nodeId: string },
   ): Promise<Awaited<ReturnType<RemoteCatalogService['fetchPeerCatalog']>>> {
     return this.remoteCatalog.fetchPeerCatalog(params.nodeId);
+  }
+
+  @Post(':nodeId/rollover')
+  rollover(
+    @Param(new ZodValidationPipe(nodeIdParamSchema)) params: { nodeId: string },
+    @Body(new ZodValidationPipe(rolloverSchema)) body: z.infer<typeof rolloverSchema>,
+  ) {
+    return this.peers.rollover(params.nodeId, body);
   }
 }
 

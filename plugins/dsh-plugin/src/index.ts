@@ -512,7 +512,9 @@ class CommonsPluginHost implements RouteHost {
         publicKeyJwk: peer.publicKeyJwk,
       })),
       ...(config.subject === undefined ? {} : { subject: config.subject }),
-      ...(adminToken === undefined ? {} : { admin: { token: adminToken } }),
+      ...(adminToken === undefined
+        ? {}
+        : { admin: { token: adminToken, auth: config.admin.auth } }),
       timeoutMs: config.limits.timeoutMs,
       envelopeTtlSeconds: config.limits.envelopeTtlSeconds,
     });

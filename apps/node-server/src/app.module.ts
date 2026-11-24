@@ -2,6 +2,7 @@ import { Module, type DynamicModule } from '@nestjs/common';
 import { AuditModule } from './audit/audit.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { CommunityModule } from './community/community.module.js';
+import { SubjectController } from './common/subject.controller.js';
 import { AppConfigModule } from './config/config.module.js';
 import type { AppConfig } from './config/env.js';
 import { DbModule } from './db/db.module.js';
@@ -19,6 +20,7 @@ export class AppModule {
   static forRoot(config: AppConfig): DynamicModule {
     return {
       module: AppModule,
+      controllers: config.iam ? [SubjectController] : [],
       imports: [
         AppConfigModule.forRoot(config),
         DbModule,

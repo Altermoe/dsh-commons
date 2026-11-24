@@ -36,3 +36,7 @@ applies_to: P0
 - **共享 admin token**：P0 只有运维接口使用，且生产环境禁止默认值；但它不能区分操作者，也没有过期时间。属于已知取舍。
 - **PGlite 单连接**：不影响安全语义，但并发相关缺陷可能被掩盖（见 ADR-0004）。
 - **目录全量拉取**：恶意 peer 可返回大量条目消耗内存；P0 未设条目上限。已在 [`reference/compatibility.md`](../reference/compatibility.md) §3 记录，P1 加分页与上限。
+
+## 2026-11-24 复验
+
+已授权的能力调用共享数据库分钟配额，配额拒绝进入审计。调用审计按月分区清理，并提供游标导出。目录逐页验签，出站连接使用校验后的地址。IAM 模式对管理和本人查询分别核验签发方、audience、期限及 scope。轮换以公钥派生的新身份加入信任，旧身份在规定期限结束时自动失效。 [能力端到端用例](../../tests/e2e/capability-operations.spec.ts) · [出站策略用例](../../packages/sdk/src/outbound.spec.ts) · [IAM 与轮换用例](../../tests/e2e/node-iam-rollover.spec.ts) · [审计分区用例](../../tests/integration/audit.spec.ts)

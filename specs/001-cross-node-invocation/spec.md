@@ -39,7 +39,7 @@ applies_to: dsh.envelope/1
 3. 目标节点为 `subject` 签发 grant（`POST /v1/grants`），或调用方读取目标节点公开目录（`GET /v1/catalog/capabilities`）。
 4. 调用方构造信封：`requestId`、`issuer`、`audience`、`capability`、`subject`、`scopes`、`issuedAt`、`expiresAt`、`nonce`、`input`。
 5. 调用方对信封载荷的 RFC 8785 规范化字节签名（EdDSA / Ed25519），`POST /v1/invocations`。
-6. 目标节点依次校验：信封结构 → issuer 为已登记且未撤销的 peer → 签名 → 协议版本 → audience 为本节点 → 时钟窗口 → nonce 未使用 → peer 信任级别 → 能力存在且未下架 → grant 决策 → provider 执行。
+6. 目标节点依次校验：信封结构 → issuer 为已登记且仍有效的 peer → 签名 → 协议版本 → audience 为本节点 → 时钟窗口 → nonce 未使用 → peer 信任级别 → 能力存在且未下架 → grant 决策 → 站点配额 → provider 执行。
 7. 目标节点返回结构化结果；无论成功或失败都写入一条本地审计记录（不含请求载荷与能力输出）。
 8. 调用方自行决定结果如何呈现，是否回帖到 IM 频道与本协议无关。
 
@@ -63,6 +63,7 @@ applies_to: dsh.envelope/1
 | 10 | peer 仅 `catalog` 信任级别 | 403 | `PEER_TRUST_INSUFFICIENT` | `denied/rejected` |
 | 11 | audience 不是本节点 | 401 | `AUDIENCE_MISMATCH` | `denied/rejected` |
 | 12 | 协议版本不受支持 | 400 | `PROTOCOL_VERSION_UNSUPPORTED` | `denied/rejected` |
+| 13 | 已获授权的 issuer 用尽当前能力配额 | 429 | `INVOCATION_RATE_LIMITED` | `denied/rejected` |
 
 约束：
 
@@ -131,6 +132,8 @@ applies_to: dsh.envelope/1
 ```
 
 拉取方必须同时校验：`nodeId` 等于预期 peer、`signer` 等于该 nodeId、签名可用该 peer 公钥验证、manifest 通过 schema。任一失败即丢弃该条目（不渲染、不进入缓存），并记录 `dropped` 原因。
+
+支持分页的节点可接受 `limit` 和 `cursor`，响应可增加不透明的 `next`。读取方逐页验签，以 `next` 请求下一页。缺省 `next` 表示已读完；旧发布者的单响应仍可读取，调用方可限制响应大小、页数和累计条目数。 [目录契约测试](../../packages/protocol/src/catalog.spec.ts)
 
 ## 6. 非目标（P0）
 

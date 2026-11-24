@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import {
   canonicalJson,
+  capabilityIdSchema,
+  capabilityVersionSchema,
+  CATALOG_PAGE_SIZE,
   DshError,
   formatCapabilityRef,
   PROTOCOL_VERSION,
@@ -11,7 +14,8 @@ import {
   type SignedCatalogEntry,
 } from '@dsh-commons/protocol';
 import { Injectable } from '@nestjs/common';
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
+import { z } from 'zod';
 import { DbService } from '../db/db.service.js';
 import { capabilities, capabilityReleases, providers, type CapabilityRow } from '../db/schema.js';
 import { IdentityService } from '../identity/identity.service.js';
@@ -154,10 +158,35 @@ export class CatalogService {
   }
 
   /** Catalog response consumed by peers; every entry is signed by this node. */
-  async buildCatalogResponse(): Promise<CatalogResponse> {
-    const rows = await this.listPublished();
+  async buildCatalogResponse({
+    limit = CATALOG_PAGE_SIZE,
+    cursor,
+  }: { limit?: number; cursor?: string } = {}): Promise<CatalogResponse> {
+    let position: [string, string] | undefined;
+    if (cursor) {
+      try {
+        position = z
+          .tuple([capabilityIdSchema, capabilityVersionSchema])
+          .parse(JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8')) as unknown);
+      } catch {
+        throw new DshError('BAD_REQUEST', 'Invalid capability catalog cursor');
+      }
+    }
+    const rows = await this.db.db
+      .select()
+      .from(capabilities)
+      .where(
+        and(
+          eq(capabilities.status, 'published'),
+          position
+            ? sql`(${capabilities.id}, ${capabilities.version}) > (${position[0]}, ${position[1]})`
+            : undefined,
+        ),
+      )
+      .orderBy(asc(capabilities.id), asc(capabilities.version))
+      .limit(limit + 1);
     const entries: SignedCatalogEntry[] = [];
-    for (const row of rows) {
+    for (const row of rows.slice(0, limit)) {
       entries.push({
         manifest: row.manifest as unknown as Record<string, never>,
         signer: this.identity.nodeId,
@@ -173,6 +202,13 @@ export class CatalogService {
       nodeId: this.identity.nodeId,
       generatedAt: new Date().toISOString(),
       entries,
+      ...(rows.length > limit
+        ? {
+            next: Buffer.from(
+              JSON.stringify([rows[limit - 1]!.id, rows[limit - 1]!.version]),
+            ).toString('base64url'),
+          }
+        : {}),
     };
   }
 }
