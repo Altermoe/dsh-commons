@@ -4,7 +4,7 @@ type: reference
 status: current
 audience: [contributor, agent, operator]
 owner: cyrene
-verified: 2026-11-23
+verified: 2026-11-24
 applies_to: 当前 main
 ---
 
@@ -186,7 +186,7 @@ applies_to: 当前 main
 
 | 项 | 实际值 | 说明 |
 | --- | --- | --- |
-| 已验 DSH 版本 | `0.2.2-rc.5`（Windows PowerShell CLI） | 已验 Web 与 Headless profile。[P1 DSH CLI 验收](../evidence/p1-dsh-cli.md) |
+| 已验 DSH 版本 | `0.2.2-rc.5`（Windows PowerShell CLI）与 `0.2.2-rc.3`（DSH Desktop） | 已验 Web 与 Headless profile，以及桌面打包应用的 `desktop` profile。[P1 DSH CLI 验收](../evidence/p1-dsh-cli.md) · [P1 DSH Desktop 验收](../evidence/p1-dsh-desktop.md) |
 | 插件格式 | `dsh.bundle.patch` + `dsh.client` | Host 半 `lib/index.js`；Client 半由 `src/client/` 的 TSX 构建为 `client.js`（rolldown） |
 | Host 依赖 | 仅 `@dsh-commons/dsh-adapter` + Node 内置 + `zod` | 不 import `@deepseek-ai/*`；DSH API 用结构化类型声明 |
 | 面板数据通路 | `ctx.connection.fetch.register` → `/api/dsh-commons/*` | 仅 owner peer；浏览器不直连节点 |
@@ -199,9 +199,9 @@ applies_to: 当前 main
 - 本地节点不能调用自己的 capability（协议要求 issuer 是已登记 peer）。
 - 无 admin token 时看不到 grants/audit 汇总；用户级节点 API 尚未实现。
 - 不做自动密钥生成；插件复用 node-server 的 key 文件或 `DSH_PRIVATE_KEY_JWK`。
-- PowerShell CLI 已验 bundle 链接、真实 Web 面板、会话工具以及 `/api` 同源桥。Desktop profile 的运行验证见缺口清单。 [验收记录](../evidence/p1-dsh-cli.md) · [缺口清单](../evidence/gaps.md)
+- PowerShell CLI 已验 bundle 链接、真实 Web 面板、会话工具以及 `/api` 同源桥；DSH Desktop 已验热安装、运行时配置重载、面板读写与跨节点调用。 [CLI 验收记录](../evidence/p1-dsh-cli.md) · [Desktop 验收记录](../evidence/p1-dsh-desktop.md)
 
 ## 6. 缺口索引
 
-DSH Desktop profile、云厂商 S3、旧能力目录发布及其他待验证事项见 [缺口清单](../evidence/gaps.md)。
+云厂商 S3、旧能力目录发布及其他待验证事项见 [缺口清单](../evidence/gaps.md)。
 

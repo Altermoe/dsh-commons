@@ -23,9 +23,10 @@ R4 的落点：文档里每条"已实现"都要有证据指针；拿不出证据
 | `pnpm db:up` 的旧单服务清单启动 | 本机 5432 已有 PostgreSQL，旧清单通过 Compose 配置校验 | 社区部署单独启动了 PostgreSQL 18。[P1 社区后端验证](p1-community-backend.md) |
 | GitHub Actions CI 实跑 | 无远端仓库与 runner | `.github/workflows/ci.yml` 已就绪，未触发 |
 | 其他非 DeepSeek 模型协议的会话内工具变更 | 本轮已验证本机 OpenAI Chat Completions | [P1 DSH CLI 验收](p1-dsh-cli.md) |
-| DSH Desktop profile 的运行验证 | 本轮使用 PowerShell 的 DSH CLI Web 和 Headless profile | [P1 DSH CLI 验收](p1-dsh-cli.md) |
+| DSH Desktop 中按 `params.target` 打开 peer 目标面板 | 桌面内置入口只开本机目录；该入口需页面内调用右栏导航 API，本轮未在 Desktop 重驱 | CLI 已验该 API 行为。[P1 DSH CLI 验收](p1-dsh-cli.md) · [P1 DSH Desktop 验收](p1-dsh-desktop.md) |
+| DSH Desktop 重启后的插件冷启动 | 本轮为不重启应用的热安装与热重载，配置已落盘但未复测重启加载 | [P1 DSH Desktop 验收](p1-dsh-desktop.md) |
 | 预览页点击后在真实编辑器窗口打开并定位光标（WSL → Windows IDE） | 无头环境无法观察 GUI；只验证到 `launch-ide` 的 spawn 参数与 `CODE_EDITOR` 解析 | [p0-verification.md](p0-verification.md) §10 |
-| 带真实社区载荷的 DSH 面板交互 | 真实 Host 已验缺省 `community` 时的空态，带房间数据的验证依赖社区接线 | [P1 DSH CLI 验收](p1-dsh-cli.md) · [服务包设计](../plans/p1-service-package.md) |
+| 带真实社区载荷的 DSH 面板交互 | 真实 Host 已验缺省 `community` 的空态（CLI 与 Desktop）；带房间数据的验证依赖社区接线 | [P1 DSH CLI 验收](p1-dsh-cli.md) · [P1 DSH Desktop 验收](p1-dsh-desktop.md) · [服务包设计](../plans/p1-service-package.md) |
 | 云厂商 S3 与托管 Matrix 验收 | 本地验收使用 Synapse 和独立 S3 兼容端点，云账号环境待补 | [S3 和 Matrix 外接方式](../guides/community-docker.md) |
 
 ## 2. 功能缺口（P0 明确排除，P1 再评估）

@@ -4,7 +4,7 @@ type: evidence
 status: current
 audience: [contributor, agent]
 owner: cyrene
-verified: 2026-11-23
+verified: 2026-11-24
 applies_to: 当前 main
 ---
 
@@ -155,3 +155,7 @@ Playwright 用 Chromium 打开独立预览产物。在 `ready`、`nocommunity`�
 ## 10. 2026-11-24 · DSH CLI Web 面板
 
 在 PowerShell 启动真实 DSH Web Host，验收能力频道与社区空态、实际侧栏和浮动栏、主题和语言。能力频道列表显示 manifest 的权限数量，详情页保留 manifest 和本会话工具操作。带真实社区房间数据的验收条件见缺口清单。 [P1 DSH CLI 验收](p1-dsh-cli.md) · [缺口清单](gaps.md)
+
+## 11. 2026-11-24 · DSH Desktop 客户端
+
+在运行的 DSH Desktop 0.2.2-rc.3 中安装同一 bundle，用两台真实节点验收右侧面板的入口、未配置/已配置状态、能力频道、管理页与跨节点调用，并检查深色/英文与右栏宽度下的面板。社区面仍只有真实 Host 缺省 `community` 的空态，房间与消息的实机交互依赖服务包 C1–C3 接线。 [P1 DSH Desktop 验收](p1-dsh-desktop.md) · [缺口清单](gaps.md)

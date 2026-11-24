@@ -4,7 +4,7 @@ type: index
 status: current
 audience: [user, operator, contributor, agent]
 owner: cyrene
-verified: 2026-11-23
+verified: 2026-11-24
 applies_to: 当前 main
 ---
 
@@ -30,6 +30,7 @@ applies_to: 当前 main
 | 看某次验证实际跑了什么命令 | [evidence/p0-verification.md](evidence/p0-verification.md) | evidence |
 | 看社区 IM 面板做了什么、怎么验证 | [evidence/p1-im-ui.md](evidence/p1-im-ui.md) | evidence |
 | 看 PowerShell DSH CLI 宿主面板与工具验收 | [P1 DSH CLI 验收记录](evidence/p1-dsh-cli.md) | evidence |
+| 看 DSH Desktop 打包客户端的面板、管理与跨节点调用验收 | [P1 DSH Desktop 验收记录](evidence/p1-dsh-desktop.md) | evidence |
 | 看社区节点和 Docker 验证结果 | [P1 社区后端验证](evidence/p1-community-backend.md) | evidence |
 | 看安全声明逐条对应的实现与测试 | [evidence/security-review.md](evidence/security-review.md) | evidence |
 | 看还有哪些没做、没验证 | [evidence/gaps.md](evidence/gaps.md) | evidence |

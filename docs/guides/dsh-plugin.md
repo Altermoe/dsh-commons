@@ -107,7 +107,7 @@ pnpm build
 
 在 DSH 中安装本地 bundle：
 
-- Web：**Plugins** → **Add plugin** → 选择 `plugins/dsh-plugin` 目录；
+- Web / Desktop：**Plugins / 插件** → **Add plugin** → 选择 `plugins/dsh-plugin` 目录；
 - 或 CLI：`dsh plugin --profile <profile> add link:/path/to/dsh-commons/plugins/dsh-plugin`。
 
 在 Windows PowerShell 中可用隔离的 profile 复验。启动命令会输出本机 Web 登录地址。
@@ -276,6 +276,8 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 ## 8. 验证状态
 
 2026-11-24 在 PowerShell DSH CLI 0.2.2-rc.5 验收 `web`、`headless` profile、真实侧栏、会话工具与同源 Host 路由。 [P1 DSH CLI 验收](../evidence/p1-dsh-cli.md)
+
+2026-11-24 在运行的 DSH Desktop 0.2.2-rc.3（`desktop` profile）上热安装同一 bundle：验证会话头与指南页入口、未配置/已配置面板、真实双节点目录与跨节点调用、管理面写入、深色与英文切换、右栏宽度，验收后已撤掉测试配置与 bundle。 [P1 DSH Desktop 验收](../evidence/p1-dsh-desktop.md)
 
 2026-11-16 的自动测试、活体进程检查与 DSH 安装见 [历史验证记录](../evidence/p0-verification.md#7-dsh-插件p12026-11-16)：
 

@@ -4,7 +4,7 @@ type: plan
 status: current
 audience: [operator, contributor, agent]
 owner: cyrene
-verified: 2026-11-23
+verified: 2026-11-24
 applies_to: P1-C 真实 Host 与社区节点，承接 P1.1 发现与加入
 ---
 
@@ -155,4 +155,4 @@ Host 在转发前持久记录该用户、命令键和频道所属站的绑定。
 
 备份覆盖节点私钥、社区库、homeserver 数据库/媒体及 AS 注册密钥。恢复时先停写并隔离旧实例，将两库恢复至可对账的时间点，重放撤权和同步记录。无法核实消费状态的邀请、恢复码和设备会话作废，无法核实成员权限的房间暂缓开放。监测私有接口拒绝率、待同步队列的最老年龄、失败操作数、名片验证失败和各来源刷新结果。日志仅带请求/操作 ID、目标资源、稳定错误码及耗时。
 
-**自动与实机验证。** 使用本机测试站、静态索引、虚拟认证器和 Matrix HTTP 测试端验证契约。PGlite 走真实迁移、事务、约束、失败回滚与重启。PostgreSQL 双连接另验最后名额、慢速模式、撤权与重复 worker 的锁行为。DSH Host 验同源桥、凭证不出浏览器、旧 Host 缺省载荷和生产 `client.js` 隔离。真实 Synapse 验 AS 代用户入房/发言、回执恢复、历史边界与非授权读取。保留 P0 单/双节点调用、目录发布、IM 离线独立性回归。实施门禁使用 `pnpm verify`、`pnpm docs:check --strict`、`pnpm docs:config:check` 和相关覆盖率检查。实机结果追加 evidence，缺环境的项目留在缺口清单。[PGlite 验证边界](../adr/0004-pglite-for-integration-tests.md) · [插件 e2e](../../tests/e2e/dsh-plugin.spec.ts) · [双节点 e2e](../../tests/e2e/two-nodes.spec.ts) · [客户端产物契约](../../plugins/dsh-plugin/src/client.contract.spec.ts) · [缺口清单](../evidence/gaps.md)
+**自动与实机验证。** 使用本机测试站、静态索引、虚拟认证器和 Matrix HTTP 测试端验证契约。PGlite 走真实迁移、事务、约束、失败回滚与重启。PostgreSQL 双连接另验最后名额、慢速模式、撤权与重复 worker 的锁行为。DSH Host（CLI profile 与 Desktop 打包应用）验同源桥、凭证不出浏览器、旧 Host 缺省载荷和生产 `client.js` 隔离。真实 Synapse 验 AS 代用户入房/发言、回执恢复、历史边界与非授权读取。保留 P0 单/双节点调用、目录发布、IM 离线独立性回归。实施门禁使用 `pnpm verify`、`pnpm docs:check --strict`、`pnpm docs:config:check` 和相关覆盖率检查。实机结果追加 evidence，缺环境的项目留在缺口清单。[PGlite 验证边界](../adr/0004-pglite-for-integration-tests.md) · [插件 e2e](../../tests/e2e/dsh-plugin.spec.ts) · [双节点 e2e](../../tests/e2e/two-nodes.spec.ts) · [客户端产物契约](../../plugins/dsh-plugin/src/client.contract.spec.ts) · [P1 DSH Desktop 验收](../evidence/p1-dsh-desktop.md) · [缺口清单](../evidence/gaps.md)

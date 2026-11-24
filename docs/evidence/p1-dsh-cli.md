@@ -36,4 +36,4 @@ applies_to: DSH 0.2.2-rc.5，Windows PowerShell 的 web 与 headless profile
 
 ## 复跑与边界
 
-复跑时，用局部 profile 配置指向带可调用能力和授权的本机双节点，按插件指南安装 bundle。使用真实节点返回目录，与提供确定性工具请求的本机模型端配合，可以离线复验会话工具注册和调用。Windows Desktop profile 和带真实社区房间数据的交互仍登记在缺口清单。 [插件指南](../guides/dsh-plugin.md) · [缺口清单](gaps.md)
+复跑时，用局部 profile 配置指向带可调用能力和授权的本机双节点，按插件指南安装 bundle。使用真实节点返回目录，与提供确定性工具请求的本机模型端配合，可以离线复验会话工具注册和调用。Windows Desktop profile 已在 [P1 DSH Desktop 验收](p1-dsh-desktop.md) 单独复验；带真实社区房间数据的交互仍登记在缺口清单。 [插件指南](../guides/dsh-plugin.md) · [缺口清单](gaps.md)
