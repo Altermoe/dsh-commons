@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="402" viewBox="0 0 400 402"
+     role="img" aria-labelledby="find-title find-desc" xml:lang="zh-CN">
+  <title id="find-title">从社区清单走到群聊</title>
+  <desc id="find-desc">花友通讯是一份索引，推荐了周末花园。登录该社区的站点并确认加入后，再加入新手茶座群组，便能向群成员发消息。</desc>
+  <rect x="1" y="1" width="398" height="400" rx="22" fill="#fbfaf6" stroke="#c8d1ca"/>
+  <g font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif" fill="#203c36">
+    <text x="24" y="43" font-size="25" font-weight="700">从社区清单走到群聊</text>
+    <text x="24" y="68" font-size="14" fill="#455d55">跟着「花友通讯」，找到周末花园里的新手茶座。</text>
+    <path d="M24 85H376" stroke="#d2dbd4"/>
+
+    <g transform="translate(24 102)">
+      <rect width="66" height="66" rx="17" fill="#e6ebf9"/>
+      <g stroke="#405690" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="12" y="15" width="32" height="41" rx="4" transform="rotate(-10 28 35)"
+              fill="#bac9ef"/>
+        <rect x="21" y="11" width="33" height="44" rx="4" fill="#fffdf7"/>
+        <path d="M41 11v14l4-3 4 3V11" fill="#f7ce77"/>
+        <path d="M28 26h7m-7 8h17m-17 7h13" fill="none"/>
+      </g>
+    </g>
+    <text x="110" y="121" font-size="19" font-weight="700">订阅社区索引</text>
+    <g fill="#455d55" font-size="14">
+      <text x="110" y="145">「花友通讯」是一份推荐清单。</text>
+      <text x="110" y="166">订阅后，就能在里面找到社区。</text>
+    </g>
+    <g fill="none" stroke="#6b8277" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M57 173v22m-4-5 4 5 4-5"/>
+      <path d="M110 185H376" stroke="#d6ddd6" stroke-width="1"/>
+    </g>
+
+    <g transform="translate(24 202)">
+      <rect width="66" height="66" rx="17" fill="#f8e8cb"/>
+      <g stroke="#835727" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M9 31 33 11l24 20-4 2v21H14V33z" fill="#fff9e9"/>
+        <path d="m10 31 23-19 23 19M14 33h39M33 12v20m-11 0 11-20 11 20M22 34v19m22-19v19"
+              fill="none"/>
+        <path d="M28 53V40a5 5 0 0 1 10 0v13" fill="#e7b875"/>
+        <path d="M11 54h45" fill="none"/>
+      </g>
+      <path d="M50 54V43m0 7c-6 0-8-4-8-8 5 0 8 3 8 8Zm0-3c0-6 4-9 8-10 1 6-2 10-8 10Z"
+            fill="#79a385" stroke="#476c50" stroke-width="1.4" stroke-linejoin="round"/>
+    </g>
+    <text x="110" y="221" font-size="19" font-weight="700">确认加入社区</text>
+    <g fill="#455d55" font-size="14">
+      <text x="110" y="245">打开「周末花园」，核对所属站点。</text>
+      <text x="110" y="266">用自己的账号验证后，点「确认加入」。</text>
+    </g>
+    <g fill="none" stroke="#6b8277" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M57 273v22m-4-5 4 5 4-5"/>
+      <path d="M110 285H376" stroke="#d6ddd6" stroke-width="1"/>
+    </g>
+
+    <g transform="translate(24 303)">
+      <rect width="66" height="66" rx="17" fill="#dfefe7"/>
+      <g stroke="#3b6c5a" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M32 29h17a7 7 0 0 1 7 7v10a6 6 0 0 1-6 6h-1l1 5-9-5h-9a6 6 0 0 1-6-6V35a6 6 0 0 1 6-6Z"
+              fill="#8bb6a3"/>
+        <path d="M16 13h23a7 7 0 0 1 7 7v13a7 7 0 0 1-7 7H25l-11 8 2-8a7 7 0 0 1-7-7V20a7 7 0 0 1 7-7Z"
+              fill="#fbfff8"/>
+      </g>
+      <g fill="#3b6c5a">
+        <circle cx="20" cy="27" r="2"/><circle cx="27" cy="27" r="2"/><circle cx="34" cy="27" r="2"/>
+      </g>
+    </g>
+    <text x="110" y="322" font-size="19" font-weight="700">加入群组，发一句话</text>
+    <g fill="#455d55" font-size="14">
+      <text x="110" y="346">进入「新手茶座」，点「加入群组」。</text>
+      <text x="110" y="367">真实群组里的消息对群成员可见。</text>
+    </g>
+  </g>
+</svg>

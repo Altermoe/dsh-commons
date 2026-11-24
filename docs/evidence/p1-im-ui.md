@@ -159,3 +159,49 @@ Playwright 用 Chromium 打开独立预览产物。在 `ready`、`nocommunity`�
 ## 11. 2026-11-24 · DSH Desktop 客户端
 
 在运行的 DSH Desktop 0.2.2-rc.3 中安装同一 bundle，用两台真实节点验收右侧面板的入口、未配置/已配置状态、能力频道、管理页与跨节点调用，并检查深色/英文与右栏宽度下的面板。社区面仍只有真实 Host 缺省 `community` 的空态，房间与消息的实机交互依赖服务包 C1–C3 接线。 [P1 DSH Desktop 验收](p1-dsh-desktop.md) · [缺口清单](gaps.md)
+
+## 12. 面板交互与对比度基线
+
+2026-11-24，在提交 `2ca1e77` 上构建独立预览，用 Playwright 驱动 Windows 上的 Edge 158.0.4370.33。复跑时执行 `pnpm --filter @dsh-commons/dsh-plugin preview`，打开 `/?scene=ready&theme=light&lang=en&frame=390&height=844`，第二轮将 `theme` 改为 `dark`。取样范围是 390×844 CSS px 的产品面板。读取浏览器计算的前景色和背景色，沿透明父元素找到实际底色，按 WCAG 相对亮度计算。下表保留两位小数。[预览入口](../guides/dsh-plugin.md) · [预览主题取值](../../plugins/dsh-plugin/preview/index.html) · [对比度计算定义](https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio)
+
+| 路径与状态 | 前景 / 背景 | 对比度 |
+| --- | --- | ---: |
+| 浅色，聊天页选中的 All chats、运行能力的 Send request，指针移开 | `#ffffff` / `#2f6fd0` | 4.88:1 |
+| 浅色，同两处，指针悬停 | `#ffffff` / `#f0f2f6` | **1.12:1** |
+| 深色，同两处，指针移开 | `#ffffff` / `#4b86dc` | **3.66:1** |
+| 深色，同两处，指针悬停 | `#ffffff` / `#2c313a` | 13.06:1 |
+| 浅色，聊天首页搜索入口的提示文字 | `#7b828c` / `#f5f6f8` | **3.59:1** |
+| 浅色，聊天页顶部 More 按钮的键盘焦点环 / 环外相邻底色 | `#9fb8d8` / `#ffffff` | **2.03:1** |
+
+在同一预览里临时替换两个元素的样式，验证候选色对。搜索提示使用 `--dsw-alias-label-secondary`，在原底色上分别达到浅色 **7.62:1**、深色 **7.57:1**。悬停的选中标签使用 `--dsw-alias-label-primary` 作实底、`--dsw-alias-bg-base` 作字色，分别达到 **16.71:1** 和 **13.71:1**。试配作用于当次浏览器页面。[IM 默认配色](../../plugins/dsh-plugin/src/client/im/styles/base.ts)
+
+- **筛选与菜单。** 聚焦 All chats 后按 Right，焦点和选中项都停在原位，该组当前声明为 `tablist`。从顶部 More 按 Enter 打开操作菜单，初始焦点在对话框内。在最后一项 Cancel 按 Tab，焦点移出仍打开的对话框。重新聚焦 Cancel 并按 Esc，菜单关闭，`document.activeElement` 为 `body`。[筛选标签](../../plugins/dsh-plugin/src/client/im/primitives.tsx) · [操作菜单](../../plugins/dsh-plugin/src/client/im/app.tsx)
+- **字段出错。** 从 My profile → Run a capability，保留默认在线节点，选第一项具体能力。展开 Advanced request options，选择 JSON 输入模式，仅输入左花括号后点击 Send request。页面显示 `INVALID_JSON`，输入框没有 `aria-invalid` 或 `aria-describedby`，焦点也没有返回输入框。[调用表单](../../plugins/dsh-plugin/src/client/components/invoke.tsx) · [字段与错误块](../../plugins/dsh-plugin/src/client/components/primitives.tsx)
+
+上述结果是修复前的独立预览基线。真实宿主、读屏、强制颜色和修复后的复验条件已登记。[实施方案](../plans/panel-ux-accessibility.md) · [缺口清单](gaps.md)
+
+## 13. 面板 P0 交互复验
+
+2026-11-24，Playwright 1.65.1 在 Windows 复跑独立预览。Chromium 159 和 Edge 158.0.4370.33 各通过 6 条用例。回归直接加载本地构建产物，浏览器处于离线模式，服务数据由预览提供。[浏览器用例](../../plugins/dsh-plugin/tests/browser/panel-accessibility.spec.mjs) · [CI](../../.github/workflows/ci.yml)
+
+```bash
+pnpm build
+pnpm --filter @dsh-commons/dsh-plugin exec playwright install chromium
+pnpm --filter @dsh-commons/dsh-plugin test:preview
+```
+
+下表取自 Edge 的 390px 英文预览。按实际底色合成透明祖先，断言使用未舍入值，下表保留两位小数。[修复前基线](#12-面板交互与对比度基线)
+
+| 路径与状态 | 浅色 | 深色 |
+| --- | ---: | ---: |
+| 「发送请求」及选中的「全部聊天」，默认 | 16.71:1 | 13.71:1 |
+| 同两处，悬停及叠加键盘焦点 | 14.10:1 | 12.24:1 |
+| 同两处，按下 | 11.58:1 | 10.87:1 |
+| 搜索入口及搜索、消息编辑器的占位文字，默认 | 7.62:1 | 7.57:1 |
+| 搜索入口，悬停 / 按下 | 7.36:1 / 7.06:1 | 6.69:1 / 5.71:1 |
+| 「更多」按钮 2 CSS px 键盘焦点环 | 16.71:1 | 13.71:1 |
+| 搜索输入和消息编辑器外框 2 CSS px 键盘焦点环 | 15.45:1 | 12.27:1 |
+
+- 220px 中文预览中，方向键切换「全部聊天 / 未读」并更新原列表，横向滚动让焦点环完整可见，Tab 离开整组。清除搜索后焦点回到输入框。[筛选组件](../../plugins/dsh-plugin/src/client/im/chats/folder-bar.tsx) · [搜索控件](../../plugins/dsh-plugin/src/client/im/primitives.tsx)
+- 从「更多」按 Enter 打开时，焦点进入首个可用的非危险操作。Tab 和 Shift+Tab 循环，底层导航从 Chromium 可访问性树移除。Esc 和「取消」回到触发按钮，选择「归档聊天」聚焦新页标题。两个并排面板的筛选与 Esc 互相独立。[操作菜单](../../plugins/dsh-plugin/src/client/im/app.tsx)
+- 浏览器模拟强制颜色时，选中下划线和焦点环仍可见。模拟减少动态效果时，菜单立即交接焦点。真实 DSH Web / Desktop 主题和 Windows 辅助技术复验待执行。[缺口清单](gaps.md)
