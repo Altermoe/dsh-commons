@@ -13,6 +13,8 @@
 
 import { Fragment } from 'react';
 import type { ReactNode } from 'react';
+import { ErrorBlock } from '../components/primitives.js';
+import { SkeletonFeed } from '../components/skeleton.js';
 import { CapabilitySection } from './chats/capability-section.js';
 import { ChatRow } from './chats/chat-row.js';
 import { CommunityRow } from './chats/community-row.js';
@@ -54,6 +56,7 @@ export function ChatsScreen(): ReactNode {
 
   const showCapability = showsCapabilityChannels(folder);
   const hasCommunityService = capability.status.data?.community != null;
+  const statusFailure = capability.status.error ?? capability.status.data?.communityError;
   const hasJoined = state.communities.some((community) => community.isMember);
   const hasOtherChats =
     rows.length === 0 && folderId !== 'all' && listRows(state, 'all').length > 0;
@@ -114,7 +117,7 @@ export function ChatsScreen(): ReactNode {
         header={
           <TabHeader
             title={t('Commons')}
-            subtitle={summary.join(' · ')}
+            subtitle={capability.status.data ? summary.join(' · ') : undefined}
             actions={
               <>
                 <IconButton icon="search" label={t('Search')} onClick={openSearch} />
@@ -179,10 +182,23 @@ export function ChatsScreen(): ReactNode {
             </div>
           )}
           {showCapability ? <CapabilitySection /> : null}
-          {!hasCommunityService ? (
+          {statusFailure && (
+            <ErrorBlock t={t} failure={statusFailure} onRetry={() => capability.refresh()} />
+          )}
+          {!capability.status.data ? (
+            statusFailure ? null : (
+              <SkeletonFeed t={t} />
+            )
+          ) : !hasCommunityService ? (
             <EmptyState
               icon="community"
               title={t('This Host does not provide community services yet.')}
+              action={
+                <TextButton
+                  label={t('Plugin settings')}
+                  onClick={() => ui.push({ name: 'settings', page: 'plugin' })}
+                />
+              }
             />
           ) : rows.length === 0 && (hasOtherChats || state.discovery === undefined) ? (
             hasOtherChats ? (

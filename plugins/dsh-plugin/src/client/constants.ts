@@ -18,15 +18,5 @@ export const ACTION_ID = 'commons';
 /** Base of the Host route surface; every call is relative to the page origin. */
 export const API = 'api/dsh-commons/';
 
-/** Config block shown by the unconfigured banner. */
-export const CONFIG_EXAMPLE = `- id: dsh-commons
-  name: '@dsh-commons/dsh-plugin'
-  config:
-    identity: { keyFile: /srv/dsh-commons/.data/node-key.json }
-    node: { alias: local, endpoint: 'http://127.0.0.1:8080' }
-    peers:
-      - alias: b
-        endpoint: 'http://127.0.0.1:18082'
-        nodeId: 'dsh:...'
-        publicKeyJwk: { kty: OKP, crv: Ed25519, x: '...' }
-    admin: { enabled: false, tokenKey: DSH_COMMONS_ADMIN_TOKEN }`;
+/** Refresh open Commons tabs after another settings surface applies a change. */
+export const SETTINGS_CHANGED = 'dsh-commons:settings-changed';

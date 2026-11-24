@@ -84,8 +84,10 @@ applies_to: 当前 main
 | 错误码 | HTTP | 触发条件 | 建议 |
 | --- | --- | --- | --- |
 | `COMMONS_PLUGIN_CONFIG_INVALID` | 500 | 插件配置未通过 schema 校验 | 按 `details.issues` 修正配置 |
-| `COMMONS_PLUGIN_NOT_CONFIGURED` | 503 | 插件以未配置状态启动 | 配置 identity / node / peers 后重启 |
-| `COMMONS_PLUGIN_KEY_UNAVAILABLE` | 500 | key 文件不可读、格式错误或 nodeId 不一致 | 检查 `identity.keyFile` / `DSH_KEY_FILE` / `DSH_PRIVATE_KEY_JWK` |
+| `COMMONS_PLUGIN_SETTINGS_CONFLICT` | 409 | 表单打开后配置已被其他写入更新 | 重新读取设置并核对改动 |
+| `COMMONS_PLUGIN_SETTINGS_UNAVAILABLE` | 503 | profile 缺少配置编辑器、条目只读或 DSH 未能应用写入 | 检查 profile 写权限和高优先级配置覆盖 |
+| `COMMONS_PLUGIN_NOT_CONFIGURED` | 503 | 缺少签名身份时调用能力路由 | 在插件设置中选择节点密钥文件 |
+| `COMMONS_PLUGIN_KEY_UNAVAILABLE` | 500 | 密钥源不可读、密钥格式错误或 nodeId 不一致 | 在插件设置修正密钥文件路径，或检查可选的环境配置 |
 | `COMMONS_PLUGIN_ADMIN_DISABLED` | 403 | 未启用管理或未配置 token | 设置 `admin.enabled` 与凭证 |
 | `COMMONS_PLUGIN_CREDENTIALS_UNAVAILABLE` | 503 | 宿主没有 credentials 服务 | 用环境变量提供 token |
 | `COMMONS_PLUGIN_UNKNOWN_NODE` | 404 | 请求的节点 alias 不在配置中 | 检查 `node` / `peers` |
@@ -194,7 +196,7 @@ applies_to: 当前 main
 | 插件格式 | `dsh.bundle.patch` + `dsh.client` | Host 半 `lib/index.js`；Client 半由 `src/client/` 的 TSX 构建为 `client.js`（rolldown） |
 | Host 依赖 | `@dsh-commons/dsh-adapter`、`@dsh-commons/sdk`、`@dsh-commons/protocol`、Node 内置和 `zod` | DSH API 用结构化类型声明 |
 | 面板数据通路 | `ctx.connection.fetch.register` → `/api/dsh-commons/*` | 仅 owner peer；浏览器不直连节点 |
-| 默认工具 | `commons_catalog` | 能力工具必须在面板显式启用（会话级，内存态） |
+| 默认工具 | 社区模式零个，配置签名身份后提供 `commons_catalog` | 其余能力工具按会话启用。[Host 回归](../../tests/e2e/dsh-plugin.spec.ts) |
 | 安装方式 | 本地目录 / `link:` | 未发布 npm；见 [`guides/dsh-plugin.md`](../guides/dsh-plugin.md) §1 |
 
 已知限制：

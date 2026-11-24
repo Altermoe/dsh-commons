@@ -24,7 +24,7 @@ R4 的落点：文档里每条"已实现"都要有证据指针；拿不出证据
 | GitHub Actions CI 实跑 | 本轮在本机执行 CI 门禁，远端 workflow 待触发 | [CI 配置](../../.github/workflows/ci.yml) |
 | 其他非 DeepSeek 模型协议的会话内工具变更 | 本轮已验证本机 OpenAI Chat Completions | [P1 DSH CLI 验收](p1-dsh-cli.md) |
 | DSH Desktop 中按 `params.target` 打开 peer 目标面板 | 桌面内置入口只开本机目录；该入口需页面内调用右栏导航 API，本轮未在 Desktop 重驱 | CLI 已验该 API 行为。[P1 DSH CLI 验收](p1-dsh-cli.md) · [P1 DSH Desktop 验收](p1-dsh-desktop.md) |
-| DSH Desktop 重启后的插件冷启动 | 本轮为不重启应用的热安装与热重载，配置已落盘但未复测重启加载 | [P1 DSH Desktop 验收](p1-dsh-desktop.md) |
+| 图形 DSH Desktop profile 的零配置首屏、设置页与重启加载 | 新版表单已在 Desktop 安装包随附的 Web 宿主验收，既有桌面 profile 的窗口内复验待补 | [Web 首屏与设置实测](p1-dsh-cli.md#2026-11-24-零配置首屏与运行时设置) · [历史 Desktop 验收](p1-dsh-desktop.md) |
 | 预览页点击后在真实编辑器窗口打开并定位光标（WSL → Windows IDE） | 无头环境无法观察 GUI；只验证到 `launch-ide` 的 spawn 参数与 `CODE_EDITOR` 解析 | [p0-verification.md](p0-verification.md) §10 |
 | DSH Desktop 社区面板与 Synapse 联合首发验收 | 打包 CLI 的独立 Web profile 已走真实社区 Host，后端使用本地 HTTP 测试端。Desktop 图形客户端与生产 Synapse、PostgreSQL 的同一套联测待跑 | [Web 面板复验](p1-dsh-cli.md#2026-11-24-插件-mvp-面板复验) · [服务包验收](../plans/p1-service-package.md) |
 | 云厂商 S3 与托管 Matrix 验收 | 本地验收使用 Synapse 和独立 S3 兼容端点，云账号环境待补 | [S3 和 Matrix 外接方式](../guides/community-docker.md) |

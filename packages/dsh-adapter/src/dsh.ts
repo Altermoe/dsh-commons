@@ -70,6 +70,7 @@ export interface InjectionLike {
 
 /** Host plugin context surface used by this plugin. */
 export interface PluginContextLike {
+  readonly fiber?: { readonly entry?: { readonly options: { readonly config?: unknown } } };
   readonly tools: ToolRegistryLike;
   readonly agents: {
     get(id: string): AgentLike | undefined;

@@ -40,9 +40,9 @@ export const SCENARIOS: readonly ScenarioMeta[] = [
   { id: 'skeleton', name: '骨架屏', effect: '所有路由挂起，加载占位常驻' },
   { id: 'slow', name: '慢网络', effect: '2.4 秒后返回，先看到骨架' },
   { id: 'empty', name: '空数据', effect: '没有社区数据，也没有能力目录' },
-  { id: 'error', name: '状态路由错误', effect: 'status 返回 500，全局错误块 + 重试' },
+  { id: 'error', name: '状态路由错误', effect: '聊天页显示连接错误与重试，导航仍可用' },
   { id: 'offline', name: '节点离线', effect: 'peer 全部离线，调用返回失败' },
-  { id: 'unconfigured', name: '未配置', effect: '配置引导横幅 + 重试' },
+  { id: 'unconfigured', name: '未配置密钥', effect: '社区发现与插件设置可用，能力工具待配置' },
 ];
 
 /** Every node alias the target control can hand to the panel. */

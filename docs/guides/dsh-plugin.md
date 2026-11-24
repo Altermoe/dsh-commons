@@ -5,7 +5,7 @@ status: current
 audience: [user, operator, agent]
 owner: cyrene
 verified: 2026-11-24
-applies_to: DSH 0.2.2-rc.5 CLI
+applies_to: DSH 0.2.2-rc.5 CLI、DSH Desktop 0.2.2-rc.3 随附的 Web 宿主
 ---
 
 # DSH Commons 插件
@@ -68,13 +68,13 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 | `skeleton` | 所有路由挂起，骨架屏（app bar、搜索胶囊、列表行）常驻 |
 | `slow` | 2.4 秒后才返回，先看到骨架再看到数据 |
 | `empty` | 没有社区数据、没有能力目录 |
-| `error` | `status` 返回 500，全局错误块 + 重试 |
+| `error` | `status` 返回 500，聊天页提供重试，底栏仍可导航 |
 | `offline` | peer 全部离线，调用返回 `PEER_UNREACHABLE` |
-| `unconfigured` | `configured:false` + 配置引导横幅 |
+| `unconfigured` | 未设置签名身份，显示社区发现和插件设置入口 |
 
 底栏有「成员」「聊天」「我的」。成员资料用共同群组和频道进入会话。聊天页可展开社区并按群组、频道或未读筛选。选 `operator` 后，从「聊天 → 社区详情 → 频道运营」查看该社区可管理的会话和授权审计。会话信息页可进入该会话的「运营管理」。已加入的成员可在社区详情底部退出。个人会话菜单和运营确认框会标明影响范围。 [社区 IM 验证记录](../evidence/p1-im-ui.md)
 
-「我的」顶部可编辑公开资料。「设置 → 账号」可查看头像裁剪和通行密钥配置示例。Commons 分组提供会话工具、运行能力、节点管理和管理令牌四个入口。 [社区 IM 验证记录](../evidence/p1-im-ui.md)
+「我的 → 插件设置」始终可打开。配置签名身份后，Commons 分组会显示对应的能力入口。社区资料和通行密钥由「我的 → 账号」管理。 [个人页](../../plugins/dsh-plugin/src/client/im/profile-screen.tsx) · [社区 IM 验证记录](../evidence/p1-im-ui.md)
 
 预览把当前身份可见的数据放在 `GET api/dsh-commons/status` 的 `community` 字段中。共享写入、审计和个人会话操作保留在同一份内存状态中，切换场景或使用「重置 mock 数据」可重新加载种子。 [预览 transport 测试](../../plugins/dsh-plugin/src/client/mock/im-transport.spec.ts)
 
@@ -97,7 +97,7 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 
 - DSH 0.2.2-rc.5（PowerShell CLI 验收版本，见 [兼容性说明](../reference/compatibility.md#5-dsh-插件集成)）；
 - 本仓库已 `pnpm install && pnpm build`；
-- 能力调用需要 Commons 节点身份（`pnpm node:keygen` 生成，或复用已运行节点的 key 文件）。只使用社区时，可在 Loader 行单独启用 `community.enabled`。
+- 只使用社区时，安装即可。能力调用需要 Commons 节点身份，可用 `pnpm node:keygen` 生成，或复用已运行节点的密钥文件。[身份配置](../../packages/dsh-adapter/src/config.ts)
 
 先构建本仓库（Host 半走 tsc，Client 半走 rolldown）：
 
@@ -129,7 +129,7 @@ dsh --profile web --no-open --host 127.0.0.1 --port 0
       name: '@dsh-commons/dsh-plugin'
 ```
 
-首次安装时插件处于"未配置"状态：**不会注册任何工具，但会注册状态路由**，右侧面板会显示缺少哪些配置。补全配置后重启 DSH（或依赖 HMR 重新加载该行）。
+首次安装即可打开 Commons，在聊天页选「加入第一个社区」。社区发现与聊天默认开启，首次启动无需设置环境变量。要使用能力工具，在「插件 → DSH Commons」或「Commons → 我的 → 插件设置」填写节点签名密钥文件路径并保存。[设置表单](../../plugins/dsh-plugin/src/client/components/plugin-settings.tsx) · [启动回归](../../tests/e2e/dsh-plugin.spec.ts)
 
 本地 `link:` 安装直接引用仓库文件；改动 Host/Client 代码后需要重新 `pnpm build`，并重启 DSH 或重新加载该行。只改面板时可以跑 `pnpm --filter @dsh-commons/dsh-plugin build:client`（类型检查 + 打包），比全量构建快。
 
@@ -137,16 +137,9 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 
 ## 2. 配置
 
-只使用社区时，可安装插件后在 profile 的 Loader 行设置如下内容。社区站点和能力 peer 各自配置。
+打开插件设置可启停社区、填写宿主上的密钥文件路径、本机节点地址并管理能力对端。「高级设置」包含推荐社区索引、允许访问的私网来源、签名主体、管理认证、自动启用的工具和请求限额。管理令牌在下方的「管理令牌」中单独保存到 DSH 凭证服务。[设置表单](../../plugins/dsh-plugin/src/client/components/plugin-settings.tsx)
 
-```yaml
-- id: dsh-commons
-  name: '@dsh-commons/dsh-plugin'
-  config:
-    community:
-      enabled: true
-      recommendedSources: ['https://index.example.org/communities.json']
-```
+「保存设置」通过 DSH 配置编辑器写入当前 profile 并立即重载插件。换用密钥文件前会验证新文件，同时打开的旧表单需重新读取最新设置。配置编辑器不可用的 profile 会显示只读状态，可使用下文的 Loader 配置。[Host 设置实现](../../plugins/dsh-plugin/src/settings.ts) · [Host 回归](../../tests/e2e/dsh-plugin.spec.ts)
 
 从「聊天 → 发现与加入」打开社区域名或邀请。选好已有账号或开户后，在所属站验证页输入面板短码。开包后，所属人可从「我的 → 账号」再次验证 Passkey、委派运营，以及管理设备、通行密钥和恢复码。会话凭证保存到宿主的凭证服务，站点地址清单用于换机导入。常规站点和索引使用 HTTPS。在隔离的本机验收中可把规范回环 origin 加到 `community.allowPrivateOrigins`。 [真实 Host 验收](../evidence/p1-dsh-cli.md#2026-11-24-社区运行时复验) · [开包与部署](community-docker.md#开包并验证)
 
@@ -154,7 +147,7 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 
 使用 IAM 管理能力节点时，设置 `admin.auth: iam`，把持 `dsh.admin` 的短期 access token 存入 `admin.tokenKey` 对应凭证。 [节点配置](../reference/configuration.md)
 
-在 profile 的 `cordis.patch.yml` 覆盖该行：
+批量部署也可在 profile 的 `cordis.patch.yml` 覆盖该行。
 
 ```yaml
 - id: dsh-commons
@@ -191,7 +184,8 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 
 | 字段 | 必填 | 说明 |
 | --- | --- | --- |
-| `identity.keyFile` | 条件 | key 文件（node-server 的 `DSH_KEY_FILE` 格式）。省略时回退 `DSH_KEY_FILE`，再回退 `DSH_PRIVATE_KEY_JWK` 内联 JWK |
+| `community` | 否 | 社区默认开启。`recommendedSources` 保存推荐索引，`allowPrivateOrigins` 保存允许访问的私网来源。 |
+| `identity.keyFile` | 能力工具需要身份 | 优先使用设置中填写的 node-server 密钥文件。留空时先取 `DSH_PRIVATE_KEY_JWK`，再取 `DSH_KEY_FILE`。[解析与校验](../../packages/dsh-adapter/src/config.ts) |
 | `node` | 否 | 本机节点：本地目录、管理接口、健康检查。`alias` 默认 `local` |
 | `peers` | 否 | 可直接浏览/调用的目标节点；必须同时给出 `nodeId` 与 `publicKeyJwk`，二者指纹必须一致 |
 | `subject` | 否 | 信封 subject；默认 `node:<identity nodeId>`。用户级授权需显式设置 `user:<id>` |
@@ -204,7 +198,7 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 
 ## 3. 工具暴露策略
 
-默认上下文成本固定为一个工具：
+只使用社区时，插件注册零个模型工具。配置有效的签名身份后，按下表提供能力工具。[Host 工具注册](../../plugins/dsh-plugin/src/index.ts)
 
 | 工具 | 默认 | 说明 |
 | --- | --- | --- |
@@ -233,7 +227,8 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 
 | 区域 | 内容 |
 | --- | --- |
-| 状态栏 | identity nodeId、subject、本地节点健康、peer 数量、admin 开关徽标、刷新 |
+| 聊天首页 | 显示已加入的社区，首次使用时可点「加入第一个社区」。宿主暂未就绪时可从聊天页重试，也可切换到「我的」。 |
+| 插件设置 | 查看当前 profile 的配置、签名身份诊断和管理凭证状态，保存后立即生效。 |
 | 目标 | 本地节点与每个已配置 peer 及其在线状态 |
 | 频道 | 搜索所选节点的已验证目录；点行进入该频道的 IM 会话，从会话顶部进入频道详情，其中「功能」tab 展示 manifest（provider、scopes、输入 schema、生成的工具名）与本会话的启用/停用 |
 | 调用 peer 能力 | 选 peer 与能力，编辑 JSON 输入，可选幂等键，查看 status/code、requestId、尝试次数、耗时与输出 |
@@ -252,11 +247,15 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 | 路由 | 请求 | 说明 |
 | --- | --- | --- |
 | `GET /api/dsh-commons/status` | — | 配置摘要、identity、subject、节点健康、admin/token 状态 |
+| `GET /api/dsh-commons/settings` | — | 当前 profile 的非秘密配置、可写状态、诊断与修订号 |
+| `POST /api/dsh-commons/settings` | `{revision, config}` | 校验配置并交给 DSH 保存、热重载 |
 | `POST /api/dsh-commons/catalog` | `{action:'local'\|'peer'\|'manifest', node?, capabilityId?, version?}` | 已验证目录 / 单个 manifest |
 | `POST /api/dsh-commons/tools` | `{action:'list'\|'enable'\|'disable', sessionId, node?, capabilityId?, version?, toolName?}` | 会话级能力工具 |
 | `POST /api/dsh-commons/invoke` | `{node, capabilityId, version, input, idempotencyKey?}` | 签名调用；本地节点别名会被拒绝 |
 | `POST /api/dsh-commons/admin` | `{action:'grants.list'\|'grants.create'\|'grants.revoke'\|'peers.list'\|'peers.upsert'\|'peers.revoke'\|'audit.list'\|'catalog.publish'\|'catalog.retire'\|'im.publish', ...}` | 仅在 `admin.enabled` 时注册 |
 | `GET\|POST /api/dsh-commons/secrets` | — / `{key,value}` | 管理 token 状态 / 写入或清除 |
+
+首屏请求 `status?imVersion=1&health=cached`。宿主先返回可用的社区快照与已有健康信息，首轮探测未完成时以 `healthPending` 提示面板稍后刷新。直接读取 `status` 仍会等待本轮节点探测。[状态路由](../../plugins/dsh-plugin/src/routes.ts) · [慢节点回归](../../tests/e2e/dsh-plugin.spec.ts)
 
 错误统一：
 

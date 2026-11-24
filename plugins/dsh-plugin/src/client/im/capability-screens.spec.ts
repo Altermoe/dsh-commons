@@ -13,6 +13,8 @@ import { ImAppContext } from './context.js';
 import type { ImAppContextValue } from './nav.js';
 import { createImState } from './reducer.js';
 import { ProfileScreen } from './profile-screen.js';
+import { CommonsPanel } from '../components/panel.js';
+import { ChatsScreen } from './chats-screen.js';
 
 describe('verified capability channels without community data', () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -46,7 +48,7 @@ describe('verified capability channels without community data', () => {
       dropped: [],
       nodes: [{ alias: 'b', name: 'Peer B', online: true }],
       enabledTools: [],
-      status: ready,
+      status: { ...ready, data: { configured: true } },
       catalog: ready,
       tools: ready,
       detail: ready,
@@ -97,8 +99,33 @@ describe('verified capability channels without community data', () => {
     );
     expect(html).toContain('Session tools');
     expect(html).toContain('Run a capability');
+    expect(html).toContain('Plugin settings');
     expect(html).not.toContain('Edit profile');
     expect(html).not.toContain('Profile photo and passkeys');
+  });
+
+  it('renders navigation before the first Host response and offers settings when both services are absent', () => {
+    vi.stubGlobal('React', React);
+    const first = renderToStaticMarkup(React.createElement(CommonsPanel, { t: app.t }));
+    expect(first).toContain('aria-label="Main navigation"');
+    expect(first).toContain('aria-label="My profile"');
+    const context = {
+      ...app,
+      capability: {
+        ...app.capability,
+        entries: [],
+        status: { ...ready, data: { configured: false } },
+      },
+    };
+    const empty = renderToStaticMarkup(
+      React.createElement(
+        ImAppContext.Provider,
+        { value: context },
+        React.createElement(ChatsScreen),
+      ),
+    );
+    expect(empty).toContain('Plugin settings');
+    expect(empty).not.toContain('cordis.patch.yml');
   });
 
   it('exposes native playback and authenticated downloads for real attachments', () => {

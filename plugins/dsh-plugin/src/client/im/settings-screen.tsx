@@ -19,10 +19,17 @@ import { CommunityAccountsScreen } from './community-accounts.js';
 import { useImApp } from './context.js';
 import { EmptyState } from './primitives.js';
 import { SettingsPageShell } from './settings/shared.js';
+import { PluginSettingsForm } from '../components/plugin-settings.js';
 
 /** One settings sub-page. */
 export function SettingsPageScreen({ page }: SettingsPageProps): ReactNode {
   const { t, state, bootstrap } = useImApp();
+  if (page === 'plugin')
+    return (
+      <SettingsPageShell title={t('Plugin settings')}>
+        <PluginSettingsForm t={t} />
+      </SettingsPageShell>
+    );
   if (!bootstrap && page !== 'about' && page !== 'language') {
     return (
       <SettingsPageShell title={t('Settings')}>

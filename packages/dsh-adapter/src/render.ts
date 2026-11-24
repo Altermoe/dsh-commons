@@ -108,7 +108,10 @@ const ERROR_HINTS: Readonly<Record<string, string>> = {
   CATALOG_SIGNATURE_INVALID: 'check the peer public key and endpoint in the configuration',
   INTERNAL_ERROR: 'retry once; if it persists, check the target node logs',
   COMMONS_PLUGIN_CONFIG_INVALID: 'fix the plugin configuration shown in the panel',
-  COMMONS_PLUGIN_NOT_CONFIGURED: 'configure identity, a node or peers, then reload the plugin',
+  COMMONS_PLUGIN_SETTINGS_CONFLICT: 'reload the settings before saving changes',
+  COMMONS_PLUGIN_SETTINGS_UNAVAILABLE:
+    'check whether the DSH profile and plugin entry are writable',
+  COMMONS_PLUGIN_NOT_CONFIGURED: 'choose a signing key in Commons settings to use capability tools',
   COMMONS_PLUGIN_KEY_UNAVAILABLE: 'check identity.keyFile, DSH_KEY_FILE or DSH_PRIVATE_KEY_JWK',
   COMMONS_PLUGIN_ADMIN_DISABLED: 'enable admin and configure the admin token credential',
   COMMONS_PLUGIN_CREDENTIALS_UNAVAILABLE: 'provide the admin token through the environment',

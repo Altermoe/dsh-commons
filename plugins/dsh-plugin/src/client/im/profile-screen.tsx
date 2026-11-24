@@ -151,6 +151,12 @@ export function ProfileScreen(): ReactNode {
         </div>
         <CapabilityLinks />
         <Section title={t('Settings')}>
+          <ListRow
+            icon="settings"
+            title={t('Plugin settings')}
+            chevron
+            onClick={() => ui.push({ name: 'settings', page: 'plugin' })}
+          />
           {entries
             .filter(({ page }) => {
               if (page === 'about' || page === 'language') return true;

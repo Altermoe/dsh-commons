@@ -16,6 +16,7 @@ import {
   CommonsPluginError,
   createCapabilityTool,
   createCatalogTool,
+  dshCommonsConfigSchema,
   EnablementStore,
   loadIdentity,
   parseCommunityPluginConfig,
@@ -24,6 +25,7 @@ import {
   redactedConfigSummary,
 } from '@dsh-commons/dsh-adapter';
 import { CommunityBridge } from './community/bridge.js';
+import { PluginSettings } from './settings.js';
 import type {
   AdminGateway,
   CatalogSource,
@@ -51,8 +53,8 @@ import {
 /** DSH plugin name declared by the Loader row. */
 export const name = 'dsh-commons';
 
-/** Host services that must exist before `apply` runs. */
-export const inject = ['tools', 'agents'];
+/** Community and settings can mount before the optional agent services arrive. */
+export const inject: string[] = [];
 
 const FALLBACK_VERSION = '0.0.0';
 
@@ -149,18 +151,33 @@ function nodeView(node: GatewayNode): Record<string, unknown> {
 class CommonsPluginHost implements RouteHost {
   readonly version = PLUGIN_VERSION;
   community?: CommunityBridge;
+  readonly settings: PluginSettings;
+  private communityError?: CommonsPluginError;
+  private readonly adminConfig?: DshCommonsConfig['admin'];
+  private toolContext?: PluginContextLike;
+  private starting?: Promise<void>;
+  private disposed = false;
 
   private runtime: RuntimeState | undefined;
   private startupError: CommonsPluginError | undefined;
+  private lastHealth?: readonly GatewayNodeStatus[];
+  private probing?: Promise<void>;
   private readonly sessionTools = new Map<string, Map<string, () => void>>();
 
   constructor(
     private readonly ctx: PluginContextLike,
     private readonly log: RouteLogger,
-  ) {}
-
-  /** Parse configuration and identity; failures leave a documented startup state. */
-  async start(rawConfig: unknown): Promise<void> {
+    private readonly rawConfig: unknown,
+  ) {
+    this.settings = new PluginSettings(ctx, rawConfig, () => this.startCapabilities());
+    const admin = dshCommonsConfigSchema.shape.admin;
+    this.adminConfig = admin.safeParse(isRecord(rawConfig) ? rawConfig.admin : undefined).data;
+    ctx.effect(
+      () => () => {
+        this.disposed = true;
+      },
+      'dsh-commons: deactivate host',
+    );
     try {
       const community = parseCommunityPluginConfig(rawConfig);
       if (community.enabled) {
@@ -168,17 +185,47 @@ class CommonsPluginHost implements RouteHost {
           this.credentials(),
         );
       }
-      const config = parseDshCommonsConfig(rawConfig);
+    } catch (error) {
+      this.communityError =
+        error instanceof CommonsPluginError
+          ? error
+          : new CommonsPluginError(
+              'COMMONS_PLUGIN_CONFIG_INVALID',
+              'DSH Commons could not initialize community services.',
+            );
+      this.log('warn', this.communityError.message);
+    }
+  }
+
+  /** A repaired file can be retried even when Loader sees an identical profile row. */
+  startCapabilities(): Promise<void> {
+    if (this.disposed || this.runtime) return Promise.resolve();
+    this.starting ??= this.loadCapabilities().finally(() => {
+      this.starting = undefined;
+    });
+    return this.starting;
+  }
+
+  private async loadCapabilities(): Promise<void> {
+    const rawConfig = this.rawConfig;
+    try {
+      const config = parseDshCommonsConfig(
+        this.communityError && isRecord(rawConfig)
+          ? { ...rawConfig, community: undefined }
+          : rawConfig,
+      );
       const identity = await loadIdentity(config);
-      const adminToken = await this.resolveAdminToken(config);
+      if (this.disposed) return;
       this.runtime = {
         config,
         identity,
         summary: redactedConfigSummary(config, identity),
         enablement: new EnablementStore(),
-        gateway: this.buildGateway(config, identity, adminToken),
-        adminToken,
+        gateway: this.buildGateway(config, identity, undefined),
+        adminToken: undefined,
       };
+      this.startupError = undefined;
+      this.installTools(this.runtime);
       this.log(
         'info',
         `dsh-commons: configured identity ${identity.nodeId} with ${config.peers.length} peer(s)`,
@@ -192,65 +239,94 @@ class CommonsPluginHost implements RouteHost {
               `DSH Commons plugin failed to start: ${messageOf(error)}`,
             );
       this.startupError = failure;
-      this.log(
-        this.community ? 'info' : 'error',
-        `dsh-commons: capabilities unavailable: ${failure.code}: ${failure.message}`,
-      );
+      if (failure.code !== 'COMMONS_PLUGIN_NOT_CONFIGURED')
+        this.log(
+          'warn',
+          `dsh-commons: capabilities unavailable: ${failure.code}: ${failure.message}`,
+        );
     }
   }
 
-  /** Register the default tool and lifecycle listeners. Safe in unconfigured mode. */
-  install(): void {
-    const runtime = this.runtime;
-    if (runtime !== undefined) {
-      this.ctx.effect(
+  private installTools(runtime: RuntimeState): void {
+    this.ctx.inject(['tools', 'agents'], (scope) => {
+      this.toolContext = scope;
+      scope.effect(
         () =>
-          this.ctx.tools.register(
+          scope.tools.register(
             createCatalogTool(this.catalogSource(), {
               maxChars: runtime.config.limits.maxOutputChars,
             }),
           ),
         'dsh-commons: commons_catalog tool',
       );
-      this.ctx.effect(
+      scope.effect(
         () =>
-          this.ctx.on('agent/created', ({ agent }) => {
+          scope.on('agent/created', ({ agent }) => {
             this.onAgentCreated(agent.id);
           }),
         'dsh-commons: agent/created listener',
       );
-      this.ctx.effect(
+      scope.effect(
         () =>
-          this.ctx.on('agent/disposed', ({ agent }) => {
+          scope.on('agent/disposed', ({ agent }) => {
             this.releaseSession(agent.id);
           }),
         'dsh-commons: agent/disposed listener',
       );
-    }
-    this.ctx.effect(
-      () => () => {
-        this.releaseAll();
-      },
-      'dsh-commons: release session tools',
-    );
+      scope.effect(
+        () => () => {
+          this.toolContext = undefined;
+          this.releaseAll();
+        },
+        'dsh-commons: release session tools',
+      );
+    });
   }
 
   adminEnabled(): boolean {
-    return this.runtime?.config.admin.enabled === true;
+    return this.adminConfig?.enabled === true;
   }
 
-  async status(): Promise<unknown> {
+  private adminTokenKey(): string {
+    if (!this.adminConfig)
+      throw new CommonsPluginError(
+        'COMMONS_PLUGIN_CONFIG_INVALID',
+        'Correct the admin credential settings before storing a token.',
+      );
+    return this.adminConfig.tokenKey;
+  }
+
+  diagnostics() {
+    const failure = this.startupError;
+    return {
+      ...(failure && failure.code !== 'COMMONS_PLUGIN_NOT_CONFIGURED'
+        ? { error: startupErrorBody(failure) }
+        : {}),
+      ...(this.communityError ? { communityError: startupErrorBody(this.communityError) } : {}),
+    };
+  }
+
+  async status(cachedHealth = false): Promise<unknown> {
     const runtime = this.runtime;
+    const base = { version: this.version, ...this.diagnostics() };
     if (runtime === undefined) {
-      const failure =
-        this.startupError ??
-        new CommonsPluginError('COMMONS_PLUGIN_NOT_CONFIGURED', 'DSH Commons is not configured');
-      return { configured: false, error: startupErrorBody(failure) };
+      return { ...base, configured: false };
     }
 
-    await this.refreshAdminToken(runtime);
-    const statuses = await this.gatewayStatuses(runtime);
-    const byAlias = new Map(statuses.map((status) => [status.alias, status]));
+    this.probing ??= Promise.all([
+      this.refreshAdminToken(runtime).catch(() => {
+        this.log('warn', 'dsh-commons: could not refresh the admin credential status');
+      }),
+      this.gatewayStatuses(runtime),
+    ])
+      .then(([, statuses]) => {
+        this.lastHealth = statuses;
+      })
+      .finally(() => {
+        this.probing = undefined;
+      });
+    if (!cachedHealth) await this.probing;
+    const byAlias = new Map(this.lastHealth?.map((status) => [status.alias, status]));
 
     const local = runtime.config.node;
     const node =
@@ -260,6 +336,9 @@ class CommonsPluginHost implements RouteHost {
 
     return {
       configured: true,
+      ...(this.lastHealth === undefined && runtime.gateway.nodes().length
+        ? { healthPending: true }
+        : {}),
       identity: { nodeId: runtime.identity.nodeId },
       subject: runtime.summary.subject,
       ...(node === undefined ? {} : { node }),
@@ -268,7 +347,9 @@ class CommonsPluginHost implements RouteHost {
       ),
       admin: {
         enabled: runtime.config.admin.enabled,
-        tokenConfigured: runtime.adminToken !== undefined,
+        ...(this.lastHealth === undefined
+          ? {}
+          : { tokenConfigured: runtime.adminToken !== undefined }),
         writable: this.credentials() !== undefined,
       },
       tools: {
@@ -276,7 +357,7 @@ class CommonsPluginHost implements RouteHost {
         autoEnable: [...runtime.config.tools.autoEnable],
       },
       limits: { ...runtime.config.limits },
-      version: this.version,
+      ...base,
     };
   }
 
@@ -398,8 +479,7 @@ class CommonsPluginHost implements RouteHost {
   }
 
   async secretsStatus(): Promise<unknown> {
-    const runtime = this.requireRuntime();
-    const key = runtime.config.admin.tokenKey;
+    const key = this.adminTokenKey();
     const envValue = process.env[key];
     const envConfigured = typeof envValue === 'string' && envValue.length > 0;
     const credentials = this.credentials();
@@ -434,8 +514,7 @@ class CommonsPluginHost implements RouteHost {
   }
 
   async writeSecret(input: SecretsWriteRequest): Promise<unknown> {
-    const runtime = this.requireRuntime();
-    const tokenKey = runtime.config.admin.tokenKey;
+    const tokenKey = this.adminTokenKey();
     if (input.key !== undefined && input.key !== tokenKey) {
       throw Object.assign(
         new Error(`only the configured admin token key "${tokenKey}" can be written here`),
@@ -458,15 +537,15 @@ class CommonsPluginHost implements RouteHost {
       } else if (input.value !== undefined) {
         await credentials.set(tokenKey, input.value);
       }
-    } catch (error) {
+    } catch {
       throw new CommonsPluginError(
         'COMMONS_PLUGIN_CREDENTIALS_UNAVAILABLE',
-        `writing the admin token failed: ${messageOf(error)}`,
+        'DSH could not store the admin credential in this profile.',
         { key: tokenKey },
       );
     }
 
-    await this.refreshAdminToken(runtime);
+    if (this.runtime) await this.refreshAdminToken(this.runtime);
     return this.secretsStatus();
   }
 
@@ -553,7 +632,7 @@ class CommonsPluginHost implements RouteHost {
       endpoint,
       ...(nodeId === undefined ? {} : { nodeId }),
       ...(status?.name === undefined ? {} : { name: status.name }),
-      online: status?.online ?? false,
+      ...(status ? { online: status.online } : this.lastHealth ? { online: false } : {}),
       ...(status?.error === undefined ? {} : { error: status.error }),
     };
   }
@@ -624,7 +703,8 @@ class CommonsPluginHost implements RouteHost {
     input: EnableCapabilityInput,
   ): Promise<EnabledToolRef> {
     const runtime = this.requireRuntime();
-    const agent = this.ctx.agents.get(sessionId);
+    const context = this.toolContext;
+    const agent = context?.agents.get(sessionId);
     if (agent === undefined) {
       throw new CommonsPluginError(
         'COMMONS_PLUGIN_SESSION_NOT_LIVE',
@@ -646,6 +726,11 @@ class CommonsPluginHost implements RouteHost {
     }
 
     const manifest = await runtime.gateway.manifest(input.node, input.capabilityId, input.version);
+    if (this.toolContext !== context || context?.agents.get(sessionId) !== agent)
+      throw new CommonsPluginError(
+        'COMMONS_PLUGIN_SESSION_NOT_LIVE',
+        'The plugin or session was reloaded while enabling the tool.',
+      );
     const definition: ToolDefinitionLike = createCapabilityTool({
       manifest,
       nodeAlias: input.node,
@@ -755,8 +840,7 @@ export async function apply(ctx: PluginContextLike, rawConfig?: unknown): Promis
       // Logging must never break plugin activation.
     }
   };
-  const host = new CommonsPluginHost(ctx, log);
-  await host.start(rawConfig);
-  host.install();
+  const host = new CommonsPluginHost(ctx, log, rawConfig);
   registerCommonsRoutes(ctx, host, log);
+  await host.startCapabilities();
 }

@@ -97,6 +97,7 @@ export interface FakeDshOptions {
   /** Credential service; `false` models a profile without one. */
   readonly credentials?: FakeCredentialStore | false;
   readonly profileDir?: string;
+  readonly agentServices?: boolean;
 }
 
 interface FakeEffect {
@@ -150,8 +151,10 @@ export class FakeDsh {
     'agent/created' | 'agent/disposed',
     Set<FakeAgentListener>
   >();
+  private readonly agentServices: boolean;
 
   constructor(options: FakeDshOptions = {}) {
+    this.agentServices = options.agentServices !== false;
     this.credentials =
       options.credentials === false
         ? undefined
@@ -291,6 +294,7 @@ export class FakeDsh {
   }
 
   private service(name: string): unknown {
+    if (this.agentServices && (name === 'tools' || name === 'agents')) return this.ctx[name];
     if (name === 'connection') return this.connection;
     if (name === 'credentials') return this.credentials;
     return undefined;

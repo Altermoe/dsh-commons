@@ -73,6 +73,7 @@ export interface AdminStatus {
 export interface StatusPayload {
   version?: string;
   configured?: boolean;
+  healthPending?: boolean;
   identity?: { nodeId?: string };
   subject?: string;
   node?: NodeHealth;
@@ -86,6 +87,7 @@ export interface StatusPayload {
    * When it is absent, the panel still displays the capability plane.
    */
   community?: ImBootstrap;
+  communityError?: Failure;
   error?: { code?: string; message?: string; details?: unknown };
 }
 

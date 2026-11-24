@@ -104,23 +104,6 @@ const OFFLINE_PEERS: NodeHealth[] = NODES.map((node) =>
   node.local === true ? node : { ...node, online: false, error: 'connect ETIMEDOUT' },
 );
 
-/** `status` answer for the `unconfigured` scenario: the panel shows the setup banner. */
-const UNCONFIGURED: StatusPayload = {
-  version: '0.1.0-preview',
-  configured: false,
-  error: {
-    code: 'COMMONS_PLUGIN_NOT_CONFIGURED',
-    message: 'identity, node.alias and peers are required before the panel can load.',
-    details: {
-      issues: [
-        'identity.keyFile: required',
-        'node.alias: required',
-        'peers: at least one peer is required',
-      ],
-    },
-  },
-};
-
 function manifest(
   id: string,
   title: string,
@@ -386,6 +369,7 @@ export function createMockTransport(
   const hasCommunity = [
     'ready',
     'discovery',
+    'unconfigured',
     'slow',
     'offline',
     'operator',
@@ -399,7 +383,10 @@ export function createMockTransport(
       ))
     : undefined;
   const identityId =
-    options.identityId ?? (scenario === 'discovery' ? DISCOVERY_USER : im?.defaultIdentity);
+    options.identityId ??
+    (scenario === 'discovery' || scenario === 'unconfigured'
+      ? DISCOVERY_USER
+      : im?.defaultIdentity);
   const clientId = options.clientId ?? 'default';
   const delayMs = scenario === 'slow' ? 2_400 : (options.delayMs ?? 90);
   const wait = delayMs > 0 ? () => new Promise((resolve) => setTimeout(resolve, delayMs)) : null;
@@ -408,10 +395,10 @@ export function createMockTransport(
     // loading geometry can be reviewed without a race against the data.
     if (scenario === 'skeleton') return await new Promise<TransportResponse>(() => {});
     if (wait !== null) await wait();
-    if (scenario === 'unconfigured' && path !== 'status') {
+    if (scenario === 'unconfigured' && ['catalog', 'tools', 'invoke', 'admin'].includes(path)) {
       return fail(
         'COMMONS_PLUGIN_NOT_CONFIGURED',
-        'Configure identity, node and peers first.',
+        'Choose a node key file in Commons settings to enable capability tools.',
         503,
       );
     }
@@ -435,8 +422,31 @@ export function createMockTransport(
     }
     const readIm = () => im?.read(identityId ?? '', clientId);
     switch (path) {
+      case 'settings':
+        if (init?.method === 'POST')
+          return fail(
+            'COMMONS_PLUGIN_SETTINGS_UNAVAILABLE',
+            'Preview settings are read-only.',
+            503,
+          );
+        return reply({
+          revision: 'preview',
+          writable: false,
+          config: {
+            identity: {},
+            community: { enabled: hasCommunity, allowPrivateOrigins: [], recommendedSources: [] },
+            peers: [],
+            ...(scenario === 'unconfigured'
+              ? {}
+              : { node: { alias: LOCAL_ALIAS, endpoint: NODES[0]?.endpoint } }),
+            admin: { enabled: scenario !== 'unconfigured', tokenKey: 'DSH_COMMONS_ADMIN_TOKEN' },
+            tools: { autoEnable: [] },
+            limits: { timeoutMs: 15000, envelopeTtlSeconds: 60, maxOutputChars: 6000 },
+          },
+        });
       case 'status': {
-        if (scenario === 'unconfigured') return reply(UNCONFIGURED);
+        if (scenario === 'unconfigured')
+          return reply({ version: '0.1.0-preview', configured: false, community: readIm() });
         if (scenario === 'error') {
           return fail(
             'COMMONS_PLUGIN_CONFIG_INVALID',

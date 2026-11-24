@@ -24,7 +24,7 @@ const endpointSchema = z.url({ protocol: /^https?$/ });
 /** Community browsing can run independently of the capability signing identity. */
 export const communityConfigSchema = z
   .strictObject({
-    enabled: z.boolean().default(false),
+    enabled: z.boolean().default(true),
     allowPrivateOrigins: z.array(z.string().refine(isCommunityOrigin)).max(32).default([]),
     recommendedSources: z.array(endpointSchema.max(2048)).max(16).default([]),
   })
@@ -191,9 +191,8 @@ function issueText(issue: {
 }
 
 /**
- * Validate the raw Loader row config and resolve the signing key source.
- * A missing key file is not fatal here; it becomes a documented startup error
- * so the panel can explain how to configure the plugin.
+ * Resolve the signing configuration for capability tools. The Host treats an
+ * absent identity as normal for a community-only profile.
  */
 export function parseDshCommonsConfig(
   raw: unknown,
@@ -209,6 +208,10 @@ export function parseDshCommonsConfig(
     );
   }
 
+  // A profile can correct a stale process environment without restarting DSH.
+  if (parsed.data.identity.keyFile !== undefined) {
+    return { ...parsed.data, identity: { keyFile: parsed.data.identity.keyFile } };
+  }
   const inlineRaw = env['DSH_PRIVATE_KEY_JWK'];
   let inlineKey: Ed25519PrivateJwk | undefined;
   if (inlineRaw !== undefined && inlineRaw.trim().length > 0) {
@@ -227,14 +230,11 @@ export function parseDshCommonsConfig(
     }
   }
 
-  const keyFile =
-    parsed.data.identity.keyFile ??
-    env['DSH_KEY_FILE'] ??
-    (inlineKey === undefined ? undefined : 'DSH_PRIVATE_KEY_JWK');
-  if (keyFile === undefined) {
+  const keyFile = inlineKey ? 'DSH_PRIVATE_KEY_JWK' : env['DSH_KEY_FILE'];
+  if (!keyFile?.trim()) {
     throw new ConfigError(
-      'COMMONS_PLUGIN_KEY_UNAVAILABLE',
-      'no node key configured: set identity.keyFile, DSH_KEY_FILE, or DSH_PRIVATE_KEY_JWK',
+      'COMMONS_PLUGIN_NOT_CONFIGURED',
+      'Choose a node key file in Commons settings to enable capability tools.',
     );
   }
 
@@ -254,8 +254,7 @@ interface StoredKeyFile {
 }
 
 /**
- * Load the plugin identity. `DSH_PRIVATE_KEY_JWK` wins over the key file,
- * mirroring the node server's own identity precedence.
+ * Load the selected identity. Among environment fallbacks the inline JWK wins.
  */
 export async function loadIdentity(
   config: DshCommonsConfig,
@@ -267,7 +266,10 @@ export async function loadIdentity(
   const readFile = dependencies.readFile ?? readFileFromDisk;
   let raw: string;
   try {
-    raw = await readFile(config.identity.keyFile, 'utf8');
+    raw = await readFile(config.identity.keyFile, {
+      encoding: 'utf8',
+      signal: AbortSignal.timeout(5_000),
+    });
   } catch (error) {
     throw new ConfigError(
       'COMMONS_PLUGIN_KEY_UNAVAILABLE',
@@ -283,7 +285,7 @@ export async function loadIdentity(
       config.identity.keyFile,
     ]);
   }
-  const parsedKey = ed25519PrivateJwkSchema.safeParse(stored.privateKeyJwk);
+  const parsedKey = ed25519PrivateJwkSchema.safeParse(stored?.privateKeyJwk);
   if (!parsedKey.success) {
     throw new ConfigError(
       'COMMONS_PLUGIN_KEY_UNAVAILABLE',
@@ -303,8 +305,17 @@ export async function loadIdentity(
 }
 
 function identityFromPrivateKey(privateKeyJwk: Ed25519PrivateJwk): NodeIdentity {
-  const publicKeyJwk = publicKeyOf(privateKeyJwk);
-  return { nodeId: nodeIdFromPublicKey(publicKeyJwk), privateKeyJwk, publicKeyJwk };
+  try {
+    const publicKeyJwk = publicKeyOf(privateKeyJwk);
+    if (publicKeyJwk.x === privateKeyJwk.x)
+      return { nodeId: nodeIdFromPublicKey(publicKeyJwk), privateKeyJwk, publicKeyJwk };
+  } catch {
+    // Crypto provider errors may include input details. Report only the key type.
+  }
+  throw new ConfigError(
+    'COMMONS_PLUGIN_KEY_UNAVAILABLE',
+    'The signing key is not a valid Ed25519 key pair.',
+  );
 }
 
 /** Build a secret-free summary for the panel and diagnostics. */

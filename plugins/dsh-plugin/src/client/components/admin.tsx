@@ -7,7 +7,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { failureOf, getJson, invalidJson, postJson, useRequest } from '../api.js';
-import { useImApp } from '../im/context.js';
 import { ChipTabs } from '../im/primitives.js';
 import type {
   AdminFormState,
@@ -119,11 +118,17 @@ const ADMIN_RELOAD: Record<string, string> = {
 };
 
 /** Admin token status and one-way value write; the value itself never returns. */
-export function SecretsSection(): ReactNode {
-  const { t, ui, capability } = useImApp();
+export function SecretsSection({
+  t,
+  onChanged,
+}: {
+  t: Translate;
+  onChanged?: () => void;
+}): ReactNode {
   const [state, run] = useRequest<SecretsPayload>(true);
   const [value, setValue] = useState('');
   const [busy, setBusy] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const load = useCallback(() => run(() => getJson('secrets')), [run]);
   useEffect(() => {
@@ -134,10 +139,14 @@ export function SecretsSection(): ReactNode {
     setBusy(true);
     setNotice(null);
     try {
-      await postJson('secrets', clearing ? { clear: true } : { value });
+      await postJson('secrets', {
+        key: state.data.key,
+        ...(clearing ? { clear: true } : { value }),
+      });
       setValue('');
+      setConfirming(false);
       await load();
-      capability.refresh();
+      onChanged?.();
       setNotice(t(clearing ? 'Token cleared.' : 'Token saved.'));
     } catch (error) {
       setNotice(t('Request failed: {message}', { message: failureOf(error).message }));
@@ -152,19 +161,6 @@ export function SecretsSection(): ReactNode {
   const data = state.data;
   if (state.error !== null) return <ErrorBlock t={t} failure={state.error} onRetry={load} />;
   if (data === null) return <Loading t={t} />;
-  const confirmClear = (): void =>
-    ui.sheet({
-      title: t('Remove the saved admin token?'),
-      items: [
-        {
-          id: 'clear-token',
-          label: t('Remove token'),
-          icon: 'trash',
-          danger: true,
-          onSelect: () => void write(true),
-        },
-      ],
-    });
   return (
     <div className="dshc-u-section">
       <strong>{t(data.configured === true ? 'Token configured' : 'Token missing')}</strong>
@@ -185,10 +181,27 @@ export function SecretsSection(): ReactNode {
                 disabled={busy || value.trim() === ''}
               />
               {data.configured === true && data.source !== 'environment' ? (
-                <Button label={t('Remove token')} onClick={confirmClear} disabled={busy} />
+                <Button
+                  label={t('Remove token')}
+                  onClick={() => setConfirming(true)}
+                  disabled={busy || confirming}
+                />
               ) : null}
             </div>
           </form>
+          {confirming && (
+            <div className="dshc-u-section">
+              <span>{t('Remove the saved admin token?')}</span>
+              <div className="dshc-u-actions">
+                <Button label={t('Cancel')} onClick={() => setConfirming(false)} disabled={busy} />
+                <Button
+                  label={t('Remove token')}
+                  onClick={() => void write(true)}
+                  disabled={busy}
+                />
+              </div>
+            </div>
+          )}
         </>
       ) : (
         <p className="dshc-im-commons-copy">

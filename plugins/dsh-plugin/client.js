@@ -2012,7 +2012,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
   --radius-md: 8px;
   --radius-lg: 12px
 }
-.dshc-u-appname{font-size:18px;color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-text-opacity), transparent);--un-leading:1.15;line-height:1.15;--un-font-weight:600;font-weight:600;}.dshc-u-appsub{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-avatar{font-size:15px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 12);height:calc(var(--spacing) * 12);align-items:center;justify-content:center;}.dshc-u-badge{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 1.5);padding-block:calc(var(--spacing) * 0.5);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:inline-flex;flex:none;gap:calc(var(--spacing) * 1);align-items:center;}.dshc-u-badge-strong{color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;}.dshc-u-brand{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9);align-items:center;justify-content:center;}.dshc-u-btn{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 2.5);padding-block:calc(var(--spacing) * 1);border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-border-l3) var(--un-border-opacity), transparent);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:inline-flex;flex:none;cursor:pointer;align-items:center;justify-content:center;}.dshc-u-btn-primary{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);border-color:transparent;background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);}.dshc-u-btn-small{font-size:11px;padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 0.5);}.dshc-u-channelaction{color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);font-size:11px;padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 2);border-width:0px;border-radius:var(--radius-md);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 1);min-width:calc(var(--spacing) * 0);cursor:pointer;align-items:center;}.dshc-u-channelavatar{font-size:22px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 18);height:calc(var(--spacing) * 18);align-items:center;justify-content:center;}.dshc-u-channelcount,.dshc-u-fieldlabel,.dshc-u-muted{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);}.dshc-u-channelname{font-size:16px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;margin:calc(var(--spacing) * 0);overflow-wrap:anywhere;}.dshc-u-chatcheck{color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-text-opacity), transparent);display:inline-flex;flex:none;}.dshc-u-chatexcerpt{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-chatheadavatar{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9);align-items:center;justify-content:center;}.dshc-u-chatheadicon{color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);border-width:0px;border-radius:calc(infinity * 1px);background-color:transparent;display:flex;flex:none;width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9);cursor:pointer;align-items:center;justify-content:center;}.dshc-u-chatheadname{font-size:14px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-chattime{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);--un-numeric-spacing:tabular-nums;font-variant-numeric:var(--un-ordinal,) var(--un-slashed-zero,) var(--un-numeric-figure,) var(--un-numeric-spacing,) var(--un-numeric-fraction,);}.dshc-u-chattitle{font-size:15px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;overflow-wrap:anywhere;}.dshc-u-code{font-size:11px;font-family:var(--font-mono);overflow-wrap:anywhere;}.dshc-u-composericon{color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);display:inline-flex;flex:none;}.dshc-u-composersend{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);border-width:0px;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9);cursor:pointer;align-items:center;justify-content:center;}.dshc-u-count{font-size:10px;color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;padding-inline:calc(var(--spacing) * 1);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);display:inline-flex;min-width:18px;height:18px;align-items:center;justify-content:center;--un-numeric-spacing:tabular-nums;font-variant-numeric:var(--un-ordinal,) var(--un-slashed-zero,) var(--un-numeric-figure,) var(--un-numeric-spacing,) var(--un-numeric-fraction,);}.dshc-u-detailappbar-title{font-size:14px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;flex:1 1 0%;}.dshc-u-detaildesc{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);margin:calc(var(--spacing) * 0);white-space:pre-wrap;overflow-wrap:anywhere;}.dshc-u-detailtab{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 1.5);border-width:0px;border-radius:calc(infinity * 1px);background-color:transparent;flex:none;cursor:pointer;}.dshc-u-detailtab[data-state=active]{color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-active) var(--un-bg-opacity), transparent);}.dshc-u-detailtitle{font-size:14px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;margin:calc(var(--spacing) * 0);overflow-wrap:anywhere;}.dshc-u-errorcode{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-state-error-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;overflow-wrap:anywhere;}.dshc-u-iconbtn{color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);border-width:0px;border-radius:calc(infinity * 1px);background-color:transparent;display:flex;flex:none;width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8);cursor:pointer;align-items:center;justify-content:center;}.dshc-u-input,.dshc-u-select{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 1.5);--un-outline-style:none;outline-style:none;border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-border-l3) var(--un-border-opacity), transparent);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);width:100%;}.dshc-u-json{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);margin:calc(var(--spacing) * 0);padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-markdown-code-block) var(--un-bg-opacity), transparent);max-height:calc(var(--spacing) * 55);white-space:pre-wrap;overflow-wrap:break-word;overflow:auto;}.dshc-u-kvlabel{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);flex:none;width:calc(var(--spacing) * 19);}.dshc-u-kvvalue{font-size:12px;min-width:calc(var(--spacing) * 0);overflow-wrap:anywhere;}.dshc-u-memberavatar{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 10);height:calc(var(--spacing) * 10);align-items:center;justify-content:center;}.dshc-u-msgavatar{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8);align-items:center;justify-content:center;}.dshc-u-msgbubble{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);border-radius:var(--radius-md);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);white-space:pre-wrap;overflow-wrap:anywhere;}.dshc-u-search{color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 3);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;gap:calc(var(--spacing) * 2);height:calc(var(--spacing) * 9);align-items:center;}.dshc-u-searchinput{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-outline-style:none;outline-style:none;border-width:0px;background-color:transparent;flex:1 1 0%;min-width:calc(var(--spacing) * 0);}.dshc-u-state{font-size:11px;display:inline-flex;flex:none;gap:calc(var(--spacing) * 1);align-items:center;}.dshc-u-state-text{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);margin:calc(var(--spacing) * 0);padding-block:calc(var(--spacing) * 2);}.dshc-u-subtitle{font-size:14px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;margin:calc(var(--spacing) * 0);}.dshc-u-tab{color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 1);padding-top:calc(var(--spacing) * 1.5);padding-bottom:calc(var(--spacing) * 1);border-width:0px;border-radius:16px;background-color:transparent;display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 1);min-width:calc(var(--spacing) * 0);cursor:pointer;align-items:center;}.dshc-u-tab[data-state=active]{color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;}.dshc-u-tablabel{font-size:11px;--un-leading:var(--leading-none);line-height:var(--leading-none);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-textarea{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);font-family:var(--font-mono);padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 1.5);--un-outline-style:none;outline-style:none;border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-border-l3) var(--un-border-opacity), transparent);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);width:100%;min-height:calc(var(--spacing) * 16);resize:vertical;}.dshc-u-title{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;margin:calc(var(--spacing) * 0);}.dshc-u-warn{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-state-warn-primary) var(--un-text-opacity), transparent);}.dshc-u-tabbar{margin-inline:calc(var(--spacing) * 2.5);margin-top:calc(var(--spacing) * 1);margin-bottom:calc(var(--spacing) * 2.5);padding:calc(var(--spacing) * 1.5);border-radius:22px;background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-active) var(--un-bg-opacity), transparent);display:flex;flex:none;gap:calc(var(--spacing) * 1);align-items:stretch;}.dshc-u-spacer{margin-left:auto;}.dshc-u-banner{padding:calc(var(--spacing) * 2.5);border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-state-warn-primary) var(--un-border-opacity), transparent);border-radius:var(--radius-md);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 1.5);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-detail{padding:calc(var(--spacing) * 3);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-error{padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 1.5);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-form,.dshc-u-formgrid{padding:calc(var(--spacing) * 2);border-radius:var(--radius-md);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-listitem{padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 1);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-skelcard{padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-tabpanel{padding:calc(var(--spacing) * 3);--un-outline-style:none;outline-style:none;display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 3);min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-tabpanel-flush{padding:calc(var(--spacing) * 3);padding:calc(var(--spacing) * 0);--un-outline-style:none;outline-style:none;display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 3);gap:calc(var(--spacing) * 0);min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-appbar{padding-inline:calc(var(--spacing) * 3.5);padding-top:calc(var(--spacing) * 2);padding-bottom:calc(var(--spacing) * 2);background-color:color-mix(in srgb, var(--dsw-alias-bg-base) var(--un-bg-opacity), transparent);display:flex;flex:none;gap:calc(var(--spacing) * 2.5);align-items:center;}.dshc-u-channelactions{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);display:flex;flex:none;gap:calc(var(--spacing) * 2);align-items:center;justify-content:center;}.dshc-u-channelprofile{padding-inline:calc(var(--spacing) * 4);padding-top:calc(var(--spacing) * 3);padding-bottom:calc(var(--spacing) * 2);display:flex;flex:none;flex-direction:column;gap:calc(var(--spacing) * 2);align-items:center;}.dshc-u-chatcomposer{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);background-color:color-mix(in srgb, var(--dsw-alias-bg-base) var(--un-bg-opacity), transparent);display:flex;flex:none;gap:calc(var(--spacing) * 2);align-items:center;}.dshc-u-chathead,.dshc-u-detailappbar{padding-inline:calc(var(--spacing) * 2.5);padding-block:calc(var(--spacing) * 2);background-color:color-mix(in srgb, var(--dsw-alias-bg-base) var(--un-bg-opacity), transparent);display:flex;flex:none;gap:calc(var(--spacing) * 2);align-items:center;}.dshc-u-chatheadtitle{padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 1);text-align:left;border-width:0px;border-radius:calc(infinity * 1px);background-color:transparent;display:flex;flex:1 1 0%;gap:calc(var(--spacing) * 2.5);min-width:calc(var(--spacing) * 0);cursor:pointer;align-items:center;}.dshc-u-chatrow{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2.5);text-align:left;border-width:0px;background-color:transparent;display:flex;gap:calc(var(--spacing) * 3);width:100%;cursor:pointer;align-items:center;position:relative;}.dshc-u-chatscroll{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 3);display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-composerfield{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex:1 1 0%;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-detailtabs{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);display:flex;flex:none;gap:calc(var(--spacing) * 1);overflow-x:auto;}.dshc-u-global{padding-inline:calc(var(--spacing) * 3);padding-top:calc(var(--spacing) * 2);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-liststate{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 3);min-width:calc(var(--spacing) * 0);}.dshc-u-member{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);display:flex;gap:calc(var(--spacing) * 3);align-items:center;}.dshc-u-searchwrap{padding-inline:calc(var(--spacing) * 3);padding-bottom:calc(var(--spacing) * 2);flex:none;}.dshc-u-skelrow{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2.5);display:flex;gap:calc(var(--spacing) * 3);width:100%;align-items:center;position:relative;}.dshc-u-catalog{padding-bottom:calc(var(--spacing) * 2);display:flex;flex-direction:column;min-width:calc(var(--spacing) * 0);}.dshc-u-chatmeta{padding-top:calc(var(--spacing) * 0.5);display:flex;flex:none;flex-direction:column;gap:calc(var(--spacing) * 1);align-items:flex-end;align-self:flex-start;}.dshc-u-input:focus-visible{border-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-border-opacity), transparent);--un-ring-shadow:var(--un-ring-inset,) 0 0 0 calc(1px + var(--un-ring-offset-width)) var(--un-ring-color, currentColor);box-shadow:var(--un-inset-shadow), var(--un-inset-ring-shadow), var(--un-ring-offset-shadow), var(--un-ring-shadow), var(--un-shadow);--un-ring-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-ring-opacity), transparent);}.dshc-u-select:focus-visible{border-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-border-opacity), transparent);--un-ring-shadow:var(--un-ring-inset,) 0 0 0 calc(1px + var(--un-ring-offset-width)) var(--un-ring-color, currentColor);box-shadow:var(--un-inset-shadow), var(--un-inset-ring-shadow), var(--un-ring-offset-shadow), var(--un-ring-shadow), var(--un-shadow);--un-ring-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-ring-opacity), transparent);}.dshc-u-textarea:focus-visible{border-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-border-opacity), transparent);--un-ring-shadow:var(--un-ring-inset,) 0 0 0 calc(1px + var(--un-ring-offset-width)) var(--un-ring-color, currentColor);box-shadow:var(--un-inset-shadow), var(--un-inset-ring-shadow), var(--un-ring-offset-shadow), var(--un-ring-shadow), var(--un-shadow);--un-ring-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-ring-opacity), transparent);}.dshc-u-skel{border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);flex:none;display:block;}.dshc-u-skelavatar{border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);flex:none;width:calc(var(--spacing) * 12);height:calc(var(--spacing) * 12);}.dshc-u-skelpill{border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);flex:none;display:block;}.dshc-u-tabicon{border-radius:calc(infinity * 1px);display:flex;width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8);align-items:center;justify-content:center;position:relative;}.dshc-u-cataloghead{background-color:color-mix(in srgb, var(--dsw-alias-bg-base) var(--un-bg-opacity), transparent);display:flex;flex:none;flex-direction:column;top:calc(var(--spacing) * 0);position:sticky;z-index:10;}.dshc-u-chatrow-on{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-active) var(--un-bg-opacity), transparent);}.dshc-u-btn:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-channelaction:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-chatheadicon:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-chatheadtitle:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-chatrow:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-composersend:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-detailtab:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-detailtab:hover[data-state=active]{background-color:transparent;}.dshc-u-iconbtn:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-tab:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-tab:hover[data-state=active]{background-color:transparent;}.dshc-u-btn:disabled{opacity:55%;cursor:default;}.dshc-u-composersend:disabled{opacity:55%;cursor:default;}.dshc-u-actions{display:flex;flex-wrap:wrap;gap:calc(var(--spacing) * 1.5);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-apptitles{display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 0.5);min-width:calc(var(--spacing) * 0);}.dshc-u-chatbody{display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 0.5);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-chattitlerow{display:flex;gap:calc(var(--spacing) * 1);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-col{display:flex;flex-direction:column;min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-detailhead{display:flex;gap:calc(var(--spacing) * 3);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-field,.dshc-u-field-wide{display:flex;flex-direction:column;gap:calc(var(--spacing) * 1);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-kv{display:flex;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);}.dshc-u-list,.dshc-u-memberlist{display:flex;flex-direction:column;min-width:calc(var(--spacing) * 0);}.dshc-u-msgcol{display:flex;flex-direction:column;gap:calc(var(--spacing) * 0.5);min-width:calc(var(--spacing) * 0);max-width:78%;}.dshc-u-row{display:flex;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-section,.dshc-u-skelstatus{display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-sectionhead{display:flex;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);align-items:center;justify-content:space-between;}.dshc-u-skelbody{display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-searchglyph{display:inline-flex;flex:none;}.dshc-u-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0;}
+.dshc-u-appname{font-size:18px;color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-text-opacity), transparent);--un-leading:1.15;line-height:1.15;--un-font-weight:600;font-weight:600;}.dshc-u-appsub{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-avatar{font-size:15px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 12);height:calc(var(--spacing) * 12);align-items:center;justify-content:center;}.dshc-u-badge{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 1.5);padding-block:calc(var(--spacing) * 0.5);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:inline-flex;flex:none;gap:calc(var(--spacing) * 1);align-items:center;}.dshc-u-badge-strong{color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;}.dshc-u-brand{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9);align-items:center;justify-content:center;}.dshc-u-btn{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 2.5);padding-block:calc(var(--spacing) * 1);border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-border-l3) var(--un-border-opacity), transparent);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:inline-flex;flex:none;cursor:pointer;align-items:center;justify-content:center;}.dshc-u-btn-primary{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);border-color:transparent;background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);}.dshc-u-btn-small{font-size:11px;padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 0.5);}.dshc-u-channelaction{color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);font-size:11px;padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 2);border-width:0px;border-radius:var(--radius-md);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 1);min-width:calc(var(--spacing) * 0);cursor:pointer;align-items:center;}.dshc-u-channelavatar{font-size:22px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 18);height:calc(var(--spacing) * 18);align-items:center;justify-content:center;}.dshc-u-channelcount,.dshc-u-fieldlabel,.dshc-u-muted{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);}.dshc-u-channelname{font-size:16px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;margin:calc(var(--spacing) * 0);overflow-wrap:anywhere;}.dshc-u-chatcheck{color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-text-opacity), transparent);display:inline-flex;flex:none;}.dshc-u-chatexcerpt{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-chatheadavatar{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9);align-items:center;justify-content:center;}.dshc-u-chatheadicon{color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);border-width:0px;border-radius:calc(infinity * 1px);background-color:transparent;display:flex;flex:none;width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9);cursor:pointer;align-items:center;justify-content:center;}.dshc-u-chatheadname{font-size:14px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-chattime{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);--un-numeric-spacing:tabular-nums;font-variant-numeric:var(--un-ordinal,) var(--un-slashed-zero,) var(--un-numeric-figure,) var(--un-numeric-spacing,) var(--un-numeric-fraction,);}.dshc-u-chattitle{font-size:15px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;overflow-wrap:anywhere;}.dshc-u-code{font-size:11px;font-family:var(--font-mono);overflow-wrap:anywhere;}.dshc-u-composericon{color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);display:inline-flex;flex:none;}.dshc-u-composersend{color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);border-width:0px;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 9);height:calc(var(--spacing) * 9);cursor:pointer;align-items:center;justify-content:center;}.dshc-u-count{font-size:10px;color:color-mix(in srgb, var(--dsw-alias-label-primary-foreground) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;padding-inline:calc(var(--spacing) * 1);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-bg-opacity), transparent);display:inline-flex;min-width:18px;height:18px;align-items:center;justify-content:center;--un-numeric-spacing:tabular-nums;font-variant-numeric:var(--un-ordinal,) var(--un-slashed-zero,) var(--un-numeric-figure,) var(--un-numeric-spacing,) var(--un-numeric-fraction,);}.dshc-u-detailappbar-title{font-size:14px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;flex:1 1 0%;}.dshc-u-detaildesc{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);margin:calc(var(--spacing) * 0);white-space:pre-wrap;overflow-wrap:anywhere;}.dshc-u-detailtab{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 1.5);border-width:0px;border-radius:calc(infinity * 1px);background-color:transparent;flex:none;cursor:pointer;}.dshc-u-detailtab[data-state=active]{color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-active) var(--un-bg-opacity), transparent);}.dshc-u-detailtitle{font-size:14px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;margin:calc(var(--spacing) * 0);overflow-wrap:anywhere;}.dshc-u-errorcode{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-state-error-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;overflow-wrap:anywhere;}.dshc-u-iconbtn{color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);border-width:0px;border-radius:calc(infinity * 1px);background-color:transparent;display:flex;flex:none;width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8);cursor:pointer;align-items:center;justify-content:center;}.dshc-u-input,.dshc-u-select{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 1.5);--un-outline-style:none;outline-style:none;border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-border-l3) var(--un-border-opacity), transparent);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);width:100%;}.dshc-u-json{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);margin:calc(var(--spacing) * 0);padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-markdown-code-block) var(--un-bg-opacity), transparent);max-height:calc(var(--spacing) * 55);white-space:pre-wrap;overflow-wrap:break-word;overflow:auto;}.dshc-u-kvlabel{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);flex:none;width:calc(var(--spacing) * 19);}.dshc-u-kvvalue{font-size:12px;min-width:calc(var(--spacing) * 0);overflow-wrap:anywhere;}.dshc-u-memberavatar{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 10);height:calc(var(--spacing) * 10);align-items:center;justify-content:center;}.dshc-u-msgavatar{font-size:11px;color:color-mix(in srgb, var(--dsw-alias-label-secondary) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);display:flex;flex:none;width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8);align-items:center;justify-content:center;}.dshc-u-msgbubble{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);border-radius:var(--radius-md);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);white-space:pre-wrap;overflow-wrap:anywhere;}.dshc-u-search{color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 3);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;gap:calc(var(--spacing) * 2);height:calc(var(--spacing) * 9);align-items:center;}.dshc-u-searchinput{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-outline-style:none;outline-style:none;border-width:0px;background-color:transparent;flex:1 1 0%;min-width:calc(var(--spacing) * 0);}.dshc-u-state{font-size:11px;display:inline-flex;flex:none;gap:calc(var(--spacing) * 1);align-items:center;}.dshc-u-state-text{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);margin:calc(var(--spacing) * 0);padding-block:calc(var(--spacing) * 2);}.dshc-u-subtitle{font-size:14px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;margin:calc(var(--spacing) * 0);}.dshc-u-tab{color:color-mix(in srgb, var(--dsw-alias-label-tertiary) var(--un-text-opacity), transparent);padding-inline:calc(var(--spacing) * 1);padding-top:calc(var(--spacing) * 1.5);padding-bottom:calc(var(--spacing) * 1);border-width:0px;border-radius:16px;background-color:transparent;display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 1);min-width:calc(var(--spacing) * 0);cursor:pointer;align-items:center;}.dshc-u-tab[data-state=active]{color:color-mix(in srgb, var(--dsw-alias-button-primary-fill) var(--un-text-opacity), transparent);--un-font-weight:600;font-weight:600;}.dshc-u-tablabel{font-size:11px;--un-leading:var(--leading-none);line-height:var(--leading-none);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.dshc-u-textarea{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);font-family:var(--font-mono);padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 1.5);--un-outline-style:none;outline-style:none;border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-border-l3) var(--un-border-opacity), transparent);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);width:100%;min-height:calc(var(--spacing) * 16);resize:vertical;}.dshc-u-title{font-size:13px;color:color-mix(in srgb, var(--dsw-alias-label-primary) var(--un-text-opacity), transparent);--un-font-weight:500;font-weight:500;margin:calc(var(--spacing) * 0);}.dshc-u-warn{font-size:12px;color:color-mix(in srgb, var(--dsw-alias-state-warn-primary) var(--un-text-opacity), transparent);}.dshc-u-tabbar{margin-inline:calc(var(--spacing) * 2.5);margin-top:calc(var(--spacing) * 1);margin-bottom:calc(var(--spacing) * 2.5);padding:calc(var(--spacing) * 1.5);border-radius:22px;background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-active) var(--un-bg-opacity), transparent);display:flex;flex:none;gap:calc(var(--spacing) * 1);align-items:stretch;}.dshc-u-spacer{margin-left:auto;}.dshc-u-banner{padding:calc(var(--spacing) * 2.5);border-width:1px;border-color:color-mix(in srgb, var(--dsw-alias-state-warn-primary) var(--un-border-opacity), transparent);border-radius:var(--radius-md);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 1.5);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-detail{padding:calc(var(--spacing) * 3);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-error{padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 1.5);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-form,.dshc-u-formgrid{padding:calc(var(--spacing) * 2);border-radius:var(--radius-md);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-listitem{padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 1);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-skelcard{padding:calc(var(--spacing) * 2);border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-tabpanel{padding:calc(var(--spacing) * 3);--un-outline-style:none;outline-style:none;display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 3);min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-tabpanel-flush{padding:calc(var(--spacing) * 3);padding:calc(var(--spacing) * 0);--un-outline-style:none;outline-style:none;display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 3);gap:calc(var(--spacing) * 0);min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-appbar{padding-inline:calc(var(--spacing) * 3.5);padding-top:calc(var(--spacing) * 2);padding-bottom:calc(var(--spacing) * 2);background-color:color-mix(in srgb, var(--dsw-alias-bg-base) var(--un-bg-opacity), transparent);display:flex;flex:none;gap:calc(var(--spacing) * 2.5);align-items:center;}.dshc-u-channelactions{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);display:flex;flex:none;gap:calc(var(--spacing) * 2);align-items:center;justify-content:center;}.dshc-u-channelprofile{padding-inline:calc(var(--spacing) * 4);padding-top:calc(var(--spacing) * 3);padding-bottom:calc(var(--spacing) * 2);display:flex;flex:none;flex-direction:column;gap:calc(var(--spacing) * 2);align-items:center;}.dshc-u-chatcomposer{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);background-color:color-mix(in srgb, var(--dsw-alias-bg-base) var(--un-bg-opacity), transparent);display:flex;flex:none;gap:calc(var(--spacing) * 2);align-items:center;}.dshc-u-chathead,.dshc-u-detailappbar{padding-inline:calc(var(--spacing) * 2.5);padding-block:calc(var(--spacing) * 2);background-color:color-mix(in srgb, var(--dsw-alias-bg-base) var(--un-bg-opacity), transparent);display:flex;flex:none;gap:calc(var(--spacing) * 2);align-items:center;}.dshc-u-chatheadtitle{padding-inline:calc(var(--spacing) * 2);padding-block:calc(var(--spacing) * 1);text-align:left;border-width:0px;border-radius:calc(infinity * 1px);background-color:transparent;display:flex;flex:1 1 0%;gap:calc(var(--spacing) * 2.5);min-width:calc(var(--spacing) * 0);cursor:pointer;align-items:center;}.dshc-u-chatrow{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2.5);text-align:left;border-width:0px;background-color:transparent;display:flex;gap:calc(var(--spacing) * 3);width:100%;cursor:pointer;align-items:center;position:relative;}.dshc-u-chatscroll{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 3);display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-composerfield{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-1) var(--un-bg-opacity), transparent);display:flex;flex:1 1 0%;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-detailtabs{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);display:flex;flex:none;gap:calc(var(--spacing) * 1);overflow-x:auto;}.dshc-u-global{padding-inline:calc(var(--spacing) * 3);padding-top:calc(var(--spacing) * 2);display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);overflow-y:auto;}.dshc-u-liststate{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 3);min-width:calc(var(--spacing) * 0);}.dshc-u-member{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2);display:flex;gap:calc(var(--spacing) * 3);align-items:center;}.dshc-u-searchwrap{padding-inline:calc(var(--spacing) * 3);padding-bottom:calc(var(--spacing) * 2);flex:none;}.dshc-u-skelrow{padding-inline:calc(var(--spacing) * 3);padding-block:calc(var(--spacing) * 2.5);display:flex;gap:calc(var(--spacing) * 3);width:100%;align-items:center;position:relative;}.dshc-u-catalog{padding-bottom:calc(var(--spacing) * 2);display:flex;flex-direction:column;min-width:calc(var(--spacing) * 0);}.dshc-u-chatmeta{padding-top:calc(var(--spacing) * 0.5);display:flex;flex:none;flex-direction:column;gap:calc(var(--spacing) * 1);align-items:flex-end;align-self:flex-start;}.dshc-u-input:focus-visible{border-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-border-opacity), transparent);--un-ring-shadow:var(--un-ring-inset,) 0 0 0 calc(1px + var(--un-ring-offset-width)) var(--un-ring-color, currentColor);box-shadow:var(--un-inset-shadow), var(--un-inset-ring-shadow), var(--un-ring-offset-shadow), var(--un-ring-shadow), var(--un-shadow);--un-ring-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-ring-opacity), transparent);}.dshc-u-select:focus-visible{border-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-border-opacity), transparent);--un-ring-shadow:var(--un-ring-inset,) 0 0 0 calc(1px + var(--un-ring-offset-width)) var(--un-ring-color, currentColor);box-shadow:var(--un-inset-shadow), var(--un-inset-ring-shadow), var(--un-ring-offset-shadow), var(--un-ring-shadow), var(--un-shadow);--un-ring-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-ring-opacity), transparent);}.dshc-u-textarea:focus-visible{border-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-border-opacity), transparent);--un-ring-shadow:var(--un-ring-inset,) 0 0 0 calc(1px + var(--un-ring-offset-width)) var(--un-ring-color, currentColor);box-shadow:var(--un-inset-shadow), var(--un-inset-ring-shadow), var(--un-ring-offset-shadow), var(--un-ring-shadow), var(--un-shadow);--un-ring-color:color-mix(in srgb, var(--dsw-alias-border-selected) var(--un-ring-opacity), transparent);}.dshc-u-skel{border-radius:var(--radius-sm);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);flex:none;display:block;}.dshc-u-skelavatar{border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);flex:none;width:calc(var(--spacing) * 12);height:calc(var(--spacing) * 12);}.dshc-u-skelpill{border-radius:calc(infinity * 1px);background-color:color-mix(in srgb, var(--dsw-alias-bg-layer-2) var(--un-bg-opacity), transparent);flex:none;display:block;}.dshc-u-tabicon{border-radius:calc(infinity * 1px);display:flex;width:calc(var(--spacing) * 8);height:calc(var(--spacing) * 8);align-items:center;justify-content:center;position:relative;}.dshc-u-cataloghead{background-color:color-mix(in srgb, var(--dsw-alias-bg-base) var(--un-bg-opacity), transparent);display:flex;flex:none;flex-direction:column;top:calc(var(--spacing) * 0);position:sticky;z-index:10;}.dshc-u-chatrow-on{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-active) var(--un-bg-opacity), transparent);}.dshc-u-btn:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-channelaction:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-chatheadicon:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-chatheadtitle:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-chatrow:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-composersend:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-detailtab:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-detailtab:hover[data-state=active]{background-color:transparent;}.dshc-u-iconbtn:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-tab:hover{background-color:color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) var(--un-bg-opacity), transparent);}.dshc-u-tab:hover[data-state=active]{background-color:transparent;}.dshc-u-btn:disabled{opacity:55%;cursor:default;}.dshc-u-composersend:disabled{opacity:55%;cursor:default;}.dshc-u-actions{display:flex;flex-wrap:wrap;gap:calc(var(--spacing) * 1.5);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-chatbody{display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 0.5);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-chattitlerow{display:flex;gap:calc(var(--spacing) * 1);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-col{display:flex;flex-direction:column;min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-detailhead{display:flex;gap:calc(var(--spacing) * 3);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-field,.dshc-u-field-wide{display:flex;flex-direction:column;gap:calc(var(--spacing) * 1);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-kv{display:flex;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);}.dshc-u-list,.dshc-u-memberlist{display:flex;flex-direction:column;min-width:calc(var(--spacing) * 0);}.dshc-u-msgcol{display:flex;flex-direction:column;gap:calc(var(--spacing) * 0.5);min-width:calc(var(--spacing) * 0);max-width:78%;}.dshc-u-row{display:flex;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);align-items:center;}.dshc-u-section,.dshc-u-skelstatus{display:flex;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-sectionhead{display:flex;gap:calc(var(--spacing) * 2);min-width:calc(var(--spacing) * 0);align-items:center;justify-content:space-between;}.dshc-u-skelbody{display:flex;flex:1 1 0%;flex-direction:column;gap:calc(var(--spacing) * 2);min-height:calc(var(--spacing) * 0);min-width:calc(var(--spacing) * 0);}.dshc-u-searchglyph{display:inline-flex;flex:none;}.dshc-u-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0;}
 \n${RESPONSIVE_CSS}`;
 		/** Header button styling; the panel stylesheet only exists while the tab is open. */
 		const HEADER_BUTTON_STYLE = {
@@ -2098,18 +2098,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		const ACTION_ID = "commons";
 		/** Base of the Host route surface; every call is relative to the page origin. */
 		const API = "api/dsh-commons/";
-		/** Config block shown by the unconfigured banner. */
-		const CONFIG_EXAMPLE = `- id: dsh-commons
-  name: '@dsh-commons/dsh-plugin'
-  config:
-    identity: { keyFile: /srv/dsh-commons/.data/node-key.json }
-    node: { alias: local, endpoint: 'http://127.0.0.1:8080' }
-    peers:
-      - alias: b
-        endpoint: 'http://127.0.0.1:18082'
-        nodeId: 'dsh:...'
-        publicKeyJwk: { kty: OKP, crv: Ed25519, x: '...' }
-    admin: { enabled: false, tokenKey: DSH_COMMONS_ADMIN_TOKEN }`;
+		/** Refresh open Commons tabs after another settings surface applies a change. */
+		const SETTINGS_CHANGED = "dsh-commons:settings-changed";
 		// src/client/api.ts
 		/**
 		* Host route access for the panel. Every call is relative to the page origin,
@@ -2164,6 +2154,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				return textOf(value);
 			}
 		}
+		const PANEL_STATUS = "status?imVersion=1&health=cached";
 		/** Capture the current transport generation before starting an asynchronous operation. */
 		function transportIsCurrent() {
 			return () => true;
@@ -2186,6 +2177,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				response = await fetch(API + path, {
 					method: requestInit.method,
 					headers,
+					signal: options.signal,
 					...body === void 0 ? {} : { body }
 				});
 			}
@@ -2208,6 +2200,21 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		/** Read one Host route. */
 		function getJson(path) {
 			return request(path);
+		}
+		/** A disconnected or still-starting Host may answer with an HTML page. */
+		async function readPanelStatus() {
+			const data = await request(PANEL_STATUS, { signal: AbortSignal.timeout(3e4) });
+			if (typeof data?.configured !== "boolean") throw new Error("The DSH host returned an invalid Commons status.");
+			const im = data.community;
+			if (im != null && (!im.me?.id || !Array.isArray(im.chats) || !Array.isArray(im.users) || !Array.isArray(im.communities) || !im.messages)) return {
+				...data,
+				community: void 0,
+				communityError: {
+					code: "IM_BACKEND_UNAVAILABLE",
+					message: "The DSH host returned an incomplete community snapshot."
+				}
+			};
+			return data;
 		}
 		/** Post one JSON body to a Host route. */
 		function postJson(path, body) {
@@ -2338,18 +2345,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}
 			}, [retainData])];
 		}
-		// src/client/components/chat-row.tsx
-		/** Compact chip. Text is mandatory; colour is decorative only. */
-		function Chip({ text, strong = false }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-				className: strong ? "dshc-u-badge dshc-u-badge-strong" : "dshc-u-badge",
-				children: text
-			});
-		}
-		/** Avatar-rail glyph from the first two letters of a name. */
-		function initials$1(value) {
-			return value.replace(/[^a-zA-Z0-9一-龥]/g, "").slice(0, 2).toUpperCase() || "?";
-		}
 		// src/client/components/skeleton.tsx
 		/** One inert bar; width and height are layout, so they stay inline. */
 		function SkeletonBar({ width, height = 9, delay = 0, pill = false }) {
@@ -2449,33 +2444,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							delay: delay + 40
 						})]
 					}, `skeleton-block-${index}`);
-				})]
-			});
-		}
-		/**
-		* Catalog skeleton used before `configured` is known: the search pill and the
-		* feed keep their final geometry, so the first status response does not shove
-		* the list down.
-		*/
-		function SkeletonCatalog({ t, count = 6 }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-u-catalog",
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-					className: "dshc-u-cataloghead",
-					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-u-searchwrap",
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-							className: "dshc-u-search",
-							"aria-hidden": "true",
-							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
-								width: "46%",
-								height: 9
-							})
-						})
-					})
-				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, {
-					t,
-					count
 				})]
 			});
 		}
@@ -2587,6 +2555,18 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				spellCheck: false,
 				onChange: (event) => onChange(event.target.value)
 			});
+		}
+		// src/client/components/chat-row.tsx
+		/** Compact chip. Text is mandatory; colour is decorative only. */
+		function Chip({ text, strong = false }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+				className: strong ? "dshc-u-badge dshc-u-badge-strong" : "dshc-u-badge",
+				children: text
+			});
+		}
+		/** Avatar-rail glyph from the first two letters of a name. */
+		function initials$1(value) {
+			return value.replace(/[^a-zA-Z0-9一-龥]/g, "").slice(0, 2).toUpperCase() || "?";
 		}
 		// src/client/components/catalog.tsx
 		/** Capability manifest facts and the session-scoped enable/disable controls. */
@@ -3513,11 +3493,11 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"peers.revoke": "peers"
 		};
 		/** Admin token status and one-way value write; the value itself never returns. */
-		function SecretsSection() {
-			const { t, ui, capability } = useImApp();
+		function SecretsSection({ t, onChanged }) {
 			const [state, run] = useRequest(true);
 			const [value, setValue] = (0, react.useState)("");
 			const [busy, setBusy] = (0, react.useState)(false);
+			const [confirming, setConfirming] = (0, react.useState)(false);
 			const [notice, setNotice] = (0, react.useState)(null);
 			const load = (0, react.useCallback)(() => run(() => getJson("secrets")), [run]);
 			(0, react.useEffect)(() => {
@@ -3528,10 +3508,14 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				setBusy(true);
 				setNotice(null);
 				try {
-					await postJson("secrets", clearing ? { clear: true } : { value });
+					await postJson("secrets", {
+						key: state.data.key,
+						...clearing ? { clear: true } : { value }
+					});
 					setValue("");
+					setConfirming(false);
 					await load();
-					capability.refresh();
+					onChanged?.();
 					setNotice(t(clearing ? "Token cleared." : "Token saved."));
 				} catch (error) {
 					setNotice(t("Request failed: {message}", { message: failureOf(error).message }));
@@ -3550,46 +3534,54 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				onRetry: load
 			});
 			if (data === null) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Loading, { t });
-			const confirmClear = () => ui.sheet({
-				title: t("Remove the saved admin token?"),
-				items: [{
-					id: "clear-token",
-					label: t("Remove token"),
-					icon: "trash",
-					danger: true,
-					onSelect: () => void write(true)
-				}]
-			});
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 				className: "dshc-u-section",
 				children: [
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: t(data.configured === true ? "Token configured" : "Token missing") }),
-					data.writable === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-						className: "dshc-im-commons-copy",
-						children: t("Ask the node administrator for a token, then save it in this DSH profile.")
-					}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("form", {
-						className: "dshc-u-form",
-						onSubmit: save,
-						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Field, {
-							label: t("New admin token"),
-							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PasswordInput, {
-								value,
-								onChange: setValue
-							})
-						}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-							className: "dshc-u-actions",
-							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
-								type: "submit",
-								primary: true,
-								label: t("Save token"),
-								disabled: busy || value.trim() === ""
-							}), data.configured === true && data.source !== "environment" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
-								label: t("Remove token"),
-								onClick: confirmClear,
-								disabled: busy
-							}) : null]
-						})]
-					})] }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+					data.writable === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+							className: "dshc-im-commons-copy",
+							children: t("Ask the node administrator for a token, then save it in this DSH profile.")
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("form", {
+							className: "dshc-u-form",
+							onSubmit: save,
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Field, {
+								label: t("New admin token"),
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PasswordInput, {
+									value,
+									onChange: setValue
+								})
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "dshc-u-actions",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
+									type: "submit",
+									primary: true,
+									label: t("Save token"),
+									disabled: busy || value.trim() === ""
+								}), data.configured === true && data.source !== "environment" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
+									label: t("Remove token"),
+									onClick: () => setConfirming(true),
+									disabled: busy || confirming
+								}) : null]
+							})]
+						}),
+						confirming && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-u-section",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Remove the saved admin token?") }), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "dshc-u-actions",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
+									label: t("Cancel"),
+									onClick: () => setConfirming(false),
+									disabled: busy
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
+									label: t("Remove token"),
+									onClick: () => void write(true),
+									disabled: busy
+								})]
+							})]
+						})
+					] }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
 						className: "dshc-im-commons-copy",
 						children: t("This profile can only read token status. Set the token in the DSH host environment.")
 					}),
@@ -5196,7 +5188,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		/** Capability links shown on a profile/settings surface. */
 		function CapabilityLinks() {
 			const { t, ui, capability } = useImApp();
-			if (capability.status.data?.configured === false) return null;
+			if (capability.status.data?.configured !== true) return null;
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
 				title: t("Commons"),
 				children: [
@@ -5622,7 +5614,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		/** Credential settings for node management. */
 		function SecretsScreen() {
-			const { t, ui } = useImApp();
+			const { t, ui, capability } = useImApp();
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
 				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
 					title: t("Admin token"),
@@ -5630,7 +5622,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}),
 				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 					className: "dshc-im-pane dshc-im-pad--legacy",
-					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SecretsSection, {})
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SecretsSection, {
+						t,
+						onChanged: () => capability.refresh()
+					})
 				})
 			});
 		}
@@ -6428,6 +6423,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			if (online > 0) summary.push(t("{count} online", { count: online }));
 			const showCapability = showsCapabilityChannels(folder);
 			const hasCommunityService = capability.status.data?.community != null;
+			const statusFailure = capability.status.error ?? capability.status.data?.communityError;
 			const hasJoined = state.communities.some((community) => community.isMember);
 			const hasOtherChats = rows.length === 0 && folderId !== "all" && listRows(state, "all").length > 0;
 			const canCreate = canCreateRoom(state);
@@ -6479,7 +6475,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
 				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabHeader, {
 					title: t("Commons"),
-					subtitle: summary.join(" · "),
+					subtitle: capability.status.data ? summary.join(" · ") : void 0,
 					actions: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
 						icon: "search",
 						label: t("Search"),
@@ -6541,9 +6537,21 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							})
 						}),
 						showCapability ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilitySection, {}) : null,
-						!hasCommunityService ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+						statusFailure && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+							t,
+							failure: statusFailure,
+							onRetry: () => capability.refresh()
+						}),
+						!capability.status.data ? statusFailure ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, { t }) : !hasCommunityService ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 							icon: "community",
-							title: t("This Host does not provide community services yet.")
+							title: t("This Host does not provide community services yet."),
+							action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+								label: t("Plugin settings"),
+								onClick: () => ui.push({
+									name: "settings",
+									page: "plugin"
+								})
+							})
 						}) : rows.length === 0 && (hasOtherChats || state.discovery === void 0) ? hasOtherChats ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 							icon: "folder",
 							title: t("No chats in this folder"),
@@ -12489,9 +12497,17 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							]
 						}),
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilityLinks, {}),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
 							title: t("Settings"),
-							children: entries.filter(({ page }) => {
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "settings",
+								title: t("Plugin settings"),
+								chevron: true,
+								onClick: () => ui.push({
+									name: "settings",
+									page: "plugin"
+								})
+							}), entries.filter(({ page }) => {
 								if (page === "about" || page === "language") return true;
 								if (!bootstrap) return false;
 								return !live || page !== "privacy" && page !== "data" && page !== "stickers";
@@ -12505,7 +12521,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 									name: "settings",
 									page: entry.page
 								})
-							}, entry.id))
+							}, entry.id))]
 						})
 					]
 				})
@@ -13796,10 +13812,402 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				] })]
 			});
 		}
+		// src/client/components/plugin-settings.tsx
+		async function readSettings() {
+			const result = await request("settings", { signal: AbortSignal.timeout(15e3) });
+			const config = result?.config;
+			if (typeof result?.revision !== "string" || typeof result.writable !== "boolean" || !config?.identity || !config.admin || !config.limits || !Array.isArray(config.peers) || !Array.isArray(config.tools?.autoEnable) || !Array.isArray(config.community?.recommendedSources) || !Array.isArray(config.community.allowPrivateOrigins)) throw new Error("The DSH host returned incomplete Commons settings.");
+			return result;
+		}
+		async function saveSettings(revision, config) {
+			if ((await postJson("settings", {
+				revision,
+				config
+			}))?.saved !== true) throw new Error("The DSH host did not confirm the settings change.");
+		}
+		function configFromFields(data) {
+			const value = (key) => {
+				const field = data.get(key);
+				return typeof field === "string" ? field.trim() : "";
+			};
+			const lines = (key) => value(key).split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+			const endpoint = value("endpoint");
+			const keyFile = value("keyFile");
+			const subject = value("subject");
+			const auth = value("auth");
+			const peers = data.getAll("peer").filter((row) => typeof row === "string").map((row) => {
+				const field = (name) => value(`peer.${row}.${name}`);
+				const kid = field("kid");
+				return {
+					alias: field("alias"),
+					endpoint: field("endpoint"),
+					nodeId: field("nodeId"),
+					publicKeyJwk: {
+						kty: "OKP",
+						crv: "Ed25519",
+						x: field("x"),
+						...kid ? { kid } : {}
+					}
+				};
+			});
+			return {
+				community: {
+					enabled: data.has("community"),
+					recommendedSources: lines("sources"),
+					allowPrivateOrigins: lines("origins")
+				},
+				identity: keyFile ? { keyFile } : {},
+				...endpoint ? { node: {
+					endpoint,
+					alias: value("alias") || "local"
+				} } : {},
+				peers,
+				...subject ? { subject } : {},
+				admin: {
+					enabled: data.has("admin"),
+					tokenKey: value("tokenKey"),
+					...auth === "iam" || auth === "token" ? { auth } : {}
+				},
+				tools: { autoEnable: lines("autoEnable") },
+				limits: {
+					timeoutMs: Number(value("timeoutMs")),
+					envelopeTtlSeconds: Number(value("envelopeTtlSeconds")),
+					maxOutputChars: Number(value("maxOutputChars"))
+				}
+			};
+		}
+		function Input({ label, name, value, type = "text", required }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Field, {
+				label,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+					className: "dshc-u-input",
+					name,
+					type,
+					defaultValue: value,
+					required,
+					spellCheck: false
+				})
+			});
+		}
+		function Lines({ label, name, values }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Field, {
+				label,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("textarea", {
+					className: "dshc-u-textarea",
+					name,
+					defaultValue: values.join("\n"),
+					spellCheck: false
+				})
+			});
+		}
+		function Peers({ peers, t }) {
+			const nextId = (0, react.useRef)(peers.length);
+			const [rows, setRows] = (0, react.useState)(() => peers.map((peer, id) => ({
+				id,
+				peer
+			})));
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("details", {
+				className: "dshc-im-commons-details",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("summary", { children: [
+					t("Capability peers"),
+					" (",
+					rows.length,
+					")"
+				] }), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-u-section",
+					children: [rows.map(({ id, peer }) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("fieldset", {
+						className: "dshc-u-form",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("legend", { children: peer?.alias ?? t("New peer") }),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+								type: "hidden",
+								name: "peer",
+								value: id
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Input, {
+								label: t("Node alias"),
+								name: `peer.${id}.alias`,
+								value: peer?.alias,
+								required: true
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Input, {
+								label: t("Node address"),
+								name: `peer.${id}.endpoint`,
+								type: "url",
+								value: peer?.endpoint,
+								required: true
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Input, {
+								label: t("Node ID"),
+								name: `peer.${id}.nodeId`,
+								value: peer?.nodeId,
+								required: true
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Input, {
+								label: t("Ed25519 public key (x)"),
+								name: `peer.${id}.x`,
+								value: peer?.publicKeyJwk?.x,
+								required: true
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Input, {
+								label: t("Key ID (optional)"),
+								name: `peer.${id}.kid`,
+								value: peer?.publicKeyJwk?.kid
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
+								label: t("Remove peer"),
+								onClick: () => setRows(rows.filter((row) => row.id !== id))
+							})
+						]
+					}, id)), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
+						label: t("Add peer"),
+						disabled: rows.length >= 32,
+						onClick: () => setRows([...rows, {
+							id: nextId.current++,
+							peer: void 0
+						}])
+					})]
+				})]
+			});
+		}
+		function SettingsEditor({ snapshot, t, save, busy }) {
+			const { config } = snapshot;
+			const submit = (event) => {
+				event.preventDefault();
+				if (!busy && snapshot.writable) save(configFromFields(new FormData(event.currentTarget)));
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("form", {
+				onSubmit: submit,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("fieldset", {
+					className: "dshc-u-form",
+					disabled: busy || !snapshot.writable,
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("label", { children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+								type: "checkbox",
+								name: "community",
+								defaultChecked: config.community.enabled
+							}),
+							" ",
+							t("Enable community discovery and chats")
+						] }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Input, {
+							label: t("Node signing key file"),
+							name: "keyFile",
+							value: config.identity.keyFile
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+							className: "dshc-u-muted",
+							children: t("Enter the path on the DSH host to enable capability tools. Community chats work without a key.")
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Input, {
+							label: t("Local node address"),
+							type: "url",
+							name: "endpoint",
+							value: config.node?.endpoint
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Peers, {
+							t,
+							peers: config.peers
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("details", {
+							className: "dshc-im-commons-details",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("summary", { children: t("Advanced settings") }), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "dshc-u-section",
+								children: [
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Lines, {
+										label: t("Recommended indexes (one URL per line)"),
+										name: "sources",
+										values: config.community.recommendedSources
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Lines, {
+										label: t("Allowed private community origins (one per line)"),
+										name: "origins",
+										values: config.community.allowPrivateOrigins
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Input, {
+										label: t("Local node alias"),
+										name: "alias",
+										value: config.node?.alias ?? "local"
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Input, {
+										label: t("Signing subject"),
+										name: "subject",
+										value: config.subject
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("label", { children: [
+										/* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+											type: "checkbox",
+											name: "admin",
+											defaultChecked: config.admin.enabled
+										}),
+										" ",
+										t("Enable node administration")
+									] }),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Field, {
+										label: t("Admin authentication"),
+										children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("select", {
+											className: "dshc-u-select",
+											name: "auth",
+											defaultValue: config.admin.auth ?? "",
+											children: [
+												/* @__PURE__ */ (0, react_jsx_runtime.jsx)("option", {
+													value: "",
+													children: t("Default")
+												}),
+												/* @__PURE__ */ (0, react_jsx_runtime.jsx)("option", {
+													value: "token",
+													children: t("Admin token")
+												}),
+												/* @__PURE__ */ (0, react_jsx_runtime.jsx)("option", {
+													value: "iam",
+													children: "IAM"
+												})
+											]
+										})
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Input, {
+										label: t("Admin credential name"),
+										name: "tokenKey",
+										value: config.admin.tokenKey,
+										required: true
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Lines, {
+										label: t("Auto-enable tools (one alias/id@version per line)"),
+										name: "autoEnable",
+										values: config.tools.autoEnable
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Input, {
+										label: t("Request timeout (ms)"),
+										type: "number",
+										name: "timeoutMs",
+										value: config.limits.timeoutMs,
+										required: true
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Input, {
+										label: t("Envelope lifetime (seconds)"),
+										type: "number",
+										name: "envelopeTtlSeconds",
+										value: config.limits.envelopeTtlSeconds,
+										required: true
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Input, {
+										label: t("Tool output limit (characters)"),
+										type: "number",
+										name: "maxOutputChars",
+										value: config.limits.maxOutputChars,
+										required: true
+									})
+								]
+							})]
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-u-actions",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
+								type: "submit",
+								primary: true,
+								label: t("Save settings")
+							})
+						})
+					]
+				})
+			});
+		}
+		/** Shared by the bundle's native DSH settings slot and the Commons profile tab. */
+		function PluginSettingsForm({ t }) {
+			const [state, run] = useRequest(true);
+			const [busy, setBusy] = (0, react.useState)(false);
+			const [failure, setFailure] = (0, react.useState)(null);
+			const [saved, setSaved] = (0, react.useState)(false);
+			const load = (0, react.useCallback)(() => run(readSettings), [run]);
+			(0, react.useEffect)(() => {
+				load();
+			}, [load]);
+			const snapshot = state.data;
+			const refresh = () => {
+				setFailure(null);
+				setSaved(false);
+				load();
+			};
+			const save = async (config) => {
+				if (!snapshot || busy) return;
+				setBusy(true);
+				setFailure(null);
+				setSaved(false);
+				try {
+					await saveSettings(snapshot.revision, config);
+					setSaved(true);
+					window.dispatchEvent(new Event(SETTINGS_CHANGED));
+					await load();
+				} catch (error) {
+					setFailure(failureOf(error));
+				} finally {
+					setBusy(false);
+				}
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-u-section",
+				children: [
+					state.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+						t,
+						failure: state.error,
+						onRetry: refresh
+					}),
+					!snapshot && !state.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Loading, { t }),
+					snapshot && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+						!snapshot.writable && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+							className: "dshc-u-muted",
+							children: t("This DSH profile exposes read-only plugin settings.")
+						}),
+						snapshot.invalid && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+							role: "alert",
+							children: t("Review the fields before saving. Invalid settings will be replaced.")
+						}),
+						snapshot.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+							t,
+							failure: snapshot.error
+						}),
+						snapshot.communityError && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+							t,
+							failure: snapshot.communityError
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsEditor, {
+							snapshot,
+							t,
+							busy,
+							save: (config) => void save(config)
+						}, snapshot.revision),
+						saved && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+							role: "status",
+							children: t("Settings saved.")
+						}),
+						failure && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+							t,
+							failure
+						}),
+						failure?.code === "COMMONS_PLUGIN_SETTINGS_CONFLICT" && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
+							label: t("Reload settings"),
+							onClick: refresh
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("details", {
+							className: "dshc-im-commons-details",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("summary", { children: t("Admin token") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SecretsSection, {
+								t,
+								onChanged: () => window.dispatchEvent(new Event("dsh-commons:settings-changed"))
+							}, snapshot.config.admin.tokenKey)]
+						})
+					] })
+				]
+			});
+		}
 		// src/client/im/settings-screen.tsx
 		/** One settings sub-page. */
 		function SettingsPageScreen({ page }) {
 			const { t, state, bootstrap } = useImApp();
+			if (page === "plugin") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsPageShell, {
+				title: t("Plugin settings"),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PluginSettingsForm, { t })
+			});
 			if (!bootstrap && page !== "about" && page !== "language") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsPageShell, {
 				title: t("Settings"),
 				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
@@ -14978,50 +15386,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				})
 			});
 		}
-		// src/client/components/status.tsx
-		/** Unconfigured startup: the Host explains what is missing, the rest stays usable. */
-		function SetupBanner({ t, failure, onRetry }) {
-			const details = failure.details;
-			const issues = Array.isArray(details?.issues) ? details.issues : [];
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-u-banner",
-				children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-u-subtitle",
-						children: t("Commons is not configured yet")
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-u-errorcode",
-						children: failure.code
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-						className: "dshc-u-muted",
-						children: failure.message
-					}),
-					issues.map((issue, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-u-code",
-						children: String(issue)
-					}, `issue-${index}`)),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-						className: "dshc-u-muted",
-						children: t("Add a config block to your profile cordis.patch.yml and reload DSH:")
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("pre", {
-						className: "dshc-u-json",
-						children: CONFIG_EXAMPLE
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-						className: "dshc-u-muted",
-						children: t("The panel stays empty until the configuration is valid.")
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
-						small: true,
-						label: t("Retry"),
-						onClick: onRetry
-					})
-				]
-			});
-		}
 		// src/client/components/panel.tsx
 		/**
 		* The Commons tab body: a community-IM client for this capability network.
@@ -15049,7 +15413,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const requestedTarget = typeof props.target === "string" && props.target !== "" ? props.target : void 0;
 			const statusRequest = (0, react.useRef)(null);
 			const reloadStatus = (0, react.useCallback)(() => {
-				const request = runStatus(() => getJson("status?imVersion=1"));
+				const request = runStatus(readPanelStatus);
 				statusRequest.current = request;
 				request.then(() => {
 					if (statusRequest.current === request) statusRequest.current = null;
@@ -15062,15 +15426,38 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			(0, react.useEffect)(() => {
 				reloadStatus();
 			}, [reloadStatus]);
+			const startupRetries = (0, react.useRef)(0);
+			(0, react.useEffect)(() => {
+				if (status.data) {
+					startupRetries.current = 0;
+					return;
+				}
+				const http = status.error?.status;
+				if (!status.error || startupRetries.current >= 3 || http && ![
+					404,
+					502,
+					503,
+					504
+				].includes(http)) return;
+				const timer = setTimeout(() => {
+					startupRetries.current++;
+					refreshStatus();
+				}, 500 * 2 ** startupRetries.current);
+				return () => clearTimeout(timer);
+			}, [
+				status.data,
+				status.error,
+				refreshStatus
+			]);
 			const statusData = status.data;
 			const liveCommunity = statusData?.community?.features?.version === 1;
 			const authorizing = statusData?.community?.discovery?.accounts?.some((entry) => entry.verification !== void 0) === true;
 			(0, react.useEffect)(() => {
-				if (!liveCommunity) return;
+				if (!liveCommunity && !statusData?.healthPending) return;
 				const refresh = () => {
 					if (document.visibilityState === "visible") refreshStatus();
 				};
-				const timer = setInterval(refresh, authorizing ? 2e3 : 2e4);
+				const timer = setInterval(refresh, authorizing || statusData?.healthPending ? 2e3 : 2e4);
 				document.addEventListener("visibilitychange", refresh);
 				return () => {
 					clearInterval(timer);
@@ -15079,10 +15466,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			}, [
 				authorizing,
 				liveCommunity,
-				refreshStatus
+				refreshStatus,
+				statusData?.healthPending
 			]);
 			const configured = statusData?.configured === true;
-			const statusLoading = status.phase === "loading" || status.phase === "idle";
 			const admin = statusData?.admin ?? null;
 			const nodes = (0, react.useMemo)(() => {
 				if (!configured) return [];
@@ -15152,14 +15539,18 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				loadTools();
 			}, [loadTools]);
 			const refreshAll = (0, react.useCallback)(() => {
-				refreshStatus();
+				reloadStatus();
 				loadCatalog();
 				loadTools();
 			}, [
-				refreshStatus,
+				reloadStatus,
 				loadCatalog,
 				loadTools
 			]);
+			(0, react.useEffect)(() => {
+				window.addEventListener(SETTINGS_CHANGED, refreshAll);
+				return () => window.removeEventListener(SETTINGS_CHANGED, refreshAll);
+			}, [refreshAll]);
 			const entries = Array.isArray(catalog.data?.entries) ? catalog.data.entries : [];
 			const dropped = Array.isArray(catalog.data?.dropped) ? catalog.data.dropped : [];
 			const enabledTools = Array.isArray(tools.data?.tools) ? tools.data.tools : [];
@@ -15257,52 +15648,16 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				name: typeof statusData?.subject === "string" && statusData.subject !== "" ? statusData.subject : "You",
 				username: statusData?.identity?.nodeId ?? "you"
 			}), [statusData]);
-			const shell = (content) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 				className: "dshc-root",
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("style", { dangerouslySetInnerHTML: { __html: PANEL_CSS } }), content]
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("style", { dangerouslySetInnerHTML: { __html: PANEL_CSS } }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ImApp, {
+					t,
+					bootstrap: statusData?.community ?? null,
+					capability: bridge,
+					me,
+					reloadStatus
+				})]
 			});
-			if (!configured && statusData?.community === void 0) {
-				if (statusLoading) return shell(/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonCatalog, { t }));
-				if (status.phase === "error" && status.error !== null) return shell(/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-					className: "dshc-u-global",
-					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
-						t,
-						failure: status.error,
-						onRetry: refreshStatus
-					})
-				}));
-				if (statusData?.configured === false) return shell(/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-					className: "dshc-u-global",
-					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SetupBanner, {
-						t,
-						failure: failureOf(statusData.error),
-						onRetry: refreshStatus
-					})
-				}));
-				if (statusData?.error !== void 0) return shell(/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-					className: "dshc-u-global",
-					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
-						t,
-						failure: failureOf(statusData.error),
-						onRetry: refreshStatus
-					})
-				}));
-				return shell(/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-					className: "dshc-u-global",
-					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SetupBanner, {
-						t,
-						failure: failureOf(void 0),
-						onRetry: refreshStatus
-					})
-				}));
-			}
-			return shell(/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ImApp, {
-				t,
-				bootstrap: statusData?.community ?? null,
-				capability: bridge,
-				me,
-				reloadStatus
-			}));
 		}
 		// src/client/im/locale/chat.ts
 		/**
@@ -16058,8 +16413,35 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			online: "在线",
 			offline: "离线",
 			"Commons is not configured yet": "Commons 尚未配置",
-			"Add a config block to your profile cordis.patch.yml and reload DSH:": "请在 profile 的 cordis.patch.yml 中添加配置块并重新加载 DSH：",
-			"The panel stays empty until the configuration is valid.": "配置有效前，面板保持为空。",
+			"Plugin settings": "插件设置",
+			"Enable community discovery and chats": "启用社区发现与聊天",
+			"Node signing key file": "节点签名密钥文件",
+			"Enter the path on the DSH host to enable capability tools. Community chats work without a key.": "使用能力工具时，填写 DSH 宿主上的节点密钥文件路径。只用社区聊天可留空。",
+			"Local node address": "本机节点地址",
+			"Capability peers": "能力对端",
+			"New peer": "新对端",
+			"Node alias": "节点别名",
+			"Ed25519 public key (x)": "Ed25519 公钥（x）",
+			"Key ID (optional)": "密钥标识（可选）",
+			"Remove peer": "移除对端",
+			"Add peer": "添加对端",
+			"Advanced settings": "高级设置",
+			"Recommended indexes (one URL per line)": "推荐社区索引（每行一个网址）",
+			"Allowed private community origins (one per line)": "允许访问的私网社区来源（每行一个）",
+			"Local node alias": "本机节点别名",
+			"Signing subject": "签名主体",
+			"Enable node administration": "启用节点管理",
+			"Admin authentication": "管理身份验证方式",
+			"Admin credential name": "管理令牌的凭证名",
+			"Auto-enable tools (one alias/id@version per line)": "自动启用的工具（每行一个 别名/能力@版本）",
+			"Request timeout (ms)": "请求超时（毫秒）",
+			"Envelope lifetime (seconds)": "签名信封有效期（秒）",
+			"Tool output limit (characters)": "工具输出上限（字符）",
+			"Save settings": "保存设置",
+			"Reload settings": "重新读取设置",
+			"Settings saved.": "设置已保存。",
+			"This DSH profile exposes read-only plugin settings.": "当前 DSH profile 的插件配置只读。",
+			"Review the fields before saving. Invalid settings will be replaced.": "原配置含有无效字段。请在保存前核对表单，保存后会替换这些字段。",
 			"This panel needs a conversation session for session-scoped actions.": "会话级操作需要从对话中打开此面板。",
 			Catalog: "目录",
 			Channels: "频道",
@@ -16383,48 +16765,58 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				target
 			}, target);
 		}
-		/** Register the tab type, the panel body, and the session-header shortcut. */
+		function BundleSettings({ t }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-root",
+				style: { height: "auto" },
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("style", { dangerouslySetInnerHTML: { __html: PANEL_CSS } }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PluginSettingsForm, { t })]
+			});
+		}
+		/** Register the bundle settings independently of sidebar availability. */
 		function apply(ctx) {
-			ctx.inject([
-				"sidebarRightTabs",
-				"sidebarRight",
-				"locale"
-			], (scoped) => {
-				const t = scoped.locale.bind(NS);
-				scoped.effect(() => scoped.locale.register(NS, "en", {}), "dsh-commons: english dictionary");
-				scoped.effect(() => scoped.locale.register(NS, "zh", ZH), "dsh-commons: chinese dictionary");
-				scoped.effect(() => scoped.sidebarRightTabs.register({
-					id: TAB_ID,
-					kind: TAB_KIND,
-					priority: "extension",
-					title: () => t("Commons"),
-					guide: [{
-						id: "commons",
-						order: 30,
-						title: () => t("Commons"),
-						description: () => t("Discover, enable and invoke Commons capabilities for this session.")
-					}]
-				}), "dsh-commons: tab type");
-				scoped.effect(() => scoped.slots.inject("sidebar.right.pane.tab", () => scoped.slots.register({
-					name: "sidebar.right.pane.tab",
+			ctx.inject(["locale"], (shared) => {
+				const t = shared.locale.bind(NS);
+				shared.effect(() => shared.locale.register(NS, "en", {}), "dsh-commons: english dictionary");
+				shared.effect(() => shared.locale.register(NS, "zh", ZH), "dsh-commons: chinese dictionary");
+				shared.effect(() => shared.slots.inject("plugins.bundle.config", () => shared.slots.register({
+					name: "plugins.bundle.config",
 					key: TAB_ID,
 					locale: NS
-				}, CommonsTab)), "dsh-commons: panel body");
-				const openCommons = () => {
-					try {
-						scoped.sidebarRight.openTab(TAB_KIND);
-					} catch (error) {
-						console.warn("dsh-commons: could not open the Commons tab", error);
-					}
-				};
-				scoped.effect(() => scoped.slots.inject("conversation.session.header.actions", () => scoped.slots.register({
-					name: "conversation.session.header.actions",
-					id: ACTION_ID,
-					order: 50,
-					label: () => t("Commons"),
-					locale: NS,
-					inject: () => ({ openCommons })
-				}, CommonsHeaderAction)), "dsh-commons: header action");
+				}, BundleSettings)), "dsh-commons: bundle settings");
+				shared.inject(["sidebarRightTabs", "sidebarRight"], (scoped) => {
+					scoped.effect(() => scoped.sidebarRightTabs.register({
+						id: TAB_ID,
+						kind: TAB_KIND,
+						priority: "extension",
+						title: () => t("Commons"),
+						guide: [{
+							id: "commons",
+							order: 30,
+							title: () => t("Commons"),
+							description: () => t("Discover, enable and invoke Commons capabilities for this session.")
+						}]
+					}), "dsh-commons: tab type");
+					scoped.effect(() => scoped.slots.inject("sidebar.right.pane.tab", () => scoped.slots.register({
+						name: "sidebar.right.pane.tab",
+						key: TAB_ID,
+						locale: NS
+					}, CommonsTab)), "dsh-commons: panel body");
+					const openCommons = () => {
+						try {
+							scoped.sidebarRight.openTab(TAB_KIND);
+						} catch (error) {
+							console.warn("dsh-commons: could not open the Commons tab", error);
+						}
+					};
+					scoped.effect(() => scoped.slots.inject("conversation.session.header.actions", () => scoped.slots.register({
+						name: "conversation.session.header.actions",
+						id: ACTION_ID,
+						order: 50,
+						label: () => t("Commons"),
+						locale: NS,
+						inject: () => ({ openCommons })
+					}, CommonsHeaderAction)), "dsh-commons: header action");
+				});
 			});
 		}
 		exports.apply = apply;

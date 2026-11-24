@@ -13,7 +13,8 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { failureOf, getJson, postJson, useRequest } from '../api.js';
+import { failureOf, readPanelStatus, postJson, useRequest } from '../api.js';
+import { SETTINGS_CHANGED } from '../constants.js';
 import { ImApp } from '../im/app.js';
 import type { CapabilityBridge } from '../im/nav.js';
 import { PANEL_CSS } from '../styles.js';
@@ -28,9 +29,6 @@ import type {
   ToolsPayload,
   Translate,
 } from '../types.js';
-import { ErrorBlock } from './primitives.js';
-import { SkeletonCatalog } from './skeleton.js';
-import { SetupBanner } from './status.js';
 
 /** Props the Host passes to a right-sidebar tab body. */
 export interface CommonsPanelProps {
@@ -58,7 +56,7 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
     typeof props.target === 'string' && props.target !== '' ? props.target : undefined;
   const statusRequest = useRef<Promise<StatusPayload | null> | null>(null);
   const reloadStatus = useCallback(() => {
-    const request = runStatus(() => getJson('status?imVersion=1'));
+    const request = runStatus(readPanelStatus);
     statusRequest.current = request;
     void request.then(() => {
       if (statusRequest.current === request) statusRequest.current = null;
@@ -71,6 +69,29 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
   useEffect(() => {
     void reloadStatus();
   }, [reloadStatus]);
+  const startupRetries = useRef(0);
+  useEffect(() => {
+    if (status.data) {
+      startupRetries.current = 0;
+      return;
+    }
+    const http = status.error?.status;
+    if (
+      !status.error ||
+      startupRetries.current >= 3 ||
+      (http && ![404, 502, 503, 504].includes(http))
+    )
+      return;
+    // The web bundle can become visible before the Host registers its routes.
+    const timer = setTimeout(
+      () => {
+        startupRetries.current++;
+        refreshStatus();
+      },
+      500 * 2 ** startupRetries.current,
+    );
+    return () => clearTimeout(timer);
+  }, [status.data, status.error, refreshStatus]);
   const statusData = status.data;
   const liveCommunity = statusData?.community?.features?.version === 1;
   const authorizing =
@@ -78,19 +99,18 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
       (entry) => entry.verification !== undefined,
     ) === true;
   useEffect(() => {
-    if (!liveCommunity) return;
+    if (!liveCommunity && !statusData?.healthPending) return;
     const refresh = () => {
       if (document.visibilityState === 'visible') refreshStatus();
     };
-    const timer = setInterval(refresh, authorizing ? 2_000 : 20_000);
+    const timer = setInterval(refresh, authorizing || statusData?.healthPending ? 2_000 : 20_000);
     document.addEventListener('visibilitychange', refresh);
     return () => {
       clearInterval(timer);
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, [authorizing, liveCommunity, refreshStatus]);
+  }, [authorizing, liveCommunity, refreshStatus, statusData?.healthPending]);
   const configured = statusData?.configured === true;
-  const statusLoading = status.phase === 'loading' || status.phase === 'idle';
   const admin: AdminStatus | null = statusData?.admin ?? null;
   const nodes = useMemo<NodeHealth[]>(() => {
     if (!configured) return [];
@@ -139,10 +159,14 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
     loadTools();
   }, [loadTools]);
   const refreshAll = useCallback(() => {
-    refreshStatus();
+    void reloadStatus();
     loadCatalog();
     loadTools();
-  }, [refreshStatus, loadCatalog, loadTools]);
+  }, [reloadStatus, loadCatalog, loadTools]);
+  useEffect(() => {
+    window.addEventListener(SETTINGS_CHANGED, refreshAll);
+    return () => window.removeEventListener(SETTINGS_CHANGED, refreshAll);
+  }, [refreshAll]);
   const entries: CatalogEntry[] = Array.isArray(catalog.data?.entries) ? catalog.data.entries : [];
   const dropped = Array.isArray(catalog.data?.dropped) ? catalog.data.dropped : [];
   const enabledTools = Array.isArray(tools.data?.tools) ? tools.data.tools : [];
@@ -252,54 +276,16 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
     }),
     [statusData],
   );
-  const shell = (content: ReactNode): ReactNode => (
+  return (
     <div className="dshc-root">
       <style dangerouslySetInnerHTML={{ __html: PANEL_CSS }} />
-      {content}
+      <ImApp
+        t={t}
+        bootstrap={statusData?.community ?? null}
+        capability={bridge}
+        me={me}
+        reloadStatus={reloadStatus}
+      />
     </div>
-  );
-  if (!configured && statusData?.community === undefined) {
-    if (statusLoading) {
-      return shell(<SkeletonCatalog t={t} />);
-    }
-    // A status *route* failure is a broken bridge (error block); a status body
-    // with `configured:false` is the documented setup path (banner with the
-    // config example). Keeping the two apart is what makes the unconfigured
-    // profile actionable instead of a dead end.
-    if (status.phase === 'error' && status.error !== null) {
-      return shell(
-        <div className="dshc-u-global">
-          <ErrorBlock t={t} failure={status.error} onRetry={refreshStatus} />
-        </div>,
-      );
-    }
-    if (statusData?.configured === false) {
-      return shell(
-        <div className="dshc-u-global">
-          <SetupBanner t={t} failure={failureOf(statusData.error)} onRetry={refreshStatus} />
-        </div>,
-      );
-    }
-    if (statusData?.error !== undefined) {
-      return shell(
-        <div className="dshc-u-global">
-          <ErrorBlock t={t} failure={failureOf(statusData.error)} onRetry={refreshStatus} />
-        </div>,
-      );
-    }
-    return shell(
-      <div className="dshc-u-global">
-        <SetupBanner t={t} failure={failureOf(undefined)} onRetry={refreshStatus} />
-      </div>,
-    );
-  }
-  return shell(
-    <ImApp
-      t={t}
-      bootstrap={statusData?.community ?? null}
-      capability={bridge}
-      me={me}
-      reloadStatus={reloadStatus}
-    />,
   );
 }

@@ -6,6 +6,7 @@
  * the DSH Host runtime is a fake recording context. No HTTP boundary is mocked.
  */
 import type { NodeKeyPair } from '@dsh-commons/protocol';
+import type { ParsedDshCommonsConfig } from '@dsh-commons/dsh-adapter';
 import { capabilityToolName, CATALOG_TOOL_NAME } from '@dsh-commons/dsh-adapter';
 import { apply, inject, name } from '@dsh-commons/dsh-plugin';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -35,6 +36,7 @@ const TOOLS_PATH = '/api/dsh-commons/tools';
 const INVOKE_PATH = '/api/dsh-commons/invoke';
 const ADMIN_PATH = '/api/dsh-commons/admin';
 const SECRETS_PATH = '/api/dsh-commons/secrets';
+const SETTINGS_PATH = '/api/dsh-commons/settings';
 const ADMIN_TOKEN_KEY = 'DSH_COMMONS_ADMIN_TOKEN';
 const MANAGED_ENV = [ADMIN_TOKEN_KEY, 'DSH_KEY_FILE', 'DSH_PRIVATE_KEY_JWK'] as const;
 
@@ -339,7 +341,7 @@ afterAll(async () => {
 describe('plugin contract', () => {
   it('exports the DSH host plugin surface', () => {
     expect(name).toBe('dsh-commons');
-    expect(inject).toEqual(['tools', 'agents']);
+    expect(inject).toEqual([]);
   });
 });
 
@@ -926,16 +928,164 @@ describe('secrets routes', () => {
   });
 });
 
+describe('plugin settings routes', () => {
+  type Snapshot = {
+    revision: string;
+    writable: boolean;
+    config: ParsedDshCommonsConfig;
+    invalid?: boolean;
+  };
+
+  it('repairs a profile with a bad environment, validates before writing and rejects stale edits', async () => {
+    const entry = {
+      options: {
+        config: { community: { enabled: true }, extra: 'obsolete-test-value' } as Record<
+          string,
+          unknown
+        >,
+      },
+    };
+    const editor = {
+      entries: () => [entry],
+      edit: async (
+        selected: typeof entry,
+        change: (current: Record<string, unknown>) => Record<string, unknown>,
+      ) => {
+        expect(selected).toBe(entry);
+        entry.options.config = change(entry.options.config);
+      },
+    };
+    const mount = async () => {
+      const host = new FakeDsh();
+      await apply(
+        {
+          ...host.ctx,
+          fiber: { entry },
+          get: (key) => (key === 'configEditor' ? editor : host.ctx.get(key)),
+        },
+        entry.options.config,
+      );
+      return host;
+    };
+    process.env.DSH_PRIVATE_KEY_JWK = 'invalid-private-environment-fixture';
+    let host = await mount();
+    try {
+      const initial = (await host.callJson<Snapshot>(SETTINGS_PATH)).body;
+      expect(initial).toMatchObject({
+        writable: true,
+        invalid: true,
+        config: { identity: {}, community: { enabled: true } },
+      });
+      expect(JSON.stringify(initial)).not.toContain('obsolete-test-value');
+      expect(JSON.stringify(initial)).not.toContain('invalid-private-environment-fixture');
+      const write = (revision: string, config: unknown) =>
+        host.callJson<ErrorBody>(SETTINGS_PATH, { method: 'POST', body: { revision, config } });
+      const broken = await write(initial.revision, {
+        identity: { keyFile: join(tempDir, 'unreadable') },
+      });
+      expect(broken.body.error.code).toBe('COMMONS_PLUGIN_KEY_UNAVAILABLE');
+      expect(
+        (await write(initial.revision, { peers: [{ alias: 'invalid' }] })).body.error.code,
+      ).toBe('BAD_REQUEST');
+      expect((await host.callJson<Snapshot>(SETTINGS_PATH)).body.revision).toBe(initial.revision);
+      const result = await write(initial.revision, pluginConfig({ subject: 'user:alice' }));
+      expect(result.status).toBe(200);
+      expect(JSON.stringify(entry.options.config)).not.toContain(pluginIdentity.privateKeyJwk.d);
+      const conflict = await write(initial.revision, {});
+      expect(conflict.status).toBe(409);
+      expect(conflict.body.error.code).toBe('COMMONS_PLUGIN_SETTINGS_CONFLICT');
+      host.dispose();
+      host = await mount();
+      expect((await host.callJson(STATUS_PATH)).body).toMatchObject({
+        configured: true,
+        subject: 'user:alice',
+        identity: { nodeId: pluginIdentity.nodeId },
+      });
+      expect(host.globalTools.has(CATALOG_TOOL_NAME)).toBe(true);
+      const saved = await host.callJson<Snapshot>(SETTINGS_PATH);
+      expect(saved.body.config.peers[0]?.publicKeyJwk).toEqual(nodeB.identity.publicKeyJwk);
+      expect(JSON.stringify(saved.body)).not.toContain(pluginIdentity.privateKeyJwk.d);
+    } finally {
+      delete process.env.DSH_PRIVATE_KEY_JWK;
+      host.dispose();
+    }
+  });
+
+  it('reports an unavailable profile editor without affecting the current configuration', async () => {
+    const snapshot = (await mainHost.callJson<Snapshot>(SETTINGS_PATH)).body;
+    expect(snapshot.writable).toBe(false);
+    const write = await mainHost.callJson<ErrorBody>(SETTINGS_PATH, {
+      method: 'POST',
+      body: { revision: snapshot.revision, config: {} },
+    });
+    expect(write.status).toBe(503);
+    expect(write.body.error.code).toBe('COMMONS_PLUGIN_SETTINGS_UNAVAILABLE');
+    expect((await mainHost.callJson<Snapshot>(SETTINGS_PATH)).body.revision).toBe(
+      snapshot.revision,
+    );
+  });
+
+  it('retries a repaired key file on an unchanged save and installs tools only once', async () => {
+    const path = join(tempDir, 'repairable-key.json');
+    await writeFile(path, 'invalid', { mode: 0o600 });
+    const config = { identity: { keyFile: path } };
+    const entry = { options: { config } };
+    const editor = {
+      entries: () => [entry],
+      edit: async (_entry: unknown, change: (raw: typeof config) => unknown) => {
+        expect(change(config)).toEqual(config);
+      },
+    };
+    const host = new FakeDsh();
+    try {
+      await apply(
+        {
+          ...host.ctx,
+          fiber: { entry },
+          get: (key) => (key === 'configEditor' ? editor : host.ctx.get(key)),
+        },
+        config,
+      );
+      expect(host.globalTools.size).toBe(0);
+      expect((await host.callJson(STATUS_PATH)).body).toMatchObject({
+        configured: false,
+        error: { code: 'COMMONS_PLUGIN_KEY_UNAVAILABLE' },
+      });
+      const snapshot = (await host.callJson<Snapshot>(SETTINGS_PATH)).body;
+      await writeFile(path, JSON.stringify(pluginIdentity), { mode: 0o600 });
+      const save = () =>
+        host.callJson(SETTINGS_PATH, {
+          method: 'POST',
+          body: { config: snapshot.config, revision: snapshot.revision },
+        });
+      const results = await Promise.all([save(), save()]);
+      expect(results.map((result) => result.status)).toEqual([200, 200]);
+      const status = (await host.callJson<StatusBody>(STATUS_PATH)).body;
+      expect(status.identity?.nodeId).toBe(pluginIdentity.nodeId);
+      expect(status.error).toBeUndefined();
+      expect(host.toolRegistrations.map((tool) => tool.name)).toEqual([CATALOG_TOOL_NAME]);
+    } finally {
+      host.dispose();
+    }
+  });
+});
+
 describe('tolerant startup', () => {
-  it('stays mounted with a status error when nothing is configured', async () => {
+  it('opens the community with no environment, exposes settings and keeps signing tools disabled', async () => {
     const host = await applyPlugin({ config: undefined });
     try {
       expect(host.globalTools.size).toBe(0);
       const status = await host.callJson<StatusBody>(STATUS_PATH);
       expect(status.status).toBe(200);
       expect(status.body.configured).toBe(false);
-      expect(status.body.error?.code).toBe('COMMONS_PLUGIN_KEY_UNAVAILABLE');
-      const startupCode = status.body.error!.code;
+      expect(status.body.error).toBeUndefined();
+      expect((await host.callJson(STATUS_PATH + '?imVersion=1')).body).toMatchObject({
+        community: { features: { version: 1 }, discovery: { accounts: [] } },
+      });
+      expect((await host.callJson(SETTINGS_PATH)).body).toMatchObject({
+        config: { identity: {}, community: { enabled: true } },
+        writable: false,
+      });
 
       expect(host.hasRoute(CATALOG_PATH)).toBe(true);
       expect(host.hasRoute(TOOLS_PATH)).toBe(true);
@@ -954,12 +1104,16 @@ describe('tolerant startup', () => {
           body: requestBody,
         });
         expect(response.status).toBeGreaterThanOrEqual(400);
-        expect(response.body.error.code).toBe(startupCode);
+        expect(response.body.error.code).toBe('COMMONS_PLUGIN_NOT_CONFIGURED');
       }
 
-      const secrets = await host.callJson<ErrorBody>(SECRETS_PATH);
-      expect(secrets.status).toBeGreaterThanOrEqual(400);
-      expect(secrets.body.error.code).toBe(startupCode);
+      const secrets = await host.callJson<SecretsStatusBody>(SECRETS_PATH);
+      expect(secrets.status).toBe(200);
+      expect(secrets.body).toMatchObject({
+        configured: false,
+        writable: true,
+        key: ADMIN_TOKEN_KEY,
+      });
     } finally {
       host.dispose();
     }
@@ -977,6 +1131,9 @@ describe('tolerant startup', () => {
       const issues = (status.error?.details as { issues?: unknown[] } | undefined)?.issues;
       expect(Array.isArray(issues)).toBe(true);
       expect(issues?.length).toBeGreaterThan(0);
+      expect((await host.callJson(STATUS_PATH + '?imVersion=1')).body).toHaveProperty(
+        'community.discovery',
+      );
     } finally {
       host.dispose();
     }
@@ -991,8 +1148,82 @@ describe('tolerant startup', () => {
       const status = (await host.callJson<StatusBody>(STATUS_PATH)).body;
       expect(status.configured).toBe(false);
       expect(status.error?.code).toBe('COMMONS_PLUGIN_KEY_UNAVAILABLE');
+      expect((await host.callJson(STATUS_PATH + '?imVersion=1')).body).toHaveProperty(
+        'community.discovery',
+      );
     } finally {
       host.dispose();
+    }
+  });
+
+  it('keeps the panel available in profiles without agent registries or credentials', async () => {
+    const host = new FakeDsh({ agentServices: false, credentials: false });
+    try {
+      await apply(host.ctx, pluginConfig());
+      expect(host.globalTools.size).toBe(0);
+      expect((await host.callJson(STATUS_PATH + '?imVersion=1')).body).toMatchObject({
+        configured: true,
+        community: { discovery: { canSignIn: false } },
+      });
+      expect((await host.callJson(SETTINGS_PATH)).status).toBe(200);
+    } finally {
+      host.dispose();
+    }
+  });
+
+  it('isolates invalid community settings from capability tools and an explicit opt-out from the panel', async () => {
+    for (const community of [{ enabled: 'broken' }, { enabled: false }]) {
+      const host = await applyPlugin({ config: pluginConfig({ community }) });
+      try {
+        const result = await host.callJson<Record<string, unknown>>(STATUS_PATH + '?imVersion=1');
+        expect(result.body.configured).toBe(true);
+        expect(result.body.community).toBeUndefined();
+        if (community.enabled === 'broken')
+          expect(result.body.communityError).toMatchObject({
+            code: 'COMMONS_PLUGIN_CONFIG_INVALID',
+          });
+        expect(host.globalTools.has(CATALOG_TOOL_NAME)).toBe(true);
+        expect(host.hasRoute('/api/dsh-commons/im/command')).toBe(false);
+        expect(host.hasRoute(SETTINGS_PATH)).toBe(true);
+      } finally {
+        host.dispose();
+      }
+    }
+  });
+
+  it('returns the first community snapshot while a capability node is still answering', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((done) => {
+      release = done;
+    });
+    const server = createServer((_req, res) => {
+      void gate.then(() => {
+        res.writeHead(503);
+        res.end();
+      });
+    });
+    await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+    const host = await applyPlugin({
+      config: {
+        identity: { keyFile },
+        node: { endpoint: `http://127.0.0.1:${(server.address() as AddressInfo).port}` },
+      },
+    });
+    const timer = setTimeout(release, 3_000);
+    try {
+      const first = await host.callJson(STATUS_PATH + '?imVersion=1&health=cached');
+      expect(first.body).toMatchObject({
+        configured: true,
+        healthPending: true,
+        community: { features: { version: 1 } },
+      });
+      release();
+      expect((await host.callJson(STATUS_PATH)).body).toMatchObject({ node: { online: false } });
+    } finally {
+      clearTimeout(timer);
+      release();
+      host.dispose();
+      await new Promise<void>((done) => server.close(() => done()));
     }
   });
 

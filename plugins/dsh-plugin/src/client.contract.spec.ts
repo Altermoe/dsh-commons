@@ -451,10 +451,7 @@ describe('DSH Commons client bundle contract', () => {
 
   it('loads the panel services through ctx.inject and performs no fetch during activation', async () => {
     const { log, fetchSpy } = await loadWorld();
-    expect(log.injectedDependencies).toHaveLength(1);
-    expect(log.injectedDependencies[0]).toEqual(
-      expect.arrayContaining(['sidebarRightTabs', 'sidebarRight', 'locale']),
-    );
+    expect(log.injectedDependencies).toEqual([['locale'], ['sidebarRightTabs', 'sidebarRight']]);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
@@ -487,6 +484,14 @@ describe('DSH Commons client bundle contract', () => {
     expect(body[0]?.options.key).toBe(PLUGIN_ID);
     expect(body[0]?.options.locale).toBe(LOCALE_NS);
     expect(typeof body[0]?.component).toBe('function');
+  });
+
+  it('registers a settings page under the native bundle package key', async () => {
+    const { log } = await loadWorld();
+    const pages = log.slots.filter((entry) => entry.name === 'plugins.bundle.config');
+    expect(pages).toHaveLength(1);
+    expect(pages[0]?.options).toMatchObject({ key: PLUGIN_ID, locale: LOCALE_NS });
+    expect(typeof pages[0]?.component).toBe('function');
   });
 
   it('binds the panel to the sidebar navigation target and resets when the opener omits it', async () => {

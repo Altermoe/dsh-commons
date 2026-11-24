@@ -61,3 +61,14 @@ applies_to: DSH 0.2.2-rc.5，Windows PowerShell 的 web 与 headless profile
 Host 端到端回归另验名录按房间成员资格去重、离开后停止返回资料、房内按附件名查找、跨房锚点被拒、收藏附件下载在原历史清空后被拒，以及包所属人仍可回查删房审计。Desktop 图形客户端与生产 Synapse、PostgreSQL 的联合验收仍在首发计划中。 [Host 用例](../../tests/e2e/community-host.spec.ts) · [缺口清单](gaps.md)
 
 本机用 Node 26.12.0 和 pnpm 10.34.9 通过格式检查、类型感知 Lint、构建、文档门禁和配置参考检查。`pnpm test:coverage` 的 57 个测试文件、572 项测试全部通过，整仓行覆盖率为 90.41%。 [CI 配置](../../.github/workflows/ci.yml) · [覆盖率配置](../../vitest.config.ts)
+
+## 2026-11-24 零配置首屏与运行时设置
+
+在 Windows 使用 DSH Desktop 0.2.2-rc.3 随附的 CLI，新建独立 `web` profile，只链接仓库构建出的 Commons 插件。清除进程的 `DSH_KEY_FILE`、`DSH_PRIVATE_KEY_JWK` 和管理令牌后启动，用 Edge 打开真实宿主页面。[安装方法](../guides/dsh-plugin.md#1-安装)
+
+- 右栏直接显示「加入第一个社区」，可从「我的 → 插件设置」进入表单。宿主「插件 → DSH Commons」加载同一表单，从界面切换社区开关并保存后，同源 Host 路由反映新值。界面走查期间未捕获渲染异常。[设置入口](../../plugins/dsh-plugin/src/client/index.tsx) · [首屏回归](../../plugins/dsh-plugin/src/client/im/capability-screens.spec.ts)
+- 注入格式错误的内联 JWK 后，社区快照和设置路由仍可用。在设置接口选用有效的测试密钥文件后，同一宿主进程报告正确的节点身份。再次提交旧修订号得到 409，改用不存在的文件得到密钥错误，随后读回的修订号和有效身份均与失败前一致。[Host 设置](../../plugins/dsh-plugin/src/settings.ts) · [路由回归](../../tests/e2e/dsh-plugin.spec.ts)
+- 匿名访问设置返回 401。重启这套独立 profile 并清除测试环境变量后，节点身份和保存的签名主体可读回。图形 Desktop profile 的冷启动范围见缺口清单。[密钥解析](../../packages/dsh-adapter/src/config.ts) · [缺口清单](gaps.md)
+- 用损坏的文件启动后，原地修复密钥，保留原路径再次保存，同一进程恢复原节点身份。离线回归另验并发保存时只注册一次目录工具。[Host 恢复逻辑](../../plugins/dsh-plugin/src/index.ts) · [恢复回归](../../tests/e2e/dsh-plugin.spec.ts)
+
+本轮通过 `pnpm verify`、预览构建、严格文档检查和配置参考检查。覆盖率运行通过 58 个文件的全部 585 项测试，整仓行覆盖率为 90.52%。[CI 配置](../../.github/workflows/ci.yml) · [覆盖率配置](../../vitest.config.ts)

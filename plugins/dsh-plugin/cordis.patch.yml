@@ -1,11 +1,8 @@
 # DSH Commons bundle patch.
 #
-# Installs the native adapter and the right-side "Commons" panel. The plugin
-# can connect to community sites with community.enabled. Capability tools
-# use the configured node identity and the node or peers below.
-#
-# Configure identity/keyFile (absolute path recommended) or export DSH_KEY_FILE
-# before launching dsh, then add the optional node/peers/admin blocks. Example:
+# Community discovery and chats are available immediately. Open Plugins >
+# DSH Commons to configure capability signing, nodes and other profile settings.
+# Operators can also supply the same settings in a Loader override. Example:
 #
 #   - id: dsh-commons
 #     name: '@dsh-commons/dsh-plugin'

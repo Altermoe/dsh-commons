@@ -44,6 +44,7 @@ export type ImSearchFilter = 'chats' | 'messages' | 'media' | 'files' | 'links' 
 
 /** Settings pages reachable from the profile tab. */
 export type ImSettingsPage =
+  | 'plugin'
   | 'account'
   | 'avatar'
   | 'passkeys'

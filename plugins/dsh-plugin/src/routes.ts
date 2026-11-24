@@ -11,6 +11,7 @@ import { errorResponse, normalizePluginError } from '@dsh-commons/dsh-adapter';
 import type { ConnectionLike, PluginContextLike } from '@dsh-commons/dsh-adapter';
 import { z, ZodError } from 'zod';
 import type { CommunityBridge } from './community/bridge.js';
+import type { PluginSettings } from './settings.js';
 
 /** One route level below the shared `/api` bridge. */
 export const ROUTES_PREFIX = '/api/dsh-commons';
@@ -21,6 +22,7 @@ export const TOOLS_PATH = `${ROUTES_PREFIX}/tools`;
 export const INVOKE_PATH = `${ROUTES_PREFIX}/invoke`;
 export const ADMIN_PATH = `${ROUTES_PREFIX}/admin`;
 export const SECRETS_PATH = `${ROUTES_PREFIX}/secrets`;
+export const SETTINGS_PATH = `${ROUTES_PREFIX}/settings`;
 
 /** Structured logger handed in by `index.ts`. */
 export type RouteLogger = (level: 'info' | 'warn' | 'error', message: string) => void;
@@ -33,9 +35,11 @@ export interface RouteHost {
   /** Package version reported by `GET /status`. */
   readonly version: string;
   readonly community?: CommunityBridge;
+  readonly settings: PluginSettings;
+  diagnostics(): object;
   /** Whether the admin route should be registered at all. */
   adminEnabled(): boolean;
-  status(): Promise<unknown>;
+  status(cachedHealth?: boolean): Promise<unknown>;
   catalog(input: CatalogRequest): Promise<unknown>;
   tools(input: ToolsRequest): Promise<unknown>;
   invoke(input: InvokeRequest): Promise<unknown>;
@@ -292,16 +296,29 @@ function routeSpecs(host: RouteHost): RouteSpec[] {
   const community = host.community;
   const specs: RouteSpec[] = [
     {
+      path: SETTINGS_PATH,
+      methods: ['GET', 'POST'],
+      fetch: guard(async (request) =>
+        jsonResponse(
+          200,
+          request.method === 'GET'
+            ? { ...host.settings.read(), ...host.diagnostics() }
+            : await host.settings.write(await readJson(request)),
+        ),
+      ),
+    },
+    {
       path: STATUS_PATH,
       methods: ['GET'],
       fetch: guard(async (request) => {
         const query = new URL(request.url).searchParams;
+        const cachedHealth = query.get('health') === 'cached';
         if (!community || query.get('imVersion') !== '1')
-          return jsonResponse(200, await host.status());
+          return jsonResponse(200, await host.status(cachedHealth));
         if (query.has('view'))
           return jsonResponse(200, { community: { page: await community.page(query) } });
         const [status, im] = await Promise.all([
-          host.status(),
+          host.status(cachedHealth),
           community.snapshot(query).catch((error: unknown) => {
             return { communityError: normalizePluginError(error).body.error };
           }),

@@ -6,7 +6,7 @@
  * which decides whether the panel shows data or an error block.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { request, setTransport } from './api.ts';
+import { readPanelStatus, request, setTransport } from './api.ts';
 import type { TransportResponse } from './types.ts';
 
 /** Structural response, matching what both `fetch` and the mock transport return. */
@@ -24,6 +24,22 @@ afterEach(() => {
 });
 
 describe('request', () => {
+  it('keeps capability status available when a community snapshot is incomplete', async () => {
+    setTransport(async () => respond({ configured: true, subject: 'user:alice', community: {} }));
+    const status = await readPanelStatus();
+    expect(status).toMatchObject({
+      configured: true,
+      subject: 'user:alice',
+      communityError: { code: 'IM_BACKEND_UNAVAILABLE' },
+    });
+    expect(status.community).toBeUndefined();
+  });
+  it('lets the panel retry an incomplete or non-JSON status response', async () => {
+    for (const data of [null, {}, '<html>loading</html>']) {
+      setTransport(async () => respond(data));
+      await expect(readPanelStatus()).rejects.toThrow('invalid Commons status');
+    }
+  });
   it('treats a 2xx body that carries an error block as data', async () => {
     // `GET status` answers 200 with `configured: false` plus the reason. That is
     // the setup banner, not a transport failure.

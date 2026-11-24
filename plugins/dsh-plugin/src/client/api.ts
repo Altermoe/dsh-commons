@@ -7,7 +7,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { API } from './constants.js';
 import type { ImCommand, ImCommandReceipt } from './im/commands.js';
 import type { ImResourcePage } from './im/types.js';
-import type { Failure, RequestState, Translate, Transport, TransportResponse } from './types.js';
+import type {
+  Failure,
+  RequestState,
+  StatusPayload,
+  Translate,
+  Transport,
+  TransportResponse,
+} from './types.js';
 
 /** Error thrown by {@link request}; carries the Host error code for branching. */
 interface RequestError extends Error {
@@ -78,6 +85,7 @@ export function jsonText(value: unknown): string {
 
 let transport: Transport | null = null;
 let transportRevision = 0;
+const PANEL_STATUS = 'status?imVersion=1&health=cached';
 
 /**
  * Replace the network boundary. The standalone preview installs an in-memory
@@ -99,7 +107,7 @@ export function transportIsCurrent(): () => boolean {
 /** One Host route call; a JSON error envelope becomes an Error carrying its code. */
 export async function request<T>(
   path: string,
-  init?: { method?: string; body?: string; headers?: Record<string, string> },
+  init?: { method?: string; body?: string; headers?: Record<string, string>; signal?: AbortSignal },
 ): Promise<T> {
   const options = init === undefined ? {} : init;
   const body = options.body;
@@ -109,7 +117,10 @@ export async function request<T>(
   };
   let response: TransportResponse;
   if (transport !== null) {
-    response = await transport(path === 'status?imVersion=1' ? 'status' : path, requestInit);
+    response = await transport(
+      path === PANEL_STATUS || path === 'status?imVersion=1' ? 'status' : path,
+      requestInit,
+    );
   } else {
     const headers: Record<string, string> = {
       accept: 'application/json',
@@ -119,6 +130,7 @@ export async function request<T>(
     response = await fetch(API + path, {
       method: requestInit.method,
       headers,
+      signal: options.signal,
       ...(body === undefined ? {} : { body }),
     });
   }
@@ -135,7 +147,7 @@ export async function request<T>(
   const envelope = payload?.error;
   // Only a non-2xx response is a failure. `status` answers 200 with
   // `configured: false` plus an `error` block, and that body is data: the panel
-  // renders it as the setup banner instead of a generic error.
+  // can show the diagnostic alongside available services.
   if (!response.ok) {
     const failure = new Error(
       envelope?.message ?? response.statusText ?? 'request failed',
@@ -151,6 +163,34 @@ export async function request<T>(
 /** Read one Host route. */
 export function getJson<T>(path: string): Promise<T> {
   return request<T>(path);
+}
+
+/** A disconnected or still-starting Host may answer with an HTML page. */
+export async function readPanelStatus(): Promise<StatusPayload> {
+  const data = await request<StatusPayload | null>(PANEL_STATUS, {
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (typeof data?.configured !== 'boolean')
+    throw new Error('The DSH host returned an invalid Commons status.');
+  const im = data.community;
+  if (
+    im != null &&
+    (!im.me?.id ||
+      !Array.isArray(im.chats) ||
+      !Array.isArray(im.users) ||
+      !Array.isArray(im.communities) ||
+      !im.messages)
+  ) {
+    return {
+      ...data,
+      community: undefined,
+      communityError: {
+        code: 'IM_BACKEND_UNAVAILABLE',
+        message: 'The DSH host returned an incomplete community snapshot.',
+      },
+    };
+  }
+  return data;
 }
 
 /** Post one JSON body to a Host route. */

@@ -49,7 +49,7 @@ export function capabilityEntry(entries: CatalogEntry[], chatId: string): Catalo
 /** Capability links shown on a profile/settings surface. */
 export function CapabilityLinks(): ReactNode {
   const { t, ui, capability } = useImApp();
-  if (capability.status.data?.configured === false) return null;
+  if (capability.status.data?.configured !== true) return null;
   return (
     <Section title={t('Commons')}>
       <ListRow
@@ -442,11 +442,11 @@ export function AdminScreen(): ReactNode {
 
 /** Credential settings for node management. */
 export function SecretsScreen(): ReactNode {
-  const { t, ui } = useImApp();
+  const { t, ui, capability } = useImApp();
   return (
     <Screen header={<ScreenHeader title={t('Admin token')} onBack={() => ui.back()} />}>
       <div className="dshc-im-pane dshc-im-pad--legacy">
-        <SecretsSection />
+        <SecretsSection t={t} onChanged={() => capability.refresh()} />
       </div>
     </Screen>
   );

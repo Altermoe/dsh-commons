@@ -46,6 +46,11 @@ describe('dshCommonsConfigSchema', () => {
     expect(parsed.identity).toEqual({});
     expect(parsed.node).toBeUndefined();
     expect(parsed.peers).toEqual([]);
+    expect(parsed.community).toEqual({
+      enabled: true,
+      recommendedSources: [],
+      allowPrivateOrigins: [],
+    });
     expect(parsed.subject).toBeUndefined();
     expect(parsed.admin).toEqual({ enabled: false, tokenKey: 'DSH_COMMONS_ADMIN_TOKEN' });
     expect(parsed.tools).toEqual({ autoEnable: [] });
@@ -98,10 +103,10 @@ describe('parseDshCommonsConfig', () => {
     expect(config.admin.enabled).toBe(false);
   });
 
-  it('prefers identity.keyFile over DSH_KEY_FILE', () => {
+  it('prefers the explicit key file to both environment sources, even a malformed inline key', () => {
     const config = parseDshCommonsConfig(
       { identity: { keyFile: '/explicit/node.json' } },
-      { env: envWithKeyFile },
+      { env: { ...envWithKeyFile, DSH_PRIVATE_KEY_JWK: 'bad json' } },
     );
     expect(config.identity.keyFile).toBe('/explicit/node.json');
   });
@@ -109,10 +114,10 @@ describe('parseDshCommonsConfig', () => {
   it('fails when no key source is configured', () => {
     const error = expectConfigError(
       () => parseDshCommonsConfig({}, { env: {} }),
-      'COMMONS_PLUGIN_KEY_UNAVAILABLE',
+      'COMMONS_PLUGIN_NOT_CONFIGURED',
     );
-    expect(error.httpStatus).toBe(500);
-    expect(error.message).toContain('DSH_PRIVATE_KEY_JWK');
+    expect(error.httpStatus).toBe(503);
+    expect(error.message).toContain('Commons settings');
   });
 
   it('parses an inline private JWK from the environment', () => {
@@ -242,6 +247,18 @@ describe('loadIdentity', () => {
     await expect(loadIdentity(config, { readFile: readFile as never })).rejects.toMatchObject({
       code: 'COMMONS_PLUGIN_KEY_UNAVAILABLE',
     });
+  });
+
+  it('maps invalid key material and a JSON null file to the signing diagnostic', async () => {
+    for (const content of [
+      'null',
+      JSON.stringify({ privateKeyJwk: { ...identity.privateKeyJwk, d: 'broken' } }),
+      JSON.stringify({ privateKeyJwk: { ...identity.privateKeyJwk, x: peer.publicKeyJwk.x } }),
+    ]) {
+      await expect(
+        loadIdentity(configWith('/keys/node.json'), { readFile: (async () => content) as never }),
+      ).rejects.toMatchObject({ code: 'COMMONS_PLUGIN_KEY_UNAVAILABLE' });
+    }
   });
 
   it('rejects a key file whose stored nodeId does not match the key', async () => {
