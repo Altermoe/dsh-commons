@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { API } from './constants.js';
 import type { ImCommand, ImCommandReceipt } from './im/commands.js';
+import type { ImResourcePage } from './im/types.js';
 import type { Failure, RequestState, Translate, Transport, TransportResponse } from './types.js';
 
 /** Error thrown by {@link request}; carries the Host error code for branching. */
@@ -98,7 +99,7 @@ export function transportIsCurrent(): () => boolean {
 /** One Host route call; a JSON error envelope becomes an Error carrying its code. */
 export async function request<T>(
   path: string,
-  init?: { method?: string; body?: string },
+  init?: { method?: string; body?: string; headers?: Record<string, string> },
 ): Promise<T> {
   const options = init === undefined ? {} : init;
   const body = options.body;
@@ -108,11 +109,12 @@ export async function request<T>(
   };
   let response: TransportResponse;
   if (transport !== null) {
-    response = await transport(path, requestInit);
+    response = await transport(path === 'status?imVersion=1' ? 'status' : path, requestInit);
   } else {
     const headers: Record<string, string> = {
       accept: 'application/json',
       ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+      ...options.headers,
     };
     response = await fetch(API + path, {
       method: requestInit.method,
@@ -156,10 +158,122 @@ export function postJson<T>(path: string, body: unknown): Promise<T> {
   return request<T>(path, { method: 'POST', body: JSON.stringify(body) });
 }
 
-export async function submitImCommand(command: ImCommand): Promise<ImCommandReceipt> {
-  const result = await postJson<ImCommandReceipt>('im/command', command);
-  if (result?.ok !== true) throw new Error('Invalid community command response.');
-  return result;
+type ImPending = { state: 'pending'; operationId: string };
+
+export class ImOperationPending extends Error {
+  readonly code = 'IM_OPERATION_PENDING';
+  constructor() {
+    super('The community operation is awaiting confirmation.');
+  }
+}
+
+function unknownOutcome(error: unknown) {
+  const status = failureOf(error).status;
+  return status === undefined || status >= 500;
+}
+
+export async function submitImCommand(
+  command: ImCommand & { expectedVersion?: number },
+  operationId: string = crypto.randomUUID(),
+  checkOnly = false,
+): Promise<ImCommandReceipt> {
+  const send = () =>
+    request<ImCommandReceipt | ImPending>('im/command', {
+      method: 'POST',
+      body: JSON.stringify(command),
+      headers: { 'Idempotency-Key': operationId },
+    });
+  let result: ImCommandReceipt | ImPending | undefined;
+  if (!checkOnly) {
+    try {
+      result = await send();
+    } catch (error) {
+      if (transport !== null || !unknownOutcome(error)) throw error;
+    }
+  }
+  if (result && 'ok' in result && result.ok === true) return result;
+  if (
+    result !== undefined &&
+    (!result ||
+      !('state' in result) ||
+      result.state !== 'pending' ||
+      result.operationId !== operationId)
+  ) {
+    throw new Error('Invalid community command response.');
+  }
+  let resent = false;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    try {
+      const next = await postJson<ImCommandReceipt | ImPending>('im/operation', { operationId });
+      if (next && 'ok' in next && next.ok === true) return next;
+    } catch (error) {
+      const code = failureOf(error).code;
+      if (code === 'IM_NOT_FOUND' && result === undefined && !checkOnly && !resent) {
+        resent = true;
+        try {
+          result = await send();
+          if (result && 'ok' in result && result.ok === true) return result;
+        } catch (retryError) {
+          if (!unknownOutcome(retryError)) throw retryError;
+        }
+      } else if (!unknownOutcome(error)) throw error;
+    }
+    await new Promise<void>((resolve) => setTimeout(resolve, 750));
+  }
+  throw new ImOperationPending();
+}
+
+export async function readImPage<V extends ImResourcePage['view']>(
+  view: V,
+  ref: string,
+  cursor?: string,
+  q?: string,
+): Promise<Extract<ImResourcePage, { view: V }>> {
+  const query = new URLSearchParams({ imVersion: '1', view, ref });
+  if (cursor) query.set('cursor', cursor);
+  if (q) query.set('q', q);
+  const { community } = await getJson<{ community: { page: ImResourcePage } }>(`status?${query}`);
+  if (community.page.view !== view || community.page.ref !== ref)
+    throw new Error('Invalid community page');
+  return community.page as Extract<ImResourcePage, { view: V }>;
+}
+
+export async function uploadImMedia(chatId: string, file: File): Promise<string> {
+  const uploadId = crypto.randomUUID();
+  const prefix = `im/media?chat=${encodeURIComponent(chatId)}`;
+  const partPath = `${prefix}&upload=${uploadId}`;
+  const type = file.type.split('/')[0];
+  const kind = type === 'image' || type === 'video' || type === 'audio' ? type : 'file';
+  const { partSize, partCount, ready } = await postJson<{
+    partSize: number;
+    partCount: number;
+    ready: boolean;
+  }>(prefix, {
+    uploadId,
+    name: file.name,
+    kind,
+    size: file.size,
+  });
+  if (!ready) {
+    for (let index = 0; index < partCount; index++) {
+      const response = await fetch(`${API}${partPath}&part=${index}`, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/octet-stream' },
+        body: file.slice(index * partSize, (index + 1) * partSize),
+      });
+      if (!response.ok) {
+        const result = (await response.json().catch(() => undefined)) as
+          | { error?: unknown }
+          | undefined;
+        throw (
+          result?.error ??
+          Object.assign(new Error('Media upload failed'), { code: 'IM_BACKEND_UNAVAILABLE' })
+        );
+      }
+    }
+  }
+  const result = await postJson<{ mediaId: string }>(partPath, {});
+  return result.mediaId;
 }
 
 /** Load one Host route and expose its loading/ready/error phase. */

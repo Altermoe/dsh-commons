@@ -457,4 +457,8 @@ export const CHAT_CSS = `
   text-overflow:ellipsis;white-space:nowrap;
 }
 .dshc-im-chat__selactions{display:flex;flex:none;align-items:center;gap:2px}
+.dshc-im-message-file{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.dshc-im-message-file img,.dshc-im-message-file video,.dshc-im-message-file audio{max-width:100%}
+.dshc-im-message-file img,.dshc-im-message-file video{max-height:240px;object-fit:contain}
+.dshc-im-message-file a{color:var(--dsw-alias-text-primary);text-decoration:underline}
 `;

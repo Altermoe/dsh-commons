@@ -100,7 +100,7 @@ applies_to: 当前 main
 - `InMemoryImAdapter` 用于本地与 e2e；`MatrixImAdapter` 直接调用 Matrix Client-Server API，不引入 SDK。
 - `ChannelCatalogService` 只做一件事：拉取并验证 peer 目录 → 渲染成一条消息 → 发到房间。调用授权与调用路径完全不经过 IM。
 - `ImAdapter` 的 channel 表示 IM 房间，Matrix 用 `room_id` 标识。社区 IM 把群组和频道作为两种发言模式。群成员可以发言，频道公告由具备会话运营权限的成员发布。能力目录的 `cap:` 频道继续使用已验证的目录条目。 [社区选择器](../../plugins/dsh-plugin/src/client/im/model.ts) · [能力频道](../../plugins/dsh-plugin/src/client/im/capability-screens.tsx)
-- 独立预览使用同一份内存状态，按照当前身份生成 `StatusPayload.community`。社区用有序 `chatIds` 记录会话归属，成员角色按会话记录。操作成功后面板重读状态，保留当前用户的草稿和本地偏好。 [预览 transport 测试](../../plugins/dsh-plugin/src/client/mock/im-transport.spec.ts) · [真实 Host 接线缺口](../evidence/gaps.md)
+- 预览和真实 Host 通过 `StatusPayload.community` 向面板提供当前身份的数据。真实 Host 使用 DSH profile 凭证服务，按站点绑定会话。房间、历史和运营审计由节点逐请求授权，面板使用同源分页入口。 [Host 端到端测试](../../tests/e2e/community-host.spec.ts)
 
 ## 8. DSH 插件层
 

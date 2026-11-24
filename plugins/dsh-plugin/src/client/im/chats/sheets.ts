@@ -2,7 +2,7 @@ import type { CatalogEntry } from '../../types.js';
 import type { ImCommand } from '../commands.js';
 import type { IconName } from '../icons.js';
 import { capabilityChatId } from '../capability-screens.js';
-import { canManageChat, chatTitle, chatUnread } from '../model.js';
+import { canManageChat, chatTitle, chatUnread, lastMessage } from '../model.js';
 import type { ImAppContextValue, ImSheetItem } from '../nav.js';
 import type { ImChat } from '../types.js';
 
@@ -105,7 +105,20 @@ export function personalChatItems(app: ImAppContextValue, chat: ImChat): ImSheet
       id: 'read',
       icon: unread > 0 ? 'check' : 'eye',
       label: unread > 0 ? t('Mark as read') : t('Mark as unread'),
-      onSelect: () => dispatch({ type: unread > 0 ? 'read' : 'mark-unread', chatId }),
+      onSelect: () => {
+        if (!app.state.features || chat.kind === 'saved') {
+          dispatch({ type: unread > 0 ? 'read' : 'mark-unread', chatId });
+          return;
+        }
+        const last = lastMessage(app.state, chatId);
+        void commands.submit(
+          unread === 0
+            ? { action, chatId, operation: 'mark-unread' }
+            : last
+              ? { action, chatId, operation: 'read', messageId: last.id }
+              : { action, chatId, operation: 'mark-read' },
+        );
+      },
     },
   ];
   if (chat.sharedArchived !== true) {
@@ -153,7 +166,9 @@ export function personalChatItems(app: ImAppContextValue, chat: ImChat): ImSheet
           personalCommand(app, { action, chatId, operation: 'hide' }, t('Chat deleted')),
       }),
   });
-  return items;
+  return app.state.features && chat.kind === 'saved'
+    ? items.filter(({ id }) => id === 'clear')
+    : items;
 }
 
 export function openChatMenu(app: ImAppContextValue, chat: ImChat): void {

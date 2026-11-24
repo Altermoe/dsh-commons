@@ -4,8 +4,8 @@
  * The panel's IM surface is a client for a federated community: conversations,
  * communities and settings. The current view arrives as one optional payload
  * (`StatusPayload.community`), which the developer preview answers from
- * `src/client/mock/`. The real Host does not send it yet, so every screen must
- * keep working with the capability-plane data alone (empty community).
+ * `src/client/mock/` and the community-enabled Host. Screens also work with
+ * capability-plane data alone.
  *
  * Times are ISO-8601 strings in UTC. Identifiers are opaque strings; the UI
  * never parses them. Mock media is described by gradients and emoji rather than
@@ -30,6 +30,7 @@ export type ImRole = 'owner' | 'admin' | 'member';
 export interface ImUser {
   id: string;
   name: string;
+  avatarUrl?: string;
   /** `@name` handle, shown on profile pages. */
   username?: string;
   phone?: string;
@@ -51,6 +52,7 @@ export interface ImMembership {
 export interface ImServicePackage {
   id: string;
   title: string;
+  site?: string;
 }
 
 export interface ImPermissions {
@@ -83,6 +85,7 @@ export interface ImPersonalChat {
 export interface ImMe {
   id: string;
   name: string;
+  avatarUrl?: string;
   username: string;
   bio: string;
   color: string;
@@ -152,6 +155,7 @@ export interface ImMessage {
   /** Forwarded-from label, e.g. the original author's name. */
   forwardedFrom?: string;
   content: ImContent;
+  attachments?: ImAttachment[];
   reactions?: ImReaction[];
   /** View counter for channel posts. */
   views?: number;
@@ -161,6 +165,14 @@ export interface ImMessage {
   pinned?: boolean;
   /** Number of unread replies in a thread; 0/absent hides the thread row. */
   replies?: number;
+}
+
+export interface ImAttachment {
+  id: string;
+  name: string;
+  kind: 'image' | 'audio' | 'video' | 'file';
+  size: number;
+  url: string;
 }
 
 /** One poll (or quiz) referenced by a `poll` message. */
@@ -213,6 +225,11 @@ export interface ImCommunity {
   isMember: boolean;
   /** Whether the signed-in account may add chats (admin/owner). */
   canAddChats: boolean;
+  version?: number;
+  canManage?: boolean;
+  publicUrl?: string;
+  listed?: boolean;
+  joinPolicy?: 'open' | 'invite';
 }
 
 /** One conversation. */
@@ -222,6 +239,17 @@ export interface ImChat {
   title?: string;
   /** Shared rooms belong to a service package. */
   packageId?: string;
+  site?: string;
+  version?: number;
+  allowedActions?: {
+    send: boolean;
+    manage: boolean;
+    announce: boolean;
+    role: boolean;
+    leave: boolean;
+  };
+  mediaEnabled?: boolean;
+  interactions?: boolean;
   color: string;
   verified?: boolean;
   /** Derived when the client applies a snapshot. */
@@ -286,9 +314,7 @@ export interface ImSettings {
 /**
  * One optional Host payload carrying the whole community client state.
  *
- * The MVP has no IM backend: `StatusPayload.community` is answered by the
- * preview transport only. A real Host omits it and the client shows the
- * capability-plane surfaces with empty community states.
+ * A Host with community support disabled omits this field.
  */
 export interface ImBootstrap {
   me: ImMe;
@@ -304,10 +330,38 @@ export interface ImBootstrap {
   gifs: ImGif[];
   recentSearches: string[];
   permissions?: ImPermissions;
+  servicePackages?: (ImServicePackage & {
+    owner: boolean;
+    operator: boolean;
+    state: 'active' | 'paused' | 'retired';
+    version: number;
+  })[];
   personal?: Record<string, ImPersonalChat>;
   audit?: ImAuditEntry[];
   discovery?: ImDiscovery;
+  features?: { version: 1 };
+  page?: ImResourcePage;
+  local?: ImLocalPreferences;
 }
+
+export interface ImLocalPreferences {
+  drafts: Record<string, string>;
+  folders: ImFolder[];
+  recentSearches: string[];
+  settings: ImSettings;
+  blockedUsers: string[];
+}
+export type ImResourcePage =
+  | {
+      view: 'messages';
+      ref: string;
+      items: ImMessage[];
+      users: ImUser[];
+      polls?: Record<string, ImPoll>;
+      next?: string;
+    }
+  | { view: 'members'; ref: string; items: (ImUser & { role: ImRole })[]; next?: string }
+  | { view: 'audit'; ref: string; items: ImAuditEntry[]; next?: string };
 
 /** Editable profile fields of the signed-in account. */
 export type ImProfileDraft = Pick<ImMe, 'name' | 'username' | 'bio'>;

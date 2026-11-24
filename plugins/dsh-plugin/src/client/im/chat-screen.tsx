@@ -11,6 +11,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { submitImCommand } from '../api.js';
 import type { ImSheetItem } from './nav.js';
 import type { MessageActionsEnv } from './chat/context-menu.js';
 import {
@@ -25,7 +26,7 @@ import { SelectionBar } from './chat/selection-bar.js';
 import { Composer } from './composer.js';
 import { clearSharedHistoryItem, leaveRoomItem, personalChatItems } from './chats/sheets.js';
 import { JoinRoomButton } from './info/shared.js';
-import { useImApp } from './context.js';
+import { ImAppContext, useImApp } from './context.js';
 import { Icon } from './icons.js';
 import {
   canManageChat,
@@ -48,9 +49,11 @@ import {
   IconButton,
   Screen,
   ScreenHeader,
+  TextButton,
   VerifiedBadge,
 } from './primitives.js';
 import type { ImMessage } from './types.js';
+import { useImView, withView } from './use-view.js';
 
 /** Props of the conversation screen. */
 export interface ChatScreenProps {
@@ -67,6 +70,42 @@ type ChatLogItem =
 
 /** Conversation drill-in screen. */
 export function ChatScreen({ chatId, highlightMessageId }: ChatScreenProps): ReactNode {
+  const app = useImApp();
+  const enabled =
+    app.bootstrap?.chats.some(
+      (chat) =>
+        chat.id === chatId &&
+        chat.allowedActions !== undefined &&
+        !app.bootstrap?.personal?.[chat.id]?.hidden,
+    ) === true;
+  const view = useImView('messages', chatId, enabled);
+  return (
+    <ImAppContext.Provider value={{ ...app, state: withView(app.state, view.page) }}>
+      <ChatHistory
+        chatId={chatId}
+        highlightMessageId={highlightMessageId}
+        loadEarlier={view.more}
+        loading={view.busy}
+        error={view.failure?.code}
+        retry={view.retry}
+      />
+    </ImAppContext.Provider>
+  );
+}
+
+function ChatHistory({
+  chatId,
+  highlightMessageId,
+  loadEarlier,
+  loading,
+  error,
+  retry,
+}: ChatScreenProps & {
+  loadEarlier?: () => void;
+  loading: boolean;
+  error?: string;
+  retry: () => void;
+}): ReactNode {
   const app = useImApp();
   const { t, state, dispatch, ui, commands } = app;
   const chat = chatById(state, chatId);
@@ -106,6 +145,41 @@ export function ChatScreen({ chatId, highlightMessageId }: ChatScreenProps): Rea
   const [atBottom, setAtBottom] = useState(true);
   const [missed, setMissed] = useState(0);
   const [highlightId, setHighlightId] = useState<string | null>(null);
+  const readRef = useRef('');
+  const newest = messages.at(-1)?.id;
+  const unread = chat ? chatUnread(state, chat) : 0;
+  const joined = !!chat?.allowedActions;
+  useEffect(() => {
+    if (!joined || !atBottom || unread === 0) return;
+    const stamp = `${chatId}:${newest ?? ''}`;
+    if (readRef.current === stamp) return;
+    readRef.current = stamp;
+    void submitImCommand(
+      newest
+        ? { action: 'im.personal.update', chatId, operation: 'read', messageId: newest }
+        : { action: 'im.personal.update', chatId, operation: 'mark-read' },
+    )
+      .then(() => dispatch({ type: 'read', chatId }))
+      .catch(() => {
+        if (readRef.current === stamp) readRef.current = '';
+      });
+  }, [atBottom, chatId, dispatch, joined, newest, unread]);
+  const jumpPages = useRef(0);
+  useEffect(() => {
+    jumpPages.current = 0;
+  }, [chatId, highlightMessageId]);
+  useEffect(() => {
+    if (
+      !highlightMessageId ||
+      !loadEarlier ||
+      loading ||
+      jumpPages.current >= 5 ||
+      messages.some((message) => message.id === highlightMessageId)
+    )
+      return;
+    jumpPages.current++;
+    loadEarlier();
+  }, [highlightMessageId, loadEarlier, loading, messages]);
 
   const scrollToBottom = useCallback(() => {
     const container = scrollRef.current;
@@ -174,7 +248,7 @@ export function ChatScreen({ chatId, highlightMessageId }: ChatScreenProps): Rea
   useLayoutEffect(() => {
     if (highlightMessageId === undefined) return;
     jumpToMessage(highlightMessageId);
-  }, [chatId, highlightMessageId, jumpToMessage]);
+  }, [chatId, highlightMessageId, jumpToMessage, messageCount]);
 
   const replyTo = replyToId === null ? undefined : messageById(state, chatId, replyToId);
   const editing = editingId === null ? undefined : messageById(state, chatId, editingId);
@@ -482,6 +556,19 @@ export function ChatScreen({ chatId, highlightMessageId }: ChatScreenProps): Rea
           role="log"
           aria-label={t('Messages')}
         >
+          {error ? (
+            <div className="dshc-im-pad" role="alert">
+              {t(error)} <TextButton label={t('Retry')} onClick={retry} />
+            </div>
+          ) : loadEarlier ? (
+            <div className="dshc-im-pad">
+              <TextButton
+                label={t('Load earlier messages')}
+                disabled={loading}
+                onClick={loadEarlier}
+              />
+            </div>
+          ) : null}
           {messageCount === 0 ? (
             <EmptyState
               icon="chats"

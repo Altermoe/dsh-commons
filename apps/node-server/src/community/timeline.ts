@@ -1,5 +1,5 @@
 import { DshError } from '@dsh-commons/protocol';
-import type { CommunityCommand } from '@dsh-commons/protocol/community';
+import type { CommunityCommand, CommunityPoll } from '@dsh-commons/protocol/community';
 import { sql } from 'drizzle-orm';
 import {
   checkVersion,
@@ -14,6 +14,7 @@ import {
   type Room,
 } from './resources.js';
 import { forbidden, future, id, missing, one, rows, time, type Queryable } from './store.js';
+import { react, savePoll, vote } from './interactions.js';
 
 export type MessageCommand = Extract<
   CommunityCommand,
@@ -26,6 +27,7 @@ export type Draft = {
   announcement?: boolean;
   forwarded?: boolean;
   reply?: { id: string; eventId: string };
+  poll?: CommunityPoll;
   edit?: { id: string; eventId: string };
 };
 export type Delivery = { draft: Draft; eventId: string };
@@ -47,6 +49,7 @@ export async function authorizeMessage(
     case 'im.messages.send':
     case 'im.messages.forward':
     case 'im.messages.edit':
+    case 'im.messages.poll':
       canSend(room);
       break;
     case 'im.messages.announce':
@@ -69,7 +72,11 @@ export async function authorizeMessage(
       target.author_id !== actor ||
       target.announcement ||
       target.forwarded ||
-      (await one(tx, sql`SELECT 1 FROM community_message_media WHERE message_id = ${target.id}`))
+      (await one(
+        tx,
+        sql`SELECT 1 FROM community_message_media WHERE message_id = ${target.id}
+        UNION ALL SELECT 1 FROM community_polls WHERE message_id = ${target.id} LIMIT 1`,
+      ))
     )
       throw forbidden();
     return [target];
@@ -85,6 +92,19 @@ export async function prepareMessages(
   sources: Message[],
 ) {
   switch (command.action) {
+    case 'im.messages.poll':
+      await reserveSend(tx, room, actor);
+      return [
+        {
+          id: id(),
+          text: [
+            command.poll.question,
+            ...command.poll.options.map((option, index) => `${index + 1}. ${option}`),
+          ].join('\n'),
+          mediaIds: [],
+          poll: command.poll,
+        },
+      ] satisfies Draft[];
     case 'im.messages.send': {
       await reserveSend(tx, room, actor);
       const text = await writeText(tx, room, actor, command.mediaIds, command.text);
@@ -183,6 +203,12 @@ export async function applyLocalMessage(
   command: MessageCommand,
 ) {
   switch (command.action) {
+    case 'im.messages.react':
+      await react(tx, room, actor, command.messageId, command.emoji, command.selected);
+      break;
+    case 'im.messages.vote':
+      await vote(tx, room, actor, command.messageId, command.choices);
+      break;
     case 'im.messages.pin':
       checkVersion(room.version, command.expectedVersion);
       if (command.messageId) await getVisibleMessages(tx, room, actor, [command.messageId]);
@@ -257,12 +283,15 @@ async function updatePersonal(
     }
     case 'read': {
       const [target] = await getVisibleMessages(tx, room, actor, [change.messageId]);
-      await tx.execute(sql`UPDATE community_personal_views SET read_through = greatest(read_through, ${target!.seq}::bigint),
+      await tx.execute(sql`UPDATE community_personal_views SET read_through = greatest(read_through, ${target!.seq}::bigint), manually_unread = false,
         hidden = false ${where}`);
       break;
     }
     case 'mark-unread':
-      await tx.execute(sql`UPDATE community_personal_views SET read_through = 0 ${where}`);
+      await tx.execute(sql`UPDATE community_personal_views SET manually_unread = true ${where}`);
+      break;
+    case 'mark-read':
+      await tx.execute(sql`UPDATE community_personal_views SET manually_unread = false ${where}`);
       break;
   }
 }
@@ -318,6 +347,7 @@ export async function commitDeliveries(
         sql`INSERT INTO community_message_media (message_id, upload_id) VALUES (${draft.id}, ${mediaId})`,
       );
     }
+    if (draft.poll) await savePoll(tx, draft.id, draft.poll);
   }
 }
 

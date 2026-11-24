@@ -38,3 +38,13 @@ Docker Desktop 4.89.0、Engine 29.7.2、Compose 5.5.0，Linux amd64 容器。节
 复跑命令和接入配置见[部署指南](../guides/community-docker.md)。[Docker 验收脚本](../../tests/support/community-docker-smoke.ts) · [隔离恢复演练](../../tests/support/community-backup.ts)
 
 真实 DSH Host 的生产桥接、推荐来源、面板发媒体和宿主验收，以及云厂商 S3 与托管 Matrix 的实测继续在[缺口清单](gaps.md)跟踪。首发服务包计划保留在[现行计划](../plans/p1-service-package.md)。
+
+## 2026-11-24
+
+新增端到端用例使用独立节点密钥与 PGlite 数据库，从一台 DSH profile 发现并加入另一站。两个 profile 共享同一模拟宿主凭证服务，仍分别持有独立会话。用例复核规范地址的签名回源、邀请重试、坏索引缓存、公告丢回包、媒体上传和按消息下载、头像读写、私有收藏，以及换机读回和单设备撤销。 [社区 Host 端到端用例](../../tests/e2e/community-host.spec.ts)
+
+能力端升级保留已有调用审计。HTTP 用例覆盖共享分钟配额、审计导出、目录分页及出站策略。PGlite 用例验证月分区与默认分区留存。IAM 用例覆盖短期凭证、操作者 scope 与本人数据隔离，Ed25519 轮换用例覆盖信任重叠和旧身份到期。 [迁移回归](../../tests/integration/migrations.spec.ts) · [审计留存用例](../../tests/integration/audit.spec.ts) · [能力 HTTP 用例](../../tests/e2e/capability-operations.spec.ts) · [IAM 与轮换用例](../../tests/e2e/node-iam-rollover.spec.ts)
+
+本机用 Node 26.12.0、pnpm 10.34.9 执行 `pnpm verify`、`pnpm docs:check --strict`、`pnpm docs:config:check` 与 `pnpm test:coverage`。569 项测试通过，整仓行覆盖率为 90.04%。 [本机门禁对应的 CI 配置](../../.github/workflows/ci.yml) · [覆盖率配置](../../vitest.config.ts)
+
+本轮真实 DSH Web 会话使用本机 Matrix、S3 HTTP 测试端。最新迁移的多副本 PostgreSQL、生产 Synapse 联合走查、云厂商存储和托管 Matrix 留在缺口清单。 [DSH 验收](p1-dsh-cli.md#2026-11-24-社区运行时复验) · [缺口清单](gaps.md)

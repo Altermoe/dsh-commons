@@ -37,3 +37,15 @@ applies_to: DSH 0.2.2-rc.5，Windows PowerShell 的 web 与 headless profile
 ## 复跑与边界
 
 复跑时，用局部 profile 配置指向带可调用能力和授权的本机双节点，按插件指南安装 bundle。使用真实节点返回目录，与提供确定性工具请求的本机模型端配合，可以离线复验会话工具注册和调用。Windows Desktop profile 已在 [P1 DSH Desktop 验收](p1-dsh-desktop.md) 单独复验；带真实社区房间数据的交互仍登记在缺口清单。 [插件指南](../guides/dsh-plugin.md) · [缺口清单](gaps.md)
+
+## 2026-11-24 社区运行时复验
+
+使用本机 DSH Desktop 0.2.2-rc.3 随附的 CLI 启动独立 `web` profile。插件通过 `link:` 安装仓库产物，`DSH_HOME` 指向仓库忽略的独立目录。社区节点使用 PGlite、本机 HTTP 后端和虚拟通行密钥。运行时台账保存在本机 `.data/commons-live-profile/evidence/`。
+
+同源桥的匿名请求返回 401。owner 会话只需社区配置即可读到空快照。实测完成短码注册、运营验证、建群、消息读回、分片上传和字节下载。状态载荷只给出短码和经授权的数据。冷启动重读房间和消息，再次运营需要重新验证。 [Host 桥](../../plugins/dsh-plugin/src/routes.ts) · [Host 端到端用例](../../tests/e2e/community-host.spec.ts)
+
+第二套独立 Web profile 导入站点地址，使用同一通行密钥登录已有账号并读回历史。撤销第二套会话后，第一套仍能读取房间。 [发现与加入归档](../plans/archive/p1.1-community-discovery-and-join.md)
+
+在隔离 Edge 浏览器里用本地模型端创建 DSH 会话，从真实界面打开 Commons 右栏，进入测试群并读到冷启动前发送的文字和附件行。未捕获异常计数为零，截图位于本机 `.data/commons-live-profile/evidence/browser-group.png`。 [客户端产物契约](../../plugins/dsh-plugin/src/client.contract.spec.ts)
+
+打包 CLI 的 Web 宿主与图形面板已完成上述检查。Desktop 图形界面和同一配置下的真实 Synapse 联合发布验收依赖相应环境。 [实机边界](gaps.md)

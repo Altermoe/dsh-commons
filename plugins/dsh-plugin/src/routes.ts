@@ -7,9 +7,10 @@
  * uniform `{ error: { code, message, details? } }` envelope. Secret values,
  * private keys and node tokens never cross this boundary.
  */
-import { errorResponse } from '@dsh-commons/dsh-adapter';
+import { errorResponse, normalizePluginError } from '@dsh-commons/dsh-adapter';
 import type { ConnectionLike, PluginContextLike } from '@dsh-commons/dsh-adapter';
 import { z, ZodError } from 'zod';
+import type { CommunityBridge } from './community/bridge.js';
 
 /** One route level below the shared `/api` bridge. */
 export const ROUTES_PREFIX = '/api/dsh-commons';
@@ -31,6 +32,7 @@ export type RouteLogger = (level: 'info' | 'warn' | 'error', message: string) =>
 export interface RouteHost {
   /** Package version reported by `GET /status`. */
   readonly version: string;
+  readonly community?: CommunityBridge;
   /** Whether the admin route should be registered at all. */
   adminEnabled(): boolean;
   status(): Promise<unknown>;
@@ -222,7 +224,7 @@ export type SecretsWriteRequest = z.output<typeof secretsWriteBodySchema>;
 
 interface RouteSpec {
   readonly path: string;
-  readonly methods: readonly ('GET' | 'POST')[];
+  readonly methods: readonly ('GET' | 'POST' | 'PUT')[];
   fetch(request: Request): Promise<Response>;
 }
 
@@ -230,7 +232,7 @@ interface RouteSpec {
 export function jsonResponse(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
   });
 }
 
@@ -287,11 +289,28 @@ function guard(
 }
 
 function routeSpecs(host: RouteHost): RouteSpec[] {
+  const community = host.community;
   const specs: RouteSpec[] = [
     {
       path: STATUS_PATH,
       methods: ['GET'],
-      fetch: guard(async () => jsonResponse(200, await host.status())),
+      fetch: guard(async (request) => {
+        const query = new URL(request.url).searchParams;
+        if (!community || query.get('imVersion') !== '1')
+          return jsonResponse(200, await host.status());
+        if (query.has('view'))
+          return jsonResponse(200, { community: { page: await community.page(query) } });
+        const [status, im] = await Promise.all([
+          host.status(),
+          community.snapshot(query).catch((error: unknown) => {
+            return { communityError: normalizePluginError(error).body.error };
+          }),
+        ]);
+        return jsonResponse(
+          200,
+          Object.assign({}, status, im && 'communityError' in im ? im : { community: im }),
+        );
+      }),
     },
     {
       path: CATALOG_PATH,
@@ -324,6 +343,40 @@ function routeSpecs(host: RouteHost): RouteSpec[] {
       }),
     },
   ];
+
+  if (community) {
+    specs.push(
+      {
+        path: `${ROUTES_PREFIX}/im/command`,
+        methods: ['POST'],
+        fetch: guard(async (request) => {
+          const result = await community.command(
+            await readJson(request),
+            request.headers.get('idempotency-key'),
+          );
+          return jsonResponse('state' in result ? 202 : 200, result);
+        }),
+      },
+      {
+        path: `${ROUTES_PREFIX}/im/operation`,
+        methods: ['POST'],
+        fetch: guard(async (request) => {
+          const result = await community.operation(await readJson(request));
+          return jsonResponse('state' in result ? 202 : 200, result);
+        }),
+      },
+      {
+        path: `${ROUTES_PREFIX}/im/media`,
+        methods: ['GET', 'POST', 'PUT'],
+        fetch: guard((request) => community.media(request, new URL(request.url))),
+      },
+      {
+        path: `${ROUTES_PREFIX}/im/avatar`,
+        methods: ['GET'],
+        fetch: guard((request) => community.avatar(new URL(request.url).searchParams.get('user'))),
+      },
+    );
+  }
 
   // The admin surface is registered only when the operator opted in; without a
   // token the route still exists and explains how to configure one.

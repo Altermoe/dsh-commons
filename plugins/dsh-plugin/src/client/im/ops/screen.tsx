@@ -22,10 +22,12 @@ import {
   ScreenHeader,
   Section,
   SelectField,
+  TextButton,
   TextField,
 } from '../primitives.js';
 import { AvatarColorPicker } from '../settings/shared.js';
 import type { ImAuditEntry, ImChat, ImRoomKind } from '../types.js';
+import { useImView, withView } from '../use-view.js';
 
 const AUDIT_LABELS: Partial<Record<ImCommand['action'], string>> = {
   'im.channel.create': 'Room created',
@@ -165,11 +167,13 @@ function RoomDetails({ chat }: { chat: ImChat }): ReactNode {
 }
 
 function RoomMembers({ chat }: { chat: ImChat }): ReactNode {
-  const app = useImApp();
+  const base = useImApp();
+  const directory = useImView('members', chat.id, !!chat.allowedActions?.manage);
+  const app = { ...base, state: withView(base.state, directory.page) };
   const { t, state, ui, commands } = app;
   const [candidate, setCandidate] = useState('');
-  const members = chatMembers(state, chat);
-  const owner = chat.myRole === 'owner';
+  const members = chatMembers(state, state.chats.find((item) => item.id === chat.id) ?? chat);
+  const owner = chat.allowedActions?.role ?? chat.myRole === 'owner';
   const banned = chat.bannedUserIds ?? [];
   const people = chat.memberCandidates ?? [];
   const candidates = people.filter(
@@ -221,6 +225,27 @@ function RoomMembers({ chat }: { chat: ImChat }): ReactNode {
 
   return (
     <>
+      {chat.allowedActions?.manage ? (
+        <Section title={t('Add member')}>
+          <TextField
+            label={t('Community account ID')}
+            value={candidate}
+            maxLength={36}
+            onChange={setCandidate}
+          />
+          <PrimaryButton
+            label={t('Add member')}
+            disabled={commands.busy || candidate.trim().length !== 36}
+            onClick={() =>
+              void commands
+                .submit({ action: 'im.members.add', chatId: chat.id, accountId: candidate.trim() })
+                .then((receipt) => {
+                  if (receipt) setCandidate('');
+                })
+            }
+          />
+        </Section>
+      ) : null}
       {candidates.length === 0 ? null : (
         <Section title={t('Add member')}>
           <SelectField
@@ -260,6 +285,13 @@ function RoomMembers({ chat }: { chat: ImChat }): ReactNode {
             }
           />
         ))}
+        {directory.more ? (
+          <TextButton
+            label={t('Load more members')}
+            disabled={directory.busy}
+            onClick={directory.more}
+          />
+        ) : null}
       </Section>
       {banned.length === 0 ? null : (
         <Section title={t('Banned members')}>
@@ -385,6 +417,7 @@ function RoomContent({ chat }: { chat: ImChat }): ReactNode {
 function RoomOperations({ chat }: { chat: ImChat }): ReactNode {
   const { t, state, ui } = useImApp();
   const [tab, setTab] = useState<'details' | 'members' | 'content' | 'audit'>('details');
+  const liveAudit = useImView('audit', chat.id, !!chat.allowedActions?.manage && tab === 'audit');
   return (
     <Screen
       header={
@@ -412,7 +445,16 @@ function RoomOperations({ chat }: { chat: ImChat }): ReactNode {
       {tab === 'members' ? <RoomMembers chat={chat} /> : null}
       {tab === 'content' ? <RoomContent chat={chat} /> : null}
       {tab === 'audit' ? (
-        <AuditList entries={state.audit.filter(({ chatId }) => chatId === chat.id)} />
+        <>
+          <AuditList
+            entries={
+              liveAudit.page?.items ?? state.audit.filter(({ chatId }) => chatId === chat.id)
+            }
+          />
+          {liveAudit.more ? (
+            <TextButton label={t('Load more')} onClick={liveAudit.more} disabled={liveAudit.busy} />
+          ) : null}
+        </>
       ) : null}
     </Screen>
   );
@@ -451,6 +493,12 @@ export function RoomOperationsScreen({ chatId }: { chatId: string }): ReactNode 
 export function CommunityOperationsScreen({ communityId }: { communityId: string }): ReactNode {
   const { t, state, ui, commands } = useImApp();
   const operations = communityOperations(state, communityId);
+  const pack = operations?.community.packageId ?? '';
+  const liveAudit = useImView(
+    'audit',
+    pack,
+    state.servicePackages?.some((item) => item.id === pack && item.owner) === true,
+  );
   const header = (
     <ScreenHeader
       title={t('Channel operations')}
@@ -499,7 +547,10 @@ export function CommunityOperationsScreen({ communityId }: { communityId: string
         )}
       </Section>
       <Section title={t('Operations audit')}>
-        <AuditList entries={audit} />
+        <AuditList entries={liveAudit.page?.items ?? audit} />
+        {liveAudit.more ? (
+          <TextButton label={t('Load more')} onClick={liveAudit.more} disabled={liveAudit.busy} />
+        ) : null}
       </Section>
     </Screen>
   );

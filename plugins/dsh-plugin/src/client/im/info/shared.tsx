@@ -40,6 +40,7 @@ import type { ImChat, ImRole, ImUser } from '../types.js';
 /** Props of one avatar row (person, chat or member preview). */
 export interface AvatarRowProps {
   name: string;
+  avatarUrl?: string;
   color?: string;
   emoji?: string;
   online?: boolean;
@@ -52,6 +53,7 @@ export interface AvatarRowProps {
 /** Leading-avatar row used by member lists and community chat lists. */
 export function AvatarRow({
   name,
+  avatarUrl,
   color,
   emoji,
   online = false,
@@ -62,7 +64,7 @@ export function AvatarRow({
 }: AvatarRowProps): ReactNode {
   const content = (
     <>
-      <Avatar name={name} color={color} emoji={emoji} size="md" online={online} />
+      <Avatar name={name} src={avatarUrl} color={color} emoji={emoji} size="md" online={online} />
       <span className="dshc-im-person__body">
         <span className="dshc-im-person__name">{title}</span>
         {subtitle === undefined ? null : <span className="dshc-im-person__sub">{subtitle}</span>}
@@ -111,6 +113,7 @@ export function PersonRow({
   return (
     <AvatarRow
       name={user.name}
+      avatarUrl={user.avatarUrl}
       color={user.color}
       online={user.online}
       title={

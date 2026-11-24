@@ -10,6 +10,7 @@
  */
 
 export const BASE_CSS = `
+.dshc-im-avatar__image{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .dshc-im-app{
   position:relative;
   display:flex;flex-direction:column;box-sizing:border-box;height:100%;min-height:0;

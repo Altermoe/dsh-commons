@@ -143,7 +143,7 @@ Playwright 用 Chromium 打开独立预览产物。在 `ready`、`nocommunity`�
 - 内存 transport 用例验证最后一个名额只能兑换一次、重提同一个加入请求、状态回读和独立房间授权。还验证了过期与撤销邀请、不可核验地址、站点离线、坏 JSON、未知索引版本、缓存读回时的 24 小时有效期以及订阅隔离。 [发现与加入 transport 测试](../../plugins/dsh-plugin/src/client/mock/discovery-transport.spec.ts)
 - `pnpm verify` 通过，含 401 项单元测试、19 项契约测试、30 项 PGlite 集成测试和 89 项 e2e 测试。独立预览构建通过。客户端产物检查含场景控件、样例站点、索引和邀请凭据隔离。 [客户端产物测试](../../plugins/dsh-plugin/src/client.contract.spec.ts)
 
-本轮的站点身份校验、账号登录和邀请兑换在共享内存中模拟。真实节点和 Host 验证条件见缺口清单。 [P1.1 改进计划](../plans/p1.1-community-discovery-and-join.md) · [缺口清单](gaps.md)
+本轮的站点身份校验、账号登录和邀请兑换在共享内存中模拟。真实节点和 Host 验证条件见缺口清单。 [P1.1 改进计划](../plans/archive/p1.1-community-discovery-and-join.md) · [缺口清单](gaps.md)
 
 ## 9. 2026-11-23 · 「我的」与 Commons 操作页
 

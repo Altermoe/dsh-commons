@@ -192,7 +192,7 @@ applies_to: 当前 main
 | --- | --- | --- |
 | 已验 DSH 版本 | `0.2.2-rc.5`（Windows PowerShell CLI）与 `0.2.2-rc.3`（DSH Desktop） | 已验 Web 与 Headless profile，以及桌面打包应用的 `desktop` profile。[P1 DSH CLI 验收](../evidence/p1-dsh-cli.md) · [P1 DSH Desktop 验收](../evidence/p1-dsh-desktop.md) |
 | 插件格式 | `dsh.bundle.patch` + `dsh.client` | Host 半 `lib/index.js`；Client 半由 `src/client/` 的 TSX 构建为 `client.js`（rolldown） |
-| Host 依赖 | 仅 `@dsh-commons/dsh-adapter` + Node 内置 + `zod` | 不 import `@deepseek-ai/*`；DSH API 用结构化类型声明 |
+| Host 依赖 | `@dsh-commons/dsh-adapter`、`@dsh-commons/sdk`、`@dsh-commons/protocol`、Node 内置和 `zod` | DSH API 用结构化类型声明 |
 | 面板数据通路 | `ctx.connection.fetch.register` → `/api/dsh-commons/*` | 仅 owner peer；浏览器不直连节点 |
 | 默认工具 | `commons_catalog` | 能力工具必须在面板显式启用（会话级，内存态） |
 | 安装方式 | 本地目录 / `link:` | 未发布 npm；见 [`guides/dsh-plugin.md`](../guides/dsh-plugin.md) §1 |

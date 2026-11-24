@@ -2,16 +2,14 @@
  * Conversation composer: reply/edit context, text draft, attachments, polls,
  * emoji/sticker/GIF picker and the mock voice recorder.
  *
- * All mutations go through the reducer (`set-draft`, `send`, `edit`,
- * `add-poll`); all transient UI state (open picker, poll builder, recording
- * timer) stays local to the composer. The component never touches the network:
- * attachments are built locally from the product content palettes and the
- * community bootstrap payload.
+ * The draft stays in the reducer. Attachments for real rooms are uploaded in
+ * bounded parts before a send. The preview uses its synthetic content picker.
  * @module
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
+import { failureOf, uploadImMedia } from '../api.js';
 import { ComposerPicker } from './composer/picker-panel.js';
 import type { ComposerPickerTab } from './composer/picker-panel.js';
 import { PollEditor } from './composer/poll-editor.js';
@@ -71,6 +69,12 @@ export function Composer({
 }: ComposerProps): ReactNode {
   const { t, state, dispatch, ui, commands } = useImApp();
   const { submit: sendCommand, busy } = commands;
+  const live = state.features !== undefined;
+  const room = state.chats.find((item) => item.id === chatId);
+  const mediaEnabled = room?.mediaEnabled === true;
+  const fileInput = useRef<HTMLInputElement | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
   const draft = state.drafts[chatId] ?? '';
   const [picker, setPicker] = useState<ComposerPickerTab | null>(null);
   const [pollOpen, setPollOpen] = useState(false);
@@ -157,9 +161,38 @@ export function Composer({
     [busy, chatId, disabled, onClearContext, replyTo?.id, sendCommand],
   );
 
+  const sendFiles = async (files: File[]) => {
+    if (files.length === 0 || busy || uploading || disabled) return;
+    if (files.length > 4) {
+      setUploadError('Choose up to four attachments.');
+      return;
+    }
+    setUploading(true);
+    setUploadError('');
+    try {
+      const mediaIds = [];
+      for (const file of files) mediaIds.push(await uploadImMedia(chatId, file));
+      const receipt = await sendCommand({
+        action: 'im.messages.send',
+        chatId,
+        mediaIds,
+        content: { type: 'text', text: draft.trim() },
+        replyToId: replyTo?.id,
+      });
+      if (receipt) {
+        dispatch({ type: 'message-sent', chatId, draft });
+        onClearContext();
+      }
+    } catch (error) {
+      setUploadError(failureOf(error).code);
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const submit = useCallback((): void => {
     const text = draft.trim();
-    if (disabled || busy || text === '') return;
+    if (disabled || busy || uploading || text === '') return;
     void sendCommand(
       editing === undefined
         ? {
@@ -177,7 +210,18 @@ export function Composer({
       setPollOpen(false);
       textareaRef.current?.focus();
     });
-  }, [busy, chatId, disabled, dispatch, draft, editing, onClearContext, replyTo?.id, sendCommand]);
+  }, [
+    busy,
+    chatId,
+    disabled,
+    dispatch,
+    draft,
+    editing,
+    onClearContext,
+    replyTo?.id,
+    sendCommand,
+    uploading,
+  ]);
 
   /** Stop the mock recording, optionally sending the voice message. */
   const finishVoice = useCallback(
@@ -271,6 +315,17 @@ export function Composer({
 
   /** Publish a poll and its message together. */
   const createPoll = (draftPoll: ComposerPollDraft): void => {
+    if (live) {
+      const { question, options, multiple, anonymous } = draftPoll;
+      void sendCommand({
+        action: 'im.messages.poll',
+        chatId,
+        poll: { question, options, multiple, anonymous },
+      }).then((receipt) => {
+        if (receipt) setPollOpen(false);
+      });
+      return;
+    }
     const pollId = localId('poll');
     const poll: ImPoll = {
       id: pollId,
@@ -452,16 +507,47 @@ export function Composer({
         </div>
       )}
       {pollOpen ? (
-        <PollEditor t={t} onCreate={createPoll} onCancel={() => setPollOpen(false)} />
+        <PollEditor t={t} live={live} onCreate={createPoll} onCancel={() => setPollOpen(false)} />
+      ) : null}
+      {uploadError ? (
+        <p className="dshc-im-discovery-error" role="alert">
+          {t(uploadError)}
+        </p>
+      ) : null}
+      {uploading ? (
+        <p className="dshc-im-note" role="status">
+          {t('Uploading attachments')}
+        </p>
+      ) : null}
+      {mediaEnabled ? (
+        <input
+          type="file"
+          ref={fileInput}
+          hidden
+          multiple
+          onChange={(event) => {
+            const files = Array.from(event.currentTarget.files ?? []);
+            event.currentTarget.value = '';
+            void sendFiles(files);
+          }}
+        />
       ) : null}
       {recording === null ? (
         <div className="dshc-im-composer__bar">
-          {editing === undefined ? (
+          {room?.interactions && !editing ? (
+            <IconButton
+              icon="poll"
+              label={t('Create poll')}
+              disabled={busy || uploading}
+              onClick={() => setPollOpen((current) => !current)}
+            />
+          ) : null}
+          {editing === undefined && (!live || mediaEnabled) ? (
             <IconButton
               icon="attach"
               label={t('Attach')}
-              disabled={busy}
-              onClick={openAttachSheet}
+              disabled={busy || uploading}
+              onClick={live ? () => fileInput.current?.click() : openAttachSheet}
             />
           ) : null}
           <div className="dshc-im-composer__field">
@@ -477,26 +563,30 @@ export function Composer({
               onKeyDown={handleTextareaKeyDown}
             />
           </div>
-          <IconButton
-            icon="emoji"
-            label={t('Emoji and stickers')}
-            active={picker !== null}
-            onClick={togglePicker}
-          />
-          {draft.trim() === '' ? (
+          {live ? null : (
             <IconButton
-              icon="mic"
-              label={t('Record voice message')}
-              disabled={busy}
-              onClick={startRecording}
+              icon="emoji"
+              label={t('Emoji and stickers')}
+              active={picker !== null}
+              onClick={togglePicker}
             />
+          )}
+          {draft.trim() === '' ? (
+            live ? null : (
+              <IconButton
+                icon="mic"
+                label={t('Record voice message')}
+                disabled={busy || uploading}
+                onClick={startRecording}
+              />
+            )
           ) : (
             <button
               type="button"
               className="dshc-im-composer__send"
               aria-label={t('Send')}
               title={t('Send')}
-              disabled={busy}
+              disabled={busy || uploading}
               onClick={submit}
             >
               <Icon name="send" size={20} />

@@ -20,6 +20,7 @@ export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'hero';
 export interface AvatarProps {
   /** Display name used for the initials fallback. */
   name: string;
+  src?: string;
   /** Content colour of the avatar; theme colours are not allowed here. */
   color?: string;
   size?: AvatarSize;
@@ -46,6 +47,7 @@ export function avatarInitials(name: string): string {
 /** Round avatar with an initials/emoji/icon fallback and an optional presence dot. */
 export function Avatar({
   name,
+  src,
   color,
   size = 'md',
   emoji,
@@ -63,7 +65,9 @@ export function Avatar({
       title={title}
       aria-hidden={title === undefined}
     >
-      {icon === undefined ? (
+      {src ? (
+        <img className="dshc-im-avatar__image" src={src} alt="" loading="lazy" />
+      ) : icon === undefined ? (
         emoji === undefined ? (
           <span className="dshc-im-avatar__text">{avatarInitials(name)}</span>
         ) : (
@@ -376,7 +380,8 @@ export function SearchField({
 export interface TextFieldProps {
   label: string;
   value: string;
-  onChange: (next: string) => void;
+  onChange?: (next: string) => void;
+  readOnly?: boolean;
   placeholder?: string;
   multiline?: boolean;
   hint?: string;
@@ -388,6 +393,7 @@ export function TextField({
   label,
   value,
   onChange,
+  readOnly,
   placeholder,
   multiline = false,
   hint,
@@ -400,21 +406,23 @@ export function TextField({
         <textarea
           className="dshc-im-field__input dshc-im-field__input--area"
           value={value}
+          readOnly={readOnly}
           placeholder={placeholder}
           spellCheck={false}
           rows={3}
           maxLength={maxLength}
-          onChange={(event: ChangeEvent<HTMLTextAreaElement>) => onChange(event.target.value)}
+          onChange={(event: ChangeEvent<HTMLTextAreaElement>) => onChange?.(event.target.value)}
         />
       ) : (
         <input
           type="text"
           className="dshc-im-field__input"
           value={value}
+          readOnly={readOnly}
           placeholder={placeholder}
           spellCheck={false}
           maxLength={maxLength}
-          onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(event.target.value)}
+          onChange={(event: ChangeEvent<HTMLInputElement>) => onChange?.(event.target.value)}
         />
       )}
       {hint === undefined ? null : <span className="dshc-im-field__hint">{hint}</span>}
@@ -648,18 +656,25 @@ export interface ToggleRowProps {
   title: string;
   subtitle?: string;
   checked: boolean;
+  disabled?: boolean;
   onChange: (next: boolean) => void;
 }
 
 /** Settings row with a trailing switch. */
-export function ToggleRow({ title, subtitle, checked, onChange }: ToggleRowProps): ReactNode {
+export function ToggleRow({
+  title,
+  subtitle,
+  checked,
+  disabled,
+  onChange,
+}: ToggleRowProps): ReactNode {
   return (
     <div className="dshc-im-row">
       <span className="dshc-im-row__body">
         <span className="dshc-im-row__title">{title}</span>
         {subtitle === undefined ? null : <span className="dshc-im-row__subtitle">{subtitle}</span>}
       </span>
-      <Switch checked={checked} onChange={onChange} label={title} />
+      <Switch checked={checked} onChange={onChange} label={title} disabled={disabled} />
     </div>
   );
 }

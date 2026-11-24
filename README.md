@@ -130,12 +130,12 @@ its own authorization decision.
     interoperability, and IM discovery; see
     [`docs/plans/archive/p0.md`](docs/plans/archive/p0.md) and
     [`docs/evidence/p0-verification.md`](docs/evidence/p0-verification.md).
--   **P1 — Operable capability network (in progress):** product UI and the
-    native DSH plugin first, then versioning, quotas, and key rotation; see
-    [`docs/plans/archive/p1.md`](docs/plans/archive/p1.md). The MVP panel is a community-IM
-    client (chat list, conversations, communities, stories, calls, search,
-    settings) with mock data; see
-    [`docs/evidence/p1-im-ui.md`](docs/evidence/p1-im-ui.md).
+-   **P1 — Operable capability network (in progress):** the native DSH panel
+    connects to self-hosted community sites for discovery, Passkey sign-in,
+    rooms, and messaging. The capability plane supports quotas, signed catalog
+    pages, and overlapping peer identities during key rollover.
+    [Community verification](docs/evidence/p1-community-backend.md) ·
+    [Capability verification](tests/e2e/capability-operations.spec.ts).
 -   **P2 — Federated collaboration:** controlled delegation, optional
     directories, and more IM adapters.
 
@@ -165,8 +165,8 @@ documentation map is [`docs/README.md`](docs/README.md).
     community-IM UI preview in [`docs/evidence/p1-im-ui.md`](docs/evidence/p1-im-ui.md)
 -   **Community backend:** self-host with [Docker Compose](docs/guides/community-docker.md).
     The stack includes Synapse and uses RustFS unless an external S3 bucket is configured.
--   **Known gaps:** see the [gap list](docs/evidence/gaps.md) for production DSH
-    community integration and other outstanding items.
+-   **Known gaps:** see the [gap list](docs/evidence/gaps.md) for release and
+    environment verification.
 -   **Audience:** DSH users, independent operators, channel agents, and
     capability providers
 -   **Core deliverables:** open protocol, self-hostable Commons Node,

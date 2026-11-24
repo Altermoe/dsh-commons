@@ -9,6 +9,7 @@ import {
   type Ed25519PrivateJwk,
   type Ed25519PublicJwk,
 } from '@dsh-commons/protocol';
+import { isCommunityOrigin } from '@dsh-commons/protocol/community';
 import { z } from 'zod';
 import { CommonsPluginError, type LocalErrorCode } from './errors.js';
 
@@ -19,6 +20,17 @@ const aliasSchema = z
   .regex(ALIAS_PATTERN, 'must be 1-16 lowercase letters, digits or dashes, starting with a letter');
 
 const endpointSchema = z.url({ protocol: /^https?$/ });
+
+/** Community browsing can run independently of the capability signing identity. */
+export const communityConfigSchema = z
+  .strictObject({
+    enabled: z.boolean().default(false),
+    allowPrivateOrigins: z.array(z.string().refine(isCommunityOrigin)).max(32).default([]),
+    recommendedSources: z.array(endpointSchema.max(2048)).max(16).default([]),
+  })
+  .prefault({});
+
+export type CommunityPluginConfig = z.output<typeof communityConfigSchema>;
 
 /** One peer the plugin may browse and invoke, pinned to its identity. */
 export const peerConfigSchema = z
@@ -50,6 +62,7 @@ export const dshCommonsConfigSchema = z
       .optional(),
     /** Additional callable targets, pinned by node id and public key. */
     peers: z.array(peerConfigSchema).max(32).default([]),
+    community: communityConfigSchema,
     /** Subject used in signed envelopes; defaults to `node:<identity nodeId>`. */
     subject: subjectSchema.optional(),
     admin: z
@@ -154,6 +167,19 @@ export class ConfigError extends CommonsPluginError {
 export interface ConfigDependencies {
   readonly env?: NodeJS.ProcessEnv;
   readonly readFile?: typeof readFileFromDisk;
+}
+
+/** Read the optional community configuration even when no signing key is installed. */
+export function parseCommunityPluginConfig(raw: unknown): CommunityPluginConfig {
+  const value =
+    typeof raw === 'object' && raw !== null && 'community' in raw ? raw.community : undefined;
+  const parsed = communityConfigSchema.safeParse(value);
+  if (parsed.success) return parsed.data;
+  throw new ConfigError(
+    'COMMONS_PLUGIN_CONFIG_INVALID',
+    'DSH Commons community configuration is invalid',
+    parsed.error.issues.map(issueText),
+  );
 }
 
 function issueText(issue: {

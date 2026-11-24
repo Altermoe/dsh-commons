@@ -28,6 +28,8 @@ import {
   DiscoverySiteScreen,
 } from './discovery-screen.js';
 import { DiscoverySourcesScreen } from './discovery-sources-screen.js';
+import { CommunityAccountsScreen } from './community-accounts.js';
+import { CommunityInvitesScreen } from './community-invites.js';
 import { MembersScreen } from './members-screen.js';
 import { createImState, imReducer } from './reducer.js';
 import { CreateScreen } from './create-screen.js';
@@ -51,6 +53,7 @@ import { canCreateRoom, communityById, totalUnread } from './model.js';
 import { CommunityOperationsScreen, RoomOperationsScreen } from './ops/screen.js';
 import { TextButton } from './primitives.js';
 import { useImCommands } from './use-commands.js';
+import { useLocalPreferences } from './use-local-preferences.js';
 import type { ImBootstrap, ImState } from './types.js';
 import {
   AdminScreen,
@@ -224,10 +227,14 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
   const [state, dispatch] = useReducer(imReducer, undefined, () =>
     createImState(bootstrap ?? null, me),
   );
+  useLocalPreferences(state, bootstrap);
   useEffect(() => {
     dispatch({ type: 'snapshot', bootstrap: bootstrap ?? null, me });
   }, [bootstrap, me]);
-  const { busy, submit, failure, needsReload, retry, dismiss } = useImCommands(reloadStatus);
+  const { busy, submit, failure, needsReload, checking, retry, dismiss } = useImCommands(
+    reloadStatus,
+    bootstrap,
+  );
   const [stack, setStack] = useState<ImRoute[]>([{ name: 'tabs', tab: 'chats' }]);
   const [tab, setTab] = useState<ImTab>('chats');
   const [folderId, setFolderId] = useState('all');
@@ -318,8 +325,9 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
   useEffect(() => {
     if (route.name !== 'chat') return;
     if (route.chatId.startsWith('cap:')) return;
+    if (bootstrap?.features) return;
     dispatch({ type: 'read', chatId: route.chatId });
-  }, [route]);
+  }, [bootstrap?.features, route]);
 
   // Escape unwinds the topmost overlay first, then the navigation stack.
   useEffect(() => {
@@ -344,7 +352,8 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
       t,
       state,
       dispatch: dispatch as (action: ImAction) => void,
-      commands: { busy: busy || needsReload, submit },
+      commands: { busy: busy || needsReload || checking, submit },
+      bootstrap,
       ui,
       capability,
       tab,
@@ -357,6 +366,8 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
       state,
       busy,
       needsReload,
+      checking,
+      bootstrap,
       submit,
       ui,
       capability,
@@ -387,6 +398,9 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
     if (route.name === 'discovery-address') return <DiscoveryAddressScreen mode={route.mode} />;
     if (route.name === 'discovery-site') return <DiscoverySiteScreen origin={route.origin} />;
     if (route.name === 'discovery-sources') return <DiscoverySourcesScreen />;
+    if (route.name === 'community-accounts') return <CommunityAccountsScreen />;
+    if (route.name === 'community-invites')
+      return <CommunityInvitesScreen communityId={route.communityId} />;
     if (route.name === 'community-preview')
       return <CommunityPreviewScreen previewId={route.previewId} />;
     if (route.name === 'archived') return <ArchivedScreen />;
@@ -443,9 +457,9 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
                       failure?.details as Record<string, string | number> | undefined,
                     )}
               </span>
-              {needsReload ? (
+              {needsReload || checking ? (
                 <TextButton
-                  label={t('Reload community')}
+                  label={t(checking ? 'Check operation' : 'Reload community')}
                   disabled={busy}
                   onClick={() => void retry()}
                 />

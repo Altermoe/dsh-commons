@@ -36,6 +36,7 @@ function fallbackMe(me?: Partial<ImState['me']>): ImState['me'] {
   return {
     id: me?.id ?? 'me',
     name: me?.name ?? 'You',
+    ...(me?.avatarUrl ? { avatarUrl: me.avatarUrl } : {}),
     username: me?.username ?? 'you',
     bio: me?.bio ?? '',
     color: me?.color ?? 'var(--dsw-alias-button-primary-fill)',
@@ -105,17 +106,25 @@ export function createImState(
     messages,
     memberships,
     polls: bootstrap?.polls ?? {},
-    folders: normalizeFolders(bootstrap?.folders ?? []),
+    folders: normalizeFolders(
+      bootstrap?.local
+        ? [...FALLBACK_FOLDERS, ...bootstrap.local.folders]
+        : (bootstrap?.folders ?? []),
+    ),
     communities,
     stickerPacks: bootstrap?.stickerPacks ?? [],
     gifs: bootstrap?.gifs ?? [],
-    recentSearches: bootstrap?.recentSearches ?? [],
+    recentSearches: bootstrap?.local?.recentSearches ?? bootstrap?.recentSearches ?? [],
     permissions: bootstrap?.permissions ?? { credentialValid: false, createPackages: [] },
+    servicePackages: bootstrap?.servicePackages,
     audit: bootstrap?.audit ?? [],
     discovery: bootstrap?.discovery,
-    drafts: {},
-    settings: { ...DEFAULT_SETTINGS },
-    blockedUsers: [],
+    features: bootstrap?.features,
+    drafts: Object.fromEntries(
+      Object.entries(bootstrap?.local?.drafts ?? {}).filter(([id]) => roomsById.has(id)),
+    ),
+    settings: { ...DEFAULT_SETTINGS, ...bootstrap?.local?.settings },
+    blockedUsers: bootstrap?.local?.blockedUsers ?? [],
     readOverrides: {},
     reactionOverrides: {},
     pollOverrides: {},
@@ -155,7 +164,7 @@ function applySnapshot(
   );
   return {
     ...next,
-    me: state.me,
+    me: bootstrap.features ? next.me : state.me,
     chats: next.chats.map((chat) => {
       const read = readOverrides[chat.id];
       return read === undefined
@@ -166,7 +175,9 @@ function applySnapshot(
     polls: { ...next.polls, ...pollOverrides },
     folders: state.folders,
     recentSearches: state.recentSearches,
-    drafts: state.drafts,
+    drafts: bootstrap.features
+      ? Object.fromEntries(Object.entries(state.drafts).filter(([id]) => lastIds.has(id)))
+      : state.drafts,
     settings: state.settings,
     blockedUsers: state.blockedUsers,
     readOverrides,

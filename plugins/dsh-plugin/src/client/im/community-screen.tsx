@@ -10,6 +10,7 @@
 
 import type { ReactNode } from 'react';
 import { useImApp } from './context.js';
+import { useImView } from './use-view.js';
 import { addressHost } from './discovery.js';
 import {
   communityById,
@@ -18,7 +19,15 @@ import {
   communityOperations,
   presenceText,
 } from './model.js';
-import { EmptyState, ListRow, PrimaryButton, Screen, ScreenHeader, Section } from './primitives.js';
+import {
+  EmptyState,
+  ListRow,
+  PrimaryButton,
+  Screen,
+  ScreenHeader,
+  Section,
+  TextButton,
+} from './primitives.js';
 import { ChatRow, Hero, PersonRow } from './info/shared.js';
 
 /** Props of the community hub. */
@@ -33,6 +42,11 @@ const MEMBER_PREVIEW = 8;
 export function CommunityScreen({ communityId }: CommunityScreenProps): ReactNode {
   const { t, state, commands, ui } = useImApp();
   const community = communityById(state, communityId);
+  const directory = useImView(
+    'members',
+    communityId,
+    community?.site !== undefined && community.isMember,
+  );
 
   if (community === undefined) {
     return (
@@ -47,7 +61,7 @@ export function CommunityScreen({ communityId }: CommunityScreenProps): ReactNod
   }
 
   const chats = communityChats(state, community).filter((chat) => chat.archived !== true);
-  const members = communityMembers(state, community);
+  const members = directory.page?.items ?? communityMembers(state, community);
   const joined = community.isMember;
   const canChangeMembership = community.ownerId !== state.me.id;
   const operations = communityOperations(state, community.id);
@@ -116,6 +130,23 @@ export function CommunityScreen({ communityId }: CommunityScreenProps): ReactNod
             chats.map((chat) => <ChatRow key={chat.id} chat={chat} />)
           )}
         </Section>
+        {directory.more ? (
+          <TextButton
+            label={t('Load more members')}
+            onClick={directory.more}
+            disabled={directory.busy}
+          />
+        ) : null}
+        {community.canManage ? (
+          <Section>
+            <ListRow
+              icon="link"
+              title={t('Discovery and invitations')}
+              chevron
+              onClick={() => ui.push({ name: 'community-invites', communityId })}
+            />
+          </Section>
+        ) : null}
         <Section title={t('Members')}>
           {members.length === 0 ? (
             <p className="dshc-im-emptyinline">{t('No members published for this community.')}</p>

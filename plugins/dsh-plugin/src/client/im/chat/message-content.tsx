@@ -369,8 +369,16 @@ function gifGradient(seed: string): [string, string] {
 }
 
 /** Poll card: options, result bars, quiz correctness and total votes. */
-function PollBody({ pollId }: { pollId: string }): ReactNode {
-  const { t, state, dispatch } = useImApp();
+function PollBody({
+  pollId,
+  message,
+  chat,
+}: {
+  pollId: string;
+  message: ImMessage;
+  chat: ImChat;
+}): ReactNode {
+  const { t, state, dispatch, commands } = useImApp();
   const poll = state.polls[pollId];
   if (poll === undefined) {
     return <span className="dshc-im-msg__caption">{t('Poll unavailable')}</span>;
@@ -400,9 +408,27 @@ function PollBody({ pollId }: { pollId: string }): ReactNode {
             type="button"
             className={classes.join(' ')}
             aria-pressed={mine}
-            disabled={poll.closed === true}
+            disabled={
+              poll.closed === true ||
+              commands.busy ||
+              (chat.interactions === true && chat.sharedArchived === true)
+            }
             onClick={() => {
-              dispatch({ type: 'vote', pollId: poll.id, optionId: option.id });
+              if (!chat.interactions) {
+                dispatch({ type: 'vote', pollId: poll.id, optionId: option.id });
+                return;
+              }
+              const choices = mine
+                ? poll.myVotes.filter((id) => id !== option.id)
+                : poll.multiple
+                  ? [...poll.myVotes, option.id]
+                  : [option.id];
+              void commands.submit({
+                action: 'im.messages.vote',
+                chatId: chat.id,
+                messageId: message.id,
+                choices: choices.map(Number),
+              });
             }}
           >
             <span
@@ -543,7 +569,7 @@ export function MessageContent({ message, chat }: MessageContentProps): ReactNod
       );
     }
     case 'poll':
-      return <PollBody pollId={content.pollId} />;
+      return <PollBody pollId={content.pollId} message={message} chat={chat} />;
     case 'link':
       return (
         <LinkCard

@@ -130,7 +130,7 @@ export function ProfileScreen(): ReactNode {
     <Screen header={<TabHeader title={t('My profile')} />}>
       <div className="dshc-im-pane dshc-im-profile-pane">
         <div className="dshc-im-profilecard">
-          <Avatar name={me.name} color={me.color} size="lg" />
+          <Avatar name={me.name} src={me.avatarUrl} color={me.color} size="lg" />
           <div className="dshc-im-profilecard__identity">
             <h2 className="dshc-im-profilecard__name">{me.name}</h2>
             {me.username === '' ? null : (

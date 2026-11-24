@@ -60,7 +60,10 @@ export function MessageRow({
   onOpenActions,
   onJumpTo,
 }: MessageRowProps): ReactNode {
-  const { t, state, dispatch } = useImApp();
+  const { t, state, dispatch, commands } = useImApp();
+  const attachmentLabel = message.attachments?.map((file) => file.name).join(', ');
+  const bodyRepeatsAttachment =
+    attachmentLabel && message.content.type === 'text' && message.content.text === attachmentLabel;
   const own = isMine(state, message);
   const reply = replyTarget(state, message);
   const sender = message.senderId === '' ? undefined : userById(state, message.senderId);
@@ -201,7 +204,19 @@ export function MessageRow({
               <span className="dshc-im-msg__reply-text">{excerptOf(reply.content, t)}</span>
             </button>
           )}
-          <MessageContent message={message} chat={chat} />
+          {bodyRepeatsAttachment ? null : <MessageContent message={message} chat={chat} />}
+          {message.attachments?.map((file) => (
+            <div className="dshc-im-message-file" key={file.id}>
+              {file.kind === 'image' ? <img src={file.url} alt={file.name} loading="lazy" /> : null}
+              {file.kind === 'audio' ? <audio src={file.url} controls preload="none" /> : null}
+              {file.kind === 'video' ? (
+                <video src={file.url} controls preload="none" aria-label={file.name} />
+              ) : null}
+              <a href={file.url + '&download=1'} download={file.name}>
+                {file.name}
+              </a>
+            </div>
+          ))}
           <span className="dshc-im-msg__meta">
             {chat.kind === 'channel' && message.views !== undefined ? (
               <span
@@ -243,7 +258,20 @@ export function MessageRow({
                 }
                 aria-pressed={reaction.mine === true}
                 aria-label={t('React with {emoji}', { emoji: reaction.emoji })}
+                disabled={
+                  commands.busy || (chat.interactions === true && chat.sharedArchived === true)
+                }
                 onClick={() => {
+                  if (chat.interactions) {
+                    void commands.submit({
+                      action: 'im.messages.react',
+                      chatId: chat.id,
+                      messageId: message.id,
+                      emoji: reaction.emoji,
+                      selected: !reaction.mine,
+                    });
+                    return;
+                  }
                   dispatch({
                     type: 'react',
                     chatId: message.chatId,

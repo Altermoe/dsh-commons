@@ -139,6 +139,7 @@ export function canCreateRoom(state: ImState, community?: ImCommunity): boolean 
 }
 
 export function canManageChat(state: ImState, chat: ImChat): boolean {
+  if (chat.allowedActions) return chat.allowedActions.manage;
   return (
     state.permissions.credentialValid &&
     chat.kind !== 'saved' &&
@@ -172,6 +173,7 @@ export function communityOperations(state: ImState, communityId: string) {
 }
 
 export function canWriteChat(chat: ImChat): boolean {
+  if (chat.allowedActions) return chat.allowedActions.send;
   return chat.kind !== 'channel' && chat.myRole !== undefined && chat.sharedArchived !== true;
 }
 

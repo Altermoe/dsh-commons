@@ -88,4 +88,4 @@ Node 维护能力调用配额和审计月分区。默认保留 90 天。运营�
 
 节点换钥时，先核验新公钥和新节点标识。在接收侧使用 `POST /v1/peers/{oldNodeId}/rollover` 同时登记 `replacement` 并为旧身份设置 `oldValidUntil`。期限内可验证两份凭证。用 `node:<id>` 作为授权主体的部署还需给新主体签发 grant。各客户端切换到新身份后，旧 peer 到期自动退出信任。 [轮换与 IAM 用例](../../tests/e2e/node-iam-rollover.spec.ts)
 
-真实 DSH Host 的同源桥、来源订阅、私有收藏、站点会话保存与面板发媒体仍在首发验收范围内，节点 API 可独立验证。第三方存储测试需准备可访问的私有桶。[缺口清单](../evidence/gaps.md)
+真实 DSH Web 宿主连接步骤与复验条件见 [插件指南](dsh-plugin.md#2-配置) 和 [DSH 验收](../evidence/p1-dsh-cli.md#2026-11-24-社区运行时复验)。第三方存储及多副本验证记录在 [缺口清单](../evidence/gaps.md)。

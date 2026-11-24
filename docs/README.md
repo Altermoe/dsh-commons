@@ -24,9 +24,8 @@ applies_to: 当前 main
 | 查错误码、协议版本、时间与平台边界 | [reference/compatibility.md](reference/compatibility.md) | reference |
 | 理解调用链、授权与签名怎么落地 | [explanation/architecture.md](explanation/architecture.md) | explanation |
 | 看某个技术决定和它的代价 | [adr/](adr/) | adr |
-| 看社区发现的后续工作 | [P1.1 社区发现与加入](plans/p1.1-community-discovery-and-join.md) | plan |
 | 从 MVP 开始实现可自托管的社区服务包 | [服务包设计与首发验收](plans/p1-service-package.md)、[站内身份与房间映射决策](adr/0006-community-service-identity-and-rooms.md) | plan / adr |
-| 查已完成的计划 | [P0](plans/archive/p0.md)、[P1 实施计划](plans/archive/p1.md)、[P1 MVP 界面修订](plans/archive/p1-mvp-ui-revision.md)、[文档治理迁移](plans/archive/docs-governance.md) | plan |
+| 查已完成的计划 | [P0](plans/archive/p0.md)、[P1 实施计划](plans/archive/p1.md)、[P1 MVP 界面修订](plans/archive/p1-mvp-ui-revision.md)、[P1.1 社区发现与加入](plans/archive/p1.1-community-discovery-and-join.md)、[文档治理迁移](plans/archive/docs-governance.md) | plan |
 | 看某次验证实际跑了什么命令 | [evidence/p0-verification.md](evidence/p0-verification.md) | evidence |
 | 看社区 IM 面板做了什么、怎么验证 | [evidence/p1-im-ui.md](evidence/p1-im-ui.md) | evidence |
 | 看 PowerShell DSH CLI 宿主面板与工具验收 | [P1 DSH CLI 验收记录](evidence/p1-dsh-cli.md) | evidence |

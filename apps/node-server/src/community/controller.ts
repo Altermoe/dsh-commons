@@ -185,6 +185,21 @@ export class CommunityController {
     );
   }
 
+  @Put('me/profile/avatar')
+  @HttpCode(200)
+  profileAvatar(@Body() body: unknown, @Req() req: Request) {
+    const { image } = parse(z.strictObject({ image: z.string().max(98_304).nullable() }), body);
+    return this.read.profileAvatar(token(req), image);
+  }
+
+  @Get('profiles/:id/avatar')
+  async avatar(@Param('id') id: string, @Res() res: Response) {
+    const image = await this.read.avatar(parse(uuid, id));
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.type('image/png').send(image);
+  }
+
   @Get('packages')
   packages(@Query() query: unknown, @Req() req: Request) {
     return this.read.packages(parse(pageSchema, query), token(req));
@@ -192,7 +207,7 @@ export class CommunityController {
 
   @Get('communities')
   spaces(@Query() query: unknown, @Req() req: Request) {
-    return this.read.spaces(parse(pageSchema, query), token(req));
+    return this.read.spaces(parse(pageSchema, query), token(req), operator(req));
   }
 
   @Get('rooms')
@@ -217,6 +232,13 @@ export class CommunityController {
   @Get('rooms/:id/members')
   roomMembers(@Param('id') id: string, @Query() query: unknown, @Req() req: Request) {
     return this.read.members({ roomId: parse(uuid, id) }, parse(pageSchema, query), token(req));
+  }
+
+  @Post('rooms/:id/messages/selection')
+  @HttpCode(200)
+  selectedText(@Param('id') id: string, @Body() body: unknown, @Req() req: Request) {
+    const input = parse(z.strictObject({ ids: z.array(uuid).min(1).max(20) }), body);
+    return this.read.selectMessageText(parse(uuid, id), input.ids, token(req));
   }
 
   @Get('communities/:id/members')

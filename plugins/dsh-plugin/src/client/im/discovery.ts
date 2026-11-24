@@ -53,6 +53,24 @@ export interface ImDiscovery {
   site?: ImCommunitySite;
   communityPreview?: ImCommunityPreview;
   sourcePreview?: ImDiscoverySourcePreview;
+  accounts?: ImCommunityAccount[];
+  canSignIn?: boolean;
+}
+
+export interface ImCommunityAccount {
+  origin: string;
+  signedIn: boolean;
+  operator: boolean;
+  name?: string;
+  accountId?: string;
+  avatarUrl?: string;
+  issue?: string;
+  verification?: {
+    uri: string;
+    code: string;
+    expiresAt: string;
+    mode: 'create' | 'existing' | 'operate' | 'add-passkey' | 'recover';
+  };
 }
 
 export const DISCOVERY_ERRORS = {
@@ -74,12 +92,14 @@ export const DISCOVERY_ERRORS = {
 export type ImDiscoveryErrorCode = keyof typeof DISCOVERY_ERRORS;
 export type ImSourceError = Extract<ImDiscoveryErrorCode, `IM_SOURCE_${string}`>;
 
-/** URL preserves path case, percent encoding and query parameters. */
+/** URL preserves path case, percent encoding and query parameters. Loopback HTTP is for local services. */
 export function httpsAddress(input: string): URL | null {
   const trimmed = input.trim();
-  if (!/^https:\/\/[^/\\]/i.test(trimmed)) return null;
+  if (!/^https?:\/\/[^/\\]/i.test(trimmed)) return null;
   try {
     const url = new URL(trimmed);
+    if (url.protocol === 'http:' && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname))
+      return null;
     if (url.username !== '' || url.password !== '') return null;
     url.hash = '';
     return url;

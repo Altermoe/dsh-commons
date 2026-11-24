@@ -15,9 +15,14 @@ import {
 } from './settings/account-pages.js';
 import { EditProfilePage } from './settings/edit-profile.js';
 import { AccountPage, AvatarEditorPage, PasskeysPage } from './settings/account.js';
+import { CommunityAccountsScreen } from './community-accounts.js';
+import { useImApp } from './context.js';
 
 /** One settings sub-page. */
 export function SettingsPageScreen({ page }: SettingsPageProps): ReactNode {
+  const { state } = useImApp();
+  if (state.features && ['account', 'passkeys', 'devices', 'edit-profile'].includes(page))
+    return <CommunityAccountsScreen />;
   switch (page) {
     case 'account':
       return <AccountPage />;

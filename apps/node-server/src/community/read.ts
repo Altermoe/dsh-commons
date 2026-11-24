@@ -3,15 +3,18 @@ import { DshError, constantTimeEqual } from '@dsh-commons/protocol';
 import { COMMUNITY_VERSION } from '@dsh-commons/protocol/community';
 import { Injectable } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
+import { fileTypeFromBuffer } from 'file-type';
 import { DbService } from '../db/db.service.js';
 import { IdentityService } from '../identity/identity.service.js';
 import { CommunityAuth, type Session } from './auth.js';
 import { CommunityMedia } from './media.js';
 import {
+  canManageSpace,
   canReadRoom,
   getPackage,
   getRoom,
   getSpace,
+  getVisibleMessages,
   hasScope,
   manageRoom,
   packagesActive,
@@ -26,22 +29,25 @@ import {
 } from './resources.js';
 import { change, forbidden, iso, missing, one, rows, type Queryable } from './store.js';
 import { visibleAnchor } from './timeline.js';
+import { messageInteractions } from './interactions.js';
 
 const PAGE = 30;
 type Page = { cursor?: string; limit?: number };
-type Profile = { id: string; display_name: string; role?: string };
+type Profile = { id: string; display_name: string; role?: string; has_avatar: boolean };
 type Personal = {
   pinned: boolean;
   muted: boolean;
   archived: boolean;
   hidden: boolean;
   read_through: string;
+  manually_unread: boolean;
 };
 type Attachment = { id: string; name: string; kind: string; content_type: string; size: number };
-type TimelineRow = Message & { visible_reply_id: string | null };
+type TimelineRow = Message & { visible_reply_id: string | null; author_name: string | null };
 type AuditRow = {
   seq: string;
   actor_id: string;
+  actor_name: string;
   package_id: string;
   space_id: string | null;
   room_id: string | null;
@@ -107,7 +113,7 @@ export class CommunityRead {
       const actor = session.account_id;
       const profile = await one<Profile>(
         tx,
-        sql`SELECT id, display_name FROM community_accounts WHERE id = ${actor}`,
+        sql`SELECT id, display_name, avatar_png IS NOT NULL AS has_avatar FROM community_accounts WHERE id = ${actor}`,
       );
       let operatorValid = false;
       if (operatorDigest) {
@@ -119,11 +125,15 @@ export class CommunityRead {
         }
       }
       const packages = await this.listPackages(tx, actor, {});
-      const communities = await this.listSpaces(tx, actor, {});
+      const communities = await this.listSpaces(tx, actor, {}, operatorValid);
       const rooms = await this.listRooms(tx, actor, {}, operatorValid);
       return {
         version: COMMUNITY_VERSION,
-        account: { id: actor, displayName: profile?.display_name },
+        account: {
+          id: actor,
+          displayName: profile?.display_name,
+          hasAvatar: profile?.has_avatar ?? false,
+        },
         sessionId: session.id,
         operatorValid,
         features: {
@@ -132,6 +142,7 @@ export class CommunityRead {
           text: true,
           media: this.media.enabled,
           personalViews: true,
+          interactions: true,
         },
         packages,
         communities,
@@ -148,6 +159,40 @@ export class CommunityRead {
       );
       return { id: session.account_id, displayName };
     });
+  }
+
+  async profileAvatar(token: string | undefined, value: string | null) {
+    return change(this.database.db, async (tx) => {
+      const session = await this.auth.session(tx, token);
+      const png = value === null ? null : Buffer.from(value, 'base64');
+      if (png) {
+        const type = await fileTypeFromBuffer(png).catch(() => undefined);
+        if (
+          png.length < 45 ||
+          png.length > 72 * 1024 ||
+          type?.mime !== 'image/png' ||
+          png.readUInt32BE(16) !== 128 ||
+          png.readUInt32BE(20) !== 128 ||
+          png.toString('ascii', png.length - 8, png.length - 4) !== 'IEND' ||
+          png.toString('base64') !== value
+        ) {
+          throw new DshError('IM_MEDIA_TYPE_UNSUPPORTED', 'A 128 × 128 PNG portrait is required');
+        }
+      }
+      await tx.execute(
+        sql`UPDATE community_accounts SET avatar_png = ${png} WHERE id = ${session.account_id}`,
+      );
+      return { ok: true };
+    });
+  }
+
+  async avatar(accountId: string): Promise<Buffer> {
+    const profile = await one<{ avatar_png: Buffer | Uint8Array }>(
+      this.database.db,
+      sql`SELECT avatar_png FROM community_accounts WHERE id = ${accountId} AND avatar_png IS NOT NULL`,
+    );
+    if (!profile) throw missing();
+    return Buffer.from(profile.avatar_png);
   }
 
   async packages(page: Page, token?: string) {
@@ -193,28 +238,34 @@ export class CommunityRead {
     );
   }
 
-  async spaces(page: Page, token?: string) {
-    return this.read(token, (tx, session) => this.listSpaces(tx, session.account_id, page));
+  async spaces(page: Page, token?: string, operatorDigest?: string) {
+    return this.read(token, async (tx, session) => {
+      if (operatorDigest) await this.auth.operator(tx, session, operatorDigest);
+      return this.listSpaces(tx, session.account_id, page, !!operatorDigest);
+    });
   }
 
-  private async listSpaces(tx: Queryable, actor: string, page: Page) {
+  private async listSpaces(tx: Queryable, actor: string, page: Page, operator: boolean) {
     const scope = 'communities';
     const pos = this.position(scope, actor, page.cursor);
     const result = await rows<Space>(
       tx,
-      sql`SELECT s.*, p.state AS package_state, m.role
+      sql`SELECT s.*, p.state AS package_state, m.role, m.state AS member_state
       FROM community_space_members m JOIN community_spaces s ON s.id = m.space_id
       JOIN community_packages p ON p.id = s.package_id
       WHERE m.account_id = ${actor} AND m.state = 'active' ${pos ? sql`AND s.id > ${pos}` : sql``}
       ORDER BY s.id LIMIT ${(page.limit ?? PAGE) + 1}`,
     );
-    return this.page(
+    const resultPage = this.page(
       result,
       page,
       actor,
       scope,
       (row) => row.id,
-      (row) => ({
+      (row) => row,
+    );
+    const items = await Promise.all(
+      resultPage.items.map(async (row) => ({
         id: row.id,
         packageId: row.package_id,
         title: row.title,
@@ -226,8 +277,10 @@ export class CommunityRead {
         listed: row.listed,
         joinPolicy: row.join_policy,
         packageState: row.package_state,
-      }),
+        canManage: operator && (await canManageSpace(tx, row, actor)),
+      })),
     );
+    return { items, next: resultPage.next };
   }
 
   async rooms(page: Page, token?: string, operatorDigest?: string) {
@@ -305,7 +358,7 @@ export class CommunityRead {
       sql`SELECT * FROM community_personal_views
       WHERE account_id = ${actor} AND room_id = ${room.id}`,
     );
-    const text = await this.messagePage(tx, room, actor, { limit: 1 });
+    const text = await this.messagePage(tx, room, actor, { limit: 1 }, undefined, false);
     const count = await one<{ count: string }>(
       tx,
       sql`SELECT count(*) AS count FROM community_messages m
@@ -333,6 +386,7 @@ export class CommunityRead {
         muted: !!personal?.muted,
         archived: !!personal?.archived,
         hidden: !!personal?.hidden,
+        manuallyUnread: !!personal?.manually_unread,
       },
       allowedActions: {
         send: room.state === 'active' && room.kind === 'group' && packagesActive(room),
@@ -354,13 +408,30 @@ export class CommunityRead {
     });
   }
 
-  private async messagePage(tx: Queryable, room: Room, actor: string, page: Page, query?: string) {
+  async selectMessageText(roomId: string, ids: string[], token?: string) {
+    return this.read(token, async (tx, session) => {
+      const room = await getRoom(tx, roomId, session.account_id);
+      readRoom(room);
+      const messages = await getVisibleMessages(tx, room, session.account_id, ids);
+      return messages.map(({ id, text }) => ({ id, text }));
+    });
+  }
+
+  private async messagePage(
+    tx: Queryable,
+    room: Room,
+    actor: string,
+    page: Page,
+    query?: string,
+    includeInteractions = true,
+  ) {
     const scope = JSON.stringify(['messages', room.id, query]);
     const pos = this.position(scope, actor, page.cursor);
     const result = await rows<TimelineRow>(
       tx,
       sql`
-      SELECT m.*, CASE WHEN m.reply_to_id IN (
+      SELECT m.*, (SELECT a.display_name FROM community_accounts a WHERE a.id = m.author_id)
+        AS author_name, CASE WHEN m.reply_to_id IN (
         SELECT m.id FROM community_messages m WHERE ${visibleMessages(room, actor)}
       ) THEN m.reply_to_id ELSE NULL END AS visible_reply_id
       FROM community_messages m WHERE ${visibleMessages(room, actor)}
@@ -376,6 +447,12 @@ export class CommunityRead {
       (row) => String(row.seq),
       (row) => row,
     );
+    const { reactions, polls } = await messageInteractions(
+      tx,
+      room,
+      actor,
+      includeInteractions ? resultPage.items.map((row) => row.id) : [],
+    );
     const items = await Promise.all(
       resultPage.items.map(async (row) => {
         const attachments = await rows<Attachment>(
@@ -388,6 +465,7 @@ export class CommunityRead {
           id: row.id,
           text: row.text,
           authorId: row.announcement ? null : row.author_id,
+          authorName: row.announcement ? null : row.author_name,
           announcement: row.announcement,
           forwarded: row.forwarded,
           replyToId: row.visible_reply_id,
@@ -401,6 +479,8 @@ export class CommunityRead {
             size: item.size,
             path: `/v1/community/rooms/${room.id}/media/${item.id}`,
           })),
+          ...(reactions.has(row.id) ? { reactions: reactions.get(row.id) } : {}),
+          ...(polls.has(row.id) ? { poll: polls.get(row.id) } : {}),
         };
       }),
     );
@@ -426,7 +506,7 @@ export class CommunityRead {
       const pos = this.position(scope, actor, page.cursor);
       const list = await rows<Profile>(
         tx,
-        sql`SELECT a.id, a.display_name, m.role
+        sql`SELECT a.id, a.display_name, m.role, a.avatar_png IS NOT NULL AS has_avatar
         FROM community_accounts a, ${condition} AND m.account_id = a.id AND m.state = 'active'
         ${pos ? sql`AND a.id > ${pos}` : sql``}
         ORDER BY a.id LIMIT ${(page.limit ?? PAGE) + 1}`,
@@ -441,6 +521,7 @@ export class CommunityRead {
           id: row.id,
           displayName: row.display_name,
           role: row.role,
+          hasAvatar: row.has_avatar,
         }),
       );
     });
@@ -471,7 +552,9 @@ export class CommunityRead {
       const pos = this.position(scope, actor, page.cursor);
       const list = await rows<AuditRow>(
         tx,
-        sql`SELECT * FROM community_audit
+        sql`SELECT community_audit.*,
+          (SELECT a.display_name FROM community_accounts a WHERE a.id = actor_id) AS actor_name
+          FROM community_audit
         WHERE ${condition} ${pos ? sql`AND seq < ${pos}::bigint` : sql``}
         ORDER BY seq DESC LIMIT ${(page.limit ?? PAGE) + 1}`,
       );
@@ -483,6 +566,7 @@ export class CommunityRead {
         (row) => String(row.seq),
         (row) => ({
           actorId: row.actor_id,
+          actorName: row.actor_name,
           operationId: row.operation_id,
           packageId: row.package_id,
           communityId: row.space_id,

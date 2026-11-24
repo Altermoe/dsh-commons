@@ -89,7 +89,12 @@ export function openDeleteConfirm(env: MessageActionsEnv, messages: ImMessage[])
 export function openForwardTargets(env: MessageActionsEnv, messages: ImMessage[]): void {
   if (messages.length === 0) return;
   const { t, state, chat: origin, commands, ui } = env;
-  const targets = visibleChats(state).filter((chat) => chat.id !== origin.id && canWriteChat(chat));
+  const targets = visibleChats(state).filter(
+    (chat) =>
+      chat.id !== origin.id &&
+      canWriteChat(chat) &&
+      (!state.features || chat.kind === 'saved' || (origin.site && origin.site === chat.site)),
+  );
   if (targets.length === 0) {
     ui.toast(t('No other chats to forward to.'));
     return;
@@ -125,13 +130,27 @@ export function openMessageActions(env: MessageActionsEnv, message: ImMessage): 
   const writable = canWriteChat(chat);
   const mine = message.senderId === state.me.id;
   const text = messageText(message, t);
-  const items: ImSheetItem[] = QUICK_REACTIONS.map((emoji) => ({
+  const items: ImSheetItem[] = (
+    !state.features || (chat.interactions && !chat.sharedArchived) ? QUICK_REACTIONS : []
+  ).map((emoji) => ({
     id: 'react-' + emoji,
     label: emoji,
-    onSelect: () =>
-      dispatch({ type: 'react', chatId: message.chatId, messageId: message.id, emoji }),
+    onSelect: () => {
+      if (chat.interactions) {
+        const selected = message.reactions?.find((item) => item.emoji === emoji)?.mine !== true;
+        void commands.submit({
+          action: 'im.messages.react',
+          chatId: chat.id,
+          messageId: message.id,
+          emoji,
+          selected,
+        });
+      } else {
+        dispatch({ type: 'react', chatId: message.chatId, messageId: message.id, emoji });
+      }
+    },
   }));
-  if (writable) {
+  if (writable && (!state.features || chat.kind !== 'saved')) {
     items.push({
       id: 'reply',
       icon: 'reply',
@@ -170,7 +189,12 @@ export function openMessageActions(env: MessageActionsEnv, message: ImMessage): 
         }),
     });
   }
-  if (writable && mine && message.content.type === 'text') {
+  if (
+    writable &&
+    mine &&
+    message.content.type === 'text' &&
+    (!state.features || chat.kind !== 'saved')
+  ) {
     items.push({ id: 'edit', icon: 'edit', label: t('Edit'), onSelect: () => env.edit(message) });
   }
   items.push(

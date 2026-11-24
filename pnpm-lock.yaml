@@ -152,6 +152,12 @@ importers:
       '@dsh-commons/dsh-adapter':
         specifier: workspace:*
         version: link:../../packages/dsh-adapter
+      '@dsh-commons/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      '@dsh-commons/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
       zod:
         specifier: 4.6.7
         version: 4.6.7

@@ -96,6 +96,7 @@ export interface FakeDshOptions {
   readonly connection?: boolean;
   /** Credential service; `false` models a profile without one. */
   readonly credentials?: FakeCredentialStore | false;
+  readonly profileDir?: string;
 }
 
 interface FakeEffect {
@@ -173,7 +174,10 @@ export class FakeDsh {
       on: (event, listener) => this.onEvent(event, listener),
       effect: (callback, label) => this.addEffect(callback, label),
       inject: (deps, callback) => this.inject(deps, callback),
-      get: (service) => this.service(service),
+      get: (service) =>
+        service === 'profileContext' && options.profileDir
+          ? { dir: options.profileDir }
+          : this.service(service),
       logger,
     };
   }
@@ -226,17 +230,23 @@ export class FakeDsh {
   /** Call one recorded Fetch route with a JSON body, like the `/api` bridge would. */
   async callRoute(
     path: string,
-    init: { method?: 'GET' | 'POST'; body?: unknown; rawBody?: string } = {},
+    init: {
+      method?: 'GET' | 'POST' | 'PUT';
+      body?: unknown;
+      rawBody?: BodyInit;
+      headers?: HeadersInit;
+    } = {},
   ): Promise<Response> {
     const method = init.method ?? 'GET';
-    const entry = this.routes.get(path);
+    const entry = this.routes.get(new URL(path, 'http://localhost').pathname);
     if (entry === undefined || !entry.route.methods.includes(method)) {
       return new Response(
         JSON.stringify({ error: { code: 'NOT_FOUND', message: `no ${method} route for ${path}` } }),
         { status: 404, headers: { 'content-type': 'application/json' } },
       );
     }
-    const headers = new Headers({ 'content-type': 'application/json' });
+    const headers = new Headers(init.headers);
+    if (!headers.has('content-type')) headers.set('content-type', 'application/json');
     const body = init.rawBody ?? (init.body === undefined ? undefined : JSON.stringify(init.body));
     const request = new Request(`http://localhost${path}`, {
       method,

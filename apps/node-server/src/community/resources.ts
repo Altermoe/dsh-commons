@@ -101,14 +101,17 @@ export async function getSpace(tx: Queryable, spaceId: string, actor?: string) {
 }
 
 export async function manageSpace(tx: Queryable, space: Space, actor: string) {
+  if (!(await canManageSpace(tx, space, actor))) throw forbidden();
+}
+
+export async function canManageSpace(tx: Queryable, space: Space, actor: string) {
   const pack = await getPackage(tx, space.package_id);
-  if (pack.owner_id === actor && space.member_state !== 'banned') return;
-  if (
-    space.member_state !== 'active' ||
-    space.role === 'member' ||
-    !(await hasScope(tx, space.package_id, actor, 'communities'))
-  )
-    throw forbidden();
+  if (pack.owner_id === actor && space.member_state !== 'banned') return true;
+  return (
+    space.member_state === 'active' &&
+    space.role !== 'member' &&
+    (await hasScope(tx, space.package_id, actor, 'communities'))
+  );
 }
 
 export async function getRoom(tx: Queryable, roomId: string, actor?: string) {

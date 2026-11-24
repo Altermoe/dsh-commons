@@ -125,7 +125,7 @@ node b (peer) ... dsh:JavsWFop0V-CC_6JgRekMllz-enTYEQ96Kjj7o1UJ18 at http://127.
 
 - [服务包设计](../plans/p1-service-package.md) §2「插件 Host 与面板」：在真实 desktop profile 复核面板、同源 `/api` 桥、凭证不读回和缺省 `community` 载荷。
 - 同一计划 §8「自动与实机验证」：把 DSH Host 校验从 CLI profile 扩展到桌面打包应用；同时确认生产 `client.js` 在此宿主下正常工作。
-- [P1.1 改进计划](../plans/p1.1-community-discovery-and-join.md)「真实 Host 与双节点」：两台真实节点的目录、签名与跨节点调用已在桌面面板走通；社区发现、站内会话和成员读回仍依赖 Host 社区接线。
+- [P1.1 改进计划](../plans/archive/p1.1-community-discovery-and-join.md)「真实 Host 与双节点」：两台真实节点的目录、签名与跨节点调用已在桌面面板走通；社区发现、站内会话和成员读回仍依赖 Host 社区接线。
 
 ## 6. 截图与原始输出
 

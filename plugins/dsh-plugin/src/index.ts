@@ -18,10 +18,12 @@ import {
   createCatalogTool,
   EnablementStore,
   loadIdentity,
+  parseCommunityPluginConfig,
   parseCapabilityRef,
   parseDshCommonsConfig,
   redactedConfigSummary,
 } from '@dsh-commons/dsh-adapter';
+import { CommunityBridge } from './community/bridge.js';
 import type {
   AdminGateway,
   CatalogSource,
@@ -146,6 +148,7 @@ function nodeView(node: GatewayNode): Record<string, unknown> {
  */
 class CommonsPluginHost implements RouteHost {
   readonly version = PLUGIN_VERSION;
+  community?: CommunityBridge;
 
   private runtime: RuntimeState | undefined;
   private startupError: CommonsPluginError | undefined;
@@ -159,6 +162,12 @@ class CommonsPluginHost implements RouteHost {
   /** Parse configuration and identity; failures leave a documented startup state. */
   async start(rawConfig: unknown): Promise<void> {
     try {
+      const community = parseCommunityPluginConfig(rawConfig);
+      if (community.enabled) {
+        this.community = new CommunityBridge(community, this.ctx.get('profileContext'), () =>
+          this.credentials(),
+        );
+      }
       const config = parseDshCommonsConfig(rawConfig);
       const identity = await loadIdentity(config);
       const adminToken = await this.resolveAdminToken(config);
@@ -183,7 +192,10 @@ class CommonsPluginHost implements RouteHost {
               `DSH Commons plugin failed to start: ${messageOf(error)}`,
             );
       this.startupError = failure;
-      this.log('error', `dsh-commons: startup failed: ${failure.code}: ${failure.message}`);
+      this.log(
+        this.community ? 'info' : 'error',
+        `dsh-commons: capabilities unavailable: ${failure.code}: ${failure.message}`,
+      );
     }
   }
 

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
+import { useImView, withView } from './use-view.js';
 import { leaveRoomItem, personalChatItems } from './chats/sheets.js';
 import { useImApp } from './context.js';
 import { Icon } from './icons.js';
@@ -22,6 +23,7 @@ import {
   Screen,
   ScreenHeader,
   Section,
+  TextButton,
   VerifiedBadge,
 } from './primitives.js';
 import {
@@ -39,11 +41,15 @@ import { copyText } from './chat/context-menu.js';
 type InfoTabValue = Exclude<ImInfoTab, 'function'>;
 
 export function InfoScreen({ chatId, tab }: { chatId: string; tab?: ImInfoTab }): ReactNode {
-  const app = useImApp();
-  const { t, state, ui } = app;
+  const base = useImApp();
+  const joined = chatById(base.state, chatId)?.allowedActions !== undefined;
   const [active, setActive] = useState<InfoTabValue>(
     tab === undefined || tab === 'function' ? 'members' : tab,
   );
+  const memberPage = useImView('members', chatId, joined && active === 'members');
+  const messages = useImView('messages', chatId, joined && active !== 'members');
+  const app = { ...base, state: withView(base.state, memberPage.page ?? messages.page) };
+  const { t, state, ui } = app;
   const chat = chatById(state, chatId);
   const header = <ScreenHeader title={t('Info')} onBack={ui.back} />;
   if (chat === undefined) {
@@ -164,6 +170,13 @@ export function InfoScreen({ chatId, tab }: { chatId: string; tab?: ImInfoTab })
                     </div>
                   )}
                 </>
+              ) : null}
+              {active === 'members' && memberPage.more ? (
+                <TextButton
+                  label={t('Load more members')}
+                  disabled={memberPage.busy}
+                  onClick={memberPage.more}
+                />
               ) : null}
               {active === 'media' ? <MediaGrid rows={mediaRows} chatId={chatId} /> : null}
               {active === 'files' ? <FilesPane chatId={chatId} /> : null}

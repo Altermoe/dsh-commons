@@ -328,6 +328,7 @@ export function performDiscovery(
       return target.id;
     }
     default:
+      if (!('url' in command)) throw new MockImError('IM_INVALID_INPUT');
       return updateSource(account, client, command, now, feed);
   }
 }

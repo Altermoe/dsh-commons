@@ -97,7 +97,7 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 
 - DSH 0.2.2-rc.5（PowerShell CLI 验收版本，见 [兼容性说明](../reference/compatibility.md#5-dsh-插件集成)）；
 - 本仓库已 `pnpm install && pnpm build`；
-- 一个 Commons 节点身份（`pnpm node:keygen` 生成，或复用已运行节点的 key 文件）。
+- 能力调用需要 Commons 节点身份（`pnpm node:keygen` 生成，或复用已运行节点的 key 文件）。只使用社区时，可在 Loader 行单独启用 `community.enabled`。
 
 先构建本仓库（Host 半走 tsc，Client 半走 rolldown）：
 
@@ -136,6 +136,19 @@ dsh --profile web --no-open --host 127.0.0.1 --port 0
 DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: 'b' } })` 打开配置中别名为 `b` 的 peer 目录。会话头和指引页打开本机目录。 [右栏接线](../../plugins/dsh-plugin/src/client/index.tsx) · [实测记录](../evidence/p1-dsh-cli.md)
 
 ## 2. 配置
+
+只使用社区时，可安装插件后在 profile 的 Loader 行设置如下内容。社区站点和能力 peer 各自配置。
+
+```yaml
+- id: dsh-commons
+  name: '@dsh-commons/dsh-plugin'
+  config:
+    community:
+      enabled: true
+      recommendedSources: ['https://index.example.org/communities.json']
+```
+
+从「聊天 → 发现与加入」打开社区域名或邀请。选好已有账号或开户后，在所属站验证页输入面板短码。开包后，所属人可从「我的 → 账号」再次验证 Passkey、委派运营，以及管理设备、通行密钥和恢复码。会话凭证保存到宿主的凭证服务，站点地址清单用于换机导入。常规站点和索引使用 HTTPS。在隔离的本机验收中可把规范回环 origin 加到 `community.allowPrivateOrigins`。 [真实 Host 验收](../evidence/p1-dsh-cli.md#2026-11-24-社区运行时复验) · [开包与部署](community-docker.md#开包并验证)
 
 使用 IAM 管理能力节点时，设置 `admin.auth: iam`，把持 `dsh.admin` 的短期 access token 存入 `admin.tokenKey` 对应凭证。 [节点配置](../reference/configuration.md)
 
@@ -263,7 +276,7 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 
 ## 7. 已知限制
 
-- 社区 IM 读写与频道运营当前由预览 mock 提供。真实 Host 的社区载荷和 Matrix 消息同步属于后续接线。 [缺口清单](../evidence/gaps.md)
+- 社区节点启用后，面板使用真实站内会话和房间权限。 [真实 Host 验收](../evidence/p1-dsh-cli.md#2026-11-24-社区运行时复验)
 - 社区 IM 的频道里，能力频道的内容来自已验证目录（manifest 文本），不是真实频道消息；「频道历史」在 MVP 里是说明文案。
 - 启用状态是进程内内存态；DSH 重启后回到"只注册 `commons_catalog`"。
 - 节点启用 IAM 后，持 `dsh.read` 的用户可通过节点 API 查询本人的 grant 和调用审计。面板的全局管理视图需要 `dsh.admin`。 [兼容性说明](../reference/compatibility.md#5-dsh-插件集成)

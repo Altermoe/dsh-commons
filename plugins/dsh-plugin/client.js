@@ -24,6 +24,7 @@ window.__ModuleLoader__.load({
 		*/
 		/** Full IM stylesheet injected with the panel stylesheet. */
 		const IM_CSS = `
+.dshc-im-avatar__image{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .dshc-im-app{
   position:relative;
   display:flex;flex-direction:column;box-sizing:border-box;height:100%;min-height:0;
@@ -1098,6 +1099,10 @@ p.dshc-im-discovery-error{margin:0;padding:10px 14px;font-size:13px}
   text-overflow:ellipsis;white-space:nowrap;
 }
 .dshc-im-chat__selactions{display:flex;flex:none;align-items:center;gap:2px}
+.dshc-im-message-file{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.dshc-im-message-file img,.dshc-im-message-file video,.dshc-im-message-file audio{max-width:100%}
+.dshc-im-message-file img,.dshc-im-message-file video{max-height:240px;object-fit:contain}
+.dshc-im-message-file a{color:var(--dsw-alias-text-primary);text-decoration:underline}
 
 
 /* -- Composer shell ------------------------------------------------------- */
@@ -2175,7 +2180,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			{
 				const headers = {
 					accept: "application/json",
-					...body === void 0 ? {} : { "content-type": "application/json" }
+					...body === void 0 ? {} : { "content-type": "application/json" },
+					...options.headers
 				};
 				response = await fetch(API + path, {
 					method: requestInit.method,
@@ -2210,10 +2216,83 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				body: JSON.stringify(body)
 			});
 		}
-		async function submitImCommand(command) {
-			const result = await postJson("im/command", command);
-			if (result?.ok !== true) throw new Error("Invalid community command response.");
-			return result;
+		var ImOperationPending = class extends Error {
+			code = "IM_OPERATION_PENDING";
+			constructor() {
+				super("The community operation is awaiting confirmation.");
+			}
+		};
+		function unknownOutcome(error) {
+			const status = failureOf(error).status;
+			return status === void 0 || status >= 500;
+		}
+		async function submitImCommand(command, operationId = crypto.randomUUID(), checkOnly = false) {
+			const send = () => request("im/command", {
+				method: "POST",
+				body: JSON.stringify(command),
+				headers: { "Idempotency-Key": operationId }
+			});
+			let result;
+			if (!checkOnly) try {
+				result = await send();
+			} catch (error) {
+				if (!unknownOutcome(error)) throw error;
+			}
+			if (result && "ok" in result && result.ok === true) return result;
+			if (result !== void 0 && (!result || !("state" in result) || result.state !== "pending" || result.operationId !== operationId)) throw new Error("Invalid community command response.");
+			let resent = false;
+			for (let attempt = 0; attempt < 8; attempt++) {
+				try {
+					const next = await postJson("im/operation", { operationId });
+					if (next && "ok" in next && next.ok === true) return next;
+				} catch (error) {
+					if (failureOf(error).code === "IM_NOT_FOUND" && result === void 0 && !checkOnly && !resent) {
+						resent = true;
+						try {
+							result = await send();
+							if (result && "ok" in result && result.ok === true) return result;
+						} catch (retryError) {
+							if (!unknownOutcome(retryError)) throw retryError;
+						}
+					} else if (!unknownOutcome(error)) throw error;
+				}
+				await new Promise((resolve) => setTimeout(resolve, 750));
+			}
+			throw new ImOperationPending();
+		}
+		async function readImPage(view, ref, cursor, q) {
+			const query = new URLSearchParams({
+				imVersion: "1",
+				view,
+				ref
+			});
+			if (cursor) query.set("cursor", cursor);
+			if (q) query.set("q", q);
+			const { community } = await getJson(`status?${query}`);
+			if (community.page.view !== view || community.page.ref !== ref) throw new Error("Invalid community page");
+			return community.page;
+		}
+		async function uploadImMedia(chatId, file) {
+			const uploadId = crypto.randomUUID();
+			const prefix = `im/media?chat=${encodeURIComponent(chatId)}`;
+			const partPath = `${prefix}&upload=${uploadId}`;
+			const type = file.type.split("/")[0];
+			const kind = type === "image" || type === "video" || type === "audio" ? type : "file";
+			const { partSize, partCount, ready } = await postJson(prefix, {
+				uploadId,
+				name: file.name,
+				kind,
+				size: file.size
+			});
+			if (!ready) for (let index = 0; index < partCount; index++) {
+				const response = await fetch(`${API}${partPath}&part=${index}`, {
+					method: "PUT",
+					headers: { "content-type": "application/octet-stream" },
+					body: file.slice(index * partSize, (index + 1) * partSize)
+				});
+				if (!response.ok) throw (await response.json().catch(() => void 0))?.error ?? Object.assign(/* @__PURE__ */ new Error("Media upload failed"), { code: "IM_BACKEND_UNAVAILABLE" });
+			}
+			return (await postJson(partPath, {})).mediaId;
 		}
 		/** Load one Host route and expose its loading/ready/error phase. */
 		function useRequest(retainData = false) {
@@ -2852,7 +2931,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return cleaned.slice(0, 2).toUpperCase() || "?";
 		}
 		/** Round avatar with an initials/emoji/icon fallback and an optional presence dot. */
-		function Avatar({ name, color, size = "md", emoji, icon, online = false, title }) {
+		function Avatar({ name, src, color, size = "md", emoji, icon, online = false, title }) {
 			const classes = [`dshc-im-avatar`, `dshc-im-avatar--${size}`];
 			const style = color === void 0 ? void 0 : { ["--dshc-im-avatar-color"]: color };
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
@@ -2860,7 +2939,12 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				style,
 				title,
 				"aria-hidden": title === void 0,
-				children: [icon === void 0 ? emoji === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+				children: [src ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("img", {
+					className: "dshc-im-avatar__image",
+					src,
+					alt: "",
+					loading: "lazy"
+				}) : icon === void 0 ? emoji === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 					className: "dshc-im-avatar__text",
 					children: avatarInitials(name)
 				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
@@ -3093,7 +3177,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 		}
 		/** Labelled text input/textarea used by the profile and creation forms. */
-		function TextField({ label, value, onChange, placeholder, multiline = false, hint, maxLength }) {
+		function TextField({ label, value, onChange, readOnly, placeholder, multiline = false, hint, maxLength }) {
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("label", {
 				className: "dshc-im-field",
 				children: [
@@ -3104,19 +3188,21 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					multiline ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("textarea", {
 						className: "dshc-im-field__input dshc-im-field__input--area",
 						value,
+						readOnly,
 						placeholder,
 						spellCheck: false,
 						rows: 3,
 						maxLength,
-						onChange: (event) => onChange(event.target.value)
+						onChange: (event) => onChange?.(event.target.value)
 					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
 						type: "text",
 						className: "dshc-im-field__input",
 						value,
+						readOnly,
 						placeholder,
 						spellCheck: false,
 						maxLength,
-						onChange: (event) => onChange(event.target.value)
+						onChange: (event) => onChange?.(event.target.value)
 					}),
 					hint === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 						className: "dshc-im-field__hint",
@@ -3248,7 +3334,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 		}
 		/** Settings row with a trailing switch. */
-		function ToggleRow({ title, subtitle, checked, onChange }) {
+		function ToggleRow({ title, subtitle, checked, disabled, onChange }) {
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 				className: "dshc-im-row",
 				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
@@ -3263,7 +3349,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Switch, {
 					checked,
 					onChange,
-					label: title
+					label: title,
+					disabled
 				})]
 			});
 		}
@@ -4550,6 +4637,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return community === void 0 ? packages.length > 0 : community.canAddChats && packages.some(({ id }) => id === community.packageId);
 		}
 		function canManageChat(state, chat) {
+			if (chat.allowedActions) return chat.allowedActions.manage;
 			return state.permissions.credentialValid && chat.kind !== "saved" && (chat.myRole === "owner" || chat.myRole === "admin");
 		}
 		/** The community's rooms and authorized history, including rooms removed from the list. */
@@ -4573,6 +4661,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			};
 		}
 		function canWriteChat(chat) {
+			if (chat.allowedActions) return chat.allowedActions.send;
 			return chat.kind !== "channel" && chat.myRole !== void 0 && chat.sharedArchived !== true;
 		}
 		/** Display title of a chat. */
@@ -5588,10 +5677,30 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					id: "read",
 					icon: unread > 0 ? "check" : "eye",
 					label: unread > 0 ? t("Mark as read") : t("Mark as unread"),
-					onSelect: () => dispatch({
-						type: unread > 0 ? "read" : "mark-unread",
-						chatId
-					})
+					onSelect: () => {
+						if (!app.state.features || chat.kind === "saved") {
+							dispatch({
+								type: unread > 0 ? "read" : "mark-unread",
+								chatId
+							});
+							return;
+						}
+						const last = lastMessage(app.state, chatId);
+						commands.submit(unread === 0 ? {
+							action,
+							chatId,
+							operation: "mark-unread"
+						} : last ? {
+							action,
+							chatId,
+							operation: "read",
+							messageId: last.id
+						} : {
+							action,
+							chatId,
+							operation: "mark-read"
+						});
+					}
 				}
 			];
 			if (chat.sharedArchived !== true) items.push({
@@ -5639,7 +5748,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					}, t("Chat deleted"))
 				})
 			});
-			return items;
+			return app.state.features && chat.kind === "saved" ? items.filter(({ id }) => id === "clear") : items;
 		}
 		function openChatMenu(app, chat) {
 			const items = personalChatItems(app, chat);
@@ -6042,12 +6151,17 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			IM_SOURCE_INVALID: [422, "The community index is invalid."],
 			IM_SOURCE_VERSION_UNSUPPORTED: [422, "This community index version is unsupported."]
 		};
-		/** URL preserves path case, percent encoding and query parameters. */
+		/** URL preserves path case, percent encoding and query parameters. Loopback HTTP is for local services. */
 		function httpsAddress(input) {
 			const trimmed = input.trim();
-			if (!/^https:\/\/[^/\\]/i.test(trimmed)) return null;
+			if (!/^https?:\/\/[^/\\]/i.test(trimmed)) return null;
 			try {
 				const url = new URL(trimmed);
+				if (url.protocol === "http:" && ![
+					"localhost",
+					"127.0.0.1",
+					"[::1]"
+				].includes(url.hostname)) return null;
 				if (url.username !== "" || url.password !== "") return null;
 				url.hash = "";
 				return url;
@@ -6440,6 +6554,138 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				})
 			});
 		}
+		// src/client/im/use-view.ts
+		function useImView(view, ref, enabled, query) {
+			const { bootstrap } = useImApp();
+			const latest = (0, react.useRef)(0);
+			const [state, setState] = (0, react.useState)();
+			const current = enabled && state?.ref === ref && state.query === query && state.snapshot === bootstrap ? state : void 0;
+			const cursor = current?.page?.next;
+			const load = (0, react.useCallback)(async (after) => {
+				if (!enabled || !bootstrap?.features) return;
+				const serial = ++latest.current;
+				setState((previous) => ({
+					ref,
+					query,
+					snapshot: bootstrap,
+					busy: true,
+					...after && previous ? { page: previous.page } : {}
+				}));
+				try {
+					const page = await readImPage(view, ref, after, query);
+					if (serial !== latest.current) return;
+					setState((previous) => ({
+						ref,
+						query,
+						snapshot: bootstrap,
+						busy: false,
+						page: after && previous?.page ? merge(previous.page, page) : page
+					}));
+				} catch (error) {
+					if (serial === latest.current) setState({
+						ref,
+						query,
+						snapshot: bootstrap,
+						busy: false,
+						failure: failureOf(error)
+					});
+				}
+			}, [
+				bootstrap,
+				enabled,
+				query,
+				ref,
+				view
+			]);
+			(0, react.useEffect)(() => {
+				if (!enabled) return;
+				const timer = setTimeout(() => {
+					load();
+				}, query ? 250 : 0);
+				return () => {
+					clearTimeout(timer);
+					latest.current++;
+				};
+			}, [
+				enabled,
+				load,
+				query
+			]);
+			return {
+				page: current?.page,
+				busy: current?.busy === true,
+				failure: current?.failure,
+				retry: () => void load(),
+				more: cursor ? () => void load(cursor) : void 0
+			};
+		}
+		function merge(before, after) {
+			if (before.view === "messages" && after.view === "messages") {
+				const byId = new Map([...after.items, ...before.items].map((item) => [item.id, item]));
+				const users = new Map([...before.users, ...after.users].map((user) => [user.id, user]));
+				return {
+					...after,
+					items: [...byId.values()],
+					users: [...users.values()],
+					polls: {
+						...after.polls,
+						...before.polls
+					}
+				};
+			}
+			if (before.view === "members" && after.view === "members") return {
+				...after,
+				items: [...before.items, ...after.items]
+			};
+			if (before.view === "audit" && after.view === "audit") return {
+				...after,
+				items: [...before.items, ...after.items]
+			};
+			return after;
+		}
+		function withView(state, page) {
+			if (!page) return state;
+			if (page.view === "audit") return {
+				...state,
+				audit: page.items
+			};
+			const users = [...new Map([...state.users, ...page.view === "messages" ? page.users : page.items].map((user) => [user.id, user])).values()];
+			if (page.view === "messages") return {
+				...state,
+				users,
+				messages: {
+					...state.messages,
+					[page.ref]: page.items
+				},
+				polls: {
+					...state.polls,
+					...page.polls
+				}
+			};
+			const byId = new Map(page.items.map((user) => [user.id, user]));
+			for (const entry of state.memberships) if (entry.chatId === page.ref && !byId.has(entry.userId)) byId.set(entry.userId, {
+				...state.me,
+				online: false,
+				role: entry.role
+			});
+			return {
+				...state,
+				users,
+				chats: state.chats.map((chat) => chat.id === page.ref ? {
+					...chat,
+					memberIds: [...byId.keys()]
+				} : chat),
+				memberships: [...state.memberships.filter((entry) => entry.chatId !== page.ref), ...[...byId.values()].map((user) => ({
+					chatId: page.ref,
+					userId: user.id,
+					role: user.role
+				}))],
+				communities: state.communities.map((community) => community.id === page.ref ? {
+					...community,
+					memberCount: Math.max(community.memberCount, page.items.length)
+				} : community)
+			};
+		}
 		// src/client/im/chat-search-screen.tsx
 		/**
 		* In-chat search screen: one conversation's message history filtered by a
@@ -6467,9 +6713,11 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		/** In-chat search drill-in. */
 		function ChatSearchScreen({ chatId, onJump }) {
-			const { t, state, ui } = useImApp();
+			const { t, state: snapshot, ui } = useImApp();
 			const [query, setQuery] = (0, react.useState)("");
 			const needle = query.trim().toLowerCase();
+			const results = useImView("messages", chatId, !!(snapshot.features && chatById(snapshot, chatId)?.allowedActions !== void 0) && needle !== "", needle.slice(0, 120));
+			const state = (0, react.useMemo)(() => withView(snapshot, results.page), [results.page, snapshot]);
 			const chat = chatById(state, chatId);
 			const hits = (0, react.useMemo)(() => {
 				if (needle === "") return [];
@@ -6492,7 +6740,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				needle,
 				state
 			]);
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Screen, {
 				header: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 					className: "dshc-im-chatsearch__head",
 					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SearchField, {
@@ -6507,10 +6755,17 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						children: t("{count} results", { count: hits.length })
 					})]
 				}),
-				children: needle === "" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+				children: [needle === "" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 					icon: "search",
 					title: t("Search this chat"),
 					text: t("Find messages by text, caption or file name.")
+				}) : results.failure ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					icon: "warning",
+					title: t(results.failure.code),
+					action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						label: t("Retry"),
+						onClick: results.retry
+					})
 				}) : hits.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 					icon: "search",
 					title: t("No messages found"),
@@ -6550,7 +6805,11 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							})]
 						}, hit.message.id);
 					})
-				})
+				}), results.more ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+					label: t("Load more"),
+					onClick: results.more,
+					disabled: results.busy
+				}) : null]
 			});
 		}
 		// src/client/im/chat/context-menu.tsx
@@ -6616,7 +6875,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		function openForwardTargets(env, messages) {
 			if (messages.length === 0) return;
 			const { t, state, chat: origin, commands, ui } = env;
-			const targets = visibleChats(state).filter((chat) => chat.id !== origin.id && canWriteChat(chat));
+			const targets = visibleChats(state).filter((chat) => chat.id !== origin.id && canWriteChat(chat) && (!state.features || chat.kind === "saved" || origin.site && origin.site === chat.site));
 			if (targets.length === 0) {
 				ui.toast(t("No other chats to forward to."));
 				return;
@@ -6649,17 +6908,28 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const writable = canWriteChat(chat);
 			const mine = message.senderId === state.me.id;
 			const text = messageText(message, t);
-			const items = QUICK_REACTIONS.map((emoji) => ({
+			const items = (!state.features || chat.interactions && !chat.sharedArchived ? QUICK_REACTIONS : []).map((emoji) => ({
 				id: "react-" + emoji,
 				label: emoji,
-				onSelect: () => dispatch({
-					type: "react",
-					chatId: message.chatId,
-					messageId: message.id,
-					emoji
-				})
+				onSelect: () => {
+					if (chat.interactions) {
+						const selected = message.reactions?.find((item) => item.emoji === emoji)?.mine !== true;
+						commands.submit({
+							action: "im.messages.react",
+							chatId: chat.id,
+							messageId: message.id,
+							emoji,
+							selected
+						});
+					} else dispatch({
+						type: "react",
+						chatId: message.chatId,
+						messageId: message.id,
+						emoji
+					});
+				}
 			}));
-			if (writable) items.push({
+			if (writable && (!state.features || chat.kind !== "saved")) items.push({
 				id: "reply",
 				icon: "reply",
 				label: t("Reply"),
@@ -6692,7 +6962,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					})
 				});
 			}
-			if (writable && mine && message.content.type === "text") items.push({
+			if (writable && mine && message.content.type === "text" && (!state.features || chat.kind !== "saved")) items.push({
 				id: "edit",
 				icon: "edit",
 				label: t("Edit"),
@@ -7051,8 +7321,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return [pair[0], pair[1]];
 		}
 		/** Poll card: options, result bars, quiz correctness and total votes. */
-		function PollBody({ pollId }) {
-			const { t, state, dispatch } = useImApp();
+		function PollBody({ pollId, message, chat }) {
+			const { t, state, dispatch, commands } = useImApp();
 			const poll = state.polls[pollId];
 			if (poll === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 				className: "dshc-im-msg__caption",
@@ -7095,12 +7365,22 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							type: "button",
 							className: classes.join(" "),
 							"aria-pressed": mine,
-							disabled: poll.closed === true,
+							disabled: poll.closed === true || commands.busy || chat.interactions === true && chat.sharedArchived === true,
 							onClick: () => {
-								dispatch({
-									type: "vote",
-									pollId: poll.id,
-									optionId: option.id
+								if (!chat.interactions) {
+									dispatch({
+										type: "vote",
+										pollId: poll.id,
+										optionId: option.id
+									});
+									return;
+								}
+								const choices = mine ? poll.myVotes.filter((id) => id !== option.id) : poll.multiple ? [...poll.myVotes, option.id] : [option.id];
+								commands.submit({
+									action: "im.messages.vote",
+									chatId: chat.id,
+									messageId: message.id,
+									choices: choices.map(Number)
 								});
 							},
 							children: [
@@ -7267,7 +7547,11 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						})]
 					});
 				}
-				case "poll": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PollBody, { pollId: content.pollId });
+				case "poll": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PollBody, {
+					pollId: content.pollId,
+					message,
+					chat
+				});
 				case "link": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(LinkCard, {
 					url: content.url,
 					title: content.title,
@@ -7302,7 +7586,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		/** One message bubble and its interactive surface. */
 		function MessageRow({ message, chat, previous, highlighted, selecting, selected, onToggleSelect, onOpenActions, onJumpTo }) {
-			const { t, state, dispatch } = useImApp();
+			const { t, state, dispatch, commands } = useImApp();
+			const attachmentLabel = message.attachments?.map((file) => file.name).join(", ");
+			const bodyRepeatsAttachment = attachmentLabel && message.content.type === "text" && message.content.text === attachmentLabel;
 			const own = isMine(state, message);
 			const reply = replyTarget(state, message);
 			const sender = message.senderId === "" ? void 0 : userById(state, message.senderId);
@@ -7427,10 +7713,36 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 											children: excerptOf(reply.content, t)
 										})]
 									}),
-									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(MessageContent, {
+									bodyRepeatsAttachment ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MessageContent, {
 										message,
 										chat
 									}),
+									message.attachments?.map((file) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+										className: "dshc-im-message-file",
+										children: [
+											file.kind === "image" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("img", {
+												src: file.url,
+												alt: file.name,
+												loading: "lazy"
+											}) : null,
+											file.kind === "audio" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("audio", {
+												src: file.url,
+												controls: true,
+												preload: "none"
+											}) : null,
+											file.kind === "video" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("video", {
+												src: file.url,
+												controls: true,
+												preload: "none",
+												"aria-label": file.name
+											}) : null,
+											/* @__PURE__ */ (0, react_jsx_runtime.jsx)("a", {
+												href: file.url + "&download=1",
+												download: file.name,
+												children: file.name
+											})
+										]
+									}, file.id)),
 									/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
 										className: "dshc-im-msg__meta",
 										children: [
@@ -7469,7 +7781,18 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 									className: reaction.mine === true ? "dshc-im-reaction dshc-im-reaction--mine" : "dshc-im-reaction",
 									"aria-pressed": reaction.mine === true,
 									"aria-label": t("React with {emoji}", { emoji: reaction.emoji }),
+									disabled: commands.busy || chat.interactions === true && chat.sharedArchived === true,
 									onClick: () => {
+										if (chat.interactions) {
+											commands.submit({
+												action: "im.messages.react",
+												chatId: chat.id,
+												messageId: message.id,
+												emoji: reaction.emoji,
+												selected: !reaction.mine
+											});
+											return;
+										}
 										dispatch({
 											type: "react",
 											chatId: message.chatId,
@@ -7668,7 +7991,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		const MIN_OPTIONS = 2;
 		const MAX_OPTIONS = 4;
 		/** Poll builder rendered above the composer input row. */
-		function PollEditor({ t, onCreate, onCancel }) {
+		function PollEditor({ t, live, onCreate, onCancel }) {
 			const [question, setQuestion] = (0, react.useState)("");
 			const [options, setOptions] = (0, react.useState)(["", ""]);
 			const [multiple, setMultiple] = (0, react.useState)(false);
@@ -7724,6 +8047,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						placeholder: t("Ask a question"),
 						"aria-label": t("Poll question"),
 						spellCheck: false,
+						maxLength: 240,
 						onChange: (event) => setQuestion(event.target.value)
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
@@ -7737,6 +8061,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 								placeholder: t("Option {index}", { index: index + 1 }),
 								"aria-label": t("Option {index}", { index: index + 1 }),
 								spellCheck: false,
+								maxLength: 120,
 								onChange: (event) => patchOption(index, event.target.value)
 							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
 								type: "button",
@@ -7781,7 +8106,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 									label: t("Anonymous")
 								})]
 							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+							live ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
 								className: "dshc-im-composer__poll-toggle",
 								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Quiz mode") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Switch, {
 									checked: quiz,
@@ -7824,11 +8149,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		* Conversation composer: reply/edit context, text draft, attachments, polls,
 		* emoji/sticker/GIF picker and the mock voice recorder.
 		*
-		* All mutations go through the reducer (`set-draft`, `send`, `edit`,
-		* `add-poll`); all transient UI state (open picker, poll builder, recording
-		* timer) stays local to the composer. The component never touches the network:
-		* attachments are built locally from the product content palettes and the
-		* community bootstrap payload.
+		* The draft stays in the reducer. Attachments for real rooms are uploaded in
+		* bounded parts before a send. The preview uses its synthetic content picker.
 		* @module
 		*/
 		/** Recording cap of the mock voice message, in seconds. */
@@ -7858,6 +8180,12 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		function Composer({ chatId, replyTo, editing, onClearContext, disabled = false, disabledHint }) {
 			const { t, state, dispatch, ui, commands } = useImApp();
 			const { submit: sendCommand, busy } = commands;
+			const live = state.features !== void 0;
+			const room = state.chats.find((item) => item.id === chatId);
+			const mediaEnabled = room?.mediaEnabled === true;
+			const fileInput = (0, react.useRef)(null);
+			const [uploading, setUploading] = (0, react.useState)(false);
+			const [uploadError, setUploadError] = (0, react.useState)("");
 			const draft = state.drafts[chatId] ?? "";
 			const [picker, setPicker] = (0, react.useState)(null);
 			const [pollOpen, setPollOpen] = (0, react.useState)(false);
@@ -7941,9 +8269,43 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				replyTo?.id,
 				sendCommand
 			]);
+			const sendFiles = async (files) => {
+				if (files.length === 0 || busy || uploading || disabled) return;
+				if (files.length > 4) {
+					setUploadError("Choose up to four attachments.");
+					return;
+				}
+				setUploading(true);
+				setUploadError("");
+				try {
+					const mediaIds = [];
+					for (const file of files) mediaIds.push(await uploadImMedia(chatId, file));
+					if (await sendCommand({
+						action: "im.messages.send",
+						chatId,
+						mediaIds,
+						content: {
+							type: "text",
+							text: draft.trim()
+						},
+						replyToId: replyTo?.id
+					})) {
+						dispatch({
+							type: "message-sent",
+							chatId,
+							draft
+						});
+						onClearContext();
+					}
+				} catch (error) {
+					setUploadError(failureOf(error).code);
+				} finally {
+					setUploading(false);
+				}
+			};
 			const submit = (0, react.useCallback)(() => {
 				const text = draft.trim();
-				if (disabled || busy || text === "") return;
+				if (disabled || busy || uploading || text === "") return;
 				sendCommand(editing === void 0 ? {
 					action: "im.messages.send",
 					chatId,
@@ -7978,7 +8340,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				editing,
 				onClearContext,
 				replyTo?.id,
-				sendCommand
+				sendCommand,
+				uploading
 			]);
 			/** Stop the mock recording, optionally sending the voice message. */
 			const finishVoice = (0, react.useCallback)((send) => {
@@ -8071,6 +8434,22 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			};
 			/** Publish a poll and its message together. */
 			const createPoll = (draftPoll) => {
+				if (live) {
+					const { question, options, multiple, anonymous } = draftPoll;
+					sendCommand({
+						action: "im.messages.poll",
+						chatId,
+						poll: {
+							question,
+							options,
+							multiple,
+							anonymous
+						}
+					}).then((receipt) => {
+						if (receipt) setPollOpen(false);
+					});
+					return;
+				}
 				const pollId = localId("poll");
 				const poll = {
 					id: pollId,
@@ -8270,17 +8649,45 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					}),
 					pollOpen ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PollEditor, {
 						t,
+						live,
 						onCreate: createPoll,
 						onCancel: () => setPollOpen(false)
+					}) : null,
+					uploadError ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-im-discovery-error",
+						role: "alert",
+						children: t(uploadError)
+					}) : null,
+					uploading ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-im-note",
+						role: "status",
+						children: t("Uploading attachments")
+					}) : null,
+					mediaEnabled ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+						type: "file",
+						ref: fileInput,
+						hidden: true,
+						multiple: true,
+						onChange: (event) => {
+							const files = Array.from(event.currentTarget.files ?? []);
+							event.currentTarget.value = "";
+							sendFiles(files);
+						}
 					}) : null,
 					recording === null ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 						className: "dshc-im-composer__bar",
 						children: [
-							editing === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+							room?.interactions && !editing ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+								icon: "poll",
+								label: t("Create poll"),
+								disabled: busy || uploading,
+								onClick: () => setPollOpen((current) => !current)
+							}) : null,
+							editing === void 0 && (!live || mediaEnabled) ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
 								icon: "attach",
 								label: t("Attach"),
-								disabled: busy,
-								onClick: openAttachSheet
+								disabled: busy || uploading,
+								onClick: live ? () => fileInput.current?.click() : openAttachSheet
 							}) : null,
 							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 								className: "dshc-im-composer__field",
@@ -8296,23 +8703,23 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 									onKeyDown: handleTextareaKeyDown
 								})
 							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+							live ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
 								icon: "emoji",
 								label: t("Emoji and stickers"),
 								active: picker !== null,
 								onClick: togglePicker
 							}),
-							draft.trim() === "" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+							draft.trim() === "" ? live ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
 								icon: "mic",
 								label: t("Record voice message"),
-								disabled: busy,
+								disabled: busy || uploading,
 								onClick: startRecording
 							}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
 								type: "button",
 								className: "dshc-im-composer__send",
 								"aria-label": t("Send"),
 								title: t("Send"),
-								disabled: busy,
+								disabled: busy || uploading,
 								onClick: submit,
 								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
 									name: "send",
@@ -8378,10 +8785,11 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		// src/client/im/info/shared.tsx
 		/** Leading-avatar row used by member lists and community chat lists. */
-		function AvatarRow({ name, color, emoji, online = false, title, subtitle, trailing, onClick }) {
+		function AvatarRow({ name, avatarUrl, color, emoji, online = false, title, subtitle, trailing, onClick }) {
 			const content = /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
 				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
 					name,
+					src: avatarUrl,
 					color,
 					emoji,
 					size: "md",
@@ -8432,6 +8840,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const { t } = useImApp();
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AvatarRow, {
 				name: user.name,
+				avatarUrl: user.avatarUrl,
 				color: user.color,
 				online: user.online,
 				title: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
@@ -8632,6 +9041,24 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		/** Conversation drill-in screen. */
 		function ChatScreen({ chatId, highlightMessageId }) {
 			const app = useImApp();
+			const view = useImView("messages", chatId, app.bootstrap?.chats.some((chat) => chat.id === chatId && chat.allowedActions !== void 0 && !app.bootstrap?.personal?.[chat.id]?.hidden) === true);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ImAppContext.Provider, {
+				value: {
+					...app,
+					state: withView(app.state, view.page)
+				},
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatHistory, {
+					chatId,
+					highlightMessageId,
+					loadEarlier: view.more,
+					loading: view.busy,
+					error: view.failure?.code,
+					retry: view.retry
+				})
+			});
+		}
+		function ChatHistory({ chatId, highlightMessageId, loadEarlier, loading, error, retry }) {
+			const app = useImApp();
 			const { t, state, dispatch, ui, commands } = app;
 			const chat = chatById(state, chatId);
 			const messages = chatMessages(state, chatId);
@@ -8664,6 +9091,52 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const [atBottom, setAtBottom] = (0, react.useState)(true);
 			const [missed, setMissed] = (0, react.useState)(0);
 			const [highlightId, setHighlightId] = (0, react.useState)(null);
+			const readRef = (0, react.useRef)("");
+			const newest = messages.at(-1)?.id;
+			const unread = chat ? chatUnread(state, chat) : 0;
+			const joined = !!chat?.allowedActions;
+			(0, react.useEffect)(() => {
+				if (!joined || !atBottom || unread === 0) return;
+				const stamp = `${chatId}:${newest ?? ""}`;
+				if (readRef.current === stamp) return;
+				readRef.current = stamp;
+				submitImCommand(newest ? {
+					action: "im.personal.update",
+					chatId,
+					operation: "read",
+					messageId: newest
+				} : {
+					action: "im.personal.update",
+					chatId,
+					operation: "mark-read"
+				}).then(() => dispatch({
+					type: "read",
+					chatId
+				})).catch(() => {
+					if (readRef.current === stamp) readRef.current = "";
+				});
+			}, [
+				atBottom,
+				chatId,
+				dispatch,
+				joined,
+				newest,
+				unread
+			]);
+			const jumpPages = (0, react.useRef)(0);
+			(0, react.useEffect)(() => {
+				jumpPages.current = 0;
+			}, [chatId, highlightMessageId]);
+			(0, react.useEffect)(() => {
+				if (!highlightMessageId || !loadEarlier || loading || jumpPages.current >= 5 || messages.some((message) => message.id === highlightMessageId)) return;
+				jumpPages.current++;
+				loadEarlier();
+			}, [
+				highlightMessageId,
+				loadEarlier,
+				loading,
+				messages
+			]);
 			const scrollToBottom = (0, react.useCallback)(() => {
 				const container = scrollRef.current;
 				if (container === null) return;
@@ -8718,7 +9191,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			}, [
 				chatId,
 				highlightMessageId,
-				jumpToMessage
+				jumpToMessage,
+				messageCount
 			]);
 			const replyTo = replyToId === null ? void 0 : messageById(state, chatId, replyToId);
 			const editing = editingId === null ? void 0 : messageById(state, chatId, editingId);
@@ -8998,20 +9472,38 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 								})
 							}) : null]
 						}),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 							className: "dshc-im-chat__scroll",
 							ref: scrollRef,
 							onScroll: handleScroll,
 							role: "log",
 							"aria-label": t("Messages"),
-							children: messageCount === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+							children: [error ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "dshc-im-pad",
+								role: "alert",
+								children: [
+									t(error),
+									" ",
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+										label: t("Retry"),
+										onClick: retry
+									})
+								]
+							}) : loadEarlier ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+								className: "dshc-im-pad",
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									label: t("Load earlier messages"),
+									disabled: loading,
+									onClick: loadEarlier
+								})
+							}) : null, messageCount === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 								icon: "chats",
 								title: t("No messages here yet"),
 								text: writable ? t("Send a message to start the chat.") : chat.myRole === void 0 ? t("Join this room to read its history.") : void 0
 							}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 								className: "dshc-im-chat__log",
 								children: logItems.map(renderLogItem)
-							})
+							})]
 						}),
 						atBottom || messageCount === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
 							type: "button",
@@ -9041,6 +9533,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		function CommunityScreen({ communityId }) {
 			const { t, state, commands, ui } = useImApp();
 			const community = communityById(state, communityId);
+			const directory = useImView("members", communityId, community?.site !== void 0 && community.isMember);
 			if (community === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
 				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
 					title: t("Community"),
@@ -9053,7 +9546,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				})
 			});
 			const chats = communityChats(state, community).filter((chat) => chat.archived !== true);
-			const members = communityMembers(state, community);
+			const members = directory.page?.items ?? communityMembers(state, community);
 			const joined = community.isMember;
 			const canChangeMembership = community.ownerId !== state.me.id;
 			const operations = communityOperations(state, community.id);
@@ -9120,6 +9613,20 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 								})
 							}) : chats.map((chat) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatRow, { chat }, chat.id))
 						}),
+						directory.more ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+							label: t("Load more members"),
+							onClick: directory.more,
+							disabled: directory.busy
+						}) : null,
+						community.canManage ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "link",
+							title: t("Discovery and invitations"),
+							chevron: true,
+							onClick: () => ui.push({
+								name: "community-invites",
+								communityId
+							})
+						}) }) : null,
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
 							title: t("Members"),
 							children: members.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
@@ -9167,6 +9674,436 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						}) : null
 					]
 				})
+			});
+		}
+		// src/client/im/community-avatar.tsx
+		function CommunityAvatarEditor({ origin, current }) {
+			const { t, commands } = useImApp();
+			const [source, setSource] = (0, react.useState)();
+			const [zoom, setZoom] = (0, react.useState)(100);
+			const [issue, setIssue] = (0, react.useState)("");
+			const input = (0, react.useRef)(null);
+			const canvas = (0, react.useRef)(null);
+			const preview = source !== void 0;
+			(0, react.useEffect)(() => () => source?.close(), [source]);
+			(0, react.useEffect)(() => {
+				const context = canvas.current?.getContext("2d");
+				if (!source || !context) return;
+				const side = Math.min(source.height, source.width) * 100 / zoom;
+				context.clearRect(0, 0, 128, 128);
+				context.drawImage(source, (source.width - side) / 2, (source.height - side) / 2, side, side, 0, 0, 128, 128);
+			}, [source, zoom]);
+			const choose = async (file) => {
+				setIssue("");
+				try {
+					if (!file.type.startsWith("image/") || file.size > 16777216) throw new Error();
+					const image = await createImageBitmap(file);
+					setZoom(100);
+					setSource(image);
+				} catch {
+					setIssue("Choose a supported picture under 16 MiB.");
+				}
+			};
+			const save = async () => {
+				const output = canvas.current?.toDataURL("image/png").split(",")[1];
+				if (!output) return;
+				if (await commands.submit({
+					action: "im.account.avatar",
+					origin,
+					image: output
+				})) setSource(void 0);
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+					type: "file",
+					accept: "image/png,image/jpeg,image/webp,image/gif,image/avif",
+					ref: input,
+					hidden: true,
+					onChange: (event) => {
+						const file = event.currentTarget.files?.[0];
+						if (file) choose(file);
+						event.currentTarget.value = "";
+					}
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+					icon: "image",
+					title: t("Choose and crop a photo"),
+					disabled: commands.busy,
+					onClick: () => input.current?.click()
+				}),
+				issue ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+					className: "dshc-im-discovery-error",
+					role: "alert",
+					children: t(issue)
+				}) : null,
+				preview ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-avatar-editor",
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("canvas", {
+							className: "dshc-im-avatar-editor__preview",
+							width: 128,
+							height: 128,
+							ref: canvas,
+							role: "img",
+							"aria-label": t("Crop preview")
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("label", {
+							className: "dshc-im-range",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Zoom") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+								type: "range",
+								min: 100,
+								max: 300,
+								value: zoom,
+								onChange: (event) => setZoom(event.currentTarget.valueAsNumber)
+							})]
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							label: t("Save photo"),
+							disabled: commands.busy,
+							onClick: () => void save()
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+							label: t("Cancel"),
+							disabled: commands.busy,
+							onClick: () => setSource(void 0)
+						})
+					]
+				}) : current ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-pad",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("img", {
+						className: "dshc-im-avatar-editor__preview",
+						src: current,
+						alt: t("Profile photo")
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						label: t("Remove photo"),
+						disabled: commands.busy,
+						onClick: () => void commands.submit({
+							action: "im.account.avatar",
+							origin,
+							image: null
+						})
+					})]
+				}) : null
+			] });
+		}
+		// src/client/im/community-accounts.tsx
+		function DeviceVerification({ origin }) {
+			const { t, state } = useImApp();
+			const account = state.discovery?.accounts?.find((entry) => entry.origin === origin);
+			const flow = account?.verification;
+			if (!flow && !account?.issue) return null;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-pad",
+				children: [account?.issue ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+					className: "dshc-im-discovery-error",
+					role: "alert",
+					children: t(account.issue)
+				}) : null, flow ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					role: "status",
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Enter this code on the site to continue.") }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: flow.code }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("a", {
+							href: flow.uri,
+							target: "_blank",
+							rel: "noreferrer noopener",
+							children: t("Open site verification")
+						}) })
+					]
+				}) : null]
+			});
+		}
+		function CommunityAccountsScreen() {
+			const { t, state, commands, ui } = useImApp();
+			const accounts = state.discovery?.accounts ?? [];
+			const [selected, select] = (0, react.useState)("");
+			const [sessions, setSessions] = (0, react.useState)();
+			const [passkeys, setPasskeys] = (0, react.useState)();
+			const [codes, setCodes] = (0, react.useState)([]);
+			const [addresses, setAddresses] = (0, react.useState)("");
+			const [name, setName] = (0, react.useState)("");
+			const account = accounts.find((entry) => entry.origin === selected) ?? accounts[0];
+			const origin = account?.origin;
+			const signedIn = account?.signedIn === true;
+			const operator = account?.operator === true;
+			(0, react.useEffect)(() => {
+				setSessions(void 0);
+				setPasskeys(void 0);
+				setCodes([]);
+				setName(account?.name ?? "");
+			}, [
+				account?.name,
+				origin,
+				signedIn
+			]);
+			const refreshDetails = async (action) => {
+				if (!origin) return;
+				const receipt = await commands.submit({
+					action,
+					origin
+				});
+				if (!receipt) return;
+				if (action === "im.account.sessions") setSessions(receipt.data);
+				else setPasskeys(receipt.data);
+			};
+			const start = (mode) => {
+				if (origin) commands.submit({
+					action: "im.discovery.sign-in",
+					origin,
+					mode
+				});
+			};
+			const importSites = async () => {
+				const lines = addresses.split(/\r?\n/g).map((value) => value.trim()).filter(Boolean);
+				if (await commands.submit({
+					action: "im.discovery.import-sites",
+					sites: lines
+				})) ui.toast(t("Community site addresses imported"));
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Community accounts"),
+					onBack: ui.back
+				}),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-pane",
+					children: [origin ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SelectField, {
+							label: t("Community site"),
+							value: origin,
+							onChange: select,
+							options: accounts.map((entry) => ({
+								id: entry.origin,
+								title: addressHost(entry.origin)
+							}))
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(DeviceVerification, { origin }),
+						signedIn ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+								title: t("Profile on {site}", { site: addressHost(origin) }),
+								children: [
+									account.accountId ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+										icon: "copy",
+										title: t("Community account ID"),
+										subtitle: account.accountId,
+										onClick: () => void copyText(account.accountId ?? "").then(() => ui.toast(t("Copied")))
+									}) : null,
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+										label: t("Display name"),
+										value: name,
+										onChange: setName,
+										maxLength: 120
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+										label: t("Save profile"),
+										disabled: commands.busy || !name.trim() || account.name === name.trim(),
+										onClick: () => void commands.submit({
+											action: "im.account.profile",
+											origin,
+											displayName: name.trim()
+										})
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityAvatarEditor, {
+										origin,
+										current: account.avatarUrl
+									}, origin)
+								]
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ServicePackages, { origin }),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+								title: t("Passkeys"),
+								children: [
+									operator ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+										/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+											icon: "key",
+											title: t("Add a passkey"),
+											disabled: commands.busy || !!account.verification,
+											onClick: () => start("add-passkey")
+										}),
+										/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+											icon: "lock",
+											title: t("Replace recovery codes"),
+											disabled: commands.busy,
+											onClick: () => void commands.submit({
+												action: "im.account.recovery-codes",
+												origin
+											}).then((receipt) => {
+												if (receipt) setCodes(receipt.data.codes);
+											})
+										}),
+										codes.length > 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+											className: "dshc-im-pad",
+											children: [
+												/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Save these recovery codes offline. Each code can be used once.") }),
+												/* @__PURE__ */ (0, react_jsx_runtime.jsx)("pre", { children: codes.join("\n") }),
+												/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+													label: t("Copy recovery codes"),
+													onClick: () => void copyText(codes.join("\n"))
+												})
+											]
+										}) : null
+									] }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+										icon: "lock",
+										title: t("Verify for community operations"),
+										disabled: commands.busy || !!account.verification,
+										onClick: () => start("operate")
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+										icon: "key",
+										title: t("Registered passkeys"),
+										disabled: commands.busy,
+										onClick: () => void refreshDetails("im.account.credentials")
+									}),
+									passkeys?.map((item) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+										icon: "key",
+										title: new Date(item.createdAt).toLocaleString(),
+										right: operator && passkeys.length > 1 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+											label: t("Remove"),
+											disabled: commands.busy,
+											onClick: () => void commands.submit({
+												action: "im.account.remove-passkey",
+												origin,
+												credentialId: item.id
+											}).then((receipt) => {
+												if (receipt) setPasskeys((previous) => previous?.filter((entry) => entry.id !== item.id));
+											})
+										}) : void 0
+									}, item.id))
+								]
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+								title: t("Devices"),
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+									icon: "devices",
+									title: t("Show signed-in devices"),
+									disabled: commands.busy,
+									onClick: () => void refreshDetails("im.account.sessions")
+								}), sessions?.map((item) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+									icon: "devices",
+									title: item.label,
+									subtitle: item.current ? t("Current") : new Date(item.createdAt).toLocaleString(),
+									right: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+										label: t(item.current ? "Sign out" : "Revoke"),
+										disabled: commands.busy,
+										onClick: () => void commands.submit({
+											action: "im.account.revoke",
+											origin,
+											sessionId: item.id
+										}).then((receipt) => {
+											if (receipt) setSessions((previous) => previous?.filter((entry) => entry.id !== item.id));
+										})
+									})
+								}, item.id))]
+							})
+						] }) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "profile",
+								title: t("Sign in to an existing account"),
+								onClick: () => start("existing"),
+								disabled: commands.busy || !!account?.verification
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "add-user",
+								title: t("Create a site account"),
+								onClick: () => start("create"),
+								disabled: commands.busy || !!account?.verification
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "key",
+								title: t("Recover passkey"),
+								onClick: () => start("recover"),
+								disabled: commands.busy || !!account?.verification
+							})
+						] })
+					] }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+						icon: "community",
+						title: t("No community sites yet")
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						title: t("Community site addresses"),
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "search",
+								title: t("Browse by domain"),
+								onClick: () => ui.push({
+									name: "discovery-address",
+									mode: "site"
+								}),
+								chevron: true
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								label: t("One site address per line"),
+								value: addresses,
+								onChange: setAddresses,
+								multiline: true,
+								maxLength: 8192
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+								label: t("Import site addresses"),
+								disabled: commands.busy || !addresses.trim(),
+								onClick: () => void importSites()
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+								label: t("Export site addresses"),
+								disabled: commands.busy || accounts.length === 0,
+								onClick: () => void commands.submit({ action: "im.discovery.export-sites" }).then((receipt) => {
+									if (receipt) setAddresses(receipt.data.sites.join("\n"));
+								})
+							})
+						]
+					})]
+				})
+			});
+		}
+		function ServicePackages({ origin }) {
+			const { t, state, commands } = useImApp();
+			const packages = state.servicePackages?.filter((pack) => pack.site === origin && pack.owner) ?? [];
+			const [selected, select] = (0, react.useState)("");
+			const [target, setTarget] = (0, react.useState)("");
+			const pack = packages.find((entry) => entry.id === selected) ?? packages[0];
+			if (!pack) return null;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+				title: t("Service packages"),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SelectField, {
+						label: t("Service package"),
+						value: pack.id,
+						onChange: select,
+						options: packages.map((entry) => ({
+							id: entry.id,
+							title: entry.title
+						}))
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+						label: t("Community account ID"),
+						value: target,
+						onChange: setTarget,
+						maxLength: 36
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+						label: t("Delegate operations for seven days"),
+						disabled: !pack.operator || commands.busy || target.trim().length !== 36,
+						onClick: () => void commands.submit({
+							action: "im.package.delegate",
+							packageId: pack.id,
+							accountId: target.trim(),
+							scopes: [
+								"create",
+								"communities",
+								"rooms"
+							],
+							expiresAt: new Date(Date.now() + 6048e5).toISOString()
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						label: t("Revoke delegation"),
+						disabled: !pack.operator || commands.busy || target.trim().length !== 36,
+						onClick: () => void commands.submit({
+							action: "im.package.revoke",
+							packageId: pack.id,
+							accountId: target.trim()
+						})
+					})
+				]
 			});
 		}
 		// src/client/im/discovery-screen.tsx
@@ -9235,23 +10172,32 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}),
 				children: discovery === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 					className: "dshc-im-pane",
-					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-						icon: "link",
-						title: t("Paste an invitation link"),
-						chevron: true,
-						onClick: () => ui.push({
-							name: "discovery-address",
-							mode: "link"
-						})
-					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-						icon: "search",
-						title: t("Browse by domain"),
-						chevron: true,
-						onClick: () => ui.push({
-							name: "discovery-address",
-							mode: "site"
-						})
-					})] }), discovery.sources.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "link",
+							title: t("Paste an invitation link"),
+							chevron: true,
+							onClick: () => ui.push({
+								name: "discovery-address",
+								mode: "link"
+							})
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "search",
+							title: t("Browse by domain"),
+							chevron: true,
+							onClick: () => ui.push({
+								name: "discovery-address",
+								mode: "site"
+							})
+						}),
+						state.features ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "profile",
+							title: t("Community accounts"),
+							chevron: true,
+							onClick: () => ui.push({ name: "community-accounts" })
+						}) : null
+					] }), discovery.sources.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 						icon: "community",
 						title: t("No community sources yet"),
 						action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
@@ -9298,7 +10244,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 		}
 		function SiteSignIn({ origin }) {
-			const { t, commands } = useImApp();
+			const { t, commands, state } = useImApp();
+			const verification = state.discovery?.accounts?.find((entry) => entry.origin === origin)?.verification;
+			const disabled = commands.busy || !!verification || state.discovery?.canSignIn === false;
 			const signIn = (mode) => void commands.submit({
 				action: "im.discovery.sign-in",
 				origin,
@@ -9306,19 +10254,23 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
 				title: t("Account on {site}", { site: addressHost(origin) }),
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-					icon: "profile",
-					title: t("Sign in to an existing account"),
-					chevron: true,
-					disabled: commands.busy,
-					onClick: () => signIn("existing")
-				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-					icon: "add-user",
-					title: t("Create a site account"),
-					chevron: true,
-					disabled: commands.busy,
-					onClick: () => signIn("create")
-				})]
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+						icon: "profile",
+						title: t("Sign in to an existing account"),
+						chevron: true,
+						disabled,
+						onClick: () => signIn("existing")
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+						icon: "add-user",
+						title: t("Create a site account"),
+						chevron: true,
+						disabled,
+						onClick: () => signIn("create")
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(DeviceVerification, { origin })
+				]
 			});
 		}
 		function DiscoveryAddressScreen({ mode }) {
@@ -9639,6 +10591,166 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				})
 			});
 		}
+		// src/client/im/community-invites.tsx
+		function CommunityInvitesScreen({ communityId }) {
+			const { t, state, commands, ui } = useImApp();
+			const community = communityById(state, communityId);
+			const [days, setDays] = (0, react.useState)("7");
+			const [uses, setUses] = (0, react.useState)("1");
+			const [link, setLink] = (0, react.useState)("");
+			const [invites, setInvites] = (0, react.useState)([]);
+			const [after, setAfter] = (0, react.useState)();
+			(0, react.useEffect)(() => {
+				setLink("");
+				setInvites([]);
+				setAfter(void 0);
+			}, [communityId, community?.canManage]);
+			const refresh = async (cursor) => {
+				const result = await commands.submit({
+					action: "im.community.list-invites",
+					communityId,
+					after: cursor
+				});
+				if (!result) return;
+				const page = result.data;
+				setInvites((previous) => cursor ? [...previous, ...page.items] : page.items);
+				setAfter(page.next);
+			};
+			const header = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+				title: t("Discovery and invitations"),
+				onBack: ui.back
+			});
+			if (!community?.canManage || community.joinPolicy === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					icon: "lock",
+					title: t("You do not have permission for this community action.")
+				})
+			});
+			const maxUses = Number(uses);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-pane",
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+							title: t("Discovery"),
+							children: [
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToggleRow, {
+									title: t("Publicly listed"),
+									checked: community.listed === true,
+									disabled: commands.busy,
+									onChange: (listed) => void commands.submit({
+										action: "im.community.policy",
+										communityId,
+										listed,
+										joinPolicy: community.joinPolicy ?? "invite"
+									})
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SelectField, {
+									label: t("Joining policy"),
+									value: community.joinPolicy,
+									disabled: commands.busy,
+									options: [{
+										id: "invite",
+										title: t("Invitation required")
+									}, {
+										id: "open",
+										title: t("Open to join")
+									}],
+									onChange: (mode) => void commands.submit({
+										action: "im.community.policy",
+										communityId,
+										listed: community.listed === true,
+										joinPolicy: mode === "open" ? "open" : "invite"
+									})
+								}),
+								community.publicUrl ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									label: t("Copy community link"),
+									onClick: () => void copyText(community.publicUrl ?? "").then(() => ui.toast(t("Link copied")))
+								}) : null
+							]
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+							title: t("Create invitation"),
+							children: [
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SelectField, {
+									label: t("Expires in"),
+									value: days,
+									onChange: setDays,
+									options: [
+										1,
+										7,
+										30
+									].map((day) => ({
+										id: String(day),
+										title: t("{count} days", { count: day })
+									}))
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+									label: t("Maximum uses"),
+									value: uses,
+									onChange: setUses,
+									maxLength: 5
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+									label: t("Create invitation"),
+									disabled: commands.busy || !Number.isInteger(maxUses) || maxUses < 1 || maxUses > 1e4,
+									onClick: () => void commands.submit({
+										action: "im.community.invite",
+										communityId,
+										maxUses,
+										expiresAt: new Date(Date.now() + Number(days) * 864e5).toISOString()
+									}).then((receipt) => {
+										if (receipt) setLink(receipt.data.url);
+									})
+								}),
+								link ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+									label: t("Invitation link"),
+									value: link,
+									readOnly: true
+								}) : null,
+								link ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									label: t("Copy invitation link"),
+									onClick: () => void copyText(link).then(() => ui.toast(t("Link copied")))
+								}) : null
+							]
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+							title: t("Invitations"),
+							children: [
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									label: t("Refresh"),
+									disabled: commands.busy,
+									onClick: () => void refresh()
+								}),
+								invites.map((item) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+									icon: "link",
+									title: t("{count} uses remaining", { count: item.remaining }),
+									subtitle: new Date(item.expiresAt).toLocaleString(),
+									right: item.revokedAt ? t("Revoked") : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+										label: t("Revoke"),
+										disabled: commands.busy,
+										onClick: () => void commands.submit({
+											action: "im.community.revoke-invite",
+											communityId,
+											inviteId: item.id
+										}).then((result) => {
+											if (result) refresh();
+										})
+									})
+								}, item.id)),
+								after ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									label: t("Load more"),
+									disabled: commands.busy,
+									onClick: () => void refresh(after)
+								}) : null
+							]
+						})
+					]
+				})
+			});
+		}
 		// src/client/im/members-screen.tsx
 		/** One directory row: avatar with presence, name and handle. */
 		function MemberRow({ user }) {
@@ -9850,6 +10962,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return {
 				id: me?.id ?? "me",
 				name: me?.name ?? "You",
+				...me?.avatarUrl ? { avatarUrl: me.avatarUrl } : {},
 				username: me?.username ?? "you",
 				bio: me?.bio ?? "",
 				color: me?.color ?? "var(--dsw-alias-button-primary-fill)"
@@ -9912,20 +11025,25 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				messages,
 				memberships,
 				polls: bootstrap?.polls ?? {},
-				folders: normalizeFolders(bootstrap?.folders ?? []),
+				folders: normalizeFolders(bootstrap?.local ? [...FALLBACK_FOLDERS, ...bootstrap.local.folders] : bootstrap?.folders ?? []),
 				communities,
 				stickerPacks: bootstrap?.stickerPacks ?? [],
 				gifs: bootstrap?.gifs ?? [],
-				recentSearches: bootstrap?.recentSearches ?? [],
+				recentSearches: bootstrap?.local?.recentSearches ?? bootstrap?.recentSearches ?? [],
 				permissions: bootstrap?.permissions ?? {
 					credentialValid: false,
 					createPackages: []
 				},
+				servicePackages: bootstrap?.servicePackages,
 				audit: bootstrap?.audit ?? [],
 				discovery: bootstrap?.discovery,
-				drafts: {},
-				settings: { ...DEFAULT_SETTINGS },
-				blockedUsers: [],
+				features: bootstrap?.features,
+				drafts: Object.fromEntries(Object.entries(bootstrap?.local?.drafts ?? {}).filter(([id]) => roomsById.has(id))),
+				settings: {
+					...DEFAULT_SETTINGS,
+					...bootstrap?.local?.settings
+				},
+				blockedUsers: bootstrap?.local?.blockedUsers ?? [],
 				readOverrides: {},
 				reactionOverrides: {},
 				pollOverrides: {}
@@ -9950,7 +11068,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const pollOverrides = Object.fromEntries(Object.entries(state.pollOverrides).filter(([id]) => next.polls[id] !== void 0));
 			return {
 				...next,
-				me: state.me,
+				me: bootstrap.features ? next.me : state.me,
 				chats: next.chats.map((chat) => {
 					const read = readOverrides[chat.id];
 					return read === void 0 ? chat : {
@@ -9966,7 +11084,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				},
 				folders: state.folders,
 				recentSearches: state.recentSearches,
-				drafts: state.drafts,
+				drafts: bootstrap.features ? Object.fromEntries(Object.entries(state.drafts).filter(([id]) => lastIds.has(id))) : state.drafts,
 				settings: state.settings,
 				blockedUsers: state.blockedUsers,
 				readOverrides,
@@ -10448,9 +11566,16 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		// src/client/im/info-screen.tsx
 		function InfoScreen({ chatId, tab }) {
-			const app = useImApp();
-			const { t, state, ui } = app;
+			const base = useImApp();
+			const joined = chatById(base.state, chatId)?.allowedActions !== void 0;
 			const [active, setActive] = (0, react.useState)(tab === void 0 || tab === "function" ? "members" : tab);
+			const memberPage = useImView("members", chatId, joined && active === "members");
+			const messages = useImView("messages", chatId, joined && active !== "members");
+			const app = {
+				...base,
+				state: withView(base.state, memberPage.page ?? messages.page)
+			};
+			const { t, state, ui } = app;
 			const chat = chatById(state, chatId);
 			const header = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
 				title: t("Info"),
@@ -10579,6 +11704,11 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 											})
 										}, member.id))
 									})] }) : null,
+									active === "members" && memberPage.more ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+										label: t("Load more members"),
+										disabled: memberPage.busy,
+										onClick: memberPage.more
+									}) : null,
 									active === "media" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MediaGrid, {
 										rows: mediaRows,
 										chatId
@@ -10974,6 +12104,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							children: [
 								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
 									name: me.name,
+									src: me.avatarUrl,
 									color: me.color,
 									size: "lg"
 								}),
@@ -12295,6 +13426,13 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		// src/client/im/settings-screen.tsx
 		/** One settings sub-page. */
 		function SettingsPageScreen({ page }) {
+			const { state } = useImApp();
+			if (state.features && [
+				"account",
+				"passkeys",
+				"devices",
+				"edit-profile"
+			].includes(page)) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityAccountsScreen, {});
 			switch (page) {
 				case "account": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AccountPage, {});
 				case "avatar": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AvatarEditorPage, {});
@@ -12462,11 +13600,16 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			})] });
 		}
 		function RoomMembers({ chat }) {
-			const app = useImApp();
+			const base = useImApp();
+			const directory = useImView("members", chat.id, !!chat.allowedActions?.manage);
+			const app = {
+				...base,
+				state: withView(base.state, directory.page)
+			};
 			const { t, state, ui, commands } = app;
 			const [candidate, setCandidate] = (0, react.useState)("");
-			const members = chatMembers(state, chat);
-			const owner = chat.myRole === "owner";
+			const members = chatMembers(state, state.chats.find((item) => item.id === chat.id) ?? chat);
+			const owner = chat.allowedActions?.role ?? chat.myRole === "owner";
 			const banned = chat.bannedUserIds ?? [];
 			const people = chat.memberCandidates ?? [];
 			const candidates = people.filter(({ id }) => !chat.memberIds?.includes(id) && !banned.includes(id));
@@ -12511,6 +13654,25 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				});
 			};
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+				chat.allowedActions?.manage ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+					title: t("Add member"),
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+						label: t("Community account ID"),
+						value: candidate,
+						maxLength: 36,
+						onChange: setCandidate
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+						label: t("Add member"),
+						disabled: commands.busy || candidate.trim().length !== 36,
+						onClick: () => void commands.submit({
+							action: "im.members.add",
+							chatId: chat.id,
+							accountId: candidate.trim()
+						}).then((receipt) => {
+							if (receipt) setCandidate("");
+						})
+					})]
+				}) : null,
 				candidates.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
 					title: t("Add member"),
 					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SelectField, {
@@ -12539,13 +13701,17 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						})
 					})]
 				}),
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
 					title: t("Members"),
-					children: members.map((member) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PersonRow, {
+					children: [members.map((member) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PersonRow, {
 						user: member,
 						role: member.role,
 						onClick: !commands.busy && (member.role === "member" || owner && member.role === "admin") ? () => memberActions(member) : void 0
-					}, member.id))
+					}, member.id)), directory.more ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						label: t("Load more members"),
+						disabled: directory.busy,
+						onClick: directory.more
+					}) : null]
 				}),
 				banned.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
 					title: t("Banned members"),
@@ -12658,6 +13824,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		function RoomOperations({ chat }) {
 			const { t, state, ui } = useImApp();
 			const [tab, setTab] = (0, react.useState)("details");
+			const liveAudit = useImView("audit", chat.id, !!chat.allowedActions?.manage && tab === "audit");
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Screen, {
 				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
 					title: chatTitle(chat),
@@ -12694,7 +13861,11 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					tab === "details" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RoomDetails, { chat }) : null,
 					tab === "members" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RoomMembers, { chat }) : null,
 					tab === "content" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RoomContent, { chat }) : null,
-					tab === "audit" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AuditList, { entries: state.audit.filter(({ chatId }) => chatId === chat.id) }) : null
+					tab === "audit" ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(AuditList, { entries: liveAudit.page?.items ?? state.audit.filter(({ chatId }) => chatId === chat.id) }), liveAudit.more ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						label: t("Load more"),
+						onClick: liveAudit.more,
+						disabled: liveAudit.busy
+					}) : null] }) : null
 				]
 			});
 		}
@@ -12720,6 +13891,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		function CommunityOperationsScreen({ communityId }) {
 			const { t, state, ui, commands } = useImApp();
 			const operations = communityOperations(state, communityId);
+			const pack = operations?.community.packageId ?? "";
+			const liveAudit = useImView("audit", pack, state.servicePackages?.some((item) => item.id === pack && item.owner) === true);
 			const header = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
 				title: t("Channel operations"),
 				subtitle: operations?.community.title,
@@ -12760,21 +13933,46 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							})
 						}, room.id))
 					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
 						title: t("Operations audit"),
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AuditList, { entries: audit })
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(AuditList, { entries: liveAudit.page?.items ?? audit }), liveAudit.more ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+							label: t("Load more"),
+							onClick: liveAudit.more,
+							disabled: liveAudit.busy
+						}) : null]
 					})
 				]
 			});
 		}
 		// src/client/im/use-commands.ts
-		function useImCommands(reloadStatus) {
+		const versioned = /* @__PURE__ */ new Set([
+			"im.community.policy",
+			"im.channel.update",
+			"im.channel.move",
+			"im.channel.archive",
+			"im.channel.delete",
+			"im.channel.slowmode",
+			"im.messages.pin",
+			"im.messages.clear"
+		]);
+		const reads = /* @__PURE__ */ new Set([
+			"im.discovery.export-sites",
+			"im.account.sessions",
+			"im.account.credentials",
+			"im.account.recovery-codes",
+			"im.community.list-invites"
+		]);
+		function useImCommands(reloadStatus, bootstrap) {
 			const [busy, setBusy] = (0, react.useState)(false);
 			const [failure, setFailure] = (0, react.useState)(null);
 			const [needsReload, setNeedsReload] = (0, react.useState)(false);
 			const mounted = (0, react.useRef)(false);
 			const pending = (0, react.useRef)(false);
 			const reloadPending = (0, react.useRef)(false);
+			const operation = (0, react.useRef)(null);
+			const [checking, setChecking] = (0, react.useState)(false);
+			const snapshot = (0, react.useRef)(bootstrap);
+			snapshot.current = bootstrap;
 			(0, react.useEffect)(() => {
 				mounted.current = true;
 				return () => {
@@ -12792,20 +13990,38 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				busy,
 				failure,
 				needsReload,
+				checking,
 				submit: (0, react.useCallback)(async (command) => {
-					if (pending.current || reloadPending.current) return null;
+					if (pending.current || reloadPending.current || operation.current) return null;
 					const sameTransport = transportIsCurrent();
 					const current = () => mounted.current && sameTransport();
 					pending.current = true;
 					setBusy(true);
 					setFailure(null);
+					const currentSnapshot = snapshot.current;
+					const expectedVersion = currentSnapshot?.features && versioned.has(command.action) ? "chatId" in command ? currentSnapshot.chats.find((room) => room.id === command.chatId)?.version : "communityId" in command ? currentSnapshot.communities.find((space) => space.id === command.communityId)?.version : void 0 : void 0;
+					const intent = expectedVersion === void 0 ? command : {
+						...command,
+						expectedVersion
+					};
+					const key = crypto.randomUUID();
 					try {
-						const receipt = await submitImCommand(command);
+						const receipt = await submitImCommand(intent, key);
 						if (!current()) return null;
-						await readBack(current);
+						if (!reads.has(command.action)) await readBack(current);
 						return current() ? receipt : null;
 					} catch (error) {
-						if (current()) setFailure(failureOf(error));
+						if (current()) {
+							setFailure(failureOf(error));
+							if (error instanceof ImOperationPending) {
+								operation.current = {
+									command: intent,
+									key
+								};
+								setChecking(true);
+							}
+							if (failureOf(error).code === "IM_CONFLICT") await readBack(current);
+						}
 						return null;
 					} finally {
 						pending.current = false;
@@ -12813,12 +14029,24 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					}
 				}, [readBack]),
 				retry: (0, react.useCallback)(async () => {
-					if (pending.current || !reloadPending.current) return;
+					if (pending.current || !reloadPending.current && !operation.current) return;
 					const sameTransport = transportIsCurrent();
 					const current = () => mounted.current && sameTransport();
 					pending.current = true;
 					setBusy(true);
 					try {
+						const saved = operation.current;
+						if (saved) {
+							try {
+								await submitImCommand(saved.command, saved.key, true);
+								setFailure(null);
+							} catch (error) {
+								if (current()) setFailure(failureOf(error));
+								if (error instanceof ImOperationPending) return;
+							}
+							operation.current = null;
+							if (current()) setChecking(false);
+						}
 						await readBack(current);
 					} finally {
 						pending.current = false;
@@ -12827,6 +14055,46 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}, [readBack]),
 				dismiss: () => setFailure(null)
 			};
+		}
+		// src/client/im/use-local-preferences.ts
+		function useLocalPreferences(state, bootstrap) {
+			const stored = (0, react.useRef)("");
+			const current = state.features && bootstrap?.me.id === state.me.id;
+			const { id } = state.me;
+			const { drafts, folders, recentSearches, settings, blockedUsers } = state;
+			(0, react.useEffect)(() => {
+				if (!current) return;
+				const preferences = {
+					drafts: Object.fromEntries(Object.entries(drafts).filter(([, text]) => text !== "").slice(-24).map(([key, text]) => [key, text.slice(0, 8e3)])),
+					folders: folders.filter((item) => !item.builtin).slice(-32),
+					recentSearches: recentSearches.slice(0, 30),
+					settings,
+					blockedUsers: blockedUsers.slice(-100)
+				};
+				const value = JSON.stringify({
+					id,
+					preferences
+				});
+				if (stored.current === value) return;
+				const timeout = setTimeout(() => {
+					postJson("im/command", {
+						action: "im.preferences.update",
+						principal: id,
+						preferences
+					}).then(() => {
+						stored.current = value;
+					}).catch(() => void 0);
+				}, 350);
+				return () => clearTimeout(timeout);
+			}, [
+				blockedUsers,
+				current,
+				drafts,
+				folders,
+				id,
+				recentSearches,
+				settings
+			]);
 		}
 		// src/client/im/app.tsx
 		/**
@@ -12968,6 +14236,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		/** Community-IM application shell. */
 		function ImApp({ t, bootstrap, capability, me, reloadStatus }) {
 			const [state, dispatch] = (0, react.useReducer)(imReducer, void 0, () => createImState(bootstrap ?? null, me));
+			useLocalPreferences(state, bootstrap);
 			(0, react.useEffect)(() => {
 				dispatch({
 					type: "snapshot",
@@ -12975,7 +14244,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					me
 				});
 			}, [bootstrap, me]);
-			const { busy, submit, failure, needsReload, retry, dismiss } = useImCommands(reloadStatus);
+			const { busy, submit, failure, needsReload, checking, retry, dismiss } = useImCommands(reloadStatus, bootstrap);
 			const [stack, setStack] = (0, react.useState)([{
 				name: "tabs",
 				tab: "chats"
@@ -13074,11 +14343,12 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			(0, react.useEffect)(() => {
 				if (route.name !== "chat") return;
 				if (route.chatId.startsWith("cap:")) return;
+				if (bootstrap?.features) return;
 				dispatch({
 					type: "read",
 					chatId: route.chatId
 				});
-			}, [route]);
+			}, [bootstrap?.features, route]);
 			(0, react.useEffect)(() => {
 				const onKeyDown = (event) => {
 					if (event.key !== "Escape") return;
@@ -13105,9 +14375,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				state,
 				dispatch,
 				commands: {
-					busy: busy || needsReload,
+					busy: busy || needsReload || checking,
 					submit
 				},
+				bootstrap,
 				ui,
 				capability,
 				tab,
@@ -13119,6 +14390,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				state,
 				busy,
 				needsReload,
+				checking,
+				bootstrap,
 				submit,
 				ui,
 				capability,
@@ -13152,6 +14425,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				if (route.name === "discovery-address") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DiscoveryAddressScreen, { mode: route.mode });
 				if (route.name === "discovery-site") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DiscoverySiteScreen, { origin: route.origin });
 				if (route.name === "discovery-sources") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DiscoverySourcesScreen, {});
+				if (route.name === "community-accounts") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityAccountsScreen, {});
+				if (route.name === "community-invites") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityInvitesScreen, { communityId: route.communityId });
 				if (route.name === "community-preview") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityPreviewScreen, { previewId: route.previewId });
 				if (route.name === "archived") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ArchivedScreen, {});
 				if (route.name === "search") {
@@ -13199,8 +14474,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							needsReload || failure !== null ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 								className: "dshc-im-command-feedback",
 								role: "alert",
-								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: needsReload ? t("Change saved. Reload community data to see the result.") : t(failure?.message ?? "Request failed", failure?.details) }), needsReload ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-									label: t("Reload community"),
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: needsReload ? t("Change saved. Reload community data to see the result.") : t(failure?.message ?? "Request failed", failure?.details) }), needsReload || checking ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									label: t(checking ? "Check operation" : "Reload community"),
 									disabled: busy,
 									onClick: () => void retry()
 								}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
@@ -13305,9 +14580,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		* community shell with capability channels folded into the conversation list.
 		*
 		* The community dataset (conversations, communities and members) arrives as
-		* the optional `StatusPayload.community` field. The developer preview's mock
-		* transport is the only producer in the MVP, so a real Host shows the same shell
-		* with empty community lists and the capability channels from the catalog.
+		* the optional `StatusPayload.community` field. The capability and community
+		* planes can each run independently.
 		* @module
 		*/
 		/** The right-sidebar panel: bootstrap states plus the community shell. */
@@ -13322,12 +14596,30 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const [actionError, setActionError] = (0, react.useState)(null);
 			const requestedTarget = typeof props.target === "string" && props.target !== "" ? props.target : void 0;
 			const [selectedNode, setSelectedNode] = (0, react.useState)(requestedTarget ?? "");
-			const reloadStatus = (0, react.useCallback)(() => runStatus(() => getJson("status")), [runStatus]);
+			const reloadStatus = (0, react.useCallback)(() => runStatus(() => getJson("status?imVersion=1")), [runStatus]);
 			const refreshStatus = (0, react.useCallback)(() => void reloadStatus(), [reloadStatus]);
 			(0, react.useEffect)(() => {
 				refreshStatus();
 			}, [refreshStatus]);
 			const statusData = status.data;
+			const liveCommunity = statusData?.community?.features?.version === 1;
+			const authorizing = statusData?.community?.discovery?.accounts?.some((entry) => entry.verification !== void 0) === true;
+			(0, react.useEffect)(() => {
+				if (!liveCommunity) return;
+				const refresh = () => {
+					if (document.visibilityState === "visible") refreshStatus();
+				};
+				const timer = setInterval(refresh, authorizing ? 2e3 : 2e4);
+				document.addEventListener("visibilitychange", refresh);
+				return () => {
+					clearInterval(timer);
+					document.removeEventListener("visibilitychange", refresh);
+				};
+			}, [
+				authorizing,
+				liveCommunity,
+				refreshStatus
+			]);
 			const configured = statusData?.configured === true;
 			const statusLoading = status.phase === "loading" || status.phase === "idle";
 			const admin = statusData?.admin ?? null;
@@ -13507,7 +14799,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				className: "dshc-root",
 				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("style", { dangerouslySetInnerHTML: { __html: PANEL_CSS } }), content]
 			});
-			if (!configured) {
+			if (!configured && statusData?.community === void 0) {
 				if (statusLoading) return shell(/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonCatalog, { t }));
 				if (status.phase === "error" && status.error !== null) return shell(/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 					className: "dshc-u-global",
@@ -13826,7 +15118,59 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"There are no places left on this invitation.": "此邀请的名额已用完。",
 			"The community index could not be reached.": "无法连接此社区索引。",
 			"The community index is invalid.": "此社区索引的格式无效。",
-			"This community index version is unsupported.": "不支持此社区索引的版本。"
+			"This community index version is unsupported.": "不支持此社区索引的版本。",
+			"Community accounts": "社区账号",
+			"Community site": "社区站点",
+			"Community account ID": "站内账号 ID",
+			"Enter this code on the site to continue.": "请在所属站输入此短码继续。",
+			"Open site verification": "打开站点验证页",
+			"Profile on {site}": "{site} 上的资料",
+			"Add a passkey": "添加通行密钥",
+			"Replace recovery codes": "重新生成恢复码",
+			"Save these recovery codes offline. Each code can be used once.": "请离线保存恢复码。每个恢复码只能使用一次。",
+			"Copy recovery codes": "复制恢复码",
+			"Verify for community operations": "验证运营权限",
+			"Registered passkeys": "已登记的通行密钥",
+			"Show signed-in devices": "查看已登录设备",
+			"Sign out": "退出登录",
+			"No community sites yet": "还没有社区站点",
+			"Community site addresses": "社区站点地址",
+			"One site address per line": "每行填写一个站点地址",
+			"Import site addresses": "导入站点地址",
+			"Export site addresses": "导出站点地址",
+			"Community site addresses imported": "已导入社区站点地址",
+			"Service packages": "服务包",
+			"Delegate operations for seven days": "委派七天运营权限",
+			"Revoke delegation": "撤销委派",
+			"Discovery and invitations": "发现与邀请",
+			Discovery: "发现",
+			"Joining policy": "加入方式",
+			"Copy community link": "复制社区链接",
+			"Link copied": "已复制链接",
+			"Create invitation": "生成邀请",
+			"Expires in": "有效期",
+			"Maximum uses": "最多使用次数",
+			"Invitation link": "邀请链接",
+			"Copy invitation link": "复制邀请链接",
+			Invitations: "邀请",
+			"{count} uses remaining": "剩余 {count} 次",
+			"Load more": "加载更多",
+			"Load more members": "加载更多成员",
+			"Load earlier messages": "加载更早的消息",
+			"Check operation": "查询操作结果",
+			"The community operation is awaiting confirmation.": "正在等待社区站点确认操作。",
+			"Uploading attachments": "正在上传附件",
+			"Choose up to four attachments.": "请选择最多四个附件。",
+			"Choose a supported picture under 16 MiB.": "请选择小于 16 MiB 的受支持图片。",
+			"Remove photo": "移除头像",
+			IM_AUTH_EXPIRED: "站点验证已结束，请重新发起。",
+			IM_COMMUNITY_OFFLINE: "社区站点暂时离线。",
+			IM_COMMUNITY_UNVERIFIED: "无法核验社区身份。",
+			IM_COMMUNITY_SIGN_IN_REQUIRED: "请登录所属站点。",
+			IM_OPERATOR_REQUIRED: "请先在所属站验证运营权限。",
+			IM_BACKEND_UNAVAILABLE: "社区后端暂时不可用。",
+			IM_NOT_FOUND: "社区资源已不可用。",
+			IM_MEDIA_TOO_LARGE: "附件超过可上传的大小。"
 		};
 		// src/client/im/locale/info.ts
 		/**

@@ -31,7 +31,7 @@ import type {
 import type { ImAction } from './actions.js';
 import type { ImCommand, ImCommandReceipt } from './commands.js';
 import type { IconName } from './icons.js';
-import type { ImMedia, ImState } from './types.js';
+import type { ImBootstrap, ImMedia, ImState } from './types.js';
 
 /** Top-level product navigation. */
 export type ImTab = 'chats' | 'members' | 'profile';
@@ -72,6 +72,8 @@ export type ImRoute =
   | { name: 'discovery-address'; mode: 'link' | 'site' }
   | { name: 'discovery-site'; origin: string }
   | { name: 'discovery-sources' }
+  | { name: 'community-accounts' }
+  | { name: 'community-invites'; communityId: string }
   | { name: 'community-preview'; previewId: string }
   | { name: 'archived' }
   | { name: 'search'; mode: 'global' | 'chat'; chatId?: string; filter?: ImSearchFilter }
@@ -163,6 +165,7 @@ export interface CapabilityBridge {
 export interface ImAppContextValue {
   t: Translate;
   state: ImState;
+  bootstrap?: ImBootstrap | null;
   dispatch: (action: ImAction) => void;
   commands: { busy: boolean; submit: (command: ImCommand) => Promise<ImCommandReceipt | null> };
   ui: ImUi;

@@ -78,7 +78,7 @@ DSH Commons 不是由项目维护者运营的中央社区平台。它提供一�
 ## 路线图
 
 -   **P0 —— 能力平面（已完成）：** 单节点调用、双节点互操作与 IM 发现；计划与验证记录见 [`docs/plans/archive/p0.md`](docs/plans/archive/p0.md) 与 [`docs/evidence/p0-verification.md`](docs/evidence/p0-verification.md)。
--   **P1 —— 可运营的能力网络（进行中）：** 先做产品化 UI 与 DSH 原生插件，再做版本化、配额与密钥轮换；见 [`docs/plans/archive/p1.md`](docs/plans/archive/p1.md)。MVP 面板是一个社区型 IM 客户端（会话列表、会话、社区、故事、通话、搜索、设置），数据为 mock；见 [`docs/evidence/p1-im-ui.md`](docs/evidence/p1-im-ui.md)。
+-   **P1 —— 可运营的能力网络（进行中）：** DSH 原生面板可连接自托管社区，发现站点、用通行密钥登录、进入房间和收发消息。能力平面提供调用配额、签名目录分页及密钥轮换期内的双身份支持。 [社区验证](docs/evidence/p1-community-backend.md) · [能力验证](tests/e2e/capability-operations.spec.ts)
 -   **P2 —— 更丰富的联邦协作：** 受控任务委托、可选目录与更多 IM 适配器。
 
 关键选型记录在 [`docs/adr/`](docs/adr/)；完整文档地图见 [`docs/README.md`](docs/README.md)。
@@ -98,7 +98,7 @@ DSH Commons 不是由项目维护者运营的中央社区平台。它提供一�
 -   **DSH 集成：** `plugins/dsh-plugin`（原生 bundle）与 `packages/dsh-adapter`；见 [`docs/guides/dsh-plugin.md`](docs/guides/dsh-plugin.md) 与 [`ADR-0005`](docs/adr/0005-dsh-native-plugin-bundle.md)。
 -   **验证：** [`docs/evidence/p0-verification.md`](docs/evidence/p0-verification.md)；社区 IM UI 预览见 [`docs/evidence/p1-im-ui.md`](docs/evidence/p1-im-ui.md)。
 -   **社区后端**可通过 [Docker Compose](docs/guides/community-docker.md) 自托管，附带 Synapse。媒体默认存入 RustFS，也可配置外部 S3。
--   DSH 社区生产接线及其他待验证事项见[缺口清单](docs/evidence/gaps.md)。
+-   首发与环境验证事项见[缺口清单](docs/evidence/gaps.md)。
 -   **目标读者：** DSH 用户、独立服务主、频道 Agent 与能力 Provider。
 -   **核心交付物：** 开放协议、可自托管的 Commons 节点、DSH 插件、SDK 与适配器。
 -   **优选技术栈：** TypeScript / Node.js。

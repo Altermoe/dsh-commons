@@ -481,6 +481,7 @@ function changeRoom(
       chat.slowmodeSeconds = command.seconds;
       return;
     case 'im.members.add': {
+      if (!('userId' in command)) throw new MockImError('IM_INVALID_INPUT');
       if (!state.people.has(command.userId)) throw new MockImError('IM_NOT_FOUND');
       if (
         state.bans.get(chat.id)?.has(command.userId) === true ||
@@ -568,6 +569,10 @@ function updatePersonal(
         return { archived: command.value, ...(command.value ? { pinned: false } : {}) };
       case 'hide':
         return { hidden: true };
+      case 'read':
+      case 'mark-unread':
+      case 'mark-read':
+        throw new MockImError('IM_INVALID_INPUT');
       case 'clear':
       case 'hide-messages': {
         if (!canRead(state, id, chat)) throw new MockImError('IM_FORBIDDEN');

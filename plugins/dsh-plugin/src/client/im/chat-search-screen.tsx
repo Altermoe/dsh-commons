@@ -21,8 +21,9 @@ import {
   userById,
   userName,
 } from './model.js';
-import { Avatar, EmptyState, Screen, SearchField } from './primitives.js';
+import { Avatar, EmptyState, Screen, SearchField, TextButton } from './primitives.js';
 import type { ImMessage } from './types.js';
+import { useImView, withView } from './use-view.js';
 
 /** Props of the in-chat search screen. */
 export interface ChatSearchScreenProps {
@@ -63,9 +64,12 @@ function snippetOf(text: string, needle: string): TextSnippet | null {
 
 /** In-chat search drill-in. */
 export function ChatSearchScreen({ chatId, onJump }: ChatSearchScreenProps): ReactNode {
-  const { t, state, ui } = useImApp();
+  const { t, state: snapshot, ui } = useImApp();
   const [query, setQuery] = useState('');
   const needle = query.trim().toLowerCase();
+  const live = snapshot.features && chatById(snapshot, chatId)?.allowedActions !== undefined;
+  const results = useImView('messages', chatId, !!live && needle !== '', needle.slice(0, 120));
+  const state = useMemo(() => withView(snapshot, results.page), [results.page, snapshot]);
   const chat = chatById(state, chatId);
 
   const hits = useMemo((): ChatSearchHit[] => {
@@ -120,6 +124,12 @@ export function ChatSearchScreen({ chatId, onJump }: ChatSearchScreenProps): Rea
           title={t('Search this chat')}
           text={t('Find messages by text, caption or file name.')}
         />
+      ) : results.failure ? (
+        <EmptyState
+          icon="warning"
+          title={t(results.failure.code)}
+          action={<TextButton label={t('Retry')} onClick={results.retry} />}
+        />
       ) : hits.length === 0 ? (
         <EmptyState
           icon="search"
@@ -163,6 +173,9 @@ export function ChatSearchScreen({ chatId, onJump }: ChatSearchScreenProps): Rea
           })}
         </div>
       )}
+      {results.more ? (
+        <TextButton label={t('Load more')} onClick={results.more} disabled={results.busy} />
+      ) : null}
     </Screen>
   );
 }

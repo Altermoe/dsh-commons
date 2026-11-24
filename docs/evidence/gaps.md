@@ -21,25 +21,22 @@ R4 的落点：文档里每条"已实现"都要有证据指针；拿不出证据
 | 旧能力目录发布到真实 Synapse | P0 目录发布由 Matrix HTTP 测试端覆盖 | P1 社区 AS 另有真实 Synapse 验证。[兼容性说明](../reference/compatibility.md) · [P1 社区后端验证](p1-community-backend.md) |
 | 多副本 worker 运行与 PostgreSQL 集群负载 | 验收用单个节点进程和池内多连接，覆盖邀请名额和慢速间隔 | [P1 社区后端验证](p1-community-backend.md) |
 | `pnpm db:up` 的旧单服务清单启动 | 本机 5432 已有 PostgreSQL，旧清单通过 Compose 配置校验 | 社区部署单独启动了 PostgreSQL 18。[P1 社区后端验证](p1-community-backend.md) |
-| GitHub Actions CI 实跑 | 无远端仓库与 runner | `.github/workflows/ci.yml` 已就绪，未触发 |
+| GitHub Actions CI 实跑 | 本轮在本机执行 CI 门禁，远端 workflow 待触发 | [CI 配置](../../.github/workflows/ci.yml) |
 | 其他非 DeepSeek 模型协议的会话内工具变更 | 本轮已验证本机 OpenAI Chat Completions | [P1 DSH CLI 验收](p1-dsh-cli.md) |
 | DSH Desktop 中按 `params.target` 打开 peer 目标面板 | 桌面内置入口只开本机目录；该入口需页面内调用右栏导航 API，本轮未在 Desktop 重驱 | CLI 已验该 API 行为。[P1 DSH CLI 验收](p1-dsh-cli.md) · [P1 DSH Desktop 验收](p1-dsh-desktop.md) |
 | DSH Desktop 重启后的插件冷启动 | 本轮为不重启应用的热安装与热重载，配置已落盘但未复测重启加载 | [P1 DSH Desktop 验收](p1-dsh-desktop.md) |
 | 预览页点击后在真实编辑器窗口打开并定位光标（WSL → Windows IDE） | 无头环境无法观察 GUI；只验证到 `launch-ide` 的 spawn 参数与 `CODE_EDITOR` 解析 | [p0-verification.md](p0-verification.md) §10 |
-| 带真实社区载荷的 DSH 面板交互 | 真实 Host 已验缺省 `community` 的空态（CLI 与 Desktop）；带房间数据的验证依赖社区接线 | [P1 DSH CLI 验收](p1-dsh-cli.md) · [P1 DSH Desktop 验收](p1-dsh-desktop.md) · [服务包设计](../plans/p1-service-package.md) |
+| DSH Desktop 社区面板与 Synapse 联合首发验收 | 打包 CLI 的独立 Web profile 已走真实社区 Host，后端使用本地 HTTP 测试端。Desktop 图形客户端与生产 Synapse、PostgreSQL 的同一套联测待跑 | [Web 宿主验收](p1-dsh-cli.md#2026-11-24-社区运行时复验) · [服务包验收](../plans/p1-service-package.md) |
 | 云厂商 S3 与托管 Matrix 验收 | 本地验收使用 Synapse 和独立 S3 兼容端点，云账号环境待补 | [S3 和 Matrix 外接方式](../guides/community-docker.md) |
 
-## 2. 功能缺口（P0 明确排除，P1 再评估）
+## 2. 待定的功能范围
 
 | 项 | 风险 | 建议 / 去向 |
 | --- | --- | --- |
-| 真实 Host 社区读写 | 真实 Host 缺省社区载荷，生产桥接、站内身份隔离、操作查询和房间媒体接线待完成 | [社区节点契约](../../specs/002-community-service/spec.md) · [服务包设计](../plans/p1-service-package.md) C1–C3 |
-| 请求体加密 | 载荷在 TLS 之外对节点可见 | P1 评估；P0 依赖 TLS |
+| 请求体加密 | 目标节点需要读取 provider 输入，当前传输保护由 TLS 提供 | 若需隔离目标节点与 provider，先确定新的密钥与执行边界。[调用契约](../../specs/001-cross-node-invocation/spec.md) |
 | Matrix E2EE、原生客户端与已有房间接管 | 社区端口支持 AS 创建的受管明文房间 | [站内身份与房间映射](../adr/0006-community-service-identity-and-rooms.md) |
 | 能力市场 UI、自动节点发现、多 IM 适配、Workflow | 非 P0/P1 MVP 范围 | 路线图见根 `README.md` |
-| 共享反应、投票、富内容与 Host 私有数据 | 首版节点支持文字、附件和站内个人房间视图。客户端草稿、收藏和跨安装偏好仍待接线 | [服务包设计](../plans/p1-service-package.md) §7 |
-| 社区发现与加入的 Host 接线 | Host 来源订阅、回源核验和出站限制、已用站点清单导入导出、同源站内会话存储待接入 | [P1.1 改进计划](../plans/p1.1-community-discovery-and-join.md) · [服务包设计](../plans/p1-service-package.md) C4 |
-| 公开头像存取与 DSH 通行密钥配置 | 头像存取与裁剪、账号设置页接线待验收 | [账号页](../../plugins/dsh-plugin/src/client/im/settings/account.tsx) · [站内身份 API](../../specs/002-community-service/spec.md) |
+| 贴纸、联系人卡、跨安装偏好同步 | 富内容扩展依赖素材和联系人可见性契约。当前草稿、收藏、文件夹和界面偏好按 DSH profile 保存 | [服务包设计](../plans/p1-service-package.md) §7 · [社区 Host 验收](p1-community-backend.md#2026-11-24) |
 
 ## 3. 口径
 

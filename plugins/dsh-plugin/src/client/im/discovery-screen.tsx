@@ -9,6 +9,7 @@ import {
   httpsAddress,
 } from './discovery.js';
 import type { ImDiscoveryCard } from './discovery.js';
+import { DeviceVerification } from './community-accounts.js';
 import { Hero } from './info/shared.js';
 import {
   EmptyState,
@@ -106,6 +107,14 @@ export function DiscoveryScreen(): ReactNode {
               chevron
               onClick={() => ui.push({ name: 'discovery-address', mode: 'site' })}
             />
+            {state.features ? (
+              <ListRow
+                icon="profile"
+                title={t('Community accounts')}
+                chevron
+                onClick={() => ui.push({ name: 'community-accounts' })}
+              />
+            ) : null}
           </Section>
           {discovery.sources.length === 0 ? (
             <EmptyState
@@ -167,7 +176,11 @@ export function DiscoveryScreen(): ReactNode {
 }
 
 function SiteSignIn({ origin }: { origin: string }): ReactNode {
-  const { t, commands } = useImApp();
+  const { t, commands, state } = useImApp();
+  const verification = state.discovery?.accounts?.find(
+    (entry) => entry.origin === origin,
+  )?.verification;
+  const disabled = commands.busy || !!verification || state.discovery?.canSignIn === false;
   const signIn = (mode: 'existing' | 'create') =>
     void commands.submit({ action: 'im.discovery.sign-in', origin, mode });
   return (
@@ -176,16 +189,17 @@ function SiteSignIn({ origin }: { origin: string }): ReactNode {
         icon="profile"
         title={t('Sign in to an existing account')}
         chevron
-        disabled={commands.busy}
+        disabled={disabled}
         onClick={() => signIn('existing')}
       />
       <ListRow
         icon="add-user"
         title={t('Create a site account')}
         chevron
-        disabled={commands.busy}
+        disabled={disabled}
         onClick={() => signIn('create')}
       />
+      <DeviceVerification origin={origin} />
     </Section>
   );
 }

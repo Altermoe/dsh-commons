@@ -98,6 +98,18 @@ const mediaIds = z
   .max(4)
   .refine((ids) => new Set(ids).size === ids.length);
 const when = z.iso.datetime();
+export const communityReactions = ['👍', '❤️', '😂', '🔥', '😮', '🥴'] as const;
+export const communityPollSchema = z.strictObject({
+  question: z.string().trim().min(1).max(240).refine(isCommunityText),
+  options: z
+    .array(z.string().trim().min(1).max(120).refine(isCommunityText))
+    .min(2)
+    .max(8)
+    .refine((options) => new Set(options).size === options.length),
+  multiple: z.boolean(),
+  anonymous: z.boolean(),
+});
+export type CommunityPoll = z.infer<typeof communityPollSchema>;
 
 export const communityCommandSchema = z.discriminatedUnion('action', [
   z.strictObject({
@@ -199,6 +211,23 @@ export const communityCommandSchema = z.discriminatedUnion('action', [
     mediaIds: mediaIds.default([]),
   }),
   z.strictObject({ action: z.literal('im.messages.edit'), ...room, messageId: id, text }),
+  z.strictObject({ action: z.literal('im.messages.poll'), ...room, poll: communityPollSchema }),
+  z.strictObject({
+    action: z.literal('im.messages.react'),
+    ...room,
+    messageId: id,
+    emoji: z.enum(communityReactions),
+    selected: z.boolean(),
+  }),
+  z.strictObject({
+    action: z.literal('im.messages.vote'),
+    ...room,
+    messageId: id,
+    choices: z
+      .array(z.number().int().min(0).max(7))
+      .max(8)
+      .refine((choices) => new Set(choices).size === choices.length),
+  }),
   z.strictObject({
     action: z.literal('im.messages.forward'),
     ...room,
@@ -223,7 +252,7 @@ export const communityCommandSchema = z.discriminatedUnion('action', [
     ...room,
     change: z.discriminatedUnion('operation', [
       z.strictObject({ operation: z.enum(['pin', 'mute', 'archive']), value: z.boolean() }),
-      z.strictObject({ operation: z.enum(['hide', 'clear', 'mark-unread']) }),
+      z.strictObject({ operation: z.enum(['hide', 'clear', 'mark-unread', 'mark-read']) }),
       z.strictObject({ operation: z.literal('hide-messages'), messageIds }),
       z.strictObject({ operation: z.literal('read'), messageId: id }),
     ]),

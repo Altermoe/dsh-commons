@@ -29,6 +29,7 @@ export interface PollEditorProps {
   t: Translate;
   onCreate: (draft: ComposerPollDraft) => void;
   onCancel: () => void;
+  live?: boolean;
 }
 
 /** Minimum and maximum option counts of a poll. */
@@ -36,7 +37,7 @@ const MIN_OPTIONS = 2;
 const MAX_OPTIONS = 4;
 
 /** Poll builder rendered above the composer input row. */
-export function PollEditor({ t, onCreate, onCancel }: PollEditorProps): ReactNode {
+export function PollEditor({ t, live, onCreate, onCancel }: PollEditorProps): ReactNode {
   const [question, setQuestion] = useState('');
   const [options, setOptions] = useState<string[]>(['', '']);
   const [multiple, setMultiple] = useState(false);
@@ -82,6 +83,7 @@ export function PollEditor({ t, onCreate, onCancel }: PollEditorProps): ReactNod
         placeholder={t('Ask a question')}
         aria-label={t('Poll question')}
         spellCheck={false}
+        maxLength={240}
         onChange={(event) => setQuestion(event.target.value)}
       />
       <div className="dshc-im-composer__poll-options">
@@ -94,6 +96,7 @@ export function PollEditor({ t, onCreate, onCancel }: PollEditorProps): ReactNod
               placeholder={t('Option {index}', { index: index + 1 })}
               aria-label={t('Option {index}', { index: index + 1 })}
               spellCheck={false}
+              maxLength={120}
               onChange={(event) => patchOption(index, event.target.value)}
             />
             <button
@@ -129,10 +132,12 @@ export function PollEditor({ t, onCreate, onCancel }: PollEditorProps): ReactNod
           <span>{t('Anonymous')}</span>
           <Switch checked={anonymous} onChange={setAnonymous} label={t('Anonymous')} />
         </span>
-        <span className="dshc-im-composer__poll-toggle">
-          <span>{t('Quiz mode')}</span>
-          <Switch checked={quiz} onChange={setQuiz} label={t('Quiz mode')} />
-        </span>
+        {live ? null : (
+          <span className="dshc-im-composer__poll-toggle">
+            <span>{t('Quiz mode')}</span>
+            <Switch checked={quiz} onChange={setQuiz} label={t('Quiz mode')} />
+          </span>
+        )}
       </div>
       {canCreate ? null : (
         <p className="dshc-im-composer__poll-hint" role="status">

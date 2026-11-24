@@ -44,6 +44,9 @@ export function roomNeedsOperator(command: RoomCommand | MessageCommand) {
     'im.messages.send',
     'im.messages.forward',
     'im.messages.edit',
+    'im.messages.poll',
+    'im.messages.react',
+    'im.messages.vote',
     'im.personal.update',
   ].includes(command.action);
 }

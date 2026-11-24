@@ -23,6 +23,7 @@ applies_to: dsh.community/1
 | `POST /v1/community/auth/token`、`/refresh` | `{deviceCode}` 查询并一次性兑换设备授权。等候时回 `IM_AUTH_PENDING`。运营凭证使用 `X-DSH-Operator-Token`；访问凭证用 `Authorization: Bearer …`。`{refreshToken}` 换领新访问与刷新令牌。 |
 | `GET /v1/community/auth/sessions`、`DELETE /v1/community/auth/sessions/{id}` | 当前账号列出设备、按会话 ID 撤销。 |
 | `POST /v1/community/auth/recovery-codes`、`GET /v1/community/auth/credentials`、`DELETE /v1/community/auth/credentials/{id}` | 恢复码签发与凭证移除需要运营验证。恢复码只在签发时返回，消费后保留账号与成员关系并清除该账号此前的凭证、会话及剩余恢复码。 |
+| `PUT /v1/community/me/profile/avatar`、`GET /v1/community/profiles/{id}/avatar` | 账号以站内会话提交 `{image}`。值为 128 × 128 PNG 的 base64，或为 `null` 以移除。公开读取返回 PNG。快照和成员页可通过 `hasAvatar` 表示附件存在。 |
 
 设备授权 10 分钟，访问令牌 15 分钟，刷新会话闲置上限 30 天。运营凭证最多 10 分钟，并受登录会话和当前委派范围约束。浏览器验证页只处理短码和 Passkey 证明。设备码及取得的会话由发起方保管。[身份实现](../../apps/node-server/src/community/auth.ts) · [虚拟认证器测试](../../tests/integration/community.spec.ts)
 
@@ -33,6 +34,8 @@ applies_to: dsh.community/1
 `POST /v1/community/commands` 携带 UUID `Idempotency-Key`。成功回 `200 {"ok":true,"id":"…"}`，已受理待 Matrix 确认回 `202 {"state":"pending","operationId":"…"}`。运行期间或回包丢失，使用原键访问 `GET /v1/community/operations/{id}`。只有原提交账号在权限仍满足时能读回。重复键与相同输入复用原操作，不同输入返回 `IM_CONFLICT`。更新包、房间设定、挂载和共享清空时传当前 `expectedVersion`。
 
 邀请创建动作接收随机令牌的 SHA-256 十六进制摘要。加入时同样提交摘要，首次加入与扣减名额原子提交。房间读取要求本站会话、当前社区资格和已确认房间成员身份，房间历史从获准入房起算。群可以用 `im.messages.send` 发文字或添加媒体；频道运营者通过 `im.messages.announce` 发布公告。转发仅适用同站同时可读与可写的房间。账号私有的隐藏、清空、已读等通过 `im.personal.update`，共享删除和清空同步移除下载资格。错误回执使用 `{error:{code,message,details?}}`。[命令验证与回执](../../apps/node-server/src/community/operations.ts) · [错误码](../../docs/reference/compatibility.md#24-社区节点错误码)
+
+声明 `features.interactions` 的节点支持群投票和消息反应。`im.messages.poll` 提交问题、选项和投票设置。投票七天后关闭，`im.messages.vote` 提交从零开始的选项编号，空列表撤回本人的票。`im.messages.react` 用 `selected` 设置本人的表情状态。历史页可附计数及本账号的选择。房间与社区资格决定哪些成员的选择计入聚合。 [交互事务与聚合](../../apps/node-server/src/community/interactions.ts) · [跨账号验证](../../tests/e2e/community-host.spec.ts)
 
 ## 私有媒体
 

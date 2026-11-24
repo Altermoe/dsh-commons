@@ -7,9 +7,8 @@
  * community shell with capability channels folded into the conversation list.
  *
  * The community dataset (conversations, communities and members) arrives as
- * the optional `StatusPayload.community` field. The developer preview's mock
- * transport is the only producer in the MVP, so a real Host shows the same shell
- * with empty community lists and the capability channels from the catalog.
+ * the optional `StatusPayload.community` field. The capability and community
+ * planes can each run independently.
  * @module
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -58,12 +57,32 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
   const requestedTarget =
     typeof props.target === 'string' && props.target !== '' ? props.target : undefined;
   const [selectedNode, setSelectedNode] = useState(requestedTarget ?? '');
-  const reloadStatus = useCallback(() => runStatus(() => getJson('status')), [runStatus]);
+  const reloadStatus = useCallback(
+    () => runStatus(() => getJson('status?imVersion=1')),
+    [runStatus],
+  );
   const refreshStatus = useCallback(() => void reloadStatus(), [reloadStatus]);
   useEffect(() => {
     refreshStatus();
   }, [refreshStatus]);
   const statusData = status.data;
+  const liveCommunity = statusData?.community?.features?.version === 1;
+  const authorizing =
+    statusData?.community?.discovery?.accounts?.some(
+      (entry) => entry.verification !== undefined,
+    ) === true;
+  useEffect(() => {
+    if (!liveCommunity) return;
+    const refresh = () => {
+      if (document.visibilityState === 'visible') refreshStatus();
+    };
+    const timer = setInterval(refresh, authorizing ? 2_000 : 20_000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [authorizing, liveCommunity, refreshStatus]);
   const configured = statusData?.configured === true;
   const statusLoading = status.phase === 'loading' || status.phase === 'idle';
   const admin: AdminStatus | null = statusData?.admin ?? null;
@@ -233,7 +252,7 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
       {content}
     </div>
   );
-  if (!configured) {
+  if (!configured && statusData?.community === undefined) {
     if (statusLoading) {
       return shell(<SkeletonCatalog t={t} />);
     }
