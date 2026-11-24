@@ -416,7 +416,7 @@ describe('DSH Commons client bundle contract', () => {
 
   it('ships the generated atomic CSS scoped to the panel, without a global reset', async () => {
     const source = await readFile(CLIENT_PATH, 'utf8');
-    expect(source).toContain('.dshc-u-chatrow');
+    expect(source).toContain(':where(.dshc-root) .dshc-u-chatrow');
     expect(source).toContain('.dshc-root{');
     // A preflight or :root theme block would restyle the host page.
     expect(source).not.toMatch(/:root\s*\{/);

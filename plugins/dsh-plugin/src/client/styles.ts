@@ -17,7 +17,30 @@ const STRUCTURAL_CSS = `
 /* The panel is a guest in a resizable host column, so it establishes a named
    inline-size container and adapts through container queries (responsive.ts)
    instead of viewport media queries. */
-.dshc-root{display:flex;flex-direction:column;box-sizing:border-box;height:100%;min-height:0;color:var(--dsw-alias-label-primary);font:var(--dsw-font-s-14);background:var(--dsw-alias-bg-base);container:${PANEL_CONTAINER_NAME} / inline-size}
+.dshc-root{
+  --dshc-base:var(--dsw-alias-bg-base);
+  --dshc-surface:var(--dsw-alias-bg-layer-1);
+  --dshc-text:var(--dsw-alias-label-primary);
+  --dshc-secondary:var(--dsw-alias-label-secondary);
+  --dshc-hover:var(--dsw-alias-interactive-bg-hover);
+  --dshc-active:var(--dsw-alias-interactive-bg-active);
+  --dshc-solid-bg:var(--dshc-text);
+  --dshc-solid-fg:var(--dshc-base);
+  --dshc-solid-hover:color-mix(in srgb,var(--dshc-solid-bg) 94%,var(--dshc-solid-fg));
+  --dshc-solid-active:color-mix(in srgb,var(--dshc-solid-bg) 88%,var(--dshc-solid-fg));
+  --dshc-danger-text:color-mix(in srgb,var(--dsw-alias-state-error-primary) 55%,var(--dshc-text));
+  --dshc-focus:var(--dshc-text);
+  display:flex;flex-direction:column;box-sizing:border-box;height:100%;min-height:0;
+  color:var(--dshc-text);font:var(--dsw-font-s-14);background:var(--dshc-base);
+  container:${PANEL_CONTAINER_NAME} / inline-size;
+}
+.dshc-root .dshc-u-btn-primary{
+  --dshc-btn-bg:var(--dshc-solid-bg);
+  --dshc-btn-text:var(--dshc-solid-fg);
+  --dshc-btn-hover:var(--dshc-solid-hover);
+  --dshc-btn-active:var(--dshc-solid-active);
+  --dshc-focus:var(--dshc-solid-fg);
+}
 /* Radix marks inactive Tabs.Content with [hidden]. Our generated utilities set
    display:flex with class specificity, which would otherwise beat the UA
    [hidden]{display:none} rule and make all four panels share the flex space. */
@@ -31,15 +54,18 @@ const STRUCTURAL_CSS = `
 /* The active navigation item lifts onto a filled disc. The capsule itself is
    the tinted bar; the disc is the page background, so it reads as a cut-out. */
 .dshc-u-tab[data-state=active] .dshc-u-tabicon{background:var(--dsw-alias-bg-base)}
-/* The search field is borderless inside its pill, so the placeholder is the
-   only visible hint and must keep the host's tertiary label colour. */
-.dshc-u-searchinput::placeholder{color:var(--dsw-alias-label-tertiary);opacity:1}
+.dshc-root .dshc-u-searchinput::placeholder{color:var(--dshc-secondary);opacity:1}
 /* Skeleton shapes keep their geometry and breathe on a slow opacity pulse.
    Only opacity animates: no layout, no paint-heavy gradients, and the
    reduced-motion rule below freezes it to a static placeholder. */
 @keyframes dshc-skeleton-pulse{0%,100%{opacity:1}50%{opacity:.45}}
 .dshc-u-skel,.dshc-u-skelpill,.dshc-u-skelavatar{animation:dshc-skeleton-pulse 1.6s ease-in-out infinite}
-.dshc-root :is(button,input,select,textarea,[role=tab]):focus-visible{outline:2px solid var(--dsw-alias-border-selected);outline-offset:1px}
+/* Inset outlines stay visible inside clipped rows and scroll containers. */
+.dshc-root :is(button,input,select,textarea,summary,a,[tabindex]):focus-visible,
+.dshc-root .dshc-u-search:has(.dshc-u-searchinput:focus-visible){
+  outline:2px solid var(--dshc-focus);outline-offset:-2px;
+}
+.dshc-root .dshc-u-search .dshc-u-searchinput:focus-visible{outline:none}
 @media (prefers-reduced-motion:reduce){.dshc-root *,.dshc-root *::before,.dshc-root *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}}
 `;
 

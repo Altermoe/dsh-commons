@@ -12,7 +12,7 @@ import type { ReactNode } from 'react';
 import { useImApp } from '../context.js';
 import { Icon } from '../icons.js';
 import { visibleFolders } from '../model.js';
-import { ChipTabs } from '../primitives.js';
+import { ChipRadios } from '../primitives.js';
 import { folderUnread } from './rows.js';
 
 /** Folder filter capsules plus the manage-folder action. */
@@ -29,9 +29,9 @@ export function FolderBar(): ReactNode {
   const editLabel = t('Edit folders');
   return (
     <div className="dshc-im-folderbar">
-      <ChipTabs
+      <ChipRadios
         label={t('Chat folders')}
-        value={folderId}
+        value={options.some((option) => option.value === folderId) ? folderId : 'all'}
         options={options}
         onChange={(next) => ui.setFolder(next)}
       />

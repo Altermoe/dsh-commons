@@ -32,7 +32,7 @@ import {
 } from './model.js';
 import {
   Avatar,
-  ChipTabs,
+  ChipRadios,
   EmptyState,
   ListRow,
   Screen,
@@ -238,7 +238,12 @@ export function SearchScreen(props: SearchScreenProps): ReactNode {
             onBack={() => ui.back()}
           />
           <div className="dshc-im-searchchips">
-            <ChipTabs value={tab} options={options} onChange={setTab} label={t('Search filters')} />
+            <ChipRadios
+              value={tab}
+              options={options}
+              onChange={setTab}
+              label={t('Search filters')}
+            />
           </div>
         </div>
       }

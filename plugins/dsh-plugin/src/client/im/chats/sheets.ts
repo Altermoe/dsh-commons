@@ -172,12 +172,12 @@ export function personalChatItems(app: ImAppContextValue, chat: ImChat): ImSheet
     : items;
 }
 
-export function openChatMenu(app: ImAppContextValue, chat: ImChat): void {
+export function openChatMenu(app: ImAppContextValue, chat: ImChat, trigger?: HTMLElement): void {
   const items = personalChatItems(app, chat);
   const leave = leaveRoomItem(app, chat);
   if (leave !== undefined) items.push(leave);
   if (items.length === 0) return;
-  app.ui.sheet({ title: chatTitle(chat), items });
+  app.ui.sheet({ title: chatTitle(chat), items }, trigger);
 }
 
 export function clearSharedHistoryItem(app: ImAppContextValue, chat: ImChat): ImSheetItem {
@@ -206,26 +206,33 @@ export function clearSharedHistoryItem(app: ImAppContextValue, chat: ImChat): Im
 }
 
 /** Context menu of a verified capability channel row. */
-export function openCapabilityMenu(app: ImAppContextValue, entry: CatalogEntry): void {
+export function openCapabilityMenu(
+  app: ImAppContextValue,
+  entry: CatalogEntry,
+  trigger?: HTMLElement,
+): void {
   const { t, ui } = app;
   const chatId = capabilityChatId(entry);
   const title = String(entry.manifest.title ?? entry.manifest.id);
-  ui.sheet({
-    title,
-    subtitle: t('Verified capability channel'),
-    items: [
-      {
-        id: 'detail',
-        icon: 'info',
-        label: t('View channel details'),
-        onSelect: () => ui.push({ name: 'info', chatId, tab: 'function' }),
-      },
-      {
-        id: 'open',
-        icon: 'chats',
-        label: t('Open channel'),
-        onSelect: () => ui.push({ name: 'chat', chatId }),
-      },
-    ],
-  });
+  ui.sheet(
+    {
+      title,
+      subtitle: t('Verified capability channel'),
+      items: [
+        {
+          id: 'detail',
+          icon: 'info',
+          label: t('View channel details'),
+          onSelect: () => ui.push({ name: 'info', chatId, tab: 'function' }),
+        },
+        {
+          id: 'open',
+          icon: 'chats',
+          label: t('Open channel'),
+          onSelect: () => ui.push({ name: 'chat', chatId }),
+        },
+      ],
+    },
+    trigger,
+  );
 }

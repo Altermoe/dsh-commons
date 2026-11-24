@@ -12,7 +12,7 @@
  */
 
 import { Fragment } from 'react';
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import { ErrorBlock } from '../components/primitives.js';
 import { SkeletonFeed } from '../components/skeleton.js';
 import { CapabilitySection } from './chats/capability-section.js';
@@ -79,36 +79,39 @@ export function ChatsScreen(): ReactNode {
     ui.toast(t('All chats marked as read'));
   };
 
-  const openOverflow = (): void => {
-    ui.sheet({
-      title: t('Commons'),
-      items: [
-        {
-          id: 'archived',
-          icon: 'archive',
-          label: t('Archived chats'),
-          hint: t('{count} chats', { count: archived.length }),
-          onSelect: () => ui.push({ name: 'archived' }),
-        },
-        ...(canCreate
-          ? [
-              {
-                id: 'create',
-                icon: 'compose' as const,
-                label: t('Create'),
-                onSelect: () => ui.compose(),
-              },
-            ]
-          : []),
-        {
-          id: 'read-all',
-          icon: 'checks',
-          label: t('Mark all as read'),
-          disabled: unread === 0 || commands.busy,
-          onSelect: () => void markAllRead(),
-        },
-      ],
-    });
+  const openOverflow = (event: MouseEvent<HTMLButtonElement>): void => {
+    ui.sheet(
+      {
+        title: t('Commons'),
+        items: [
+          {
+            id: 'archived',
+            icon: 'archive',
+            label: t('Archived chats'),
+            hint: t('{count} chats', { count: archived.length }),
+            onSelect: () => ui.push({ name: 'archived' }),
+          },
+          ...(canCreate
+            ? [
+                {
+                  id: 'create',
+                  icon: 'compose' as const,
+                  label: t('Create'),
+                  onSelect: () => ui.compose(),
+                },
+              ]
+            : []),
+          {
+            id: 'read-all',
+            icon: 'checks',
+            label: t('Mark all as read'),
+            disabled: unread === 0 || commands.busy,
+            onSelect: () => void markAllRead(),
+          },
+        ],
+      },
+      event.currentTarget,
+    );
   };
 
   return (
@@ -121,7 +124,12 @@ export function ChatsScreen(): ReactNode {
             actions={
               <>
                 <IconButton icon="search" label={t('Search')} onClick={openSearch} />
-                <IconButton icon="more" label={t('More')} onClick={openOverflow} />
+                <IconButton
+                  icon="more"
+                  label={t('More')}
+                  hasPopup="dialog"
+                  onClick={openOverflow}
+                />
               </>
             }
           >

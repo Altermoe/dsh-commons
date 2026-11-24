@@ -34,18 +34,22 @@ export default defineConfig({
       // Map the wind4 palette names onto host semantic tokens so no shortcut
       // ever hardcodes a Telegram blue or a light/dark-specific hex value.
       dshc: {
-        label: token('alias-label-primary'),
-        secondary: token('alias-label-secondary'),
+        label: 'var(--dshc-text)',
+        secondary: 'var(--dshc-secondary)',
         tertiary: token('alias-label-tertiary'),
-        base: token('alias-bg-base'),
-        layer: token('alias-bg-layer-1'),
+        base: 'var(--dshc-base)',
+        layer: 'var(--dshc-surface)',
         raised: token('alias-bg-layer-2'),
         border: token('alias-border-l3'),
         selected: token('alias-border-selected'),
         accent: token('alias-button-primary-fill'),
         'accent-fg': token('alias-label-primary-foreground'),
-        hover: token('alias-interactive-bg-hover'),
-        active: token('alias-interactive-bg-active'),
+        hover: 'var(--dshc-hover)',
+        active: 'var(--dshc-active)',
+        btn: 'var(--dshc-btn-bg, var(--dshc-surface))',
+        'btn-text': 'var(--dshc-btn-text, var(--dshc-text))',
+        'btn-hover': 'var(--dshc-btn-hover, var(--dshc-hover))',
+        'btn-active': 'var(--dshc-btn-active, var(--dshc-active))',
         success: token('alias-state-success-primary'),
         error: token('alias-state-error-primary'),
         warn: token('alias-state-warn-primary'),
@@ -146,13 +150,13 @@ export default defineConfig({
     // -- Controls ------------------------------------------------------------
     [
       'dshc-u-btn',
-      'inline-flex items-center justify-center flex-none rounded-sm px-2.5 py-1 text-12px text-dshc-label bg-dshc-layer border border-dshc-border cursor-pointer hover:bg-dshc-hover disabled:opacity-55 disabled:cursor-default',
+      'inline-flex items-center justify-center flex-none rounded-sm px-2.5 py-1 text-12px text-dshc-btn-text bg-dshc-btn border border-dshc-border cursor-pointer enabled:hover:not-active:bg-dshc-btn-hover enabled:active:bg-dshc-btn-active disabled:opacity-55 disabled:cursor-default',
     ],
-    ['dshc-u-btn-primary', 'bg-dshc-accent text-dshc-accent-fg border-transparent'],
+    ['dshc-u-btn-primary', 'border-transparent'],
     ['dshc-u-btn-small', 'px-2 py-0.5 text-11px'],
     [
       'dshc-u-input',
-      'w-full rounded-sm px-2 py-1.5 text-12px text-dshc-label bg-dshc-layer border border-dshc-border outline-none focus-visible:border-dshc-selected focus-visible:ring-1 focus-visible:ring-dshc-selected',
+      'w-full rounded-sm px-2 py-1.5 text-12px text-dshc-label bg-dshc-layer border border-dshc-border',
     ],
     ['dshc-u-field', 'dshc-u-col gap-1 min-w-0'],
     // Full-width field inside the expanded two-column admin form.
@@ -169,7 +173,7 @@ export default defineConfig({
     ['dshc-u-searchwrap', 'flex-none px-3 pb-2'],
     [
       'dshc-u-search',
-      'flex items-center gap-2 h-9 px-3 rounded-full bg-dshc-layer text-dshc-tertiary',
+      'flex items-center gap-2 h-9 px-3 rounded-full bg-dshc-layer text-dshc-secondary',
     ],
     ['dshc-u-searchglyph', 'flex-none inline-flex'],
     [

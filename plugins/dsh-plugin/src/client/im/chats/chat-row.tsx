@@ -73,7 +73,7 @@ export function ChatRow({ chat, variant = 'list' }: ChatRowProps): ReactNode {
   if (variant !== 'list') classes.push(`dshc-im-chatrow--${variant}`);
   if (unread > 0) classes.push('dshc-im-chatrow--unread');
   const open = (): void => openChat(app, chat);
-  const openMenu = (): void => openChatMenu(app, chat);
+  const openMenu = (trigger?: HTMLElement): void => openChatMenu(app, chat, trigger);
   const { pressHandlers, consumeClick } = useLongPress(openMenu);
   const hasMenu = !state.features || chat.kind === 'saved' || chat.allowedActions !== undefined;
   const avatarSize = variant === 'sub' ? 'sm' : 'lg';
@@ -149,8 +149,9 @@ export function ChatRow({ chat, variant = 'list' }: ChatRowProps): ReactNode {
           type="button"
           className="dshc-im-chatrow__more"
           aria-label={t('Chat actions')}
+          aria-haspopup="dialog"
           title={t('Chat actions')}
-          onClick={openMenu}
+          onClick={(event) => openMenu(event.currentTarget)}
         >
           <Icon name="more" size={18} />
         </button>

@@ -24,10 +24,11 @@ export const CHATS_CSS = `
 .dshc-im-chats__search{
   display:flex;width:100%;align-items:center;gap:8px;min-height:38px;
   padding:0 12px;border:0;border-radius:19px;
-  background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-tertiary);
+  background:var(--dshc-surface);color:var(--dshc-secondary);
   font:inherit;font-size:14px;text-align:left;cursor:pointer;
 }
-.dshc-im-chats__search:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-chats__search:hover{background:var(--dshc-hover)}
+.dshc-im-chats__search:active{background:var(--dshc-active)}
 .dshc-im-chats__searchlabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* -- Folder capsules ------------------------------------------------------ */
@@ -41,7 +42,8 @@ export const CHATS_CSS = `
   width:30px;height:30px;padding:0;border:0;border-radius:15px;
   background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);cursor:pointer;
 }
-.dshc-im-folderbar__edit:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-folderbar__edit:hover{background:var(--dshc-hover)}
+.dshc-im-folderbar__edit:active{background:var(--dshc-active)}
 
 /* -- Conversation list ---------------------------------------------------- */
 .dshc-im-chatlist{display:flex;flex:none;flex-direction:column}
@@ -94,9 +96,10 @@ export const CHATS_CSS = `
 .dshc-im-chatrow__more{
   display:inline-flex;flex:none;align-items:center;justify-content:center;align-self:center;
   width:30px;height:30px;margin-right:6px;padding:0;border:0;border-radius:50%;
-  background:transparent;color:var(--dsw-alias-label-tertiary);cursor:pointer;
+  background:transparent;color:var(--dshc-secondary);cursor:pointer;
 }
-.dshc-im-chatrow__more:hover{background:var(--dsw-alias-interactive-bg-active)}
+.dshc-im-chatrow__more:hover{background:var(--dshc-hover)}
+.dshc-im-chatrow__more:active{background:var(--dshc-active)}
 .dshc-im-chatrow__chev{
   display:inline-flex;flex:none;align-items:center;justify-content:center;align-self:center;
   width:34px;height:36px;margin-right:4px;padding:0;border:0;border-radius:10px;

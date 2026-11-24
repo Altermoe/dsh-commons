@@ -10,7 +10,7 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import { submitImCommand } from '../api.js';
 import type { ImSheetItem } from './nav.js';
 import type { MessageActionsEnv } from './chat/context-menu.js';
@@ -356,7 +356,7 @@ function ChatHistory({
     openDeleteConfirm(actionsEnv, selectedMessages);
   }, [actionsEnv, selectedMessages]);
 
-  const openChatMenu = () => {
+  const openChatMenu = (event: MouseEvent<HTMLButtonElement>): void => {
     if (chat === undefined) return;
     const items: ImSheetItem[] = [...personalChatItems(app, chat)];
     if (chat.kind !== 'saved') {
@@ -378,7 +378,7 @@ function ChatHistory({
     if (canManageChat(state, chat)) items.push(clearSharedHistoryItem(app, chat));
     const leave = leaveRoomItem(app, chat);
     if (leave !== undefined) items.push(leave);
-    ui.sheet({ title: chatTitle(chat), items });
+    ui.sheet({ title: chatTitle(chat), items }, event.currentTarget);
   };
 
   const openChatInfo = () => {
@@ -487,7 +487,7 @@ function ChatHistory({
               onClick={() => ui.push({ name: 'search', mode: 'chat', chatId })}
             />
           ) : null}
-          <IconButton icon="more" label={t('More')} onClick={openChatMenu} />
+          <IconButton icon="more" label={t('More')} hasPopup="dialog" onClick={openChatMenu} />
         </>
       }
     />

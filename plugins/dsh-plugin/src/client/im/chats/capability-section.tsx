@@ -30,7 +30,7 @@ function CapabilityRow({ entry }: { entry: CatalogEntry }): ReactNode {
   const scopeCount = manifest.requiredScopes?.length ?? 0;
   const published =
     manifest.publishedAt === undefined ? '' : formatRelative(manifest.publishedAt, t);
-  const openMenu = (): void => openCapabilityMenu(app, entry);
+  const openMenu = (trigger?: HTMLElement): void => openCapabilityMenu(app, entry, trigger);
   const { pressHandlers, consumeClick } = useLongPress(openMenu);
   return (
     <div
@@ -78,8 +78,9 @@ function CapabilityRow({ entry }: { entry: CatalogEntry }): ReactNode {
         type="button"
         className="dshc-im-chatrow__more"
         aria-label={t('Channel actions')}
+        aria-haspopup="dialog"
         title={t('Channel actions')}
-        onClick={openMenu}
+        onClick={(event) => openMenu(event.currentTarget)}
       >
         <Icon name="more" size={18} />
       </button>

@@ -14,6 +14,7 @@ export const IM_SHELL_ZH: Record<string, string> = {
   'My profile': '我的',
   'Main navigation': '主导航',
   Search: '搜索',
+  'Clear search': '清除搜索',
   'Loading…': '正在加载…',
   'Search members': '搜索成员',
   'New group': '新建群组',

@@ -15,13 +15,14 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useReducer,
   useRef,
   useState,
 } from 'react';
-import type { ReactNode } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import type { StatusPayload, Translate } from '../types.js';
 import type { ImAction } from './actions.js';
 import { ArchivedScreen, ChatsScreen } from './chats-screen.js';
@@ -146,26 +147,39 @@ function SheetHost({
   onClose: () => void;
 }): ReactNode {
   const sheetRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    sheetRef.current?.focus();
-  }, []);
+  const descriptionId = useId();
+  useLayoutEffect(() => {
+    sheetRef.current
+      ?.querySelector<HTMLButtonElement>(
+        '.dshc-im-sheet__item:enabled:not(.dshc-im-sheet__item--danger), .dshc-im-sheet__cancel',
+      )
+      ?.focus();
+  }, [config]);
+
+  const keepTabInSheet = (event: KeyboardEvent<HTMLDivElement>): void => {
+    if (event.key !== 'Tab') return;
+    const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button:enabled');
+    const first = buttons[0];
+    const last = buttons[buttons.length - 1];
+    const boundary = event.shiftKey ? first : last;
+    const target = event.shiftKey ? last : first;
+    if (target === undefined || (event.target !== boundary && event.target !== event.currentTarget))
+      return;
+    event.preventDefault();
+    target.focus();
+  };
+
   return (
-    <div
-      className="dshc-im-backdrop"
-      role="presentation"
-      onClick={onClose}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') onClose();
-      }}
-    >
+    <div className="dshc-im-backdrop" role="presentation" onClick={onClose}>
       <div
         className="dshc-im-sheet"
         role="dialog"
-        aria-modal="true"
         aria-label={config.title ?? t('Actions')}
-        tabIndex={-1}
+        aria-describedby={config.subtitle === undefined ? undefined : descriptionId}
         ref={sheetRef}
+        tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
+        onKeyDown={keepTabInSheet}
       >
         {config.title === undefined && config.subtitle === undefined ? null : (
           <div className="dshc-im-sheet__header">
@@ -173,7 +187,9 @@ function SheetHost({
               <span className="dshc-im-sheet__title">{config.title}</span>
             )}
             {config.subtitle === undefined ? null : (
-              <span className="dshc-im-sheet__subtitle">{config.subtitle}</span>
+              <span id={descriptionId} className="dshc-im-sheet__subtitle">
+                {config.subtitle}
+              </span>
             )}
           </div>
         )}
@@ -187,6 +203,7 @@ function SheetHost({
                 : 'dshc-im-sheet__item'
             }
             disabled={item.disabled === true}
+            aria-pressed={item.checked}
             onClick={() => {
               onClose();
               item.onSelect?.();
@@ -259,6 +276,42 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
   }, [bootstrap?.me.id]);
   const toastId = useRef(0);
   const route = stack[stack.length - 1] ?? tabRoute(tab);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const sheetOrigin = useRef<{ route: ImRoute; trigger: HTMLElement | null } | null>(null);
+
+  const openSheet = useCallback(
+    (config: ImSheetConfig, trigger?: HTMLElement) => {
+      const content = contentRef.current;
+      const active = trigger ?? content?.ownerDocument.activeElement;
+      if (active instanceof HTMLElement && content?.contains(active)) {
+        sheetOrigin.current = { route, trigger: active };
+      } else {
+        // A sheet action can replace the sheet with a confirmation.
+        sheetOrigin.current ??= { route, trigger: null };
+      }
+      setSheet(config);
+    },
+    [route],
+  );
+
+  useLayoutEffect(() => {
+    const content = contentRef.current;
+    if (content === null) return;
+    // Inertness is limited to this panel so other DSH surfaces stay available.
+    content.inert = sheet !== null;
+    const origin = sheetOrigin.current;
+    if (sheet !== null || origin === null) return;
+    sheetOrigin.current = null;
+    const { activeElement, body } = content.ownerDocument;
+    if (activeElement !== body && !content.parentElement?.contains(activeElement)) return;
+    if (origin.route === route && origin.trigger && content.contains(origin.trigger)) {
+      origin.trigger.focus({ preventScroll: true });
+    }
+    if (!content.contains(content.ownerDocument.activeElement)) {
+      const heading = content.querySelector<HTMLElement>('[role="heading"][tabindex="-1"]');
+      (heading ?? content).focus({ preventScroll: true });
+    }
+  }, [route, sheet]);
 
   // A lookup can finish after the user has backed out of its screen.
   const push = useCallback(
@@ -302,7 +355,7 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
         ),
       back,
       reset,
-      sheet: setSheet,
+      sheet: openSheet,
       toast,
       openMedia: setMedia,
       compose: (communityId) => {
@@ -319,7 +372,7 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
             ? [{ kind: 'community', icon: 'community', label: t('New community') } as const]
             : []),
         ] as const;
-        setSheet({
+        openSheet({
           title: t('Create'),
           items: items.map(({ kind, icon, label }) => ({
             id: kind,
@@ -332,7 +385,7 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
       setFolder: setFolderId,
       toggleCommunity,
     }),
-    [push, back, reset, route, state, t, toast, toggleCommunity],
+    [push, back, reset, route, state, t, toast, toggleCommunity, openSheet],
   );
 
   // Opening a conversation clears its unread counter (capability channels have
@@ -344,23 +397,16 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
     dispatch({ type: 'read', chatId: route.chatId });
   }, [bootstrap?.features, route]);
 
-  // Escape unwinds the topmost overlay first, then the navigation stack.
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape') return;
-      if (media !== null) {
-        setMedia(null);
-        return;
-      }
-      if (sheet !== null) {
-        setSheet(null);
-        return;
-      }
-      if (stack.length > 1) back();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [back, media, sheet, stack.length]);
+  // Escape unwinds the focused panel's topmost overlay, then its navigation stack.
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    if (event.key !== 'Escape' || event.defaultPrevented || event.nativeEvent.isComposing) return;
+    if (media !== null) setMedia(null);
+    else if (sheet !== null) setSheet(null);
+    else if (stack.length > 1) back();
+    else return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
 
   const contextValue: ImAppContextValue = useMemo(
     () => ({
@@ -464,11 +510,12 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
     <ImAppContext.Provider value={contextValue}>
       <div
         className="dshc-im-app"
+        onKeyDown={onKeyDown}
         data-wallpaper={state.settings.wallpaper}
         data-corners={state.settings.corners}
         style={{ ['--dshc-im-text-scale' as string]: `${state.settings.textSize / 100}` }}
       >
-        <div className="dshc-im-shell">
+        <div className="dshc-im-shell" ref={contentRef} tabIndex={-1}>
           {needsReload || failure !== null ? (
             <div className="dshc-im-command-feedback" role="alert">
               <span>
@@ -517,11 +564,9 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
               />
             </nav>
           ) : null}
-          {sheet === null ? null : (
-            <SheetHost config={sheet} t={t} onClose={() => setSheet(null)} />
-          )}
-          <ToastHost toasts={toasts} />
         </div>
+        {sheet === null ? null : <SheetHost config={sheet} t={t} onClose={() => setSheet(null)} />}
+        <ToastHost toasts={toasts} />
         {media === null ? null : <MediaViewer request={media} onClose={() => setMedia(null)} />}
       </div>
     </ImAppContext.Provider>

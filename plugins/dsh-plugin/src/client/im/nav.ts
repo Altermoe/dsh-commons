@@ -127,7 +127,7 @@ export interface ImUi {
   back: () => void;
   /** Replace the whole stack with the tab root of one tab. */
   reset(tab: ImTab): void;
-  sheet(config: ImSheetConfig): void;
+  sheet(config: ImSheetConfig, trigger?: HTMLElement): void;
   toast(text: string, emoji?: string): void;
   openMedia(request: ImMediaRequest): void;
   /** Open the creation sheet for the authorized scope. */

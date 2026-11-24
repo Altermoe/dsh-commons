@@ -8,7 +8,8 @@
  * @module
  */
 
-import type { ChangeEvent, CSSProperties, ReactNode } from 'react';
+import { useId, useRef } from 'react';
+import type { ChangeEvent, CSSProperties, MouseEventHandler, ReactNode } from 'react';
 import type { Failure } from '../types.js';
 import { useImApp } from './context.js';
 import { Icon } from './icons.js';
@@ -86,11 +87,12 @@ export function Avatar({
 export interface IconButtonProps {
   icon: IconName;
   label: string;
-  onClick?: () => void;
+  onClick?: MouseEventHandler<HTMLButtonElement>;
   size?: 'sm' | 'md';
   tone?: 'default' | 'accent' | 'danger';
   active?: boolean;
   disabled?: boolean;
+  hasPopup?: 'dialog';
   /** Extra class names for placement (e.g. history-more buttons). */
   className?: string;
 }
@@ -102,8 +104,9 @@ export function IconButton({
   onClick,
   size = 'md',
   tone = 'default',
-  active = false,
+  active,
   disabled = false,
+  hasPopup,
   className,
 }: IconButtonProps): ReactNode {
   const classes = ['dshc-im-iconbtn', `dshc-im-iconbtn--${size}`, `dshc-im-iconbtn--${tone}`];
@@ -116,7 +119,8 @@ export function IconButton({
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      aria-pressed={active ? true : undefined}
+      aria-pressed={active}
+      aria-haspopup={hasPopup}
       title={label}
     >
       <Icon name={icon} size={size === 'sm' ? 18 : 21} />
@@ -292,28 +296,33 @@ export function EmptyState({ title, text, emoji, icon, action }: EmptyStateProps
   );
 }
 
-/** One option of a horizontal chip tab strip. */
+/** One option of a horizontal chip strip. */
 export interface ChipOption<T extends string> {
   value: T;
   label: string;
   badge?: number;
 }
 
-/** Props of `<ChipTabs>`. */
-export interface ChipTabsProps<T extends string> {
+interface ChipOptionsProps<T extends string> {
   value: T;
   options: readonly ChipOption<T>[];
   onChange: (next: T) => void;
   label: string;
 }
 
-/** Horizontally scrollable chip tabs (folders, search filters, info tabs). */
+function ChipBadge({ count }: { count?: number }): ReactNode {
+  return count === undefined || count <= 0 ? null : (
+    <span className="dshc-im-chip__badge">{count}</span>
+  );
+}
+
+/** Horizontally scrollable chip tabs for switching inside a screen. */
 export function ChipTabs<T extends string>({
   value,
   options,
   onChange,
   label,
-}: ChipTabsProps<T>): ReactNode {
+}: ChipOptionsProps<T>): ReactNode {
   return (
     <div className="dshc-im-chips" role="tablist" aria-label={label}>
       {options.map((option) => (
@@ -326,10 +335,42 @@ export function ChipTabs<T extends string>({
           onClick={() => onChange(option.value)}
         >
           {option.label}
-          {option.badge === undefined || option.badge <= 0 ? null : (
-            <span className="dshc-im-chip__badge">{option.badge}</span>
-          )}
+          <ChipBadge count={option.badge} />
         </button>
+      ))}
+    </div>
+  );
+}
+
+/** Native radio group for filters that update the current list. */
+export function ChipRadios<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+}: ChipOptionsProps<T>): ReactNode {
+  const name = useId();
+  return (
+    <div className="dshc-im-chips" role="radiogroup" aria-label={label}>
+      {options.map((option) => (
+        <label
+          key={option.value}
+          className={option.value === value ? 'dshc-im-chip dshc-im-chip--on' : 'dshc-im-chip'}
+        >
+          <input
+            type="radio"
+            className="dshc-im-chip__radio"
+            name={name}
+            value={option.value}
+            checked={option.value === value}
+            onFocus={(event) =>
+              event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+            }
+            onChange={() => onChange(option.value)}
+          />
+          <span className="dshc-im-chip__label">{option.label}</span>
+          <ChipBadge count={option.badge} />
+        </label>
       ))}
     </div>
   );
@@ -354,15 +395,18 @@ export function SearchField({
   maxLength,
   onBack,
 }: SearchFieldProps): ReactNode {
+  const { t } = useImApp();
+  const input = useRef<HTMLInputElement>(null);
   return (
     <div className="dshc-im-search">
       {onBack === undefined ? null : (
-        <IconButton icon="back" label="Back" size="sm" onClick={onBack} />
+        <IconButton icon="back" label={t('Back')} size="sm" onClick={onBack} />
       )}
       <span className="dshc-im-search__glyph" aria-hidden="true">
         <Icon name="search" size={17} />
       </span>
       <input
+        ref={input}
         type="search"
         className="dshc-im-search__input"
         value={value}
@@ -374,7 +418,15 @@ export function SearchField({
         onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(event.target.value)}
       />
       {value === '' ? null : (
-        <IconButton icon="close" label="Clear" size="sm" onClick={() => onChange('')} />
+        <IconButton
+          icon="close"
+          label={t('Clear search')}
+          size="sm"
+          onClick={() => {
+            onChange('');
+            input.current?.focus();
+          }}
+        />
       )}
     </div>
   );
@@ -626,7 +678,14 @@ export function ScreenHeader({
     <>
       {avatar}
       <span className="dshc-im-header__names">
-        <span className="dshc-im-header__title">{title}</span>
+        <span
+          className="dshc-im-header__title"
+          role={onTitleClick === undefined ? 'heading' : undefined}
+          aria-level={onTitleClick === undefined ? 2 : undefined}
+          tabIndex={onTitleClick === undefined ? -1 : undefined}
+        >
+          {title}
+        </span>
         {subtitle === undefined ? null : (
           <span className="dshc-im-header__subtitle">{subtitle}</span>
         )}
@@ -667,7 +726,9 @@ export function TabHeader({ title, subtitle, actions, children }: TabHeaderProps
     <header className="dshc-im-tabhead">
       <div className="dshc-im-tabhead__row">
         <span className="dshc-im-tabhead__titles">
-          <span className="dshc-im-tabhead__title">{title}</span>
+          <span className="dshc-im-tabhead__title" role="heading" aria-level={2} tabIndex={-1}>
+            {title}
+          </span>
           {subtitle === undefined ? null : (
             <span className="dshc-im-tabhead__subtitle">{subtitle}</span>
           )}
