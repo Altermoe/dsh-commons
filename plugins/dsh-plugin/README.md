@@ -1,6 +1,6 @@
 # @dsh-commons/dsh-plugin
 
-Native DSH bundle for the Commons capability plane: one read-only `commons_catalog` tool, per-session opt-in capability tools, and a right-side panel. The browser only talks to the Host's `/api/dsh-commons/*` routes; node private keys never leave the Host.
+Native DSH bundle with a right-side panel for community discovery, group messaging, channel announcements, and room operations. The capability plane provides the read-only `commons_catalog` tool and per-session opt-in capability tools. The panel uses the Host's `/api/dsh-commons/*` routes for both community and capability requests.
 
 Installation, configuration, the route contract and known limitations live in the repository guide [`docs/guides/dsh-plugin.md`](../../docs/guides/dsh-plugin.md).
 

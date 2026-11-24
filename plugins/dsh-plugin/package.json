@@ -2,7 +2,7 @@
   "name": "@dsh-commons/dsh-plugin",
   "version": "0.0.0",
   "private": true,
-  "description": "DSH Commons capability plane: native tools and a right-side panel for discovery, grants and invocation.",
+  "description": "A native DSH panel for Commons communities, session tools, and trusted cross-node capabilities.",
   "files": [
     "lib",
     "client.js",

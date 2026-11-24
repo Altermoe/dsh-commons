@@ -49,3 +49,15 @@ applies_to: DSH 0.2.2-rc.5，Windows PowerShell 的 web 与 headless profile
 在隔离 Edge 浏览器里用本地模型端创建 DSH 会话，从真实界面打开 Commons 右栏，进入测试群并读到冷启动前发送的文字和附件行。未捕获异常计数为零，截图位于本机 `.data/commons-live-profile/evidence/browser-group.png`。 [客户端产物契约](../../plugins/dsh-plugin/src/client.contract.spec.ts)
 
 打包 CLI 的 Web 宿主与图形面板已完成上述检查。Desktop 图形界面和同一配置下的真实 Synapse 联合发布验收依赖相应环境。 [实机边界](gaps.md)
+
+## 2026-11-24 插件 MVP 面板复验
+
+在 Windows 上用 DSH 安装包自带的 CLI 启动独立 Web profile，加载本次构建的 `client.js`。社区节点使用 PGlite 和本机 Matrix、S3 HTTP 测试端。Edge 无头走查使用虚拟通行密钥和浏览器测试麦克风。复跑可按上节准备本地站点，为同一群加入第二个账号，并在浏览器进程启用 `--use-fake-device-for-media-stream` 和 `--use-fake-ui-for-media-stream`。 [插件指南](../guides/dsh-plugin.md) · [Host 验收用例](../../tests/e2e/community-host.spec.ts)
+
+- 从「成员」打开第二个账号的资料，确认共同群组与真实成员数，进入群组读到已发送的消息。 [成员页](../../plugins/dsh-plugin/src/client/im/members-screen.tsx) · [资料页](../../plugins/dsh-plugin/src/client/im/profile-screen.tsx)
+- 在群内搜索较早的消息并定位，切回最新后进入群资料的文件页，再返回群组，确认继续显示最新历史。 [房内历史](../../plugins/dsh-plugin/src/client/im/chat-screen.tsx) · [房间信息](../../plugins/dsh-plugin/src/client/im/info-screen.tsx)
+- 用浏览器测试麦克风录制、发送并读回语音。消息显示原生音频控件，同源下载返回有效的 WAV 文件。浏览器未捕获异常计数为零。 [录音实现](../../plugins/dsh-plugin/src/client/im/composer/recording.ts) · [附件控件](../../plugins/dsh-plugin/src/client/im/chat/attachment.tsx)
+
+Host 端到端回归另验名录按房间成员资格去重、离开后停止返回资料、房内按附件名查找、跨房锚点被拒、收藏附件下载在原历史清空后被拒，以及包所属人仍可回查删房审计。Desktop 图形客户端与生产 Synapse、PostgreSQL 的联合验收仍在首发计划中。 [Host 用例](../../tests/e2e/community-host.spec.ts) · [缺口清单](gaps.md)
+
+本机用 Node 26.12.0 和 pnpm 10.34.9 通过格式检查、类型感知 Lint、构建、文档门禁和配置参考检查。`pnpm test:coverage` 的 57 个测试文件、572 项测试全部通过，整仓行覆盖率为 90.41%。 [CI 配置](../../.github/workflows/ci.yml) · [覆盖率配置](../../vitest.config.ts)

@@ -28,7 +28,7 @@ applies_to: P1-C 真实 Host 与社区节点，承接 P1.1 发现与加入
 | 房间管理员发公告、置顶、调整角色、封禁、共享归档或删除。成员只清空自己的视图 | 节点按目标资源复核权限，区分共享状态和账号私有记录。房间删除后包所属人仍能读到运营审计 | [运营台](../../plugins/dsh-plugin/src/client/im/ops/screen.tsx) · [A、B 验收](../evidence/p1-im-ui.md) |
 | 在「我的 → Commons」启用工具、运行能力、管理节点或发布能力目录 | 服务主注册 Provider 并发布 Manifest，调用方从已验证目录选择版本、按 DSH 会话启用，目标节点凭 peer、签名和 grant 判权。社区成员资格只管社区 | [能力操作页](../../plugins/dsh-plugin/src/client/im/capability-screens.tsx) · [跨节点契约](../../specs/001-cross-node-invocation/spec.md) · [IM 独立性回归](../../tests/e2e/im-independence.spec.ts) |
 
-最新预览的入口是「成员 / 聊天 / 我的」。私聊、故事、通话和 bot 会话已从本轮范围移出。当前插件 Host 提供状态、目录、工具、调用、管理与凭证路由，`StatusPayload.community` 的生产者在预览里。节点旧 IM 控制器的三个接口均受节点 admin guard 保护。数据基线以当前入口和最近的验证记录为准。[MVP 修订](archive/p1-mvp-ui-revision.md) · [最近的预览证据](../evidence/p1-im-ui.md) · [Host 路由](../../plugins/dsh-plugin/src/routes.ts) · [节点 IM 路由](../../apps/node-server/src/im/im.controller.ts)
+插件和预览均从「成员 / 聊天 / 我的」进入。启用社区后，Host 从各所属站汇总 `StatusPayload.community`，目录、工具、调用、管理与凭证走能力平面的既有接口。节点的旧目录发布接口继续由节点 admin guard 保护。 [MVP 范围](archive/p1-mvp-ui-revision.md) · [Host 路由](../../plugins/dsh-plugin/src/routes.ts) · [节点 IM 路由](../../apps/node-server/src/im/im.controller.ts)
 
 ## 2. 谁部署什么
 
@@ -141,7 +141,7 @@ Host 在转发前持久记录该用户、命令键和频道所属站的绑定。
 | 表情、投票、富内容与个人资料 | 共享反应按人、消息、表情去重。投票选项、匿名性和截止由站点保存，票数由有效选票聚合，撤权后重读也须裁剪。贴纸、GIF、联系人卡和链接按受支持的消息类型验证，引用用户须对接收方可见。站内公开资料按账号保存，编辑只影响界面标明的目标站。在适配器声明支持且能由第二个成员读回后开放相应写入口 |
 | 通行密钥、恢复和设备 | 开户、登录、备用凭证、一次性恢复、按安装撤销属于站点交付。面板引导到所属站的验证页面，凭证配置页读取该站的真实状态 |
 
-首发放行要求开包与运营、邀请与跨安装登录、群文字与频道公告、个人收藏和上述撤权流程真实可用。二进制媒体、共享投票/反应和跨安装偏好同步按功能验收后开放。当前反应、投票选择、资料和草稿等有面板本地动作，头像与通行密钥设置也包含预览示例。发布清单逐项记录已接通的内容类型，真实 Host 按支持范围提供控件和状态。[面板本地动作](../../plugins/dsh-plugin/src/client/im/actions.ts) · [内容类型](../../plugins/dsh-plugin/src/client/im/types.ts) · [账号页](../../plugins/dsh-plugin/src/client/im/settings/account.tsx) · [功能缺口](../evidence/gaps.md)
+首发放行要求开包与运营、邀请与跨安装登录、群文字与频道公告、个人收藏和上述撤权流程真实可用。当前 Host 根据各站能力提供媒体、共享投票和反应，以及按站管理资料、通行密钥和设备的入口。面板的外观、草稿和文件夹按当前 DSH profile 保存。 [Host 回归](../../tests/e2e/community-host.spec.ts) · [社区账号页](../../plugins/dsh-plugin/src/client/im/community-accounts.tsx) · [功能缺口](../evidence/gaps.md)
 
 ## 8. 实施顺序与放行条件
 

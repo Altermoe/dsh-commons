@@ -26,7 +26,7 @@ R4 的落点：文档里每条"已实现"都要有证据指针；拿不出证据
 | DSH Desktop 中按 `params.target` 打开 peer 目标面板 | 桌面内置入口只开本机目录；该入口需页面内调用右栏导航 API，本轮未在 Desktop 重驱 | CLI 已验该 API 行为。[P1 DSH CLI 验收](p1-dsh-cli.md) · [P1 DSH Desktop 验收](p1-dsh-desktop.md) |
 | DSH Desktop 重启后的插件冷启动 | 本轮为不重启应用的热安装与热重载，配置已落盘但未复测重启加载 | [P1 DSH Desktop 验收](p1-dsh-desktop.md) |
 | 预览页点击后在真实编辑器窗口打开并定位光标（WSL → Windows IDE） | 无头环境无法观察 GUI；只验证到 `launch-ide` 的 spawn 参数与 `CODE_EDITOR` 解析 | [p0-verification.md](p0-verification.md) §10 |
-| DSH Desktop 社区面板与 Synapse 联合首发验收 | 打包 CLI 的独立 Web profile 已走真实社区 Host，后端使用本地 HTTP 测试端。Desktop 图形客户端与生产 Synapse、PostgreSQL 的同一套联测待跑 | [Web 宿主验收](p1-dsh-cli.md#2026-11-24-社区运行时复验) · [服务包验收](../plans/p1-service-package.md) |
+| DSH Desktop 社区面板与 Synapse 联合首发验收 | 打包 CLI 的独立 Web profile 已走真实社区 Host，后端使用本地 HTTP 测试端。Desktop 图形客户端与生产 Synapse、PostgreSQL 的同一套联测待跑 | [Web 面板复验](p1-dsh-cli.md#2026-11-24-插件-mvp-面板复验) · [服务包验收](../plans/p1-service-package.md) |
 | 云厂商 S3 与托管 Matrix 验收 | 本地验收使用 Synapse 和独立 S3 兼容端点，云账号环境待补 | [S3 和 Matrix 外接方式](../guides/community-docker.md) |
 
 ## 2. 待定的功能范围
@@ -37,6 +37,7 @@ R4 的落点：文档里每条"已实现"都要有证据指针；拿不出证据
 | Matrix E2EE、原生客户端与已有房间接管 | 社区端口支持 AS 创建的受管明文房间 | [站内身份与房间映射](../adr/0006-community-service-identity-and-rooms.md) |
 | 能力市场 UI、自动节点发现、多 IM 适配、Workflow | 非 P0/P1 MVP 范围 | 路线图见根 `README.md` |
 | 贴纸、联系人卡、跨安装偏好同步 | 富内容扩展依赖素材和联系人可见性契约。当前草稿、收藏、文件夹和界面偏好按 DSH profile 保存 | [服务包设计](../plans/p1-service-package.md) §7 · [社区 Host 验收](p1-community-backend.md#2026-11-24) |
+| 通知发送、在线状态与账号隐私设置 | 真实面板提供消息摘要开关与站点账号管理。在线状态、社区通知与隐私操作需要相应的数据源和服务语义 | [个人页](../../plugins/dsh-plugin/src/client/im/profile-screen.tsx) · [服务包设计](../plans/p1-service-package.md) §7 |
 
 ## 3. 口径
 

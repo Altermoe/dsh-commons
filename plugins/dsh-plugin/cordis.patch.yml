@@ -1,8 +1,8 @@
 # DSH Commons bundle patch.
 #
 # Installs the native adapter and the right-side "Commons" panel. The plugin
-# starts in an unconfigured state until a node identity and at least one node
-# or peer are configured; the panel then explains what is missing.
+# can connect to community sites with community.enabled. Capability tools
+# use the configured node identity and the node or peers below.
 #
 # Configure identity/keyFile (absolute path recommended) or export DSH_KEY_FILE
 # before launching dsh, then add the optional node/peers/admin blocks. Example:

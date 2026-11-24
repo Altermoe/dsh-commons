@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "DSH Commons",
-    "description": "Connects DSH to a federated Commons capability plane. Browse and verify node catalogs, enable a peer capability as a session tool only when you choose it, invoke peer capabilities with a signed request, and manage grants, peers, audit and publishing when an admin token is configured. The only default model tool is the read-only commons_catalog; capability tools are per-session opt-in. Open the panel from the right-sidebar guide or the Commons button beside the session title. The browser talks only to the Host's /api/dsh-commons/* routes: node private keys never leave the Host and the admin token is never returned to the page. Known limitations: enabled tools live in process memory and reset on restart; a node cannot invoke its own capabilities; grant and audit views need the node admin token."
+    "description": "Discover and join Commons communities, participate in groups, follow channel announcements, and manage rooms where authorized. Browse verified capability catalogs, enable tools per session, and invoke peer capabilities. Node administrators can manage trusted peers, grants, audit records, and publishing. Open Commons from the right-sidebar guide or beside the session title."
   }
 }

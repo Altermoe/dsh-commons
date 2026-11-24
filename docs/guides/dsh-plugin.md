@@ -62,7 +62,7 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 | --- | --- |
 | `ready` | 社区、会话和成员，含本地目录与能力频道 |
 | `discovery` | 无创建权的新人可通过域名、邀请和多源索引发现社区，并在另一份 DSH 登录后读回成员关系 |
-| `nocommunity` | 当前 Host 尚未提供社区服务，能力频道和 Commons 节点入口可用 |
+| `nocommunity` | Host 省略社区载荷时，能力频道和 Commons 节点入口可用 |
 | `operator` | 可新建会话，对综合讨论有运营权限，在求助答疑是普通成员 |
 | `nonoperator` | 普通成员可参与会话，并管理自己的视图 |
 | `skeleton` | 所有路由挂起，骨架屏（app bar、搜索胶囊、列表行）常驻 |
@@ -149,6 +149,8 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 ```
 
 从「聊天 → 发现与加入」打开社区域名或邀请。选好已有账号或开户后，在所属站验证页输入面板短码。开包后，所属人可从「我的 → 账号」再次验证 Passkey、委派运营，以及管理设备、通行密钥和恢复码。会话凭证保存到宿主的凭证服务，站点地址清单用于换机导入。常规站点和索引使用 HTTPS。在隔离的本机验收中可把规范回环 origin 加到 `community.allowPrivateOrigins`。 [真实 Host 验收](../evidence/p1-dsh-cli.md#2026-11-24-社区运行时复验) · [开包与部署](community-docker.md#开包并验证)
+
+「成员」按站点浏览已加入房间里的成员，打开资料可进入共同群组或频道。「搜索会话和近期消息」查面板摘要，进入房间后可按正文或附件名搜索获权历史。房间信息页可播放音频或下载附件，收藏中的附件仍受原房间可见性约束。可上传媒体、且宿主授予麦克风权限时，群组可录制语音。服务包所属人可从「我的 → 账号 → 服务包 → 运营审计」回查已删除房间的记录。 [Host 回归](../../tests/e2e/community-host.spec.ts) · [面板录音](../../plugins/dsh-plugin/src/client/im/composer/recording.ts) · [包审计入口](../../plugins/dsh-plugin/src/client/im/community-accounts.tsx)
 
 使用 IAM 管理能力节点时，设置 `admin.auth: iam`，把持 `dsh.admin` 的短期 access token 存入 `admin.tokenKey` 对应凭证。 [节点配置](../reference/configuration.md)
 
