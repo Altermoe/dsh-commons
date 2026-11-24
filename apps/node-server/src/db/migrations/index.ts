@@ -1,5 +1,16 @@
 import { migration0001 } from './0001-init.js';
 import { migration0002 } from './0002-community.js';
+import { migration0003 } from './0003-capability-operations.js';
+import { migration0004 } from './0004-community-profile.js';
+import { migration0005 } from './0005-peer-expiry.js';
+import { migration0006 } from './0006-community-interactions.js';
 import type { Migration } from '../migrator.js';
 
-export const MIGRATIONS: readonly Migration[] = [migration0001, migration0002];
+export const MIGRATIONS: readonly Migration[] = [
+  migration0001,
+  migration0002,
+  migration0003,
+  migration0004,
+  migration0005,
+  migration0006,
+];

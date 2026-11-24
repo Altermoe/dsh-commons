@@ -65,6 +65,7 @@ export const peers = pgTable('peers', {
   trustLevel: text('trust_level').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  validUntil: timestamp('valid_until', { withTimezone: true }),
 });
 
 export const grants = pgTable(
@@ -84,7 +85,7 @@ export const grants = pgTable(
 export const invocations = pgTable(
   'invocations',
   {
-    invocationId: uuid('invocation_id').primaryKey().defaultRandom(),
+    invocationId: uuid('invocation_id').notNull().defaultRandom(),
     requestId: text('request_id').notNull(),
     issuer: text('issuer'),
     audience: text('audience'),
@@ -103,7 +104,18 @@ export const invocations = pgTable(
   },
   (table) => [
     index('invocations_issuer_request_idx').on(table.issuer, table.requestId),
-    index('invocations_created_idx').on(table.createdAt),
+    primaryKey({ columns: [table.invocationId, table.createdAt] }),
+    index('invocations_created_idx').on(table.createdAt.desc(), table.invocationId.desc()),
+    index('invocations_request_idx').on(
+      table.requestId,
+      table.createdAt.desc(),
+      table.invocationId.desc(),
+    ),
+    index('invocations_subject_idx').on(
+      table.subject,
+      table.createdAt.desc(),
+      table.invocationId.desc(),
+    ),
   ],
 );
 
