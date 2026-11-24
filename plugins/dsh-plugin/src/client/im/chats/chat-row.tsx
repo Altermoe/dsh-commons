@@ -75,6 +75,7 @@ export function ChatRow({ chat, variant = 'list' }: ChatRowProps): ReactNode {
   const open = (): void => openChat(app, chat);
   const openMenu = (): void => openChatMenu(app, chat);
   const { pressHandlers, consumeClick } = useLongPress(openMenu);
+  const hasMenu = !state.features || chat.kind === 'saved' || chat.allowedActions !== undefined;
   const avatarSize = variant === 'sub' ? 'sm' : 'lg';
   const avatar =
     chat.kind === 'saved' ? (
@@ -87,10 +88,14 @@ export function ChatRow({ chat, variant = 'list' }: ChatRowProps): ReactNode {
   return (
     <div
       className={classes.join(' ')}
-      onContextMenu={(event) => {
-        event.preventDefault();
-        openMenu();
-      }}
+      onContextMenu={
+        hasMenu
+          ? (event) => {
+              event.preventDefault();
+              openMenu();
+            }
+          : undefined
+      }
     >
       <button
         type="button"
@@ -99,7 +104,7 @@ export function ChatRow({ chat, variant = 'list' }: ChatRowProps): ReactNode {
           if (consumeClick()) return;
           open();
         }}
-        {...pressHandlers}
+        {...(hasMenu ? pressHandlers : {})}
       >
         {avatar}
         <span className="dshc-im-chatrow__body">
@@ -139,15 +144,17 @@ export function ChatRow({ chat, variant = 'list' }: ChatRowProps): ReactNode {
           </span>
         </span>
       </button>
-      <button
-        type="button"
-        className="dshc-im-chatrow__more"
-        aria-label={t('Chat actions')}
-        title={t('Chat actions')}
-        onClick={openMenu}
-      >
-        <Icon name="more" size={18} />
-      </button>
+      {hasMenu ? (
+        <button
+          type="button"
+          className="dshc-im-chatrow__more"
+          aria-label={t('Chat actions')}
+          title={t('Chat actions')}
+          onClick={openMenu}
+        >
+          <Icon name="more" size={18} />
+        </button>
+      ) : null}
     </div>
   );
 }

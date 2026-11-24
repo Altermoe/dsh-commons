@@ -5,6 +5,7 @@
  */
 
 export const IM_INFO_ZH: Record<string, string> = {
+  'No audio shared yet.': '尚无共享音频。',
   '1 day': '1 天',
   '1 hour': '1 小时',
   '1 week': '1 周',

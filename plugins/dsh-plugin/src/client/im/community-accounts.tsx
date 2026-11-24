@@ -312,7 +312,7 @@ export function CommunityAccountsScreen(): ReactNode {
 }
 
 function ServicePackages({ origin }: { origin: string }): ReactNode {
-  const { t, state, commands } = useImApp();
+  const { t, state, commands, ui } = useImApp();
   const packages =
     state.servicePackages?.filter((pack) => pack.site === origin && pack.owner) ?? [];
   const [selected, select] = useState('');
@@ -357,6 +357,14 @@ function ServicePackages({ origin }: { origin: string }): ReactNode {
           })
         }
       />
+      {pack.operator ? (
+        <ListRow
+          icon="info"
+          title={t('Operations audit')}
+          chevron
+          onClick={() => ui.push({ name: 'package-audit', packageId: pack.id })}
+        />
+      ) : null}
     </Section>
   );
 }

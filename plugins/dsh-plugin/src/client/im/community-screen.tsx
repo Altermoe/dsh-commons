@@ -22,6 +22,7 @@ import {
 import {
   EmptyState,
   ListRow,
+  PageFeedback,
   PrimaryButton,
   Screen,
   ScreenHeader,
@@ -61,7 +62,9 @@ export function CommunityScreen({ communityId }: CommunityScreenProps): ReactNod
   }
 
   const chats = communityChats(state, community).filter((chat) => chat.archived !== true);
-  const members = directory.page?.items ?? communityMembers(state, community);
+  const members = state.features
+    ? (directory.page?.items ?? [])
+    : communityMembers(state, community);
   const joined = community.isMember;
   const canChangeMembership = community.ownerId !== state.me.id;
   const operations = communityOperations(state, community.id);
@@ -74,11 +77,10 @@ export function CommunityScreen({ communityId }: CommunityScreenProps): ReactNod
     if (receipt !== null) ui.toast(joined ? t('Left the community') : t('Joined the community'));
   };
 
+  const viewMember = (userId: string) =>
+    userId === state.me.id ? ui.reset('profile') : ui.push({ name: 'user', userId });
+
   const viewAllMembers = (): void => {
-    if (members.length === 0) {
-      ui.toast(t('No members published for this community.'));
-      return;
-    }
     ui.sheet({
       title: t('Members'),
       subtitle: t('{count} members', { count: community.memberCount }),
@@ -87,7 +89,7 @@ export function CommunityScreen({ communityId }: CommunityScreenProps): ReactNod
         label: member.name,
         hint: presenceText(member, t),
         icon: 'profile' as const,
-        onSelect: () => ui.push({ name: 'user', userId: member.id }),
+        onSelect: () => viewMember(member.id),
       })),
     });
   };
@@ -130,13 +132,6 @@ export function CommunityScreen({ communityId }: CommunityScreenProps): ReactNod
             chats.map((chat) => <ChatRow key={chat.id} chat={chat} />)
           )}
         </Section>
-        {directory.more ? (
-          <TextButton
-            label={t('Load more members')}
-            onClick={directory.more}
-            disabled={directory.busy}
-          />
-        ) : null}
         {community.canManage ? (
           <Section>
             <ListRow
@@ -148,23 +143,35 @@ export function CommunityScreen({ communityId }: CommunityScreenProps): ReactNod
           </Section>
         ) : null}
         <Section title={t('Members')}>
+          <PageFeedback {...directory} busy={directory.busy && !directory.page} />
           {members.length === 0 ? (
-            <p className="dshc-im-emptyinline">{t('No members published for this community.')}</p>
+            directory.busy || directory.failure ? null : (
+              <p className="dshc-im-emptyinline">{t('No members published for this community.')}</p>
+            )
           ) : (
             <>
-              {members.slice(0, MEMBER_PREVIEW).map((member) => (
+              {(state.features ? members : members.slice(0, MEMBER_PREVIEW)).map((member) => (
                 <PersonRow
                   key={member.id}
                   user={member}
                   subtitle={presenceText(member, t)}
-                  onClick={() => ui.push({ name: 'user', userId: member.id })}
+                  onClick={() => viewMember(member.id)}
                 />
               ))}
-              <button type="button" className="dshc-im-morelink" onClick={viewAllMembers}>
-                {t('View all members')}
-              </button>
+              {!state.features && members.length > MEMBER_PREVIEW ? (
+                <button type="button" className="dshc-im-morelink" onClick={viewAllMembers}>
+                  {t('View all members')}
+                </button>
+              ) : null}
             </>
           )}
+          {directory.more ? (
+            <TextButton
+              label={t('Load more members')}
+              onClick={directory.more}
+              disabled={directory.busy}
+            />
+          ) : null}
         </Section>
         {operations !== null ? (
           <Section title={t('Community management')}>

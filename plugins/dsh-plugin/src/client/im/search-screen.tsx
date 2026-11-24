@@ -165,22 +165,25 @@ export function SearchScreen(props: SearchScreenProps): ReactNode {
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState<SearchTab>(props.filter ?? 'all');
   const trimmed = query.trim();
-  const options: readonly ChipOption<SearchTab>[] = [
+  const options: ChipOption<SearchTab>[] = [
     { value: 'all', label: t('All') },
     { value: 'chats', label: t('Chats') },
     { value: 'messages', label: t('Messages') },
-    { value: 'media', label: t('Media') },
-    { value: 'files', label: t('Files') },
-    { value: 'links', label: t('Links') },
-    { value: 'music', label: t('Music') },
-    { value: 'voice', label: t('Voice') },
   ];
+  if (!state.features)
+    options.push(
+      { value: 'media', label: t('Media') },
+      { value: 'files', label: t('Files') },
+      { value: 'links', label: t('Links') },
+      { value: 'music', label: t('Music') },
+      { value: 'voice', label: t('Voice') },
+    );
   const chatResults = useMemo(() => {
     if (trimmed === '' || (tab !== 'all' && tab !== 'chats')) return [];
     return searchChats(state, trimmed);
   }, [state, trimmed, tab]);
   const userResults = useMemo(() => {
-    if (trimmed === '' || (tab !== 'all' && tab !== 'chats')) return [];
+    if (trimmed === '' || state.features || (tab !== 'all' && tab !== 'chats')) return [];
     return searchUsers(state, trimmed);
   }, [state, trimmed, tab]);
   const hits = useMemo(() => {
@@ -230,6 +233,7 @@ export function SearchScreen(props: SearchScreenProps): ReactNode {
             value={query}
             onChange={setQuery}
             placeholder={t('Search')}
+            maxLength={500}
             autoFocus
             onBack={() => ui.back()}
           />
@@ -279,23 +283,27 @@ export function SearchScreen(props: SearchScreenProps): ReactNode {
               </div>
             )}
           </section>
-          <Section title={t('Search tips')}>
-            <ListRow
-              icon="search"
-              tone="accent"
-              title={t('Search by name, @username or message text')}
-            />
-            <ListRow
-              icon="funnel"
-              tone="idle"
-              title={t('Filter results to media, files, links or voice')}
-            />
-            <ListRow
-              icon="arrow-up-right"
-              tone="success"
-              title={t('Results jump straight to the message in its chat')}
-            />
-          </Section>
+          {state.features ? (
+            <p className="dshc-im-note">{t('Search inside a chat to find older messages.')}</p>
+          ) : (
+            <Section title={t('Search tips')}>
+              <ListRow
+                icon="search"
+                tone="accent"
+                title={t('Search by name, @username or message text')}
+              />
+              <ListRow
+                icon="funnel"
+                tone="idle"
+                title={t('Filter results to media, files, links or voice')}
+              />
+              <ListRow
+                icon="arrow-up-right"
+                tone="success"
+                title={t('Results jump straight to the message in its chat')}
+              />
+            </Section>
+          )}
         </>
       ) : hasResults ? (
         <>

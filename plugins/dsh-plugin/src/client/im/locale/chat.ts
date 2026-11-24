@@ -14,6 +14,7 @@ export const IM_CHAT_ZH: Record<string, string> = {
   'This conversation is no longer available.': '该会话已不存在。',
   'Group info': '群组信息',
   'Search in chat': '在会话中搜索',
+  'Find messages by text or attachment name.': '按正文或附件名称查找消息。',
   'Clear history': '清空历史',
   'Clear history?': '清空历史记录？',
   'History cleared': '历史已清空',

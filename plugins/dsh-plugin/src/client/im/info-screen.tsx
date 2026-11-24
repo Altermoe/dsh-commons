@@ -20,6 +20,7 @@ import {
   ChipTabs,
   EmptyState,
   ListRow,
+  PageFeedback,
   Screen,
   ScreenHeader,
   Section,
@@ -27,6 +28,7 @@ import {
   VerifiedBadge,
 } from './primitives.js';
 import {
+  AttachmentsPane,
   FilesPane,
   Hero,
   JoinRoomButton,
@@ -77,7 +79,7 @@ export function InfoScreen({ chatId, tab }: { chatId: string; tab?: ImInfoTab })
     { value: 'media' as const, label: t('Media'), badge: mediaRows.length },
     { value: 'files' as const, label: t('Files') },
     { value: 'links' as const, label: t('Links') },
-    { value: 'voice' as const, label: t('Voice') },
+    { value: 'voice' as const, label: t(joined ? 'Audio' : 'Voice') },
   ];
 
   return (
@@ -142,13 +144,23 @@ export function InfoScreen({ chatId, tab }: { chatId: string; tab?: ImInfoTab })
               />
             </div>
             <div className="dshc-im-infopane">
-              {active === 'members' ? (
+              <PageFeedback
+                {...(active === 'members' ? memberPage : messages)}
+                busy={
+                  active === 'members'
+                    ? memberPage.busy && !memberPage.page
+                    : messages.busy && !messages.page
+                }
+              />
+              {active === 'members' && (!joined || memberPage.page) ? (
                 <>
                   <p className="dshc-im-listmeta">
-                    {t('{admins} admins · {members} members', {
-                      admins: adminCount,
-                      members: memberCount,
-                    })}
+                    {joined
+                      ? t('{count} members', { count: memberCount })
+                      : t('{admins} admins · {members} members', {
+                          admins: adminCount,
+                          members: memberCount,
+                        })}
                   </p>
                   {members.length === 0 ? (
                     <EmptyState icon="users" title={t('No members published for this chat.')} />
@@ -178,10 +190,26 @@ export function InfoScreen({ chatId, tab }: { chatId: string; tab?: ImInfoTab })
                   onClick={memberPage.more}
                 />
               ) : null}
-              {active === 'media' ? <MediaGrid rows={mediaRows} chatId={chatId} /> : null}
-              {active === 'files' ? <FilesPane chatId={chatId} /> : null}
-              {active === 'links' ? <LinksPane chatId={chatId} /> : null}
-              {active === 'voice' ? <VoicePane chatId={chatId} /> : null}
+              {active !== 'members' && joined && messages.page ? (
+                active === 'links' ? (
+                  <LinksPane chatId={chatId} />
+                ) : (
+                  <AttachmentsPane chatId={chatId} kind={active} />
+                )
+              ) : null}
+              {active !== 'members' && messages.more ? (
+                <TextButton
+                  label={t('Load earlier messages')}
+                  onClick={messages.more}
+                  disabled={messages.busy}
+                />
+              ) : null}
+              {!joined && active === 'media' ? (
+                <MediaGrid rows={mediaRows} chatId={chatId} />
+              ) : null}
+              {!joined && active === 'files' ? <FilesPane chatId={chatId} /> : null}
+              {!joined && active === 'links' ? <LinksPane chatId={chatId} /> : null}
+              {!joined && active === 'voice' ? <VoicePane chatId={chatId} /> : null}
             </div>
           </>
         )}
@@ -210,17 +238,21 @@ export function InfoScreen({ chatId, tab }: { chatId: string; tab?: ImInfoTab })
               onClick={() => ui.push({ name: 'community', communityId: community.id })}
             />
           )}
-          <ListRow
-            icon={muted ? 'bell-off' : 'bell'}
-            title={muted ? t('Unmute for me') : t('Mute for me')}
-            onClick={personal.find(({ id }) => id === 'mute' && !app.commands.busy)?.onSelect}
-          />
-          <ListRow
-            icon="more"
-            title={t('Personal chat actions')}
-            chevron
-            onClick={() => ui.sheet({ title: chatTitle(chat), items: personal })}
-          />
+          {personal.length > 0 ? (
+            <>
+              <ListRow
+                icon={muted ? 'bell-off' : 'bell'}
+                title={muted ? t('Unmute for me') : t('Mute for me')}
+                onClick={personal.find(({ id }) => id === 'mute' && !app.commands.busy)?.onSelect}
+              />
+              <ListRow
+                icon="more"
+                title={t('Personal chat actions')}
+                chevron
+                onClick={() => ui.sheet({ title: chatTitle(chat), items: personal })}
+              />
+            </>
+          ) : null}
           {leave === undefined ? null : (
             <ListRow
               icon="back"

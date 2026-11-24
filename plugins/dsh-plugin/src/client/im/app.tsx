@@ -7,13 +7,20 @@
  * `CapabilityBridge` so capability channels, tools, invocation and admin stay
  * reachable without any screen knowing about Host routes.
  *
- * The panel renders this component for both worlds: a preview with a mock
- * `community` payload and a real DSH panel without one. Missing community data
- * degrades to empty lists plus the capability channels from the catalog.
+ * The panel and preview both render from the community payload. Missing data
+ * leaves the capability channels available alongside the community empty state.
  * @module
  */
 
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
 import type { ReactNode } from 'react';
 import type { StatusPayload, Translate } from '../types.js';
 import type { ImAction } from './actions.js';
@@ -50,7 +57,11 @@ import { ProfileScreen, UserProfileScreen } from './profile-screen.js';
 import { SearchScreen } from './search-screen.js';
 import { SettingsPageScreen } from './settings-screen.js';
 import { canCreateRoom, communityById, totalUnread } from './model.js';
-import { CommunityOperationsScreen, RoomOperationsScreen } from './ops/screen.js';
+import {
+  CommunityOperationsScreen,
+  PackageAuditScreen,
+  RoomOperationsScreen,
+} from './ops/screen.js';
 import { TextButton } from './primitives.js';
 import { useImCommands } from './use-commands.js';
 import { useLocalPreferences } from './use-local-preferences.js';
@@ -67,7 +78,7 @@ import {
 /** Props the panel passes to the app shell. */
 export interface ImAppProps {
   t: Translate;
-  /** Optional community bootstrap; the real Host omits it for now. */
+  /** Community bootstrap supplied by the Host or developer preview. */
   bootstrap?: ImBootstrap | null;
   capability: CapabilityBridge;
   reloadStatus: () => Promise<StatusPayload | null>;
@@ -228,7 +239,7 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
     createImState(bootstrap ?? null, me),
   );
   useLocalPreferences(state, bootstrap);
-  useEffect(() => {
+  useLayoutEffect(() => {
     dispatch({ type: 'snapshot', bootstrap: bootstrap ?? null, me });
   }, [bootstrap, me]);
   const { busy, submit, failure, needsReload, checking, retry, dismiss } = useImCommands(
@@ -242,6 +253,10 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
   const [sheet, setSheet] = useState<ImSheetConfig | null>(null);
   const [toasts, setToasts] = useState<ToastRow[]>([]);
   const [media, setMedia] = useState<ImMediaRequest | null>(null);
+  useLayoutEffect(() => {
+    setSheet(null);
+    setMedia(null);
+  }, [bootstrap?.me.id]);
   const toastId = useRef(0);
   const route = stack[stack.length - 1] ?? tabRoute(tab);
 
@@ -384,7 +399,9 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
       if (route.chatId.startsWith('cap:')) {
         return <CapabilityChatScreen chatId={route.chatId} />;
       }
-      return <ChatScreen chatId={route.chatId} highlightMessageId={route.messageId} />;
+      return (
+        <ChatScreen key={route.chatId} chatId={route.chatId} highlightMessageId={route.messageId} />
+      );
     }
     if (route.name === 'info') {
       if (route.chatId.startsWith('cap:')) {
@@ -410,10 +427,14 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
           <ChatSearchScreen
             chatId={route.chatId}
             onJump={(messageId) => {
-              setStack((current) => [
-                ...current.slice(0, -1),
-                { name: 'chat', chatId: route.chatId ?? '', messageId },
-              ]);
+              setStack((current) => {
+                const previous = current.at(-2);
+                const replaceChat = previous?.name === 'chat' && previous.chatId === route.chatId;
+                return [
+                  ...current.slice(0, replaceChat ? -2 : -1),
+                  { name: 'chat', chatId: route.chatId ?? '', messageId },
+                ];
+              });
             }}
           />
         );
@@ -428,6 +449,7 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
     if (route.name === 'community-operations') {
       return <CommunityOperationsScreen communityId={route.communityId} />;
     }
+    if (route.name === 'package-audit') return <PackageAuditScreen packageId={route.packageId} />;
     if (route.name === 'operations') return <RoomOperationsScreen chatId={route.chatId} />;
     if (route.name === 'tools') return <ToolsScreen />;
     if (route.name === 'invoke') return <InvokeScreen />;

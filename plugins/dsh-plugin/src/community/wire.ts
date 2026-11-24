@@ -52,6 +52,7 @@ export const space = z.object({
   listed: z.boolean(),
   joinPolicy: z.enum(['open', 'invite']),
   packageState,
+  memberCount: count.optional(),
   canManage: z.boolean().optional(),
 });
 export const attachment = z.object({
@@ -116,6 +117,7 @@ export const room = z.discriminatedUnion('joined', [
     slowSeconds: count,
     pinnedMessageId: id.nullable(),
     unreadCount: count,
+    memberCount: count.optional(),
     latestMessage: message.optional(),
     personal: z.object({
       pinned: z.boolean(),
@@ -141,7 +143,12 @@ export const snapshot = z.object({
   account,
   sessionId: id,
   operatorValid: z.boolean(),
-  features: z.object({ media: z.boolean(), interactions: z.boolean().optional() }),
+  features: z.object({
+    media: z.boolean(),
+    interactions: z.boolean().optional(),
+    memberDirectory: z.boolean().optional(),
+    anchoredHistory: z.boolean().optional(),
+  }),
   packages: page(pack),
   communities: page(space),
   rooms: page(room),
@@ -158,6 +165,7 @@ export const audit = z.object({
   createdAt: time,
 });
 export const member = account.extend({ role });
+export const memberProfile = page(id).extend({ member: account });
 export const device = z.object({
   deviceCode: communitySecretSchema,
   userCode: z.string().regex(/^[2-9A-HJ-NP-Z]{8}$/),

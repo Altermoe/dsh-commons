@@ -5,7 +5,7 @@ import { CommonsPluginError, type CredentialStoreLike } from '@dsh-commons/dsh-a
 import { DshError, nodeIdSchema, sha256Hex } from '@dsh-commons/protocol';
 import { communityIdSchema as id, isCommunityOrigin } from '@dsh-commons/protocol/community';
 import { z } from 'zod';
-import { indexEntry, session, type AccountSession } from './wire.js';
+import { attachment, indexEntry, session, type AccountSession } from './wire.js';
 
 export const MAX_SITES = 32;
 export const MAX_SOURCES = 16;
@@ -36,6 +36,8 @@ const savedSchema = z.object({
   origin: originSchema.optional(),
   nodeId: nodeIdSchema.optional(),
   accountId: id.optional(),
+  roomId: id.optional(),
+  attachments: z.array(attachment).max(4).optional(),
 });
 export const preferenceSchema = z.object({
   drafts: z

@@ -68,22 +68,32 @@ type ChatLogItem =
   | { kind: 'unread'; key: string }
   | { kind: 'message'; key: string; message: ImMessage; previous: ImMessage | undefined };
 
+const NO_MESSAGES: ImMessage[] = [];
+
 /** Conversation drill-in screen. */
 export function ChatScreen({ chatId, highlightMessageId }: ChatScreenProps): ReactNode {
   const app = useImApp();
-  const enabled =
-    app.bootstrap?.chats.some(
-      (chat) =>
-        chat.id === chatId &&
-        chat.allowedActions !== undefined &&
-        !app.bootstrap?.personal?.[chat.id]?.hidden,
-    ) === true;
-  const view = useImView('messages', chatId, enabled);
+  const room = app.bootstrap?.chats.find((chat) => chat.id === chatId);
+  const enabled = !!room?.allowedActions && !app.bootstrap?.personal?.[chatId]?.hidden;
+  const anchor = enabled && room.anchoredHistory ? highlightMessageId : undefined;
+  const view = useImView('messages', chatId, enabled, { anchor });
+  const historyUnavailable = [
+    'IM_NOT_FOUND',
+    'IM_FORBIDDEN',
+    'IM_COMMUNITY_SIGN_IN_REQUIRED',
+  ].includes(view.failure?.code ?? '');
   return (
     <ImAppContext.Provider value={{ ...app, state: withView(app.state, view.page) }}>
       <ChatHistory
         chatId={chatId}
         highlightMessageId={highlightMessageId}
+        focusedHistory={anchor !== undefined}
+        hideSummary={historyUnavailable || (anchor !== undefined && !view.page)}
+        onFocusMessage={
+          room?.anchoredHistory
+            ? (messageId) => app.ui.replace({ name: 'chat', chatId, messageId })
+            : undefined
+        }
         loadEarlier={view.more}
         loading={view.busy}
         error={view.failure?.code}
@@ -96,12 +106,18 @@ export function ChatScreen({ chatId, highlightMessageId }: ChatScreenProps): Rea
 function ChatHistory({
   chatId,
   highlightMessageId,
+  focusedHistory,
+  hideSummary,
+  onFocusMessage,
   loadEarlier,
   loading,
   error,
   retry,
 }: ChatScreenProps & {
   loadEarlier?: () => void;
+  focusedHistory: boolean;
+  hideSummary: boolean;
+  onFocusMessage?: (id: string | undefined) => void;
   loading: boolean;
   error?: string;
   retry: () => void;
@@ -109,7 +125,7 @@ function ChatHistory({
   const app = useImApp();
   const { t, state, dispatch, ui, commands } = app;
   const chat = chatById(state, chatId);
-  const messages = chatMessages(state, chatId);
+  const messages = hideSummary ? NO_MESSAGES : chatMessages(state, chatId);
   const messageCount = messages.length;
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -117,21 +133,21 @@ function ChatHistory({
   const countRef = useRef(messageCount);
   countRef.current = messageCount;
   const lastCountRef = useRef(messageCount);
+  const lastMessageRef = useRef<string>();
   const atBottomRef = useRef(true);
 
   // The unread divider is anchored at mount: the shell clears the counter as
   // soon as the conversation opens, but the line should stay where the new
   // messages were when the reader arrived.
-  const unreadAnchor = useRef<{ chatId: string; index: number; unread: number }>({
+  const unreadAnchor = useRef<{ chatId: string; messageId?: string; unread: number }>({
     chatId: '',
-    index: 0,
     unread: 0,
   });
   if (unreadAnchor.current.chatId !== chatId) {
     const unread = chat === undefined ? 0 : chatUnread(state, chat);
     unreadAnchor.current = {
       chatId,
-      index: Math.max(0, messageCount - unread),
+      messageId: messages.at(-1)?.id,
       unread,
     };
   }
@@ -150,7 +166,7 @@ function ChatHistory({
   const unread = chat ? chatUnread(state, chat) : 0;
   const joined = !!chat?.allowedActions;
   useEffect(() => {
-    if (!joined || !atBottom || unread === 0) return;
+    if (!joined || hideSummary || focusedHistory || !atBottom || unread === 0) return;
     const stamp = `${chatId}:${newest ?? ''}`;
     if (readRef.current === stamp) return;
     readRef.current = stamp;
@@ -163,13 +179,14 @@ function ChatHistory({
       .catch(() => {
         if (readRef.current === stamp) readRef.current = '';
       });
-  }, [atBottom, chatId, dispatch, joined, newest, unread]);
+  }, [atBottom, chatId, dispatch, focusedHistory, hideSummary, joined, newest, unread]);
   const jumpPages = useRef(0);
   useEffect(() => {
     jumpPages.current = 0;
   }, [chatId, highlightMessageId]);
   useEffect(() => {
     if (
+      focusedHistory ||
       !highlightMessageId ||
       !loadEarlier ||
       loading ||
@@ -179,7 +196,7 @@ function ChatHistory({
       return;
     jumpPages.current++;
     loadEarlier();
-  }, [highlightMessageId, loadEarlier, loading, messages]);
+  }, [focusedHistory, highlightMessageId, loadEarlier, loading, messages]);
 
   const scrollToBottom = useCallback(() => {
     const container = scrollRef.current;
@@ -192,15 +209,20 @@ function ChatHistory({
 
   const jumpToMessage = useCallback((messageId: string) => {
     const container = scrollRef.current;
-    if (container === null) return;
+    if (container === null) return false;
     const selector = `[data-message-id="${CSS.escape(messageId)}"]`;
     const target = container.querySelector<HTMLElement>(selector);
-    if (target === null) return;
-    container.scrollTop = Math.max(0, target.offsetTop - 8);
+    if (target === null) return false;
+    container.scrollTop +=
+      target.getBoundingClientRect().top - container.getBoundingClientRect().top - 8;
     setHighlightId(messageId);
     if (highlightTimer.current !== null) window.clearTimeout(highlightTimer.current);
     highlightTimer.current = window.setTimeout(() => setHighlightId(null), 1800);
+    return true;
   }, []);
+  const focusMessage = (messageId: string) => {
+    if (!jumpToMessage(messageId)) onFocusMessage?.(messageId);
+  };
 
   const handleScroll = useCallback(() => {
     const container = scrollRef.current;
@@ -235,15 +257,18 @@ function ChatHistory({
   // New messages follow the bottom while the reader is there; otherwise they
   // accumulate into the "jump to latest" counter.
   useEffect(() => {
-    const previous = lastCountRef.current;
+    const previousCount = lastCountRef.current;
+    const previousLast = lastMessageRef.current;
     lastCountRef.current = messageCount;
-    if (messageCount === previous) return;
+    lastMessageRef.current = newest;
+    if (messageCount === previousCount && newest === previousLast) return;
     if (atBottomRef.current) {
       scrollToBottom();
-    } else if (messageCount > previous) {
-      setMissed((current) => current + (messageCount - previous));
+    } else if (!focusedHistory && newest !== previousLast && previousLast) {
+      const previousIndex = messages.findIndex((message) => message.id === previousLast);
+      if (previousIndex >= 0) setMissed((current) => current + (messageCount - previousIndex - 1));
     }
-  }, [messageCount, scrollToBottom]);
+  }, [focusedHistory, messageCount, messages, newest, scrollToBottom]);
 
   useLayoutEffect(() => {
     if (highlightMessageId === undefined) return;
@@ -363,11 +388,13 @@ function ChatHistory({
   const logItems = useMemo<ChatLogItem[]>(() => {
     const items: ChatLogItem[] = [];
     const anchor = unreadAnchor.current;
+    const lastAtOpen = messages.findIndex((message) => message.id === anchor.messageId);
+    const unreadIndex = Math.max(0, lastAtOpen + 1 - anchor.unread);
     let previousDay = '';
     for (let index = 0; index < messages.length; index += 1) {
       const message = messages[index];
       if (message === undefined) continue;
-      if (anchor.unread > 0 && index === anchor.index) {
+      if (!focusedHistory && anchor.unread > 0 && lastAtOpen >= 0 && index === unreadIndex) {
         items.push({ kind: 'unread', key: 'unread' });
       }
       const day = dayKey(message.createdAt);
@@ -387,7 +414,7 @@ function ChatHistory({
       });
     }
     return items;
-  }, [messages, t]);
+  }, [focusedHistory, messages, t]);
 
   if (chat === undefined) {
     return (
@@ -402,6 +429,7 @@ function ChatHistory({
   }
 
   const pinned = pinnedMessage(state, chatId);
+  const pinnedId = pinned?.id ?? (chat.anchoredHistory ? chat.pinnedMessageId : undefined);
   const pinnedExcerpt =
     pinned === undefined
       ? ''
@@ -423,6 +451,10 @@ function ChatHistory({
   );
   const writable = canWriteChat(chat);
   const canManage = canManageChat(state, chat);
+  const showLatest = () => {
+    if (focusedHistory) onFocusMessage?.(undefined);
+    scrollToBottom();
+  };
 
   const header = selecting ? (
     <SelectionBar
@@ -448,11 +480,13 @@ function ChatHistory({
       onTitleClick={chat.kind === 'saved' ? undefined : openChatInfo}
       actions={
         <>
-          <IconButton
-            icon="search"
-            label={t('Search in chat')}
-            onClick={() => ui.push({ name: 'search', mode: 'chat', chatId })}
-          />
+          {chat.myRole !== undefined ? (
+            <IconButton
+              icon="search"
+              label={t('Search in chat')}
+              onClick={() => ui.push({ name: 'search', mode: 'chat', chatId })}
+            />
+          ) : null}
           <IconButton icon="more" label={t('More')} onClick={openChatMenu} />
         </>
       }
@@ -473,6 +507,7 @@ function ChatHistory({
       replyTo={replyTo}
       editing={editing}
       onClearContext={clearComposerContext}
+      onSent={focusedHistory ? showLatest : undefined}
       disabled={!writable}
       disabledHint={composerHint}
     />
@@ -512,7 +547,7 @@ function ChatHistory({
         selected={selected.has(item.message.id)}
         onToggleSelect={toggleSelected}
         onOpenActions={openActions}
-        onJumpTo={jumpToMessage}
+        onJumpTo={focusMessage}
       />
     );
   };
@@ -520,12 +555,12 @@ function ChatHistory({
   return (
     <Screen fixed className="dshc-im-chat" header={header} footer={footer}>
       <div className="dshc-im-chat__body">
-        {pinned === undefined ? null : (
+        {pinnedId === undefined ? null : (
           <div className="dshc-im-chat__pinned">
             <button
               type="button"
               className="dshc-im-chat__pinned-main"
-              onClick={() => jumpToMessage(pinned.id)}
+              onClick={() => focusMessage(pinnedId)}
               aria-label={t('Pinned message')}
             >
               <span className="dshc-im-chat__pinned-icon" aria-hidden="true">
@@ -560,6 +595,10 @@ function ChatHistory({
             <div className="dshc-im-pad" role="alert">
               {t(error)} <TextButton label={t('Retry')} onClick={retry} />
             </div>
+          ) : loading && messageCount === 0 ? (
+            <p className="dshc-im-note" role="status">
+              {t('Loading…')}
+            </p>
           ) : loadEarlier ? (
             <div className="dshc-im-pad">
               <TextButton
@@ -569,7 +608,7 @@ function ChatHistory({
               />
             </div>
           ) : null}
-          {messageCount === 0 ? (
+          {messageCount === 0 && (loading || error) ? null : messageCount === 0 ? (
             <EmptyState
               icon="chats"
               title={t('No messages here yet')}
@@ -585,11 +624,11 @@ function ChatHistory({
             <div className="dshc-im-chat__log">{logItems.map(renderLogItem)}</div>
           )}
         </div>
-        {atBottom || messageCount === 0 ? null : (
+        {!focusedHistory && (atBottom || messageCount === 0) ? null : (
           <button
             type="button"
             className="dshc-im-chat__jump"
-            onClick={scrollToBottom}
+            onClick={showLatest}
             aria-label={t('Jump to latest')}
           >
             <Icon name="chevron-down" size={16} />

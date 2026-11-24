@@ -22,6 +22,13 @@ const reads = new Set<string>([
   'im.community.list-invites',
 ]);
 
+type PendingCommand = {
+  command: ImCommand;
+  key: string;
+  resolve: (receipt: ImCommandReceipt | null) => void;
+  current: () => boolean;
+};
+
 export function useImCommands(
   reloadStatus: () => Promise<StatusPayload | null>,
   bootstrap?: ImBootstrap | null,
@@ -32,7 +39,7 @@ export function useImCommands(
   const mounted = useRef(false);
   const pending = useRef(false);
   const reloadPending = useRef(false);
-  const operation = useRef<{ command: ImCommand; key: string } | null>(null);
+  const operation = useRef<PendingCommand | null>(null);
   const [checking, setChecking] = useState(false);
   const snapshot = useRef(bootstrap);
   snapshot.current = bootstrap;
@@ -40,6 +47,8 @@ export function useImCommands(
     mounted.current = true;
     return () => {
       mounted.current = false;
+      operation.current?.resolve(null);
+      operation.current = null;
     };
   }, []);
 
@@ -81,12 +90,15 @@ export function useImCommands(
         return current() ? receipt : null;
       } catch (error) {
         if (current()) {
-          setFailure(failureOf(error));
+          const failure = failureOf(error);
+          setFailure(failure);
           if (error instanceof ImOperationPending) {
-            operation.current = { command: intent, key };
             setChecking(true);
+            return new Promise((resolve) => {
+              operation.current = { command: intent, key, current, resolve };
+            });
           }
-          if (failureOf(error).code === 'IM_CONFLICT') await readBack(current);
+          if (failure.code === 'IM_CONFLICT') await readBack(current);
         }
         return null;
       } finally {
@@ -105,10 +117,11 @@ export function useImCommands(
     setBusy(true);
     try {
       const saved = operation.current;
+      let receipt: ImCommandReceipt | null = null;
       if (saved) {
         try {
-          await submitImCommand(saved.command, saved.key, true);
-          setFailure(null);
+          if (saved.current()) receipt = await submitImCommand(saved.command, saved.key, true);
+          if (current()) setFailure(null);
         } catch (error) {
           if (current()) setFailure(failureOf(error));
           if (error instanceof ImOperationPending) return;
@@ -117,6 +130,7 @@ export function useImCommands(
         if (current()) setChecking(false);
       }
       await readBack(current);
+      saved?.resolve(saved.current() ? receipt : null);
     } finally {
       pending.current = false;
       if (current()) setBusy(false);

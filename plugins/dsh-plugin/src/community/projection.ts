@@ -87,6 +87,7 @@ export class CommunityProjection {
       name,
       color: COLOR,
       online: false,
+      site: auth.site.origin,
       ...(hasAvatar ? { avatarUrl: this.avatar(auth, id) } : {}),
     };
   }
@@ -125,6 +126,9 @@ export class CommunityProjection {
                   signedIn: true,
                   name: snapshot.account.displayName,
                   accountId: snapshot.account.id,
+                  directoryRef: snapshot.features.memberDirectory
+                    ? this.newRef(auth, 'account', snapshot.account.id)
+                    : undefined,
                   operator: snapshot.operatorValid,
                   avatarUrl: snapshot.account.hasAvatar
                     ? this.avatar(auth, snapshot.account.id)
@@ -239,7 +243,7 @@ export class CommunityProjection {
         title: space.title,
         description: space.description,
         color: space.color,
-        memberCount: 0,
+        memberCount: space.memberCount ?? 0,
         ownerId: space.role === 'owner' ? this.me : '',
         chatIds: [],
         isMember: true,
@@ -274,9 +278,14 @@ export class CommunityProjection {
           sharedArchived: room.state === 'archived',
           slowmodeSeconds: room.slowSeconds,
           unreadCount: room.unreadCount,
+          memberCount: room.memberCount,
           manuallyUnread: room.personal.manuallyUnread,
           mediaEnabled: snapshot.features.media,
           interactions: snapshot.features.interactions,
+          anchoredHistory: snapshot.features.anchoredHistory,
+          pinnedMessageId: room.pinnedMessageId
+            ? this.newRef(auth, 'message', room.pinnedMessageId)
+            : undefined,
         });
         view.memberships.push({ chatId: id, userId: this.me, role: room.role });
         view.personal![id] = room.personal;
@@ -299,25 +308,45 @@ export class CommunityProjection {
   }
 
   private projectSaved(data: HostData, view: ImBootstrap, active: VerifiedSession[]) {
-    const accounts = new Set(
-      active.map(({ site, session }) =>
-        JSON.stringify([site.origin, site.nodeId, session.accountId]),
-      ),
+    const accounts = new Map(
+      active.map((auth) => [
+        JSON.stringify([auth.site.origin, auth.site.nodeId, auth.session.accountId]),
+        auth,
+      ]),
     );
     view.chats.push({ id: SAVED, kind: 'saved', color: COLOR });
     view.memberships.push({ chatId: SAVED, userId: this.me, role: 'owner' });
-    view.messages[SAVED] = data.saved
-      .filter(
-        (item) =>
-          !item.origin || accounts.has(JSON.stringify([item.origin, item.nodeId, item.accountId])),
-      )
-      .map((item) => ({
-        id: item.id,
-        chatId: SAVED,
-        senderId: this.me,
-        createdAt: item.createdAt,
-        content: { type: 'text', text: item.text },
-      }));
+    view.messages[SAVED] = data.saved.flatMap((item) => {
+      const auth = accounts.get(JSON.stringify([item.origin, item.nodeId, item.accountId]));
+      if (item.origin && !auth) return [];
+      const attachments =
+        auth && item.roomId && item.attachments?.length
+          ? this.attachments(auth, this.newRef(auth, 'room', item.roomId), item.attachments)
+          : undefined;
+      return [
+        {
+          id: item.id,
+          chatId: SAVED,
+          senderId: this.me,
+          createdAt: item.createdAt,
+          content: { type: 'text', text: item.text },
+          attachments,
+        },
+      ];
+    });
+  }
+
+  private attachments(auth: VerifiedSession, chatId: string, items: wire.Message['attachments']) {
+    return items.map((item) => {
+      const id = this.newRef(auth, 'media', item.id);
+      return {
+        id,
+        name: item.name,
+        kind: item.kind,
+        size: item.size,
+        url: `${MEDIA_PATH}?chat=${chatId}&media=${id}`,
+      };
+    });
   }
 
   private async more<T extends import('zod').ZodType>(
@@ -363,16 +392,7 @@ export class CommunityProjection {
         forwardedFrom: row.forwarded ? '' : undefined,
         content: row.poll ? { type: 'poll', pollId: id } : { type: 'text', text: row.text ?? '' },
         reactions: row.reactions,
-        attachments: row.attachments.map((item) => {
-          const id = this.newRef(auth, 'media', item.id);
-          return {
-            id,
-            name: item.name,
-            kind: item.kind,
-            size: item.size,
-            url: `${MEDIA_PATH}?chat=${chatId}&media=${id}`,
-          };
-        }),
+        attachments: this.attachments(auth, chatId, row.attachments),
       };
     });
     return { items, users: [...users.values()], polls };
@@ -381,18 +401,61 @@ export class CommunityProjection {
   async page(
     data: HostData,
     request: {
-      view: 'messages' | 'members' | 'audit';
+      view: ImResourcePage['view'];
       ref: string;
       cursor?: string;
       q?: string;
+      anchor?: string;
     },
   ): Promise<ImResourcePage> {
-    const { view, ref, cursor, q } = request;
+    const { view, ref, cursor, q, anchor } = request;
+    if (view === 'directory' || view === 'member') {
+      const entry = this.ref(ref, 'account');
+      const auth = await this.auth(data, entry);
+      const params = new URLSearchParams();
+      if (cursor) params.set('cursor', cursor);
+      if (view === 'directory') {
+        if (entry.id !== auth.session.accountId)
+          throw new DshError('IM_NOT_FOUND', 'Community directory is unavailable');
+        if (q) params.set('q', q);
+        const result = await this.sites.call(
+          auth.site,
+          `/me/members?${params.toString()}`,
+          wire.page(wire.account),
+          { auth },
+        );
+        return {
+          view,
+          ref,
+          next: result.next,
+          items: result.items.map(({ id, displayName, hasAvatar }) =>
+            this.user(auth, id, displayName, hasAvatar),
+          ),
+        };
+      }
+      const result = await this.sites.call(
+        auth.site,
+        `/me/members/${entry.id}?${params.toString()}`,
+        wire.memberProfile,
+        { auth },
+      );
+      const { id, displayName, hasAvatar } = result.member;
+      if (id !== entry.id)
+        throw new DshError(
+          'IM_COMMUNITY_UNVERIFIED',
+          'Community profile does not match the requested member',
+        );
+      return {
+        view,
+        ref,
+        user: this.user(auth, id, displayName, hasAvatar),
+        items: result.items.map((id) => this.newRef(auth, 'room', id)),
+        next: result.next,
+      };
+    }
     const entry = this.resources.get(ref);
-    if (
-      !entry ||
-      (entry.kind !== 'room' && entry.kind !== (view === 'audit' ? 'package' : 'space'))
-    ) {
+    const relatedKind = view === 'members' ? 'space' : view === 'audit' ? 'package' : 'room';
+    if (!entry || (entry.kind !== 'room' && entry.kind !== relatedKind)) {
       throw new DshError('IM_NOT_FOUND', 'Community resource is no longer available');
     }
     const auth = await this.auth(data, entry);
@@ -401,6 +464,7 @@ export class CommunityProjection {
     const params = new URLSearchParams();
     if (cursor) params.set('cursor', cursor);
     if (q && view === 'messages') params.set('q', q);
+    if (anchor && view === 'messages') params.set('anchor', this.unwrap(auth, anchor, 'message'));
     const path = `${base}${entry.id}/${view}?${params.toString()}`;
     if (view === 'messages' && entry.kind === 'room') {
       const current = await this.sites.call(auth.site, `/rooms/${entry.id}`, wire.room, { auth });

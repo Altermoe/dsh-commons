@@ -11,7 +11,7 @@
  * planes can each run independently.
  * @module
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { failureOf, getJson, postJson, useRequest } from '../api.js';
 import { ImApp } from '../im/app.js';
@@ -49,22 +49,28 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
   const sessionId =
     typeof props.sessionId === 'string' && props.sessionId !== '' ? props.sessionId : undefined;
   const [status, runStatus] = useRequest<StatusPayload>(true);
-  const [catalog, runCatalog] = useRequest<CatalogPayload>();
+  const [catalogRequest, runCatalog] = useRequest<CatalogPayload & { sourceAlias: string }>();
   const [detail, runDetail] = useRequest<CatalogPayload>();
   const [tools, runTools] = useRequest<ToolsPayload>();
   const [busy, setBusy] = useState('');
   const [actionError, setActionError] = useState<Failure | null>(null);
   const requestedTarget =
     typeof props.target === 'string' && props.target !== '' ? props.target : undefined;
-  const [selectedNode, setSelectedNode] = useState(requestedTarget ?? '');
-  const reloadStatus = useCallback(
-    () => runStatus(() => getJson('status?imVersion=1')),
-    [runStatus],
-  );
-  const refreshStatus = useCallback(() => void reloadStatus(), [reloadStatus]);
+  const statusRequest = useRef<Promise<StatusPayload | null> | null>(null);
+  const reloadStatus = useCallback(() => {
+    const request = runStatus(() => getJson('status?imVersion=1'));
+    statusRequest.current = request;
+    void request.then(() => {
+      if (statusRequest.current === request) statusRequest.current = null;
+    });
+    return request;
+  }, [runStatus]);
+  const refreshStatus = useCallback(() => {
+    if (!statusRequest.current) void reloadStatus();
+  }, [reloadStatus]);
   useEffect(() => {
-    refreshStatus();
-  }, [refreshStatus]);
+    void reloadStatus();
+  }, [reloadStatus]);
   const statusData = status.data;
   const liveCommunity = statusData?.community?.features?.version === 1;
   const authorizing =
@@ -94,31 +100,31 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
       : [];
     return [...local, ...peers];
   }, [configured, statusData]);
-  const selectedInfo = nodes.find((node) => node.alias === selectedNode) ?? null;
+  const selectedInfo =
+    nodes.find((node) => node.alias === requestedTarget) ?? nodes.find((node) => node.local);
   const selectedAlias = selectedInfo?.alias;
   const selectedLocal = selectedInfo?.local === true;
-  useEffect(() => {
-    if (!configured || nodes.length === 0) return;
-    // Follow a Host-bound target when it names a known node; otherwise keep the
-    // current choice and fall back to the local node (always first).
-    setSelectedNode((current) => {
-      const known = (alias: string): boolean => nodes.some((node) => node.alias === alias);
-      if (requestedTarget !== undefined && known(requestedTarget)) return requestedTarget;
-      return known(current) ? current : (nodes[0]?.alias ?? '');
-    });
-  }, [configured, nodes, requestedTarget]);
+  const catalog = useMemo(() => {
+    if (selectedAlias === undefined) return { phase: 'ready', data: null, error: null } as const;
+    if (catalogRequest.data && catalogRequest.data.sourceAlias !== selectedAlias) {
+      return { phase: 'loading', data: null, error: null } as const;
+    }
+    return catalogRequest;
+  }, [catalogRequest, selectedAlias]);
   const loadCatalog = useCallback(() => {
     if (selectedAlias === undefined) return;
     const body = selectedLocal ? { action: 'local' } : { action: 'peer', node: selectedAlias };
     void runCatalog(async () => {
       const data = await postJson<CatalogPayload>('catalog', body);
-      if (!Array.isArray(data?.entries)) return data;
       return {
         ...data,
-        entries: data.entries.map((entry) => ({
-          ...entry,
-          nodeAlias: entry.nodeAlias ?? selectedAlias,
-        })),
+        sourceAlias: selectedAlias,
+        entries: Array.isArray(data?.entries)
+          ? data.entries.map((entry) => ({
+              ...entry,
+              nodeAlias: entry.nodeAlias ?? selectedAlias,
+            }))
+          : undefined,
       };
     });
   }, [selectedAlias, selectedLocal, runCatalog]);
@@ -142,7 +148,7 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
   const enabledTools = Array.isArray(tools.data?.tools) ? tools.data.tools : [];
   const viewManifest = useCallback(
     (entry: CatalogEntry) => {
-      if (selectedInfo === null) return;
+      if (!selectedInfo || entry.nodeAlias !== selectedInfo.alias) return;
       void runDetail(() =>
         postJson('catalog', {
           action: 'manifest',
@@ -156,7 +162,7 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
   );
   const enable = useCallback(
     (manifest: Manifest) => {
-      if (sessionId === undefined || selectedInfo === null) return;
+      if (sessionId === undefined || !selectedInfo) return;
       setBusy('enable');
       setActionError(null);
       void (async () => {

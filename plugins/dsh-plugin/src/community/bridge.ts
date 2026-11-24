@@ -38,10 +38,11 @@ const uiCommand = z
 type UiCommand = z.infer<typeof uiCommand>;
 const readPage = z.strictObject({
   imVersion: z.literal('1'),
-  view: z.enum(['messages', 'members', 'audit']),
+  view: z.enum(['messages', 'members', 'directory', 'member', 'audit']),
   ref,
   cursor: z.string().max(90).optional(),
   q: z.string().trim().max(120).optional(),
+  anchor: ref.optional(),
 });
 const authMode = z.enum(['create', 'existing', 'operate', 'add-passkey', 'recover']);
 const success = (id?: string) => ({ ok: true as const, id });
@@ -468,7 +469,15 @@ export class CommunityBridge {
       const rows = await this.sites.call(
         auth.site,
         `/rooms/${from.id}/messages/selection`,
-        z.array(z.object({ id, text: z.string().max(8_000) })).max(20),
+        z
+          .array(
+            z.object({
+              id,
+              text: z.string().max(8_000),
+              attachments: z.array(wire.attachment).max(4).optional(),
+            }),
+          )
+          .max(20),
         { method: 'POST', auth, data: { ids } },
       );
       data.saved.push(
@@ -479,6 +488,8 @@ export class CommunityBridge {
           origin: auth.site.origin,
           nodeId: auth.site.nodeId,
           accountId: auth.session.accountId,
+          roomId: from.id,
+          attachments: row.attachments,
         })),
       );
     } else if (

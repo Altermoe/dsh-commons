@@ -8,6 +8,7 @@
  */
 
 export const IM_SETTINGS_ZH: Record<string, string> = {
+  'Community site sessions': '社区站点会话',
   // -- Members tab ---------------------------------------------------------
   'Quick actions': '快捷操作',
   'Bring people together around a topic': '围绕一个话题把大家聚在一起',

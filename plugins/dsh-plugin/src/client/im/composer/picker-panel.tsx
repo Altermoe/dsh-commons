@@ -20,6 +20,7 @@ export type ComposerPickerTab = 'emoji' | 'stickers' | 'gifs';
 /** Props of `<ComposerPicker>`. */
 export interface ComposerPickerProps {
   tab: ComposerPickerTab;
+  emojiOnly?: boolean;
   onTabChange: (tab: ComposerPickerTab) => void;
   onClose: () => void;
   packs: readonly ImStickerPack[];
@@ -112,6 +113,7 @@ function GifGrid({
 /** Tabbed emoji, sticker and GIF picker pinned above the composer input. */
 export function ComposerPicker({
   tab,
+  emojiOnly,
   onTabChange,
   onClose,
   packs,
@@ -121,11 +123,11 @@ export function ComposerPicker({
   onGif,
   t,
 }: ComposerPickerProps): ReactNode {
-  const tabs: readonly { value: ComposerPickerTab; label: string }[] = [
+  const tabs: { value: ComposerPickerTab; label: string }[] = [
     { value: 'emoji', label: t('Emoji') },
-    { value: 'stickers', label: t('Stickers') },
-    { value: 'gifs', label: t('GIF') },
   ];
+  if (!emojiOnly)
+    tabs.push({ value: 'stickers', label: t('Stickers') }, { value: 'gifs', label: t('GIF') });
   return (
     <div className="dshc-im-composer__panel" role="region" aria-label={t('Composer panels')}>
       <div

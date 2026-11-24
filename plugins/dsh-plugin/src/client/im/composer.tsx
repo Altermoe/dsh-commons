@@ -1,6 +1,6 @@
 /**
  * Conversation composer: reply/edit context, text draft, attachments, polls,
- * emoji/sticker/GIF picker and the mock voice recorder.
+ * emoji picker and voice recorder.
  *
  * The draft stays in the reducer. Attachments for real rooms are uploaded in
  * bounded parts before a send. The preview uses its synthetic content picker.
@@ -14,6 +14,7 @@ import { ComposerPicker } from './composer/picker-panel.js';
 import type { ComposerPickerTab } from './composer/picker-panel.js';
 import { PollEditor } from './composer/poll-editor.js';
 import type { ComposerPollDraft } from './composer/poll-editor.js';
+import { startVoiceRecording, type VoiceRecording } from './composer/recording.js';
 import type { ComposerProps } from './contracts.js';
 import { MEDIA_EMOJI, MEDIA_GRADIENTS } from './content.js';
 import { useImApp } from './context.js';
@@ -22,8 +23,9 @@ import { excerptOf, formatDuration, localId, memberDirectory, userName } from '.
 import { IconButton } from './primitives.js';
 import type { ImContent, ImGif, ImPoll, ImStickerPack } from './types.js';
 
-/** Recording cap of the mock voice message, in seconds. */
+/** Recording cap, in seconds. */
 const MAX_VOICE_SECONDS = 60;
+type Recording = { startedAt: number; capture?: VoiceRecording; controller?: AbortController };
 
 /** Number of waveform bars carried by a voice message. */
 const VOICE_BARS = 24;
@@ -64,6 +66,7 @@ export function Composer({
   replyTo,
   editing,
   onClearContext,
+  onSent,
   disabled = false,
   disabledHint,
 }: ComposerProps): ReactNode {
@@ -72,19 +75,27 @@ export function Composer({
   const live = state.features !== undefined;
   const room = state.chats.find((item) => item.id === chatId);
   const mediaEnabled = room?.mediaEnabled === true;
+  const voiceEnabled =
+    !live ||
+    (mediaEnabled &&
+      typeof MediaRecorder === 'function' &&
+      typeof AudioContext === 'function' &&
+      typeof navigator.mediaDevices?.getUserMedia === 'function');
   const fileInput = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const draft = state.drafts[chatId] ?? '';
   const [picker, setPicker] = useState<ComposerPickerTab | null>(null);
   const [pollOpen, setPollOpen] = useState(false);
-  const [recording, setRecording] = useState<{ startedAt: number } | null>(null);
+  const [recording, setRecording] = useState<Recording | null>(null);
+  const [preparingVoice, setPreparingVoice] = useState(false);
   const [elapsed, setElapsed] = useState(0);
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const caretRef = useRef<number | null>(null);
   const paletteIndex = useRef(0);
-  const recordingRef = useRef<{ startedAt: number } | null>(null);
+  const recordingRef = useRef<Recording | null>(null);
+  const voiceRequest = useRef<AbortController>();
   const finishVoiceRef = useRef<(send: boolean) => void>(() => {});
 
   /** Write the controlled draft through the reducer. */
@@ -121,9 +132,14 @@ export function Composer({
     setPicker(null);
     setPollOpen(false);
     setRecording(null);
+    setPreparingVoice(false);
     recordingRef.current = null;
     setElapsed(0);
     if (!disabled) textareaRef.current?.focus();
+    return () => {
+      voiceRequest.current?.abort();
+      voiceRequest.current = undefined;
+    };
   }, [chatId, disabled]);
 
   // Entering edit mode replaces the draft with the message text once per target
@@ -154,41 +170,57 @@ export function Composer({
       }).then((result) => {
         if (result === null) return;
         onClearContext();
+        onSent?.();
         setPicker(null);
         setPollOpen(false);
       });
     },
-    [busy, chatId, disabled, onClearContext, replyTo?.id, sendCommand],
+    [busy, chatId, disabled, onClearContext, onSent, replyTo?.id, sendCommand],
   );
 
-  const sendFiles = async (files: File[]) => {
-    if (files.length === 0 || busy || uploading || disabled) return;
-    if (files.length > 4) {
-      setUploadError('Choose up to four attachments.');
-      return;
-    }
-    setUploading(true);
-    setUploadError('');
-    try {
-      const mediaIds = [];
-      for (const file of files) mediaIds.push(await uploadImMedia(chatId, file));
-      const receipt = await sendCommand({
-        action: 'im.messages.send',
-        chatId,
-        mediaIds,
-        content: { type: 'text', text: draft.trim() },
-        replyToId: replyTo?.id,
-      });
-      if (receipt) {
-        dispatch({ type: 'message-sent', chatId, draft });
-        onClearContext();
+  const sendFiles = useCallback(
+    async (files: File[]) => {
+      if (files.length === 0 || busy || uploading || disabled) return;
+      if (files.length > 4) {
+        setUploadError('Choose up to four attachments.');
+        return;
       }
-    } catch (error) {
-      setUploadError(failureOf(error).code);
-    } finally {
-      setUploading(false);
-    }
-  };
+      setUploading(true);
+      setUploadError('');
+      try {
+        const mediaIds = [];
+        for (const file of files) mediaIds.push(await uploadImMedia(chatId, file));
+        const receipt = await sendCommand({
+          action: 'im.messages.send',
+          chatId,
+          mediaIds,
+          content: { type: 'text', text: draft.trim() },
+          replyToId: replyTo?.id,
+        });
+        if (receipt) {
+          dispatch({ type: 'message-sent', chatId, draft });
+          onClearContext();
+          onSent?.();
+        }
+      } catch (error) {
+        setUploadError(failureOf(error).code);
+      } finally {
+        setUploading(false);
+      }
+    },
+    [
+      busy,
+      chatId,
+      disabled,
+      dispatch,
+      draft,
+      onClearContext,
+      onSent,
+      replyTo?.id,
+      sendCommand,
+      uploading,
+    ],
+  );
 
   const submit = useCallback((): void => {
     const text = draft.trim();
@@ -206,6 +238,7 @@ export function Composer({
       if (result === null) return;
       dispatch({ type: 'message-sent', chatId, draft });
       onClearContext();
+      if (editing === undefined) onSent?.();
       setPicker(null);
       setPollOpen(false);
       textareaRef.current?.focus();
@@ -218,12 +251,12 @@ export function Composer({
     draft,
     editing,
     onClearContext,
+    onSent,
     replyTo?.id,
     sendCommand,
     uploading,
   ]);
 
-  /** Stop the mock recording, optionally sending the voice message. */
   const finishVoice = useCallback(
     (send: boolean): void => {
       const active = recordingRef.current;
@@ -231,6 +264,25 @@ export function Composer({
       recordingRef.current = null;
       setRecording(null);
       setElapsed(0);
+      if (active.capture && active.controller) {
+        const { controller } = active;
+        setPreparingVoice(send);
+        void active.capture
+          .finish(send)
+          .then((file) => {
+            if (file && !controller.signal.aborted) return sendFiles([file]);
+          })
+          .catch(() => {
+            if (!controller.signal.aborted) setUploadError('Could not record audio.');
+          })
+          .finally(() => {
+            if (voiceRequest.current === controller) {
+              voiceRequest.current = undefined;
+              setPreparingVoice(false);
+            }
+          });
+        return;
+      }
       if (!send) return;
       const durationSec = Math.max(
         1,
@@ -238,7 +290,7 @@ export function Composer({
       );
       sendContent({ type: 'voice', durationSec, waveform: voiceWaveform(durationSec) });
     },
-    [sendContent],
+    [sendContent, sendFiles],
   );
   useEffect(() => {
     finishVoiceRef.current = finishVoice;
@@ -322,7 +374,11 @@ export function Composer({
         chatId,
         poll: { question, options, multiple, anonymous },
       }).then((receipt) => {
-        if (receipt) setPollOpen(false);
+        if (receipt) {
+          onClearContext();
+          setPollOpen(false);
+          onSent?.();
+        }
       });
       return;
     }
@@ -403,10 +459,30 @@ export function Composer({
     });
   };
 
-  const startRecording = (): void => {
+  const startRecording = async () => {
+    if (recordingRef.current || voiceRequest.current) return;
     setPicker(null);
     setPollOpen(false);
-    const active = { startedAt: Date.now() };
+    setUploadError('');
+    const active: Recording = { startedAt: Date.now() };
+    if (live) {
+      const controller = new AbortController();
+      voiceRequest.current = controller;
+      setPreparingVoice(true);
+      try {
+        const capture = await startVoiceRecording(controller.signal);
+        if (!capture || controller.signal.aborted) return;
+        Object.assign(active, { capture, controller, startedAt: Date.now() });
+      } catch {
+        if (!controller.signal.aborted) setUploadError('Could not record audio.');
+        return;
+      } finally {
+        if (voiceRequest.current === controller) {
+          if (!active.capture) voiceRequest.current = undefined;
+          setPreparingVoice(false);
+        }
+      }
+    }
     recordingRef.current = active;
     setRecording(active);
     setElapsed(0);
@@ -538,7 +614,7 @@ export function Composer({
             <IconButton
               icon="poll"
               label={t('Create poll')}
-              disabled={busy || uploading}
+              disabled={busy || uploading || preparingVoice}
               onClick={() => setPollOpen((current) => !current)}
             />
           ) : null}
@@ -546,7 +622,7 @@ export function Composer({
             <IconButton
               icon="attach"
               label={t('Attach')}
-              disabled={busy || uploading}
+              disabled={busy || uploading || preparingVoice}
               onClick={live ? () => fileInput.current?.click() : openAttachSheet}
             />
           ) : null}
@@ -559,34 +635,35 @@ export function Composer({
               placeholder={t('Write a message')}
               aria-label={t('Write a message')}
               spellCheck={false}
+              maxLength={live ? 8000 : undefined}
+              disabled={preparingVoice}
               onChange={(event) => updateDraft(event.target.value)}
               onKeyDown={handleTextareaKeyDown}
             />
           </div>
-          {live ? null : (
-            <IconButton
-              icon="emoji"
-              label={t('Emoji and stickers')}
-              active={picker !== null}
-              onClick={togglePicker}
-            />
-          )}
+          <IconButton
+            icon="emoji"
+            label={t(live ? 'Emoji' : 'Emoji and stickers')}
+            active={picker !== null}
+            disabled={preparingVoice}
+            onClick={togglePicker}
+          />
           {draft.trim() === '' ? (
-            live ? null : (
+            voiceEnabled && !editing ? (
               <IconButton
                 icon="mic"
                 label={t('Record voice message')}
-                disabled={busy || uploading}
-                onClick={startRecording}
+                disabled={busy || uploading || preparingVoice}
+                onClick={() => void startRecording()}
               />
-            )
+            ) : null
           ) : (
             <button
               type="button"
               className="dshc-im-composer__send"
               aria-label={t('Send')}
               title={t('Send')}
-              disabled={busy || uploading}
+              disabled={busy || uploading || preparingVoice}
               onClick={submit}
             >
               <Icon name="send" size={20} />
@@ -632,6 +709,7 @@ export function Composer({
       {picker === null || recording !== null ? null : (
         <ComposerPicker
           tab={picker}
+          emojiOnly={live}
           onTabChange={setPicker}
           onClose={() => setPicker(null)}
           packs={state.stickerPacks}

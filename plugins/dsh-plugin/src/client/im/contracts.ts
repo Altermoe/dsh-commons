@@ -21,6 +21,7 @@ export interface ComposerProps {
   editing?: ImMessage;
   /** Clear the reply/edit context (after send, cancel or escape). */
   onClearContext: () => void;
+  onSent?: () => void;
   /** Read-only channel composer: disabled with a hint. */
   disabled?: boolean;
   disabledHint?: string;

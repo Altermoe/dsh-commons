@@ -2,73 +2,88 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { failureOf, readImPage } from '../api.js';
 import type { Failure } from '../types.js';
 import { useImApp } from './context.js';
-import type { ImBootstrap, ImResourcePage, ImState } from './types.js';
+import type { ImResourcePage, ImState } from './types.js';
 
 type View = ImResourcePage['view'];
 type Page<V extends View> = Extract<ImResourcePage, { view: V }>;
 
-export function useImView<V extends View>(view: V, ref: string, enabled: boolean, query?: string) {
+export function useImView<V extends View>(
+  view: V,
+  ref: string,
+  enabled: boolean,
+  options?: { query?: string; anchor?: string },
+) {
   const { bootstrap } = useImApp();
+  const { query, anchor } = options ?? {};
+  const scope = JSON.stringify([bootstrap?.me.id, view, ref, query, anchor]);
   const latest = useRef(0);
+  const depth = useRef({ scope, pages: 1 });
   const [state, setState] = useState<{
-    ref: string;
-    query?: string;
-    snapshot?: ImBootstrap | null;
+    scope: string;
     page?: Page<V>;
     failure?: Failure;
     busy: boolean;
   }>();
-  const current =
-    enabled && state?.ref === ref && state.query === query && state.snapshot === bootstrap
-      ? state
-      : undefined;
+  const current = enabled && state?.scope === scope ? state : undefined;
   const cursor = current?.page?.next;
 
   const load = useCallback(
     async (after?: string) => {
-      if (!enabled || !bootstrap?.features) return;
+      if (!enabled) return;
       const serial = ++latest.current;
+      const pages = depth.current.scope === scope ? depth.current.pages : 1;
+      const sameRequest = () => serial === latest.current;
       setState((previous) => ({
-        ref,
-        query,
-        snapshot: bootstrap,
+        scope,
         busy: true,
-        ...(after && previous ? { page: previous.page } : {}),
+        page: previous?.scope === scope ? previous.page : undefined,
       }));
       try {
-        const page = await readImPage(view, ref, after, query);
-        if (serial !== latest.current) return;
+        let page = await readImPage(view, ref, after, query, anchor);
+        if (!sameRequest()) return;
+        let loaded = 1;
+        // Polls and command read-backs revalidate the loaded range in order.
+        // Moving cursors then cannot silently strand older pages after a refresh.
+        while (!after && loaded < pages && page.next) {
+          const next = await readImPage(view, ref, page.next, query, anchor);
+          if (!sameRequest()) return;
+          page = merge(page, next) as Page<V>;
+          loaded++;
+        }
+        depth.current = { scope, pages: after ? pages + 1 : loaded };
         setState((previous) => ({
-          ref,
-          query,
-          snapshot: bootstrap,
+          scope,
           busy: false,
-          page: after && previous?.page ? (merge(previous.page, page) as Page<V>) : page,
+          page:
+            after && previous?.scope === scope && previous.page
+              ? (merge(previous.page, page) as Page<V>)
+              : page,
         }));
       } catch (error) {
-        if (serial === latest.current)
-          setState({ ref, query, snapshot: bootstrap, busy: false, failure: failureOf(error) });
+        if (sameRequest()) setState({ scope, busy: false, failure: failureOf(error) });
       }
     },
-    [bootstrap, enabled, query, ref, view],
+    [anchor, enabled, query, ref, scope, view],
   );
 
   useEffect(() => {
-    if (!enabled) return;
-    const timer = setTimeout(
-      () => {
-        void load();
-      },
-      query ? 250 : 0,
-    );
+    if (!enabled) {
+      depth.current = { scope, pages: 1 };
+      setState(undefined);
+      return;
+    }
+    const delay = query && depth.current.scope !== scope ? 250 : 0;
+    const timer = setTimeout(() => {
+      void load();
+    }, delay);
     return () => {
       clearTimeout(timer);
       latest.current++;
     };
-  }, [enabled, load, query]);
+  }, [bootstrap, enabled, load, query, scope]);
   return {
     page: current?.page,
-    busy: current?.busy === true,
+    busy: enabled && (current === undefined || current.busy),
     failure: current?.failure,
     retry: () => void load(),
     more: cursor ? () => void load(cursor) : undefined,
@@ -87,23 +102,23 @@ function merge(before: ImResourcePage, after: ImResourcePage): ImResourcePage {
     };
   }
   if (before.view === 'members' && after.view === 'members')
-    return { ...after, items: [...before.items, ...after.items] };
+    return { ...after, items: byId([...before.items, ...after.items]) };
+  if (before.view === 'directory' && after.view === 'directory')
+    return { ...after, items: byId([...before.items, ...after.items]) };
+  if (before.view === 'member' && after.view === 'member')
+    return { ...after, items: [...new Set([...before.items, ...after.items])] };
   if (before.view === 'audit' && after.view === 'audit')
-    return { ...after, items: [...before.items, ...after.items] };
+    return { ...after, items: byId([...before.items, ...after.items]) };
   return after;
 }
 
-export function withView(state: ImState, page: ImResourcePage | undefined): ImState {
+function byId<T extends { id: string }>(items: T[]): T[] {
+  return [...new Map(items.map((item) => [item.id, item])).values()];
+}
+
+export function withView(state: ImState, page: Page<'messages' | 'members'> | undefined): ImState {
   if (!page) return state;
-  if (page.view === 'audit') return { ...state, audit: page.items };
-  const users = [
-    ...new Map(
-      [...state.users, ...(page.view === 'messages' ? page.users : page.items)].map((user) => [
-        user.id,
-        user,
-      ]),
-    ).values(),
-  ];
+  const users = byId([...state.users, ...(page.view === 'messages' ? page.users : page.items)]);
   if (page.view === 'messages') {
     return {
       ...state,
@@ -112,26 +127,25 @@ export function withView(state: ImState, page: ImResourcePage | undefined): ImSt
       polls: { ...state.polls, ...page.polls },
     };
   }
-  const byId = new Map(page.items.map((user) => [user.id, user]));
+  const members = new Map(page.items.map((user) => [user.id, user]));
   for (const entry of state.memberships) {
-    if (entry.chatId === page.ref && !byId.has(entry.userId)) {
-      byId.set(entry.userId, { ...state.me, online: false, role: entry.role });
+    if (entry.chatId === page.ref && entry.userId === state.me.id && !members.has(entry.userId)) {
+      members.set(entry.userId, { ...state.me, online: false, role: entry.role });
     }
   }
   return {
     ...state,
     users,
     chats: state.chats.map((chat) =>
-      chat.id === page.ref ? { ...chat, memberIds: [...byId.keys()] } : chat,
+      chat.id === page.ref ? { ...chat, memberIds: [...members.keys()] } : chat,
     ),
     memberships: [
       ...state.memberships.filter((entry) => entry.chatId !== page.ref),
-      ...[...byId.values()].map((user) => ({ chatId: page.ref, userId: user.id, role: user.role })),
+      ...[...members.values()].map((user) => ({
+        chatId: page.ref,
+        userId: user.id,
+        role: user.role,
+      })),
     ],
-    communities: state.communities.map((community) =>
-      community.id === page.ref
-        ? { ...community, memberCount: Math.max(community.memberCount, page.items.length) }
-        : community,
-    ),
   };
 }

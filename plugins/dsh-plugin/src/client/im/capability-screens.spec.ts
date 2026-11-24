@@ -8,9 +8,11 @@ import {
   capabilityChatId,
 } from './capability-screens.js';
 import { CapabilitySection } from './chats/capability-section.js';
+import { Attachment } from './chat/attachment.js';
 import { ImAppContext } from './context.js';
 import type { ImAppContextValue } from './nav.js';
 import { createImState } from './reducer.js';
+import { ProfileScreen } from './profile-screen.js';
 
 describe('verified capability channels without community data', () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -82,5 +84,34 @@ describe('verified capability channels without community data', () => {
     expect(html).not.toContain('subscribers');
     expect(html).not.toContain('>Members</button>');
     expect(html).not.toContain('Peer B');
+  });
+
+  it('keeps account demos out of a panel without community data', () => {
+    vi.stubGlobal('React', React);
+    const html = renderToStaticMarkup(
+      React.createElement(
+        ImAppContext.Provider,
+        { value: app },
+        React.createElement(ProfileScreen),
+      ),
+    );
+    expect(html).toContain('Session tools');
+    expect(html).toContain('Run a capability');
+    expect(html).not.toContain('Edit profile');
+    expect(html).not.toContain('Profile photo and passkeys');
+  });
+
+  it('exposes native playback and authenticated downloads for real attachments', () => {
+    vi.stubGlobal('React', React);
+    const url = '/api/dsh-commons/im/media?chat=test-room&media=test-file';
+    const html = renderToStaticMarkup(
+      React.createElement(Attachment, {
+        file: { id: 'test-file', name: 'voice.wav', url, size: 64, kind: 'audio' },
+      }),
+    );
+    expect(html).toContain('<audio');
+    expect(html).toContain('controls');
+    expect(html).toContain('download="voice.wav"');
+    expect(html).toContain('chat=test-room&amp;media=test-file&amp;download=1');
   });
 });

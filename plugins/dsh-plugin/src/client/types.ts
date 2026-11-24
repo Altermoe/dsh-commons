@@ -54,6 +54,7 @@ export interface RequestState<T> {
 /** Reachability of the local node or one pinned peer. */
 export interface NodeHealth {
   alias: string;
+  nodeId?: string;
   name?: string;
   endpoint?: string;
   online?: boolean;
@@ -81,11 +82,8 @@ export interface StatusPayload {
   /**
    * Optional community-client bootstrap.
    *
-   * The MVP has no IM backend: only the developer preview's mock transport
-   * answers this field. A real Host omits it and the panel degrades to the
-   * capability-plane surfaces with empty community lists. See
-   * `docs/plans/archive/p1.md` for the UI-first contract and `docs/evidence/gaps.md`
-   * for the pending Host integration.
+   * Community-enabled Hosts provide this field after version negotiation.
+   * When it is absent, the panel still displays the capability plane.
    */
   community?: ImBootstrap;
   error?: { code?: string; message?: string; details?: unknown };

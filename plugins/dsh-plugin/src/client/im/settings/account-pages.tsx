@@ -48,6 +48,21 @@ export function NotificationsPage(): ReactNode {
       subtitle: t('New posts in channels you follow'),
     },
   ];
+  const preview = (
+    <ToggleRow
+      title={t('Message preview')}
+      subtitle={t('Show message text in the chat list')}
+      checked={state.settings.inAppPreview}
+      onChange={(next) => setBoolean('inAppPreview', next)}
+    />
+  );
+  if (state.features) {
+    return (
+      <SettingsPageShell title={t('Message preview')}>
+        <Section>{preview}</Section>
+      </SettingsPageShell>
+    );
+  }
   return (
     <SettingsPageShell title={t('Notifications and sounds')}>
       <Section title={t('Notifications')}>
@@ -62,12 +77,7 @@ export function NotificationsPage(): ReactNode {
         ))}
       </Section>
       <Section title={t('In-app')}>
-        <ToggleRow
-          title={t('Message preview')}
-          subtitle={t('Show message text in the chat list')}
-          checked={state.settings.inAppPreview}
-          onChange={(next) => setBoolean('inAppPreview', next)}
-        />
+        {preview}
         <ToggleRow
           title={t('Sounds')}
           subtitle={t('Play a sound for incoming messages')}

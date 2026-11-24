@@ -1,7 +1,8 @@
 /** Member directory and capability nodes. */
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { NodeHealth } from '../types.js';
 import { useImApp } from './context.js';
+import { addressHost } from './discovery.js';
 import type { ImSheetItem } from './nav.js';
 import type { ImUser } from './types.js';
 import {
@@ -17,11 +18,15 @@ import {
   EmptyState,
   IconButton,
   ListRow,
+  PageFeedback,
   Screen,
+  SearchField,
   Section,
+  SelectField,
   TabHeader,
   TextButton,
 } from './primitives.js';
+import { useImView } from './use-view.js';
 
 /** One directory row: avatar with presence, name and handle. */
 function MemberRow({ user }: { user: ImUser }): ReactNode {
@@ -33,10 +38,16 @@ function MemberRow({ user }: { user: ImUser }): ReactNode {
       className="dshc-im-row"
       onClick={() => ui.push({ name: 'user', userId: user.id })}
     >
-      <Avatar name={user.name} color={user.color} online={user.online} size="lg" />
+      <Avatar
+        name={user.name}
+        src={user.avatarUrl}
+        color={user.color}
+        online={user.online}
+        size="lg"
+      />
       <span className="dshc-im-row__body">
         <span className="dshc-im-row__title">{user.name}</span>
-        <span className="dshc-im-row__subtitle">{subtitle}</span>
+        {subtitle ? <span className="dshc-im-row__subtitle">{subtitle}</span> : null}
       </span>
     </button>
   );
@@ -45,7 +56,14 @@ function MemberRow({ user }: { user: ImUser }): ReactNode {
 /** Members root tab. */
 export function MembersScreen(): ReactNode {
   const { t, state, ui, capability } = useImApp();
-  const members = memberDirectory(state);
+  const [selectedSite, selectSite] = useState('');
+  const [query, setQuery] = useState('');
+  const accounts = (state.discovery?.accounts ?? []).filter((account) => account.directoryRef);
+  const site = accounts.find((account) => account.origin === selectedSite) ?? accounts[0];
+  const directory = useImView('directory', site?.directoryRef ?? '', !!site, {
+    query: query.trim().slice(0, 120),
+  });
+  const members = state.features ? (directory.page?.items ?? []) : memberDirectory(state);
   const sections = groupUsersByLetter(members);
   const savedChat = visibleChats(state).find((chat) => chat.kind === 'saved');
   const status = capability.status.data;
@@ -70,7 +88,7 @@ export function MembersScreen(): ReactNode {
         id: 'node-id',
         icon: 'shield',
         label: t('Node id'),
-        hint: nodeId ?? t('not configured'),
+        hint: (node.local ? nodeId : node.nodeId) ?? t('not configured'),
       },
       { id: 'status', icon: 'info', label: t('Status'), hint: onlineLabel(node) },
     ];
@@ -100,7 +118,11 @@ export function MembersScreen(): ReactNode {
       header={
         <TabHeader
           title={t('Members')}
-          subtitle={t('{count} members', { count: members.length })}
+          subtitle={
+            directory.busy || directory.more || directory.failure
+              ? undefined
+              : t('{count} members', { count: members.length })
+          }
           actions={
             <>
               <IconButton
@@ -128,15 +150,38 @@ export function MembersScreen(): ReactNode {
           />
         </Section>
       )}
-      <Section title={t('Members')}>
-        {members.length === 0 ? (
-          <div className="dshc-im-emptywrap">
-            <EmptyState
-              icon="contacts"
-              title={t('No members yet')}
-              text={t('Members of your groups and channels appear here.')}
+      <Section>
+        {accounts.length > 1 && site ? (
+          <SelectField
+            label={t('Community site')}
+            value={site.origin}
+            options={accounts.map(({ origin }) => ({ id: origin, title: addressHost(origin) }))}
+            onChange={selectSite}
+          />
+        ) : null}
+        {site ? (
+          <div className="dshc-im-pad">
+            <SearchField
+              value={query}
+              onChange={setQuery}
+              placeholder={t('Search members')}
+              maxLength={120}
             />
           </div>
+        ) : null}
+        <PageFeedback {...directory} busy={directory.busy && !directory.page} />
+        {members.length === 0 ? (
+          directory.busy || directory.failure ? null : (
+            <div className="dshc-im-emptywrap">
+              <EmptyState
+                icon="contacts"
+                title={t(query.trim() ? 'No results' : 'No members yet')}
+                text={
+                  query.trim() ? undefined : t('Members of your groups and channels appear here.')
+                }
+              />
+            </div>
+          )
         ) : (
           sections.map((section) => (
             <div className="dshc-im-contactgroup" key={section.key}>
@@ -147,11 +192,15 @@ export function MembersScreen(): ReactNode {
             </div>
           ))
         )}
+        {directory.more ? (
+          <TextButton
+            label={t('Load more members')}
+            onClick={directory.more}
+            disabled={directory.busy}
+          />
+        ) : null}
       </Section>
-      <Section
-        title={t('Commons')}
-        footnote={t('Nodes are reported by the capability plane, not by the community payload.')}
-      >
+      <Section title={t('Commons')}>
         {nodes.length === 0 ? (
           <div className="dshc-im-emptywrap">
             <EmptyState

@@ -64,6 +64,7 @@ export interface ImCommunityAccount {
   name?: string;
   accountId?: string;
   avatarUrl?: string;
+  directoryRef?: string;
   issue?: string;
   verification?: {
     uri: string;

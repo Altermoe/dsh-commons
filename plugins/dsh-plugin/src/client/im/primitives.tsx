@@ -9,6 +9,7 @@
  */
 
 import type { ChangeEvent, CSSProperties, ReactNode } from 'react';
+import type { Failure } from '../types.js';
 import { useImApp } from './context.js';
 import { Icon } from './icons.js';
 import type { IconName } from './icons.js';
@@ -340,6 +341,7 @@ export interface SearchFieldProps {
   onChange: (next: string) => void;
   placeholder: string;
   autoFocus?: boolean;
+  maxLength?: number;
   onBack?: () => void;
 }
 
@@ -349,6 +351,7 @@ export function SearchField({
   onChange,
   placeholder,
   autoFocus = false,
+  maxLength,
   onBack,
 }: SearchFieldProps): ReactNode {
   return (
@@ -366,6 +369,7 @@ export function SearchField({
         placeholder={placeholder}
         aria-label={placeholder}
         autoFocus={autoFocus}
+        maxLength={maxLength}
         spellCheck={false}
         onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(event.target.value)}
       />
@@ -374,6 +378,30 @@ export function SearchField({
       )}
     </div>
   );
+}
+
+export function PageFeedback({
+  busy,
+  failure,
+  retry,
+}: {
+  busy: boolean;
+  failure?: Failure;
+  retry: () => void;
+}): ReactNode {
+  const { t } = useImApp();
+  if (failure) {
+    return (
+      <div className="dshc-im-pad" role="alert">
+        {t(failure.code)} <TextButton label={t('Retry')} onClick={retry} />
+      </div>
+    );
+  }
+  return busy ? (
+    <p className="dshc-im-note" role="status">
+      {t('Loading…')}
+    </p>
+  ) : null;
 }
 
 /** Props of `<TextField>`. */

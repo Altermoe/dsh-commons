@@ -9,14 +9,16 @@
 import type { ReactNode } from 'react';
 import { CapabilityLinks } from './capability-screens.js';
 import { useImApp } from './context.js';
+import { addressHost } from './discovery.js';
 import type { IconName } from './icons.js';
-import { mutualChats, presenceText, userById } from './model.js';
+import { mutualChats, presenceText, userById, visibleChats } from './model.js';
 import type { ImSettingsPage } from './nav.js';
 import {
   Avatar,
   EmptyState,
   IconButton,
   ListRow,
+  PageFeedback,
   Screen,
   ScreenHeader,
   Section,
@@ -27,6 +29,7 @@ import {
 } from './primitives.js';
 import type { RowTone } from './primitives.js';
 import { ChatRow, Hero } from './info/shared.js';
+import { useImView } from './use-view.js';
 
 /** One row of the profile settings section. */
 interface SettingsEntry {
@@ -40,8 +43,9 @@ interface SettingsEntry {
 
 /** Profile tab root. */
 export function ProfileScreen(): ReactNode {
-  const { t, state, ui } = useImApp();
+  const { t, state, ui, bootstrap } = useImApp();
   const me = state.me;
+  const live = !!state.features;
 
   const entries: readonly SettingsEntry[] = [
     {
@@ -56,8 +60,8 @@ export function ProfileScreen(): ReactNode {
       id: 'notifications',
       icon: 'bell',
       tone: 'success',
-      title: t('Notifications'),
-      subtitle: t('Group and channel notifications'),
+      title: t(live ? 'Message preview' : 'Notifications'),
+      subtitle: t(live ? 'Show message text in the chat list' : 'Group and channel notifications'),
       page: 'notifications',
     },
     {
@@ -97,7 +101,7 @@ export function ProfileScreen(): ReactNode {
       icon: 'devices',
       tone: 'neutral',
       title: t('Devices'),
-      subtitle: t('This DSH session'),
+      subtitle: t(live ? 'Community site sessions' : 'This DSH session'),
       page: 'devices',
     },
     {
@@ -137,25 +141,33 @@ export function ProfileScreen(): ReactNode {
               <span className="dshc-im-profilecard__meta">@{me.username}</span>
             )}
           </div>
-          <TextButton
-            label={t('Edit profile')}
-            onClick={() => ui.push({ name: 'settings', page: 'edit-profile' })}
-          />
+          {bootstrap && (!live || state.discovery?.accounts?.some(({ signedIn }) => signedIn)) ? (
+            <TextButton
+              label={t('Edit profile')}
+              onClick={() => ui.push({ name: 'settings', page: 'edit-profile' })}
+            />
+          ) : null}
           {me.bio === '' ? null : <p className="dshc-im-profilecard__bio">{me.bio}</p>}
         </div>
         <CapabilityLinks />
         <Section title={t('Settings')}>
-          {entries.map((entry) => (
-            <ListRow
-              key={entry.id}
-              icon={entry.icon}
-              tone={entry.tone}
-              title={entry.title}
-              subtitle={entry.subtitle}
-              chevron
-              onClick={() => ui.push({ name: 'settings', page: entry.page })}
-            />
-          ))}
+          {entries
+            .filter(({ page }) => {
+              if (page === 'about' || page === 'language') return true;
+              if (!bootstrap) return false;
+              return !live || (page !== 'privacy' && page !== 'data' && page !== 'stickers');
+            })
+            .map((entry) => (
+              <ListRow
+                key={entry.id}
+                icon={entry.icon}
+                tone={entry.tone}
+                title={entry.title}
+                subtitle={entry.subtitle}
+                chevron
+                onClick={() => ui.push({ name: 'settings', page: entry.page })}
+              />
+            ))}
         </Section>
       </div>
     </Screen>
@@ -170,22 +182,26 @@ export interface UserProfileScreenProps {
 /** Other-user profile drill-in. */
 export function UserProfileScreen({ userId }: UserProfileScreenProps): ReactNode {
   const { t, state, dispatch, ui } = useImApp();
-  const user = userById(state, userId);
+  const live = !!state.features;
+  const hasDirectory = state.discovery?.accounts?.some((account) => account.directoryRef) === true;
+  const profile = useImView('member', userId, live && hasDirectory);
+  const user = live && hasDirectory ? profile.page?.user : userById(state, userId);
 
   if (user === undefined) {
     return (
       <Screen header={<ScreenHeader title={t('Profile')} onBack={() => ui.back()} />}>
-        <EmptyState
-          icon="profile"
-          title={t('This profile is not available.')}
-          text={t('The user may have left the community.')}
-        />
+        <PageFeedback {...profile} />
+        {profile.busy || profile.failure ? null : (
+          <EmptyState icon="profile" title={t('This profile is not available.')} />
+        )}
       </Screen>
     );
   }
 
   const blocked = state.blockedUsers.includes(user.id);
-  const mutual = mutualChats(state, user.id);
+  const mutual = live
+    ? visibleChats(state).filter((chat) => chat.myRole && profile.page?.items.includes(chat.id))
+    : mutualChats(state, user.id);
 
   const toggleBlock = (): void => {
     dispatch({ type: 'block-user', userId: user.id, blocked: !blocked });
@@ -228,13 +244,18 @@ export function UserProfileScreen({ userId }: UserProfileScreenProps): ReactNode
         <ScreenHeader
           title={user.name}
           onBack={() => ui.back()}
-          actions={<IconButton icon="more" label={t('More actions')} onClick={openMore} />}
+          actions={
+            live ? undefined : (
+              <IconButton icon="more" label={t('More actions')} onClick={openMore} />
+            )
+          }
         />
       }
     >
       <div className="dshc-im-pane">
         <Hero
           name={user.name}
+          avatarUrl={user.avatarUrl}
           color={user.color}
           online={user.online}
           title={
@@ -243,48 +264,55 @@ export function UserProfileScreen({ userId }: UserProfileScreenProps): ReactNode
               {user.verified === true ? <VerifiedBadge title={t('Verified')} /> : null}
             </>
           }
-          meta={<span>{presenceText(user, t)}</span>}
+          meta={user.site ? addressHost(user.site) : presenceText(user, t)}
           badges={
-            blocked ? (
+            !live && blocked ? (
               <span className="dshc-im-badge dshc-im-badge--accent">{t('Blocked')}</span>
             ) : undefined
           }
           description={user.bio}
         />
-        <Section>
-          <StatLine
-            label={t('Username')}
-            value={user.username === undefined ? t('Not set') : `@${user.username}`}
-          />
-          <StatLine label={t('Phone')} value={user.phone ?? t('Hidden')} />
-        </Section>
+        {live ? null : (
+          <Section>
+            <StatLine
+              label={t('Username')}
+              value={user.username === undefined ? t('Not set') : `@${user.username}`}
+            />
+            <StatLine label={t('Phone')} value={user.phone ?? t('Hidden')} />
+          </Section>
+        )}
         <Section title={t('Shared groups and channels')}>
           {mutual.length === 0 ? (
             <p className="dshc-im-emptyinline">{t('No shared groups or channels.')}</p>
           ) : (
             mutual.map((chat) => <ChatRow key={chat.id} chat={chat} />)
           )}
+          {profile.more ? (
+            <TextButton label={t('Load more')} onClick={profile.more} disabled={profile.busy} />
+          ) : null}
         </Section>
-        <Section>
-          <ListRow
-            icon="lock"
-            tone="error"
-            danger
-            title={
-              blocked
-                ? t('Unblock {name}', { name: user.name })
-                : t('Block {name}', { name: user.name })
-            }
-            onClick={toggleBlock}
-          />
-          <ListRow
-            icon="warning"
-            tone="warn"
-            title={t('Report {name}', { name: user.name })}
-            subtitle={t('Reports are local to the MVP.')}
-            onClick={() => ui.toast(t('Report sent'))}
-          />
-        </Section>
+        {live ? null : (
+          <Section>
+            <ListRow
+              icon="lock"
+              tone="error"
+              danger
+              title={
+                blocked
+                  ? t('Unblock {name}', { name: user.name })
+                  : t('Block {name}', { name: user.name })
+              }
+              onClick={toggleBlock}
+            />
+            <ListRow
+              icon="warning"
+              tone="warn"
+              title={t('Report {name}', { name: user.name })}
+              subtitle={t('Reports are local to the MVP.')}
+              onClick={() => ui.toast(t('Report sent'))}
+            />
+          </Section>
+        )}
       </div>
     </Screen>
   );

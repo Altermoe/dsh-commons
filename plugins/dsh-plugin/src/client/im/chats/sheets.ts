@@ -69,6 +69,7 @@ export function leaveRoomItem(app: ImAppContextValue, chat: ImChat): ImSheetItem
 }
 
 export function personalChatItems(app: ImAppContextValue, chat: ImChat): ImSheetItem[] {
+  if (app.state.features && chat.kind !== 'saved' && !chat.allowedActions) return [];
   const { t, dispatch, commands } = app;
   const chatId = chat.id;
   const action = 'im.personal.update' as const;
@@ -175,6 +176,7 @@ export function openChatMenu(app: ImAppContextValue, chat: ImChat): void {
   const items = personalChatItems(app, chat);
   const leave = leaveRoomItem(app, chat);
   if (leave !== undefined) items.push(leave);
+  if (items.length === 0) return;
   app.ui.sheet({ title: chatTitle(chat), items });
 }
 

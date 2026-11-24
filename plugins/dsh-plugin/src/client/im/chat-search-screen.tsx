@@ -68,15 +68,20 @@ export function ChatSearchScreen({ chatId, onJump }: ChatSearchScreenProps): Rea
   const [query, setQuery] = useState('');
   const needle = query.trim().toLowerCase();
   const live = snapshot.features && chatById(snapshot, chatId)?.allowedActions !== undefined;
-  const results = useImView('messages', chatId, !!live && needle !== '', needle.slice(0, 120));
+  const results = useImView('messages', chatId, !!live && needle !== '', { query: needle });
   const state = useMemo(() => withView(snapshot, results.page), [results.page, snapshot]);
   const chat = chatById(state, chatId);
 
   const hits = useMemo((): ChatSearchHit[] => {
-    if (needle === '') return [];
+    if (needle === '' || (live && !results.page)) return [];
     const rows: ChatSearchHit[] = [];
     for (const message of chatMessages(state, chatId)) {
-      const text = searchableText(state, message.content);
+      const text = [
+        searchableText(state, message.content),
+        ...(message.attachments ?? []).map(({ name }) => name),
+      ]
+        .filter(Boolean)
+        .join(' · ');
       const who =
         message.senderId === ''
           ? chat === undefined
@@ -85,7 +90,7 @@ export function ChatSearchScreen({ chatId, onJump }: ChatSearchScreenProps): Rea
           : userName(state, message.senderId);
       // Match the body first and fall back to the sender name, so "ada" finds
       // Ada's messages even when the body is a photo without a caption.
-      if (!`${text} ${who}`.toLowerCase().includes(needle)) continue;
+      if (!live && !`${text} ${who}`.toLowerCase().includes(needle)) continue;
       rows.push({
         message,
         who,
@@ -97,7 +102,7 @@ export function ChatSearchScreen({ chatId, onJump }: ChatSearchScreenProps): Rea
       });
     }
     return rows.reverse();
-  }, [chat, chatId, needle, state]);
+  }, [chat, chatId, live, needle, results.page, state]);
 
   return (
     <Screen
@@ -107,10 +112,11 @@ export function ChatSearchScreen({ chatId, onJump }: ChatSearchScreenProps): Rea
             value={query}
             onChange={setQuery}
             placeholder={t('Search messages')}
+            maxLength={live ? 120 : undefined}
             autoFocus
             onBack={() => ui.back()}
           />
-          {needle === '' ? null : (
+          {needle === '' || results.busy || results.more || results.failure ? null : (
             <p className="dshc-im-chatsearch__count" role="status">
               {t('{count} results', { count: hits.length })}
             </p>
@@ -122,7 +128,11 @@ export function ChatSearchScreen({ chatId, onJump }: ChatSearchScreenProps): Rea
         <EmptyState
           icon="search"
           title={t('Search this chat')}
-          text={t('Find messages by text, caption or file name.')}
+          text={t(
+            live
+              ? 'Find messages by text or attachment name.'
+              : 'Find messages by text, caption or file name.',
+          )}
         />
       ) : results.failure ? (
         <EmptyState
@@ -130,6 +140,10 @@ export function ChatSearchScreen({ chatId, onJump }: ChatSearchScreenProps): Rea
           title={t(results.failure.code)}
           action={<TextButton label={t('Retry')} onClick={results.retry} />}
         />
+      ) : results.busy && !results.page ? (
+        <p className="dshc-im-note" role="status">
+          {t('Loading…')}
+        </p>
       ) : hits.length === 0 ? (
         <EmptyState
           icon="search"

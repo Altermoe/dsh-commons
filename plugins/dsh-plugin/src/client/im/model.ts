@@ -314,6 +314,7 @@ export function excerptOf(content: ImContent, t: Translate): string {
 
 /** List excerpt including the sender prefix in group chats and channel posts. */
 export function chatExcerpt(state: ImState, chat: ImChat, t: Translate): string {
+  if (!state.settings.inAppPreview) return chat.description ?? '';
   const message = lastMessage(state, chat.id);
   if (message === undefined) {
     return chat.description ?? '';
@@ -484,11 +485,12 @@ export function presenceText(user: ImUser | undefined, t: Translate, now = Date.
   if (user.lastSeen !== undefined) {
     return t('last seen {time}', { time: formatRelative(user.lastSeen, t, now) });
   }
-  return t('offline');
+  return user.site ? '' : t('offline');
 }
 
 /** Chat header subtitle: presence, member count or subscriber count. */
 export function chatPresence(state: ImState, chat: ImChat, t: Translate): string {
+  if (state.features && chat.memberCount === undefined) return '';
   if (chat.kind === 'channel') {
     return t('{count} subscribers', { count: chat.subscriberCount ?? chat.memberCount ?? 0 });
   }
@@ -606,6 +608,17 @@ export function sharedLinks(state: ImState, chatId: string): ImSharedLink[] {
         },
         createdAt: message.createdAt,
       });
+    } else if (message.content.type === 'text') {
+      const links = new Map<string, ImLinkPreview>();
+      if (message.content.preview) links.set(message.content.preview.url, message.content.preview);
+      for (const { href } of parseInline(message.content.text)) {
+        const url = href && URL.parse(href);
+        if (url && !links.has(url.href)) {
+          links.set(url.href, { url: url.href, title: url.href, site: url.host });
+        }
+      }
+      for (const link of links.values())
+        rows.push({ messageId: message.id, link, createdAt: message.createdAt });
     }
   }
   return rows.reverse();

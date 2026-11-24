@@ -36,6 +36,7 @@ export const IM_COMPOSER_ZH: Record<string, string> = {
   Channel: '频道',
   // Voice recording
   'Record voice message': '录制语音消息',
+  'Could not record audio.': '无法录制语音。',
   'Recording voice message': '正在录制语音消息',
   'Cancel recording': '取消录制',
   'Send voice message': '发送语音消息',

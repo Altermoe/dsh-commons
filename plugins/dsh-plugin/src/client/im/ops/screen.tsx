@@ -17,6 +17,7 @@ import {
   ChipTabs,
   EmptyState,
   ListRow,
+  PageFeedback,
   PrimaryButton,
   Screen,
   ScreenHeader,
@@ -79,8 +80,12 @@ function RoomDetails({ chat }: { chat: ImChat }): ReactNode {
   const currentCommunity = communityForChat(state, chat.id);
   const currentId = currentCommunity?.id ?? '';
   const targetId = destination ?? currentId;
-  const canMove = currentCommunity === undefined || currentCommunity.canAddChats;
-  const destinations = state.communities.filter((entry) => entry.canAddChats);
+  const canMove =
+    currentCommunity === undefined ||
+    (chat.site ? currentCommunity.canManage : currentCommunity.canAddChats);
+  const destinations = state.communities.filter(
+    (entry) => entry.canAddChats && (!chat.site || entry.site === chat.site),
+  );
   const editable =
     title.trim() !== '' &&
     (title.trim() !== chat.title ||
@@ -273,6 +278,7 @@ function RoomMembers({ chat }: { chat: ImChat }): ReactNode {
         </Section>
       )}
       <Section title={t('Members')}>
+        <PageFeedback {...directory} busy={directory.busy && !directory.page} />
         {members.map((member) => (
           <PersonRow
             key={member.id}
@@ -345,13 +351,14 @@ function RoomContent({ chat }: { chat: ImChat }): ReactNode {
 
   return (
     <>
-      {chat.kind === 'channel' && !archived ? (
+      {chat.kind === 'channel' && (chat.allowedActions?.announce ?? !archived) ? (
         <Section title={t('Announcement')}>
           <TextField
             label={t('Announcement text')}
             value={announcement}
             onChange={setAnnouncement}
             multiline
+            maxLength={8000}
           />
           <div className="dshc-im-pad">
             <PrimaryButton
@@ -446,11 +453,14 @@ function RoomOperations({ chat }: { chat: ImChat }): ReactNode {
       {tab === 'content' ? <RoomContent chat={chat} /> : null}
       {tab === 'audit' ? (
         <>
-          <AuditList
-            entries={
-              liveAudit.page?.items ?? state.audit.filter(({ chatId }) => chatId === chat.id)
-            }
-          />
+          <PageFeedback {...liveAudit} busy={liveAudit.busy && !liveAudit.page} />
+          {liveAudit.failure || (liveAudit.busy && !liveAudit.page) ? null : (
+            <AuditList
+              entries={
+                liveAudit.page?.items ?? state.audit.filter(({ chatId }) => chatId === chat.id)
+              }
+            />
+          )}
           {liveAudit.more ? (
             <TextButton label={t('Load more')} onClick={liveAudit.more} disabled={liveAudit.busy} />
           ) : null}
@@ -497,7 +507,7 @@ export function CommunityOperationsScreen({ communityId }: { communityId: string
   const liveAudit = useImView(
     'audit',
     pack,
-    state.servicePackages?.some((item) => item.id === pack && item.owner) === true,
+    state.servicePackages?.some((item) => item.id === pack && item.owner && item.operator) === true,
   );
   const header = (
     <ScreenHeader
@@ -547,11 +557,44 @@ export function CommunityOperationsScreen({ communityId }: { communityId: string
         )}
       </Section>
       <Section title={t('Operations audit')}>
-        <AuditList entries={liveAudit.page?.items ?? audit} />
+        <PageFeedback {...liveAudit} busy={liveAudit.busy && !liveAudit.page} />
+        {liveAudit.failure || (liveAudit.busy && !liveAudit.page) ? null : (
+          <AuditList entries={liveAudit.page?.items ?? audit} />
+        )}
         {liveAudit.more ? (
           <TextButton label={t('Load more')} onClick={liveAudit.more} disabled={liveAudit.busy} />
         ) : null}
       </Section>
+    </Screen>
+  );
+}
+
+export function PackageAuditScreen({ packageId }: { packageId: string }): ReactNode {
+  const { t, state, ui } = useImApp();
+  const pack = state.servicePackages?.find(
+    (item) => item.id === packageId && item.owner && item.operator,
+  );
+  const audit = useImView('audit', packageId, pack !== undefined);
+  return (
+    <Screen
+      header={
+        <ScreenHeader title={t('Operations audit')} subtitle={pack?.title} onBack={ui.back} />
+      }
+    >
+      {pack ? (
+        <>
+          <PageFeedback {...audit} busy={audit.busy && !audit.page} />
+          {audit.page ? <AuditList entries={audit.page.items} /> : null}
+          {audit.more ? (
+            <TextButton label={t('Load more')} onClick={audit.more} disabled={audit.busy} />
+          ) : null}
+        </>
+      ) : (
+        <EmptyState
+          icon="lock"
+          title={t('You do not have permission for this community action.')}
+        />
+      )}
     </Screen>
   );
 }

@@ -3,9 +3,8 @@
  * dense conversation list, including the verified capability channels.
  *
  * The list is a projection of the optional community bootstrap plus the Host
- * capability catalog. A real Host omits the community payload, so the same
- * screen must render the catalog channels and a useful empty state with empty
- * chats/users: every lookup falls back instead of assuming a join succeeds.
+ * capability catalog. When community support is disabled the catalog and the
+ * community empty state remain visible.
  *
  * `ArchivedScreen` (the archive drill-in) shares the row component and lives in
  * this module because it is the same surface with a narrower filter.
@@ -43,7 +42,8 @@ function showsCapabilityChannels(folder: ImFolder | undefined): boolean {
 
 /** Conversation list root tab (the app's default page). */
 export function ChatsScreen(): ReactNode {
-  const { t, state, dispatch, ui, capability, folderId, expandedCommunities } = useImApp();
+  const { t, state, dispatch, commands, ui, capability, folderId, expandedCommunities } =
+    useImApp();
   const folder = folderById(state, folderId);
   const rows = listRows(state, folderId);
   const archived = archivedChats(state);
@@ -62,9 +62,16 @@ export function ChatsScreen(): ReactNode {
   const openSearch = (): void => ui.push({ name: 'search', mode: 'global' });
   const openDiscovery = (): void => ui.push({ name: 'discovery' });
 
-  const markAllRead = (): void => {
-    for (const chat of visibleChats(state)) {
-      if (chatUnread(state, chat) > 0) dispatch({ type: 'read', chatId: chat.id });
+  const markAllRead = async () => {
+    for (const chat of visibleChats(state).filter((chat) => chatUnread(state, chat) > 0)) {
+      if (chat.allowedActions) {
+        const receipt = await commands.submit({
+          action: 'im.personal.update',
+          chatId: chat.id,
+          operation: 'mark-read',
+        });
+        if (!receipt) return;
+      } else dispatch({ type: 'read', chatId: chat.id });
     }
     ui.toast(t('All chats marked as read'));
   };
@@ -94,8 +101,8 @@ export function ChatsScreen(): ReactNode {
           id: 'read-all',
           icon: 'checks',
           label: t('Mark all as read'),
-          disabled: unread === 0,
-          onSelect: markAllRead,
+          disabled: unread === 0 || commands.busy,
+          onSelect: () => void markAllRead(),
         },
       ],
     });
@@ -123,7 +130,11 @@ export function ChatsScreen(): ReactNode {
               <span className="dshc-im-search__glyph" aria-hidden="true">
                 <Icon name="search" size={17} />
               </span>
-              <span className="dshc-im-chats__searchlabel">{t('Search messages and chats')}</span>
+              <span className="dshc-im-chats__searchlabel">
+                {t(
+                  state.features ? 'Search chats and recent messages' : 'Search messages and chats',
+                )}
+              </span>
             </button>
           </TabHeader>
         }

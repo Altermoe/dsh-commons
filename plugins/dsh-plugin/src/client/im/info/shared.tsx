@@ -10,11 +10,13 @@
 
 import type { ReactNode } from 'react';
 import { gradientCss } from '../content.js';
+import { Attachment } from '../chat/attachment.js';
 import { useImApp } from '../context.js';
 import { Icon } from '../icons.js';
 import type { IconName } from '../icons.js';
 import {
   chatAvatarLabel,
+  chatMessages,
   chatPresence,
   chatTitle,
   chatUnread,
@@ -35,7 +37,7 @@ import {
   UnreadBadge,
   VerifiedBadge,
 } from '../primitives.js';
-import type { ImChat, ImRole, ImUser } from '../types.js';
+import type { ImAttachment, ImChat, ImRole, ImUser } from '../types.js';
 
 /** Props of one avatar row (person, chat or member preview). */
 export interface AvatarRowProps {
@@ -164,6 +166,7 @@ export function JoinRoomButton({ chat }: { chat: ImChat }): ReactNode {
 /** Centered hero block of the info, profile and community pages. */
 export function Hero({
   name,
+  avatarUrl,
   color,
   emoji,
   online = false,
@@ -173,6 +176,7 @@ export function Hero({
   description,
 }: {
   name: string;
+  avatarUrl?: string;
   color?: string;
   emoji?: string;
   online?: boolean;
@@ -183,7 +187,7 @@ export function Hero({
 }): ReactNode {
   return (
     <div className="dshc-im-hero">
-      <Avatar name={name} color={color} emoji={emoji} size="hero" online={online} />
+      <Avatar name={name} src={avatarUrl} color={color} emoji={emoji} size="hero" online={online} />
       <div className="dshc-im-hero__title">{title}</div>
       {meta === undefined ? null : <div className="dshc-im-hero__meta">{meta}</div>}
       {badges === undefined ? null : <div className="dshc-im-hero__badges">{badges}</div>}
@@ -308,15 +312,55 @@ export function LinksPane({ chatId }: { chatId: string }): ReactNode {
     <Section>
       {rows.map((row) => (
         <ListRow
-          key={row.messageId}
+          key={`${row.messageId}:${row.link.url}`}
           icon="link"
           tone="accent"
           title={row.link.title}
           subtitle={row.link.site}
           right={formatListTime(row.createdAt, t)}
+          onClick={
+            /^https?:\/\//i.test(row.link.url)
+              ? () => window.open(row.link.url, '_blank', 'noopener,noreferrer')
+              : undefined
+          }
         />
       ))}
     </Section>
+  );
+}
+
+export function AttachmentsPane({
+  chatId,
+  kind,
+}: {
+  chatId: string;
+  kind: 'media' | 'files' | 'voice';
+}): ReactNode {
+  const { t, state } = useImApp();
+  const attachments = new Map<string, ImAttachment>();
+  for (const message of chatMessages(state, chatId).toReversed()) {
+    for (const file of message.attachments ?? []) {
+      const group = file.kind === 'file' ? 'files' : file.kind === 'audio' ? 'voice' : 'media';
+      if (group === kind) attachments.set(file.id, file);
+    }
+  }
+  const empty =
+    kind === 'files'
+      ? 'No shared files yet.'
+      : kind === 'voice'
+        ? 'No audio shared yet.'
+        : 'No shared media yet.';
+  return attachments.size === 0 ? (
+    <EmptyState
+      icon={kind === 'files' ? 'file' : kind === 'voice' ? 'music' : 'image'}
+      title={t(empty)}
+    />
+  ) : (
+    <div className="dshc-im-pad">
+      {[...attachments.values()].map((file) => (
+        <Attachment key={file.id} file={file} />
+      ))}
+    </div>
   );
 }
 

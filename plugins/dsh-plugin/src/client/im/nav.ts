@@ -80,6 +80,7 @@ export type ImRoute =
   | { name: 'settings'; page: ImSettingsPage }
   | { name: 'create'; kind: ImCreateKind; folderId?: string; communityId?: string }
   | { name: 'community-operations'; communityId: string }
+  | { name: 'package-audit'; packageId: string }
   | { name: 'operations'; chatId: string }
   | { name: 'tools' }
   | { name: 'invoke' }

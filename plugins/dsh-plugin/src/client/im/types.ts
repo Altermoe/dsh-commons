@@ -31,6 +31,7 @@ export interface ImUser {
   id: string;
   name: string;
   avatarUrl?: string;
+  site?: string;
   /** `@name` handle, shown on profile pages. */
   username?: string;
   phone?: string;
@@ -250,6 +251,8 @@ export interface ImChat {
   };
   mediaEnabled?: boolean;
   interactions?: boolean;
+  anchoredHistory?: boolean;
+  pinnedMessageId?: string;
   color: string;
   verified?: boolean;
   /** Derived when the client applies a snapshot. */
@@ -361,6 +364,8 @@ export type ImResourcePage =
       next?: string;
     }
   | { view: 'members'; ref: string; items: (ImUser & { role: ImRole })[]; next?: string }
+  | { view: 'directory'; ref: string; items: ImUser[]; next?: string }
+  | { view: 'member'; ref: string; user: ImUser; items: string[]; next?: string }
   | { view: 'audit'; ref: string; items: ImAuditEntry[]; next?: string };
 
 /** Editable profile fields of the signed-in account. */

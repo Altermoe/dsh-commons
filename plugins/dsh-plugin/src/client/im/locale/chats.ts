@@ -7,6 +7,8 @@
  */
 
 export const IM_CHATS_ZH: Record<string, string> = {
+  'Search chats and recent messages': '搜索会话和近期消息',
+  'Search inside a chat to find older messages.': '要查找更早的消息，请进入对应会话搜索。',
   // Root tab / header
   Settings: '设置',
   'Search messages and chats': '搜索消息和聊天',

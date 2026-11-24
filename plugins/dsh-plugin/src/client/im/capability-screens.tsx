@@ -48,7 +48,8 @@ export function capabilityEntry(entries: CatalogEntry[], chatId: string): Catalo
 
 /** Capability links shown on a profile/settings surface. */
 export function CapabilityLinks(): ReactNode {
-  const { t, ui } = useImApp();
+  const { t, ui, capability } = useImApp();
+  if (capability.status.data?.configured === false) return null;
   return (
     <Section title={t('Commons')}>
       <ListRow

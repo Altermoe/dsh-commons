@@ -347,9 +347,24 @@ it('bridges discovery, Passkeys, operations, media, and two installations withou
     expect((await command(second, joinIntent)).status).toBe(422);
     const membership = (await view(member)).communities[0]!;
     expect(membership.title).toBe('Observatory');
+    expect(membership.memberCount).toBe(2);
     expect(membership.id).not.toBe(space);
     expect((await view(second)).communities).toHaveLength(0);
     expect(a.state.leaked).toBe(false);
+
+    const ownerDirectory = (await view(owner)).discovery!.accounts![0]!.directoryRef!;
+    const known = (await readPage(owner, 'members', space)).items.find(
+      (person) => person.name === 'Site member',
+    )!;
+    const profile = await readPage(owner, 'member', known.id);
+    expect(profile.user).toMatchObject({
+      name: 'Site member',
+      site: b.origin,
+      avatarUrl: expect.any(String),
+    });
+    expect(profile.items).toEqual([]);
+    expect((await readPage(owner, 'directory', ownerDirectory)).items).toEqual([]);
+    expect((await second.callRoute(`${STATUS}&view=member&ref=${known.id}`)).status).toBe(404);
 
     a.state.index = '{';
     await good(
@@ -374,6 +389,15 @@ it('bridges discovery, Passkeys, operations, media, and two installations withou
     const memberChannel = memberRooms.find((item) => item.title === 'Announcements')!.id;
     await done(member, { action: 'im.members.join', chatId: memberRoom });
     await done(member, { action: 'im.members.join', chatId: memberChannel });
+    expect((await view(owner)).chats.find((item) => item.id === room)?.memberCount).toBe(2);
+    expect((await readPage(owner, 'directory', ownerDirectory, '&q=Site')).items).toEqual([
+      profile.user,
+    ]);
+    expect((await readPage(owner, 'directory', ownerDirectory, '&q=no-match')).items).toEqual([]);
+    expect((await readPage(owner, 'member', known.id)).items.toSorted()).toEqual(
+      [room, channel].toSorted(),
+    );
+    expect((await owner.callRoute(`${STATUS}&view=directory&ref=${known.id}`)).status).toBe(404);
     expect(
       (
         await command(member, {
@@ -468,10 +492,12 @@ it('bridges discovery, Passkeys, operations, media, and two installations withou
         messageIds: [message.id],
       }),
     );
-    expect((await view(owner)).messages['saved']?.map((item) => item.content)).toContainEqual({
-      type: 'text',
-      text: 'My notes',
-    });
+    const favorite = (await view(owner)).messages['saved']![0]!;
+    expect(favorite.content).toEqual({ type: 'text', text: 'My notes' });
+    const savedFile = favorite.attachments![0]!;
+    expect(savedFile.name).toBe('notes.txt');
+    expect(Buffer.from(await (await owner.callRoute(savedFile.url)).arrayBuffer())).toEqual(binary);
+    expect((await second.callRoute(savedFile.url)).status).toBe(404);
     await done(member, {
       action: 'im.messages.poll',
       chatId: memberRoom,
@@ -479,6 +505,15 @@ it('bridges discovery, Passkeys, operations, media, and two installations withou
     });
     const ballot = (await readPage(owner, 'messages', room)).items.at(-1)!;
     expect(ballot.content.type).toBe('poll');
+    expect((await readPage(owner, 'messages', room, '&q=.txt')).items).toMatchObject([
+      { id: message.id },
+    ]);
+    expect(
+      (await readPage(owner, 'messages', room, `&anchor=${message.id}`)).items.map(({ id }) => id),
+    ).toEqual([message.id]);
+    expect(
+      (await owner.callRoute(`${STATUS}&view=messages&ref=${channel}&anchor=${message.id}`)).status,
+    ).toBe(404);
     await good(
       command(owner, {
         action: 'im.messages.vote',
@@ -545,6 +580,30 @@ it('bridges discovery, Passkeys, operations, media, and two installations withou
     );
     expect((await view(second)).communities).toHaveLength(0);
     expect((await view(restarted)).communities[0]!.id).toBe(membership.id);
+
+    await good(command(owner, { action: 'im.personal.update', chatId: room, operation: 'hide' }));
+    expect((await readPage(owner, 'member', known.id)).items).toEqual([channel]);
+    await good(command(owner, { action: 'im.personal.update', chatId: room, operation: 'clear' }));
+    expect((await owner.callRoute(savedFile.url)).status).toBe(404);
+    expect((await view(owner)).messages['saved']?.[0]?.content).toEqual(favorite.content);
+    await done(member, { action: 'im.members.leave', chatId: memberChannel });
+    expect((await readPage(owner, 'directory', ownerDirectory)).items).toEqual([]);
+    await done(member, { action: 'im.community.leave', communityId: membership.id });
+    expect((await owner.callRoute(`${STATUS}&view=member&ref=${known.id}`)).status).toBe(404);
+    const channelVersion = (await view(owner)).chats.find((item) => item.id === channel)!.version;
+    await done(owner, {
+      action: 'im.channel.delete',
+      chatId: channel,
+      expectedVersion: channelVersion,
+    });
+    expect((await view(owner)).chats.some((item) => item.id === channel)).toBe(false);
+    expect((await readPage(owner, 'audit', pack.id)).items).toContainEqual(
+      expect.objectContaining({
+        action: 'im.channel.delete',
+        chatId: channel,
+        actorName: 'Host owner',
+      }),
+    );
   } finally {
     await setTimeout(0);
     await Promise.all(leaves.map((node) => node.close()));

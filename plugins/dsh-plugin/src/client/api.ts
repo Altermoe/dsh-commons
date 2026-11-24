@@ -228,10 +228,12 @@ export async function readImPage<V extends ImResourcePage['view']>(
   ref: string,
   cursor?: string,
   q?: string,
+  anchor?: string,
 ): Promise<Extract<ImResourcePage, { view: V }>> {
   const query = new URLSearchParams({ imVersion: '1', view, ref });
   if (cursor) query.set('cursor', cursor);
   if (q) query.set('q', q);
+  if (anchor) query.set('anchor', anchor);
   const { community } = await getJson<{ community: { page: ImResourcePage } }>(`status?${query}`);
   if (community.page.view !== view || community.page.ref !== ref)
     throw new Error('Invalid community page');

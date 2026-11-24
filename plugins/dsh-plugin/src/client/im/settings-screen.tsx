@@ -17,10 +17,23 @@ import { EditProfilePage } from './settings/edit-profile.js';
 import { AccountPage, AvatarEditorPage, PasskeysPage } from './settings/account.js';
 import { CommunityAccountsScreen } from './community-accounts.js';
 import { useImApp } from './context.js';
+import { EmptyState } from './primitives.js';
+import { SettingsPageShell } from './settings/shared.js';
 
 /** One settings sub-page. */
 export function SettingsPageScreen({ page }: SettingsPageProps): ReactNode {
-  const { state } = useImApp();
+  const { t, state, bootstrap } = useImApp();
+  if (!bootstrap && page !== 'about' && page !== 'language') {
+    return (
+      <SettingsPageShell title={t('Settings')}>
+        <EmptyState
+          icon="community"
+          title={t('This Host does not provide community services yet.')}
+        />
+      </SettingsPageShell>
+    );
+  }
+  if (state.features && ['avatar', 'privacy', 'data', 'stickers'].includes(page)) return null;
   if (state.features && ['account', 'passkeys', 'devices', 'edit-profile'].includes(page))
     return <CommunityAccountsScreen />;
   switch (page) {

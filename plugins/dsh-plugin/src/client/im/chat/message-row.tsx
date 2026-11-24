@@ -25,6 +25,7 @@ import {
 import { Avatar } from '../primitives.js';
 import type { ImChat, ImMessage } from '../types.js';
 import { MessageContent } from './message-content.js';
+import { Attachment } from './attachment.js';
 
 /** Props of `<MessageRow>`. */
 export interface MessageRowProps {
@@ -164,7 +165,12 @@ export function MessageRow({
       {showAvatar || (isGroup && !own && continuation) ? (
         <span className="dshc-im-msg__pic">
           {showAvatar ? (
-            <Avatar name={userName(state, message.senderId)} color={sender?.color} size="sm" />
+            <Avatar
+              name={userName(state, message.senderId)}
+              src={sender?.avatarUrl}
+              color={sender?.color}
+              size="sm"
+            />
           ) : null}
         </span>
       ) : null}
@@ -190,32 +196,27 @@ export function MessageRow({
           {message.forwardedFrom === undefined ? null : (
             <span className="dshc-im-msg__forward">
               <Icon name="forward" size={13} />
-              {t('Forwarded from {name}', { name: message.forwardedFrom })}
+              {message.forwardedFrom
+                ? t('Forwarded from {name}', { name: message.forwardedFrom })
+                : t('Forwarded')}
             </span>
           )}
-          {reply === undefined ? null : (
+          {message.replyToId && (reply || chat.anchoredHistory) ? (
             <button
               type="button"
               className="dshc-im-msg__reply"
-              onClick={() => onJumpTo(reply.id)}
+              onClick={() => onJumpTo(message.replyToId!)}
               aria-label={t('Jump to message')}
             >
-              <span className="dshc-im-msg__reply-author">{replyAuthor}</span>
-              <span className="dshc-im-msg__reply-text">{excerptOf(reply.content, t)}</span>
+              {reply ? <span className="dshc-im-msg__reply-author">{replyAuthor}</span> : null}
+              <span className="dshc-im-msg__reply-text">
+                {reply ? excerptOf(reply.content, t) : t('Jump to message')}
+              </span>
             </button>
-          )}
+          ) : null}
           {bodyRepeatsAttachment ? null : <MessageContent message={message} chat={chat} />}
           {message.attachments?.map((file) => (
-            <div className="dshc-im-message-file" key={file.id}>
-              {file.kind === 'image' ? <img src={file.url} alt={file.name} loading="lazy" /> : null}
-              {file.kind === 'audio' ? <audio src={file.url} controls preload="none" /> : null}
-              {file.kind === 'video' ? (
-                <video src={file.url} controls preload="none" aria-label={file.name} />
-              ) : null}
-              <a href={file.url + '&download=1'} download={file.name}>
-                {file.name}
-              </a>
-            </div>
+            <Attachment file={file} key={file.id} />
           ))}
           <span className="dshc-im-msg__meta">
             {chat.kind === 'channel' && message.views !== undefined ? (
