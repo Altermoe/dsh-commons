@@ -68,6 +68,11 @@ export class PluginSettings {
     };
   }
 
+  isDefault(): boolean {
+    const { config, invalid } = this.read();
+    return !invalid && isDeepStrictEqual(config, defaults);
+  }
+
   async write(body: unknown) {
     const { config, revision: expected } = settingsWrite.parse(body);
     const entry = this.ctx.fiber?.entry;

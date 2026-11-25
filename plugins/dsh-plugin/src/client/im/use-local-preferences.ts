@@ -2,8 +2,12 @@ import { useEffect, useRef } from 'react';
 import { postJson } from '../api.js';
 import type { ImBootstrap, ImState } from './types.js';
 
-export function useLocalPreferences(state: ImState, bootstrap: ImBootstrap | null | undefined) {
-  const stored = useRef('');
+export function useLocalPreferences(
+  state: ImState,
+  bootstrap: ImBootstrap | null | undefined,
+  paused: boolean,
+) {
+  const stored = useRef<{ id: string; value: string }>();
   const current = state.features && bootstrap?.me.id === state.me.id;
   const { id } = state.me;
   const { drafts, folders, recentSearches, settings, blockedUsers } = state;
@@ -22,14 +26,18 @@ export function useLocalPreferences(state: ImState, bootstrap: ImBootstrap | nul
       blockedUsers: blockedUsers.slice(-100),
     };
     const value = JSON.stringify({ id, preferences });
-    if (stored.current === value) return;
+    if (stored.current?.id !== id) {
+      stored.current = { id, value };
+      return;
+    }
+    if (paused || stored.current.value === value) return;
     const timeout = setTimeout(() => {
       void postJson('im/command', { action: 'im.preferences.update', principal: id, preferences })
         .then(() => {
-          stored.current = value;
+          if (stored.current?.id === id) stored.current = { id, value };
         })
         .catch(() => undefined);
     }, 350);
     return () => clearTimeout(timeout);
-  }, [blockedUsers, current, drafts, folders, id, recentSearches, settings]);
+  }, [blockedUsers, current, drafts, folders, id, paused, recentSearches, settings]);
 }

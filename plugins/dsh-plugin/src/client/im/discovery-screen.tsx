@@ -92,7 +92,18 @@ export function DiscoveryScreen(): ReactNode {
         />
       }
     >
-      {discovery === undefined ? null : (
+      {discovery === undefined ? (
+        <EmptyState
+          icon="community"
+          title={t('This Host does not provide community services yet.')}
+          action={
+            <TextButton
+              label={t('Plugin settings')}
+              onClick={() => ui.push({ name: 'settings', page: 'plugin' })}
+            />
+          }
+        />
+      ) : (
         <div className="dshc-im-pane">
           <Section>
             <ListRow
@@ -199,14 +210,25 @@ function SiteSignIn({ origin }: { origin: string }): ReactNode {
         disabled={disabled}
         onClick={() => signIn('create')}
       />
+      <p className="dshc-im-guide__hint">
+        {t(
+          'A passkey uses your device’s fingerprint, face or screen-lock code to verify your identity.',
+        )}
+      </p>
       <DeviceVerification origin={origin} />
     </Section>
   );
 }
 
-export function DiscoveryAddressScreen({ mode }: { mode: 'link' | 'site' }): ReactNode {
+export function DiscoveryAddressScreen({
+  mode,
+  initialAddress,
+}: {
+  mode: 'link' | 'site';
+  initialAddress?: string;
+}): ReactNode {
   const { t, commands, ui } = useImApp();
-  const [address, setAddress] = useState('');
+  const [address, setAddress] = useState(initialAddress ?? '');
   const browse = mode === 'site';
   const origin = browse ? communitySiteOrigin(address) : httpsAddress(address)?.href;
   const validAddress = typeof origin === 'string';
@@ -302,6 +324,10 @@ export function DiscoverySiteScreen({ origin }: { origin: string }): ReactNode {
                   ui.reset('chats');
                 }}
               />
+              <TextButton
+                label={t('Manage signed-in devices')}
+                onClick={() => ui.push({ name: 'community-accounts', origin })}
+              />
             </div>
           ) : (
             <SiteSignIn origin={origin} />
@@ -352,7 +378,7 @@ export function CommunityPreviewScreen({ previewId }: { previewId: string }): Re
         />
       </div>
     );
-  } else if (!signedIn && issue !== 'IM_COMMUNITY_NOT_LISTED') {
+  } else if (!signedIn && issue === undefined) {
     action = <SiteSignIn origin={origin} />;
   }
 
@@ -383,6 +409,14 @@ export function CommunityPreviewScreen({ previewId }: { previewId: string }): Re
           <p className="dshc-im-discovery-error" role="status">
             {t(DISCOVERY_ERRORS[issue][1])}
           </p>
+        )}
+        {signedIn && (
+          <div className="dshc-im-pad">
+            <TextButton
+              label={t('Manage signed-in devices')}
+              onClick={() => ui.push({ name: 'community-accounts', origin })}
+            />
+          </div>
         )}
         {action}
       </div>

@@ -12,7 +12,9 @@ applies_to: DSH Commons 插件的首次使用体验，覆盖 Web 与 Desktop
 
 第一次打开 Commons 的人，应该能在几分钟内亲手发出一句话、收到回应，并知道换到真实群组后谁能看到这句话。想自己开社区的人，还要能让站点运行起来，把第一个服务包交给自己的账号，再用插件验证节点管理权限。
 
-安装后，从 DSH 会话标题旁的「Commons」按钮打开面板，也可以在右侧栏点「＋」并选「Commons」。拟在首屏同时提供「练习加入社区」和「了解怎样开站」。已有索引或邀请的人可直接去「发现与加入」。开站提供带示例的流程预览，有设备和权限的人可切到「在我的电脑上操作」。普通成员可以在完成聊天练习后结束首轮。练习社区、向导和进度均为拟开发内容。[面板入口](../guides/dsh-plugin.md#4-右侧面板) · [零配置首屏实测](../evidence/p1-dsh-cli.md#2026-11-24-零配置首屏与运行时设置) · [缺口清单](../evidence/gaps.md)
+安装后，从 DSH 会话标题旁的「Commons」按钮打开面板，也可以在右侧栏点「＋」并选「Commons」。空白 profile 的本机聊天首页提供「练习加入社区」和「了解怎样开站」。已有索引或邀请的人可直接去「发现与加入」。开站提供带示例的流程预览，有设备和权限的人可切到「在我的电脑上操作」。普通成员可以在完成聊天练习后结束首轮。[面板入口](../guides/dsh-plugin.md#4-右侧面板) · [引导回归](../evidence/p1-im-ui.md#14-首次安装引导回归)
+
+候选实现已通过离线产物回归和 Host 回读测试。真实宿主实操和非开发者试用仍按下表验收。[验证缺口](../evidence/gaps.md#1-验证缺口代码有环境没跑)
 
 ## 成员的第一条消息
 
@@ -68,14 +70,14 @@ applies_to: DSH Commons 插件的首次使用体验，覆盖 Web 与 Desktop
 
 | 何时出现 | 用户得到的帮助 | 设计依据 |
 | --- | --- | --- |
-| 第一次打开、跳过或回来时 | 空聊天页给一张可关闭的入门卡。「我的 → 新手指南」始终能重开。显示当前动作、上一步和余下任务，切出去验证身份或启动 Docker 后能接着做 | Apple 建议用可跳过的互动来教操作，W3C 建议显示已完成、当前和待办步骤。[Apple 引导指南](https://developer.apple.com/design/human-interface-guidelines/onboarding) · [W3C 步骤定位](https://www.w3.org/WAI/WCAG2/supplemental/patterns/o1p04-clear-steps/) |
+| 第一次打开、跳过或回来时 | 空聊天页给一张可关闭的入门卡。「我的 → 帮助 → 新手引导」始终能从头运行。显示当前动作、上一步和余下任务，切出去验证身份或启动 Docker 后能接着做 | Apple 建议用可跳过的互动来教操作，W3C 建议显示已完成、当前和待办步骤。[Apple 引导指南](https://developer.apple.com/design/human-interface-guidelines/onboarding) · [W3C 步骤定位](https://www.w3.org/WAI/WCAG2/supplemental/patterns/o1p04-clear-steps/) |
 | 第一次订阅、加入和发言时 | 把「移除来源」解释为从自己的推荐清单移除，已加入的社区仍在。「退出社区」才改变成员身份并影响子房间访问。发送前显示群名和可见范围。把「索引」「站点」「通行密钥」的解释放在首次用到的按钮旁 | W3C 建议在需要时就地解释陌生词。社区成员关系与房间权限以所属站回读为准。[W3C 易懂用词](https://www.w3.org/WAI/WCAG2/supplemental/patterns/o3p01-clear-words/) · [发现与加入契约](../../specs/002-community-service/spec.md) |
 | 验证中断、邀请失效或消息待确认时 | 短码过期就回面板重新发起。邀请过期或名额用尽就向邀请人索取新链接。索引离线时显示最近成功时间并提供重试。站点身份核验失败时停在名片，请用户向组织者核对地址。发送仍待确认时给「查询操作结果」 | 每次说清发生了什么、用户现在能做什么，并保留当前步骤。[现有提示与错误](../../plugins/dsh-plugin/src/client/im/locale/discovery.ts) · [命令回读](../../plugins/dsh-plugin/src/client/im/use-commands.ts) |
 | 首次真实登录结束时 | 在「我的 → 账号」指给用户看已登录设备。换电脑时用同一站点的已有账号登录，丢设备时可从另一台已登录设备撤销该设备的会话。把「通行密钥与一次性恢复码」作为可重看的小课，提示把恢复码离线保存在自己能找回的地方 | 登录关系按站点和设备保存。将跨多次打开才能完成的准备工作分成可返回的任务。[设备与恢复](../../plugins/dsh-plugin/src/client/im/community-accounts.tsx) · [GOV.UK 多任务设计](https://design-system.service.gov.uk/patterns/complete-multiple-tasks/) |
 
 ## 实现约束
 
-- **入口与进度。** 只在本机聊天首页、状态已读回、无社区和配置使用痕迹的首次访问展示入门卡。升级前一直空白的配置也按此处理。已有成员、已配置节点或通过 `target` 打开面板的用户，可从「我的」主动开始。选「跳过」后收起首屏卡，选「暂时离开」则提供「继续上次练习」。拟由 Host 按 DSH profile 保管教程版本、分支、最近完成的步骤和跳过标记，独立于站内登录。刷新、重载插件和换站后从检查点恢复，换 profile 独立计数。不能保存进度时本次仍可练习并提示下次需重开。[面板装载与目标选择](../../plugins/dsh-plugin/src/client/components/panel.tsx) · [Host 按配置隔离的存储参考](../../plugins/dsh-plugin/src/community/storage.ts)
+- **入口与进度。** 只在本机聊天首页、状态已读回、无社区和配置使用痕迹的首次访问展示入门卡。升级前一直空白的配置也按此处理。已有成员、已配置节点或通过 `target` 打开面板的用户，可从「我的 → 帮助 → 新手引导」从头运行，本次进度仅保留到退出。选「跳过」后收起首屏卡，首次练习中选「暂时离开」则提供「继续上次练习」。Host 按 DSH profile 保管首次引导的教程版本、分支、检查点和跳过标记，独立于站内登录。刷新、重载插件和换站后从检查点恢复，换 profile 独立计数。不能保存进度时本次仍可练习并提示下次需重开。[面板装载与目标选择](../../plugins/dsh-plugin/src/client/components/panel.tsx) · [引导进度存储](../../plugins/dsh-plugin/src/onboarding-storage.ts) · [重跑回归](../../plugins/dsh-plugin/tests/browser/onboarding.spec.mjs)
 - **练习的实现边界。** 在产品内新增独立引导页和本地状态机，复用纯展示控件和翻译。练习只识别内置示例地址，粘贴其他网址时可主动转到真实发现页。助手按固定规则回应。练习的来源、成员、回执和消息只在引导页可见，自由输入驻留内存，离开即清。回复前关闭，下次回到「已入群」检查点。同一次发送即使双击或重渲染，也只产生一条自己的消息和一条回复。真实 IM 继续只读 `StatusPayload.community`，缺省时保留能力入口和社区空态。产品包不得导入 `mock/`、`preview/` 或 `preview.tsx`。[面板入口](../../plugins/dsh-plugin/src/client/components/panel.tsx) · [产物契约](../../plugins/dsh-plugin/src/client.contract.spec.ts)
 - **真实操作与进度。** 打开真实任务后回到现有业务页面。订阅、加入、部署、保存凭证均由用户分别发起。开站向导提供逐行复制和结果示例，由用户在自己的终端执行。只有 Host 能确认的结果才自动打勾，外部探针需由用户比对并选「我看到了就绪结果」，两者标明证据来源。开包、管理读取随当前站点、账号和节点重新核对，切换目标或凭证过期后重新验证。进度只记步骤，不存正文、邀请、短码、恢复码、令牌或密钥内容。[Host 路由](../../plugins/dsh-plugin/src/routes.ts) · [社区 Host 回归](../../tests/e2e/community-host.spec.ts)
 - **阅读与操作。** 三张 SVG 各回答当前步骤的一个问题，并附等价文字。操作使用独立的可聚焦按钮。产品图形沿用宿主配色、字号和中英文标签，在 220px 窄面板优先呈现可换行的步骤文字。键盘可完成练习、离开并找回焦点，读屏只播报一次回复，减少动态效果时直接显示结果。面板宽度由既有容器查询处理。[布局断点](../../plugins/dsh-plugin/src/client/layout.ts) · [响应式样式](../../plugins/dsh-plugin/src/client/responsive.ts)

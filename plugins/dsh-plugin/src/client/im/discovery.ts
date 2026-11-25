@@ -75,16 +75,19 @@ export interface ImCommunityAccount {
 }
 
 export const DISCOVERY_ERRORS = {
-  IM_COMMUNITY_UNVERIFIED: [422, 'The address could not be verified as this community.'],
+  IM_COMMUNITY_UNVERIFIED: [
+    422,
+    'The address could not be verified. Check the site address with the organizer.',
+  ],
   IM_COMMUNITY_OFFLINE: [503, 'The community site is offline. Try again later.'],
   IM_COMMUNITY_NOT_LISTED: [404, 'This community is no longer publicly listed.'],
   IM_COMMUNITY_SIGN_IN_REQUIRED: [401, 'Sign in to the community site first.'],
   IM_COMMUNITY_ACCOUNT_EXISTS: [409, 'You already have a site account. Sign in to it instead.'],
   IM_COMMUNITY_ACCOUNT_NOT_FOUND: [404, 'This site account does not exist yet. Create one first.'],
   IM_INVITE_REQUIRED: [403, 'An invitation is required to join this community.'],
-  IM_INVITE_EXPIRED: [410, 'This invitation has expired.'],
-  IM_INVITE_REVOKED: [410, 'This invitation was revoked.'],
-  IM_INVITE_EXHAUSTED: [409, 'There are no places left on this invitation.'],
+  IM_INVITE_EXPIRED: [410, 'This invitation has expired. Ask the inviter for a new link.'],
+  IM_INVITE_REVOKED: [410, 'This invitation was revoked. Ask the inviter for a new link.'],
+  IM_INVITE_EXHAUSTED: [409, 'This invitation is full. Ask the inviter for a new link.'],
   IM_SOURCE_UNREACHABLE: [504, 'The community index could not be reached.'],
   IM_SOURCE_INVALID: [422, 'The community index is invalid.'],
   IM_SOURCE_VERSION_UNSUPPORTED: [422, 'This community index version is unsupported.'],

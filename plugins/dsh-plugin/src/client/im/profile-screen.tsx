@@ -1,7 +1,7 @@
 /**
  * Signed-in profile tab and other users' profile pages.
  *
- * The signed-in tab links to profile editing, account settings and Commons.
+ * The signed-in tab links to profile editing, account settings, Commons and help.
  * Other members' profiles show their identity and shared rooms.
  * @module
  */
@@ -43,7 +43,7 @@ interface SettingsEntry {
 
 /** Profile tab root. */
 export function ProfileScreen(): ReactNode {
-  const { t, state, ui, bootstrap } = useImApp();
+  const { t, state, ui, bootstrap, guide } = useImApp();
   const me = state.me;
   const live = !!state.features;
 
@@ -150,6 +150,17 @@ export function ProfileScreen(): ReactNode {
           {me.bio === '' ? null : <p className="dshc-im-profilecard__bio">{me.bio}</p>}
         </div>
         <CapabilityLinks />
+        {guide && (
+          <Section title={t('Help')}>
+            <ListRow
+              className="dshc-im-guide-focus"
+              icon="info"
+              title={t('Beginner guide')}
+              chevron
+              onClick={() => ui.push({ name: 'onboarding', page: 'start', replay: true })}
+            />
+          </Section>
+        )}
         <Section title={t('Settings')}>
           <ListRow
             icon="settings"

@@ -1,6 +1,11 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { apply } from '@dsh-commons/dsh-plugin';
 import { generateNodeKeyPair, signCanonical } from '@dsh-commons/protocol';
 import { expect, it } from 'vitest';
 import { AuditService } from '../../apps/node-server/src/audit/audit.service.ts';
+import { FakeDsh } from '../../plugins/dsh-plugin/src/testing/fake-dsh.ts';
 import {
   adminJson,
   clientFor,
@@ -65,6 +70,45 @@ it('authenticates short-lived IAM operators and scopes subjects to their own gra
     expect(
       (await call('/v1/grants', await token('operator', 'dsh.admin', { duration: 901 }))).status,
     ).toBe(401);
+    const directory = await mkdtemp(join(tmpdir(), 'dsh-peer-check-'));
+    const host = new FakeDsh({ profileDir: directory });
+    try {
+      const keyFile = join(directory, 'node-key.json');
+      await writeFile(keyFile, JSON.stringify(node.identity), { mode: 0o600 });
+      await apply(host.ctx, {
+        identity: { keyFile },
+        node: { endpoint: node.baseUrl },
+        admin: { enabled: true, auth: 'iam', tokenKey: 'COMMONS_GUIDE_TEST_IAM' },
+      });
+      const list = () =>
+        host.callJson('/api/dsh-commons/admin', { method: 'POST', body: { action: 'peers.list' } });
+      const save = (body: object) =>
+        host.callJson('/api/dsh-commons/secrets', { method: 'POST', body });
+      expect(await list()).toMatchObject({
+        status: 403,
+        body: { error: { code: 'COMMONS_PLUGIN_ADMIN_DISABLED' } },
+      });
+      expect((await save({ value: 'incorrect-token' })).status).toBe(200);
+      expect(await list()).toMatchObject({
+        status: 401,
+        body: { error: { code: 'UNAUTHENTICATED' } },
+      });
+      expect(
+        (await save({ value: await token('on-call', 'dsh.admin', { age: 200, duration: 90 }) }))
+          .status,
+      ).toBe(200);
+      expect(await list()).toMatchObject({
+        status: 401,
+        body: { error: { code: 'UNAUTHENTICATED' } },
+      });
+      expect((await save({ value: admin })).status).toBe(200);
+      expect(await list()).toEqual({ status: 200, body: { peers: [] } });
+      expect((await save({ clear: true })).status).toBe(200);
+      expect((await list()).status).toBe(403);
+    } finally {
+      host.dispose();
+      await rm(directory, { recursive: true, force: true });
+    }
     for (const subject of ['user:alice', 'user:bob']) {
       expect(
         (

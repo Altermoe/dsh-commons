@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer, request as upstreamRequest } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -10,7 +10,7 @@ import { apply } from '@dsh-commons/dsh-plugin';
 import { expect, it } from 'vitest';
 import { CommunityDirectory } from '../../apps/node-server/src/community/spaces.ts';
 import type { ImBootstrap, ImResourcePage } from '../../plugins/dsh-plugin/src/client/im/types.ts';
-import { DEFAULT_SETTINGS } from '../../plugins/dsh-plugin/src/client/im/reducer.ts';
+import { DEFAULT_SETTINGS } from '../../plugins/dsh-plugin/src/community/preferences.ts';
 import { FakeCredentialStore, FakeDsh } from '../../plugins/dsh-plugin/src/testing/fake-dsh.ts';
 import {
   communityBackends,
@@ -20,7 +20,7 @@ import {
   s3Secret,
 } from '../support/community-backends.ts';
 import { SiteClient, VirtualPasskey } from '../support/community-client.ts';
-import { startNode, type TestNode } from './helpers.ts';
+import { ADMIN_TOKEN, startNode, type TestNode } from './helpers.ts';
 
 const ROOT = '/api/dsh-commons';
 const STATUS = ROOT + '/status?imVersion=1';
@@ -211,7 +211,7 @@ it('bridges discovery, Passkeys, operations, media, and two installations withou
     const ownerKey = new VirtualPasskey();
     const memberKey = new VirtualPasskey();
     const ownerSession = await site.login(ownerKey, 'create', 'Provisioning', 'Host owner');
-    await leaves[1]!.app
+    const bootstrapId = await leaves[1]!.app
       .get(CommunityDirectory)
       .bootstrap('host-package', 'Test package', ownerSession.accountId);
     expect(
@@ -219,7 +219,48 @@ it('bridges discovery, Passkeys, operations, media, and two installations withou
     ).not.toHaveProperty('community');
     expect(owner.globalTools.size).toBe(0);
     await approve(owner, site, ownerKey, 'existing');
+    expect((await view(owner)).servicePackages).toEqual([
+      expect.objectContaining({
+        site: b.origin,
+        packageId: bootstrapId,
+        owner: true,
+        operator: false,
+      }),
+    ]);
     await approve(owner, site, ownerKey, 'operate');
+    expect((await view(owner)).servicePackages).toEqual([
+      expect.objectContaining({
+        site: b.origin,
+        packageId: bootstrapId,
+        owner: true,
+        operator: true,
+      }),
+    ]);
+    const localKey = join(dirs[0]!, 'node-key.json');
+    await writeFile(localKey, JSON.stringify(leaves[1]!.identity), { mode: 0o600 });
+    const admin = new FakeDsh({ profileDir: dirs[0] });
+    hosts.push(admin);
+    await apply(admin.ctx, {
+      identity: { keyFile: localKey },
+      node: { endpoint: b.origin },
+      admin: { enabled: true, tokenKey: 'COMMONS_GUIDE_TEST_ADMIN' },
+    });
+    site.operator = ADMIN_TOKEN;
+    const wrongOperator = await site.raw('/v1/community/packages/' + bootstrapId + '/audit');
+    expect(wrongOperator.status).toBe(403);
+    const { operatorToken } = await site.login(ownerKey, 'operate', 'Provisioning');
+    expect(operatorToken).toBeDefined();
+    const saveToken = (value: string) =>
+      admin.callJson(ROOT + '/secrets', { method: 'POST', body: { value } });
+    const listPeers = () =>
+      admin.callJson(ROOT + '/admin', { method: 'POST', body: { action: 'peers.list' } });
+    expect((await saveToken(operatorToken!)).status).toBe(200);
+    expect(await listPeers()).toMatchObject({
+      status: 401,
+      body: { error: { code: 'UNAUTHENTICATED' } },
+    });
+    expect((await saveToken(ADMIN_TOKEN)).status).toBe(200);
+    expect(await listPeers()).toEqual({ status: 200, body: { peers: [] } });
     const pack = (await view(owner)).permissions!.createPackages[0]!;
     const { id: space } = await done(owner, {
       action: 'im.community.create',

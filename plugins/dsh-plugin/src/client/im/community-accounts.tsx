@@ -24,12 +24,21 @@ export function DeviceVerification({ origin }: { origin: string }): ReactNode {
     <div className="dshc-im-pad">
       {account?.issue ? (
         <p className="dshc-im-discovery-error" role="alert">
-          {t(account.issue)}
+          {t(
+            account.issue === 'IM_AUTH_EXPIRED'
+              ? 'The verification code expired. Start verification again in this panel.'
+              : account.issue,
+          )}
         </p>
       ) : null}
       {flow ? (
         <div role="status">
-          <p>{t('Enter this code on the site to continue.')}</p>
+          <p>
+            {t(
+              'Open the verification page you started for {site}. Check the address before entering this code.',
+              { site: addressHost(origin) },
+            )}
+          </p>
           <strong>{flow.code}</strong>
           <p>
             <a href={flow.uri} target="_blank" rel="noreferrer noopener">
@@ -45,10 +54,12 @@ export function DeviceVerification({ origin }: { origin: string }): ReactNode {
 type Session = { id: string; label: string; createdAt: string; current: boolean };
 type Passkey = { id: string; createdAt: string };
 
-export function CommunityAccountsScreen(): ReactNode {
-  const { t, state, commands, ui } = useImApp();
+export function CommunityAccountsScreen({
+  initialOrigin,
+}: { initialOrigin?: string } = {}): ReactNode {
+  const { t, state, commands, ui, guide } = useImApp();
   const accounts = state.discovery?.accounts ?? [];
-  const [selected, select] = useState('');
+  const [selected, select] = useState(initialOrigin ?? '');
   const [sessions, setSessions] = useState<Session[]>();
   const [passkeys, setPasskeys] = useState<Passkey[]>();
   const [codes, setCodes] = useState<string[]>([]);
@@ -135,6 +146,14 @@ export function CommunityAccountsScreen(): ReactNode {
                 </Section>
                 <ServicePackages origin={origin} />
                 <Section title={t('Passkeys')}>
+                  {guide && (
+                    <ListRow
+                      icon="info"
+                      title={t('Passkeys and one-time recovery codes')}
+                      chevron
+                      onClick={() => ui.push({ name: 'onboarding', page: 'passkeys' })}
+                    />
+                  )}
                   {operator ? (
                     <>
                       <ListRow

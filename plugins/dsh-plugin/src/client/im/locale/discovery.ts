@@ -44,16 +44,20 @@ export const IM_DISCOVERY_ZH: Record<string, string> = {
   '{count} valid entries': '{count} 条有效推荐',
   Subscribe: '确认订阅',
   'Recommended sources': '推荐来源',
-  'The address could not be verified as this community.': '无法核验此地址所指的社区。',
+  'The address could not be verified. Check the site address with the organizer.':
+    '无法核验社区身份，请向组织者核对站点地址。',
   'The community site is offline. Try again later.': '社区站点离线，请稍后重试。',
   'This community is no longer publicly listed.': '此社区已关闭公开收录。',
   'Sign in to the community site first.': '请先登录社区站点。',
   'You already have a site account. Sign in to it instead.': '你已有站内账号，请登录已有账号。',
   'This site account does not exist yet. Create one first.': '本站还没有你的账号，请先创建账号。',
   'An invitation is required to join this community.': '请使用有效邀请加入此社区。',
-  'This invitation has expired.': '此邀请已过期。',
-  'This invitation was revoked.': '此邀请已撤销。',
-  'There are no places left on this invitation.': '此邀请的名额已用完。',
+  'This invitation has expired. Ask the inviter for a new link.':
+    '邀请已过期，请向邀请人索取新链接。',
+  'This invitation was revoked. Ask the inviter for a new link.':
+    '邀请已撤销，请向邀请人索取新链接。',
+  'This invitation is full. Ask the inviter for a new link.':
+    '邀请名额已满，请向邀请人索取新链接。',
   'The community index could not be reached.': '无法连接此社区索引。',
   'The community index is invalid.': '此社区索引的格式无效。',
   'This community index version is unsupported.': '不支持此社区索引的版本。',

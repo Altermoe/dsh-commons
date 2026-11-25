@@ -6,6 +6,7 @@
  */
 
 import type { ImBootstrap } from './im/types.js';
+import type { GuideStatus } from '../onboarding.js';
 
 /** Interpolation values accepted by a bound translation function. */
 export type TranslateParams = Record<string, string | number | boolean | undefined>;
@@ -88,6 +89,7 @@ export interface StatusPayload {
    */
   community?: ImBootstrap;
   communityError?: Failure;
+  onboarding?: GuideStatus;
   error?: { code?: string; message?: string; details?: unknown };
 }
 

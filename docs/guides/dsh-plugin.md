@@ -129,7 +129,11 @@ dsh --profile web --no-open --host 127.0.0.1 --port 0
       name: '@dsh-commons/dsh-plugin'
 ```
 
-首次安装即可打开 Commons，在聊天页选「加入第一个社区」。社区发现与聊天默认开启，首次启动无需设置环境变量。要使用能力工具，在「插件 → DSH Commons」或「Commons → 我的 → 插件设置」填写节点签名密钥文件路径并保存。[设置表单](../../plugins/dsh-plugin/src/client/components/plugin-settings.tsx) · [启动回归](../../tests/e2e/dsh-plugin.spec.ts)
+首次安装后，在本机 Commons 的聊天首页可以练习加入社区、查看开站演示，或直接打开「发现与加入」。首次引导的检查点随当前 DSH profile 保存。「我的 → 帮助 → 新手引导」可以随时从头运行，退出后清理本次运行的临时数据。[我的页面](../../plugins/dsh-plugin/src/client/im/profile-screen.tsx) · [引导回归](../../plugins/dsh-plugin/tests/browser/onboarding.spec.mjs)
+
+「在我的电脑上操作」提供部署命令和回读步骤。[开站向导](../../plugins/dsh-plugin/src/client/onboarding/hosting.tsx) · [Docker 部署指南](community-docker.md)
+
+社区发现与聊天默认开启，首次启动无需设置环境变量。要使用能力工具，在「插件 → DSH Commons」或「Commons → 我的 → 插件设置」填写节点签名密钥文件路径并保存。[设置表单](../../plugins/dsh-plugin/src/client/components/plugin-settings.tsx) · [启动回归](../../tests/e2e/dsh-plugin.spec.ts)
 
 本地 `link:` 安装直接引用仓库文件；改动 Host/Client 代码后需要重新 `pnpm build`，并重启 DSH 或重新加载该行。只改面板时可以跑 `pnpm --filter @dsh-commons/dsh-plugin build:client`（类型检查 + 打包），比全量构建快。
 

@@ -29,6 +29,8 @@ R4 的落点：文档里每条"已实现"都要有证据指针；拿不出证据
 | 预览页点击后在真实编辑器窗口打开并定位光标（WSL → Windows IDE） | 无头环境无法观察 GUI；只验证到 `launch-ide` 的 spawn 参数与 `CODE_EDITOR` 解析 | [p0-verification.md](p0-verification.md) §10 |
 | DSH Desktop 社区面板与 Synapse 联合首发验收 | 打包 CLI 的独立 Web profile 已走真实社区 Host，后端使用本地 HTTP 测试端。Desktop 图形客户端与生产 Synapse、PostgreSQL 的同一套联测待跑 | [Web 面板复验](p1-dsh-cli.md#2026-11-24-插件-mvp-面板复验) · [服务包验收](../plans/p1-service-package.md) |
 | 云厂商 S3 与托管 Matrix 验收 | 本地验收使用 Synapse 和独立 S3 兼容端点，云账号环境待补 | [S3 和 Matrix 外接方式](../guides/community-docker.md) |
+| 首次安装引导的真实宿主与新手走查 | DSH Web 已走通练习并核对进度路由和帮助入口重跑。两端的真实社区加入与开站、图形 Desktop 引导、宿主主题、读屏和非开发者试用待补 | [Web Host 复验](p1-dsh-cli.md#2026-11-24-首次安装引导-host-复验) · [帮助入口复验](p1-dsh-cli.md#2026-11-25-帮助入口复验) · [计划验收](../plans/first-run-onboarding.md#排期与验收) |
+| 首次开站向导的 Docker 实操 | 隔离项目的 Compose 清单校验通过。Docker daemon 的镜像代理拒绝连接，三项就绪、开包和节点管理的同机联测待补 | [部署验证记录](p1-community-backend.md#首次开站向导回归) · [部署走查脚本](../../tests/support/community-docker-smoke.ts) |
 
 ## 2. 待定与待实施的功能范围
 
@@ -40,7 +42,6 @@ R4 的落点：文档里每条"已实现"都要有证据指针；拿不出证据
 | 贴纸、联系人卡、跨安装偏好同步 | 富内容扩展依赖素材和联系人可见性契约。当前草稿、收藏、文件夹和界面偏好按 DSH profile 保存 | [服务包设计](../plans/p1-service-package.md) §7 · [社区 Host 验收](p1-community-backend.md#2026-11-24) |
 | 通知发送、在线状态与账号隐私设置 | 真实面板提供消息摘要开关与站点账号管理。在线状态、社区通知与隐私操作需要相应的数据源和服务语义 | [个人页](../../plugins/dsh-plugin/src/client/im/profile-screen.tsx) · [服务包设计](../plans/p1-service-package.md) §7 |
 | 面板 P1 表单与导航交互 | 共用字段校验、表单反馈、剩余控件交互态、导航动效及媒体浮层焦点待实施 | [字段实测基线](p1-im-ui.md#12-面板交互与对比度基线) · [分批交付计划](../plans/panel-ux-accessibility.md) |
-| 首次安装引导模式 | 产品内的离线练习社区、首条消息回信、可续学进度与开站和节点管理员教程待实现。非开发者和真实宿主的任务走查待执行 | [教程、示意图与验收条件](../plans/first-run-onboarding.md) |
 
 ## 3. 口径
 

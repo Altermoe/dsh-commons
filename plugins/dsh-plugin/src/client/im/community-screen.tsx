@@ -193,6 +193,9 @@ export function CommunityScreen({ communityId }: CommunityScreenProps): ReactNod
         ) : null}
         {canChangeMembership && joined ? (
           <div className="dshc-im-pad">
+            <p className="dshc-im-guide__hint">
+              {t('Leaving ends your membership and access to the community’s member-only rooms.')}
+            </p>
             <PrimaryButton
               label={t('Leave community')}
               tone="danger"

@@ -4,9 +4,10 @@
  * once and never read back.
  * @module
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { failureOf, getJson, invalidJson, postJson, useRequest } from '../api.js';
+import { SETTINGS_CHANGED } from '../constants.js';
 import { ChipTabs } from '../im/primitives.js';
 import type {
   AdminFormState,
@@ -338,8 +339,18 @@ function AdminList<T>({
  * Administration: grants, peers, audit, and publishing. Every request goes
  * through the Host's admin route, which owns the token and the node link.
  */
-export function AdminSection({ t }: { t: Translate }): ReactNode {
-  const [tab, setTab] = useState<AdminTab>('grants');
+export function AdminSection({
+  t,
+  initialTab = 'grants',
+  openToken,
+  finishGuide,
+}: {
+  t: Translate;
+  initialTab?: AdminTab;
+  openToken?: () => void;
+  finishGuide?: () => void;
+}): ReactNode {
+  const [tab, setTab] = useState<AdminTab>(initialTab);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [response, setResponse] = useState<AdminPayload | null>(null);
@@ -358,11 +369,23 @@ export function AdminSection({ t }: { t: Translate }): ReactNode {
     () => runAudit(() => postJson<AdminPayload>('admin', { action: 'audit.list' })),
     [runAudit],
   );
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (tab === 'grants') void reloadGrants();
     else if (tab === 'peers') void reloadPeers();
     else if (tab === 'audit') void reloadAudit();
   }, [tab, reloadGrants, reloadPeers, reloadAudit]);
+  useEffect(() => {
+    if (tab !== 'peers') return;
+    const refresh = () => {
+      if (document.visibilityState === 'visible') void reloadPeers();
+    };
+    window.addEventListener(SETTINGS_CHANGED, refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.removeEventListener(SETTINGS_CHANGED, refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [tab, reloadPeers]);
   const submit = async (action: string, body: unknown): Promise<void> => {
     if (busy) return;
     setResponse(null);
@@ -442,6 +465,8 @@ export function AdminSection({ t }: { t: Translate }): ReactNode {
       </div>
     );
   } else if (tab === 'peers') {
+    const verified = peers.phase === 'ready' && Array.isArray(peers.data?.peers);
+    const denied = peers.error?.status === 401 || peers.error?.status === 403;
     const rows = (peers.data?.peers ?? []).map((peer, index) => (
       <div className="dshc-u-listitem" key={peer.nodeId ?? `peer-${index}`}>
         <div className="dshc-u-row">
@@ -480,6 +505,15 @@ export function AdminSection({ t }: { t: Translate }): ReactNode {
     ));
     body = (
       <div className="dshc-u-section">
+        {verified && (
+          <div className="dshc-u-section">
+            <p role="status">{t('Node administration verified')}</p>
+            <div className="dshc-u-row">
+              {finishGuide && <Button small label={t('Finish')} onClick={finishGuide} />}
+              <Button small label={t('Refresh')} onClick={() => void reloadPeers()} />
+            </div>
+          </div>
+        )}
         <AdminList
           t={t}
           state={peers}
@@ -487,6 +521,16 @@ export function AdminSection({ t }: { t: Translate }): ReactNode {
           rows={rows}
           reload={reloadPeers}
         />
+        {denied && openToken && (
+          <>
+            <p className="dshc-u-muted">
+              {t(
+                'The node rejected this credential. Save a valid admin token and retry Trusted nodes.',
+              )}
+            </p>
+            <Button small label={t('Set admin token')} onClick={openToken} />
+          </>
+        )}
         <details className="dshc-im-commons-details">
           <summary>{t('Add or update a trusted node')}</summary>
           <AdminForm t={t} action="peers.upsert" busy={busy} submit={(a, b) => void submit(a, b)} />

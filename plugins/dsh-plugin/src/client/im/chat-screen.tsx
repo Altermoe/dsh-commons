@@ -502,15 +502,22 @@ function ChatHistory({
   const footer = selecting ? undefined : chat.myRole === undefined ? (
     <JoinRoomButton chat={chat} />
   ) : (
-    <Composer
-      chatId={chatId}
-      replyTo={replyTo}
-      editing={editing}
-      onClearContext={clearComposerContext}
-      onSent={focusedHistory ? showLatest : undefined}
-      disabled={!writable}
-      disabledHint={composerHint}
-    />
+    <>
+      {writable && state.features && chat.kind === 'group' ? (
+        <p className="dshc-im-guide__hint">
+          {t('Posting to {group} · Visible to group members', { group: title })}
+        </p>
+      ) : null}
+      <Composer
+        chatId={chatId}
+        replyTo={replyTo}
+        editing={editing}
+        onClearContext={clearComposerContext}
+        onSent={focusedHistory ? showLatest : undefined}
+        disabled={!writable}
+        disabledHint={composerHint}
+      />
+    </>
   );
 
   const renderLogItem = (item: ChatLogItem): ReactNode => {

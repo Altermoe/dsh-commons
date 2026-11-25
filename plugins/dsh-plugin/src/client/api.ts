@@ -107,7 +107,13 @@ export function transportIsCurrent(): () => boolean {
 /** One Host route call; a JSON error envelope becomes an Error carrying its code. */
 export async function request<T>(
   path: string,
-  init?: { method?: string; body?: string; headers?: Record<string, string>; signal?: AbortSignal },
+  init?: {
+    method?: string;
+    body?: string;
+    headers?: Record<string, string>;
+    signal?: AbortSignal;
+    keepalive?: boolean;
+  },
 ): Promise<T> {
   const options = init === undefined ? {} : init;
   const body = options.body;
@@ -131,6 +137,7 @@ export async function request<T>(
       method: requestInit.method,
       headers,
       signal: options.signal,
+      ...(options.keepalive ? { keepalive: true } : {}),
       ...(body === undefined ? {} : { body }),
     });
   }
@@ -166,9 +173,10 @@ export function getJson<T>(path: string): Promise<T> {
 }
 
 /** A disconnected or still-starting Host may answer with an HTML page. */
-export async function readPanelStatus(): Promise<StatusPayload> {
+export async function readPanelStatus(signal?: AbortSignal): Promise<StatusPayload> {
+  const timeout = AbortSignal.timeout(30_000);
   const data = await request<StatusPayload | null>(PANEL_STATUS, {
-    signal: AbortSignal.timeout(30_000),
+    signal: signal === undefined ? timeout : AbortSignal.any([signal, timeout]),
   });
   if (typeof data?.configured !== 'boolean')
     throw new Error('The DSH host returned an invalid Commons status.');
@@ -321,8 +329,9 @@ export async function uploadImMedia(chatId: string, file: File): Promise<string>
 /** Load one Host route and expose its loading/ready/error phase. */
 export function useRequest<T>(
   retainData = false,
-): [RequestState<T>, (task: () => Promise<T>) => Promise<T | null>] {
+): [RequestState<T>, (task: () => Promise<T>, signal?: AbortSignal) => Promise<T | null>] {
   const [state, setState] = useState<RequestState<T>>({ phase: 'idle', data: null, error: null });
+  const settled = useRef(state);
   const alive = useRef(true);
   const latest = useRef(0);
   useEffect(() => {
@@ -332,28 +341,34 @@ export function useRequest<T>(
     };
   }, []);
   const run = useCallback(
-    async (task: () => Promise<T>): Promise<T | null> => {
+    async (task: () => Promise<T>, signal?: AbortSignal): Promise<T | null> => {
+      if (signal?.aborted) return null;
       const id = ++latest.current;
       const sameTransport = transportIsCurrent();
       const current = () => alive.current && id === latest.current && sameTransport();
-      setState((previous) => ({
+      setState({
         phase: 'loading',
-        data: retainData ? previous.data : null,
+        data: retainData ? settled.current.data : null,
         error: null,
-      }));
+      });
       try {
         const data = await task();
-        if (!current()) return null;
-        setState({ phase: 'ready', data, error: null });
+        if (!current() || signal?.aborted) return null;
+        settled.current = { phase: 'ready', data, error: null };
+        setState(settled.current);
         return data;
       } catch (error) {
-        if (current())
-          setState((previous) => ({
+        if (current() && !signal?.aborted) {
+          settled.current = {
             phase: 'error',
-            data: retainData ? previous.data : null,
+            data: retainData ? settled.current.data : null,
             error: failureOf(error),
-          }));
+          };
+          setState(settled.current);
+        }
         return null;
+      } finally {
+        if (signal?.aborted && current()) setState(settled.current);
       }
     },
     [retainData],

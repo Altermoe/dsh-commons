@@ -222,6 +222,7 @@ export class CommunityProjection {
         id,
         title: pack.title,
         site: site.origin,
+        ...(pack.owner ? { packageId: pack.id } : {}),
         owner: pack.owner,
         operator: snapshot.operatorValid,
         state: pack.state,

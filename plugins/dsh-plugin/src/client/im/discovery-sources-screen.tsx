@@ -45,6 +45,9 @@ function SubscribedSource({ source }: { source: ImDiscoverySource }): ReactNode 
           </>
         )}
       </div>
+      <p className="dshc-im-guide__hint">
+        {t('Removing a source clears its recommendations. You stay in communities you joined.')}
+      </p>
       <div className="dshc-im-discovery-actions">
         <TextButton
           label={t(source.error === undefined ? 'Refresh' : 'Retry')}
@@ -93,6 +96,11 @@ export function DiscoverySourcesScreen(): ReactNode {
               if (normalized !== undefined) void previewSource(normalized);
             }}
           >
+            {discovery.sources.length === 0 && (
+              <p className="dshc-im-guide__hint">
+                {t('An index is a list of communities collected by someone else.')}
+              </p>
+            )}
             <TextField
               label={t('Community index URL')}
               value={address}

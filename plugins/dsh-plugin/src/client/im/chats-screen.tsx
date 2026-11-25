@@ -15,6 +15,7 @@ import { Fragment } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
 import { ErrorBlock } from '../components/primitives.js';
 import { SkeletonFeed } from '../components/skeleton.js';
+import { FirstRunCard } from '../onboarding/screen.js';
 import { CapabilitySection } from './chats/capability-section.js';
 import { ChatRow } from './chats/chat-row.js';
 import { CommunityRow } from './chats/community-row.js';
@@ -44,7 +45,7 @@ function showsCapabilityChannels(folder: ImFolder | undefined): boolean {
 
 /** Conversation list root tab (the app's default page). */
 export function ChatsScreen(): ReactNode {
-  const { t, state, dispatch, commands, ui, capability, folderId, expandedCommunities } =
+  const { t, state, dispatch, commands, ui, capability, guide, folderId, expandedCommunities } =
     useImApp();
   const folder = folderById(state, folderId);
   const rows = listRows(state, folderId);
@@ -152,6 +153,7 @@ export function ChatsScreen(): ReactNode {
       >
         <div className="dshc-im-chats">
           <FolderBar />
+          {guide?.showCard && folderId === 'all' ? <FirstRunCard guide={guide} /> : null}
           {state.discovery === undefined ? null : hasJoined ? (
             <Section>
               <ListRow icon="search" title={t('Discover & join')} chevron onClick={openDiscovery} />

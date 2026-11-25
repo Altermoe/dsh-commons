@@ -96,6 +96,8 @@ applies_to: 当前 main
 | `COMMONS_PLUGIN_TOOL_UNKNOWN` | 404 | 关闭一个未启用的工具 | 刷新启用列表 |
 | `COMMONS_PLUGIN_PANEL_UNAVAILABLE` | 503 | 宿主没有 `connection` 服务（非 Web profile） | 只用工具，或改用 Web profile |
 
+`POST /api/dsh-commons/onboarding` 沿用协议错误码。动作或检查点无效时返回 `BAD_REQUEST`（400）。Host 无 profile 存储时返回 `IM_FEATURE_UNAVAILABLE`（409）。进度文件读取或写入失败时返回 `IM_BACKEND_UNAVAILABLE`（503）。面板会保留本次进度，并提示下次打开可能需要重新开始。[Host 路由回归](../../tests/e2e/first-run-onboarding.spec.ts) · [浏览器回归](../../plugins/dsh-plugin/tests/browser/onboarding.spec.mjs)
+
 ### 2.3 社区 IM 预览错误码
 
 预览的 `POST im/command` 在写入前校验当前身份、作用域和输入。拒绝时保留原状态与审计。 [预览 transport 测试](../../plugins/dsh-plugin/src/client/mock/im-transport.spec.ts)

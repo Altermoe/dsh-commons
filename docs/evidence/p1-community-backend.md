@@ -48,3 +48,11 @@ Docker Desktop 4.89.0、Engine 29.7.2、Compose 5.5.0，Linux amd64 容器。节
 本机用 Node 26.12.0、pnpm 10.34.9 执行 `pnpm verify`、`pnpm docs:check --strict`、`pnpm docs:config:check` 与 `pnpm test:coverage`。569 项测试通过，整仓行覆盖率为 90.04%。 [本机门禁对应的 CI 配置](../../.github/workflows/ci.yml) · [覆盖率配置](../../vitest.config.ts)
 
 本轮真实 DSH Web 会话使用本机 Matrix、S3 HTTP 测试端。最新迁移的多副本 PostgreSQL、生产 Synapse 联合走查、云厂商存储和托管 Matrix 留在缺口清单。 [DSH 验收](p1-dsh-cli.md#2026-11-24-社区运行时复验) · [缺口清单](gaps.md)
+
+### 首次开站向导回归
+
+端到端用例用两个独立站点验证新旧站内账号、邀请、公告和群发言。Host 回读当前账号所属的服务包 ID，验证通行密钥后该包标为可运营。用社区运营令牌请求节点管理、用节点令牌请求社区运营时均被拒绝。[社区 Host 回归](../../tests/e2e/community-host.spec.ts)
+
+通过 Host 的 `peers.list` 验证空信任列表。继续检查缺少、错误、过期 IAM 令牌和移除凭证后的错误响应。[IAM 管理回归](../../tests/e2e/node-iam-rollover.spec.ts)
+
+WSL 内用临时设置运行 `init` 和 `config --services`，Compose 列出节点、迁移、PostgreSQL、Synapse 与 RustFS。独立项目的 `up` 在拉取固定摘要的镜像时失败，daemon 配置的本机代理拒绝连接。复跑需要 Docker daemon 能访问镜像仓库，并使用独立设置与项目名执行部署走查。[部署走查脚本](../../tests/support/community-docker-smoke.ts) · [缺口清单](gaps.md)

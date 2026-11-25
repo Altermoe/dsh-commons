@@ -72,3 +72,13 @@ Host 端到端回归另验名录按房间成员资格去重、离开后停止返
 - 用损坏的文件启动后，原地修复密钥，保留原路径再次保存，同一进程恢复原节点身份。离线回归另验并发保存时只注册一次目录工具。[Host 恢复逻辑](../../plugins/dsh-plugin/src/index.ts) · [恢复回归](../../tests/e2e/dsh-plugin.spec.ts)
 
 本轮通过 `pnpm verify`、预览构建、严格文档检查和配置参考检查。覆盖率运行通过 58 个文件的全部 585 项测试，整仓行覆盖率为 90.52%。[CI 配置](../../.github/workflows/ci.yml) · [覆盖率配置](../../vitest.config.ts)
+
+## 2026-11-24 首次安装引导 Host 复验
+
+用 Windows 上 DSH Desktop 0.2.2-rc.1 随附的 CLI 启动独立 `web` profile，通过 `link:` 装载这次构建的插件。匿名写进度返回 401。宿主 owner 会话可写入枚举检查点，带额外字段的请求返回 400。页面刷新后，两端读取的检查点一致。可复跑的用例使用临时 profile。[Host 回归](../../tests/e2e/first-run-onboarding.spec.ts)
+
+在 Commons 右栏走完一轮练习后，Host 写入完成检查点。后续自动复跑时，宿主的「Get started」账号和模型设置弹层影响进入右栏。真实站点加入、同机开站和图形 Desktop 继续登记在缺口清单。[浏览器产物回归](p1-im-ui.md#14-首次安装引导回归) · [缺口清单](gaps.md)
+
+## 2026-11-25 帮助入口复验
+
+用 DSH Desktop 0.2.2-rc.1 随附的 CLI 启动隔离的 `web` profile，通过 `link:` 加载本次构建的插件。在 Chromium 中打开实际右栏，从「我的 → 帮助 → 新手引导」用键盘进入练习，输入索引地址后退出。焦点回到入口，再次进入时地址框为空。浏览器产物回归另验练习回复前退出、开站表单清理和取消待完成的状态查询。[插件安装](../guides/dsh-plugin.md#1-安装) · [浏览器产物回归](../../plugins/dsh-plugin/tests/browser/onboarding.spec.mjs)

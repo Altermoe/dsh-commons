@@ -408,9 +408,10 @@ export function InvokeScreen(): ReactNode {
 }
 
 /** Node management, with a direct route to token setup when needed. */
-export function AdminScreen(): ReactNode {
+export function AdminScreen({ initialTab }: { initialTab?: 'peers' } = {}): ReactNode {
   const { t, ui, capability } = useImApp();
   const admin = capability.admin;
+  const node = capability.status.data?.node;
   return (
     <Screen header={<ScreenHeader title={t('Manage node')} onBack={() => ui.back()} />}>
       {admin?.enabled !== true ? (
@@ -433,7 +434,13 @@ export function AdminScreen(): ReactNode {
         />
       ) : (
         <div className="dshc-im-pane dshc-im-pad--legacy">
-          <AdminSection t={t} />
+          <AdminSection
+            key={JSON.stringify([node?.endpoint, node?.nodeId])}
+            t={t}
+            initialTab={initialTab}
+            openToken={() => ui.push({ name: 'secrets' })}
+            finishGuide={initialTab === 'peers' ? () => ui.exitGuide() : undefined}
+          />
         </div>
       )}
     </Screen>

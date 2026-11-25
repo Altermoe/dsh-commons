@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import type { CommunityPluginConfig, CredentialStoreLike } from '@dsh-commons/dsh-adapter';
 import { canonicalJson, DshError, sha256Hex } from '@dsh-commons/protocol';
 import {
@@ -9,6 +10,7 @@ import {
 import { z } from 'zod';
 import { CommunityDiscovery } from './discovery.js';
 import { address, CommunityNetwork, responseJson, siteOrigin } from './network.js';
+import { DEFAULT_SETTINGS } from './preferences.js';
 import { CommunityProjection, SAVED } from './projection.js';
 import { CommunitySites, type VerifiedSession } from './sites.js';
 import {
@@ -97,7 +99,22 @@ export class CommunityBridge {
         accounts: [...accounts.values()],
         canSignIn: this.storage.canSignIn,
       };
-      return view;
+      return {
+        community: view,
+        used:
+          data.sites.length > 0 ||
+          data.sources.length > 0 ||
+          data.operations.length > 0 ||
+          data.saved.length > 0 ||
+          data.preferences.some(
+            ({ value }) =>
+              Object.keys(value.drafts).length > 0 ||
+              value.folders.length > 0 ||
+              value.recentSearches.length > 0 ||
+              value.blockedUsers.length > 0 ||
+              !isDeepStrictEqual(value.settings, DEFAULT_SETTINGS),
+          ),
+      };
     });
   }
 

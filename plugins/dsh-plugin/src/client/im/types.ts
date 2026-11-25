@@ -334,6 +334,8 @@ export interface ImBootstrap {
   recentSearches: string[];
   permissions?: ImPermissions;
   servicePackages?: (ImServicePackage & {
+    /** Site ID shown to the owner, for matching the bootstrap command result. */
+    packageId?: string;
     owner: boolean;
     operator: boolean;
     state: 'active' | 'paused' | 'retired';

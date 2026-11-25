@@ -23,6 +23,8 @@ import {
   useState,
 } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
+import { OnboardingScreen } from '../onboarding/screen.js';
+import { useGuide } from '../onboarding/use-guide.js';
 import type { StatusPayload, Translate } from '../types.js';
 import type { ImAction } from './actions.js';
 import { ArchivedScreen, ChatsScreen } from './chats-screen.js';
@@ -36,6 +38,7 @@ import {
   DiscoverySiteScreen,
 } from './discovery-screen.js';
 import { DiscoverySourcesScreen } from './discovery-sources-screen.js';
+import { DISCOVERY_ERRORS, type ImDiscoveryErrorCode } from './discovery.js';
 import { CommunityAccountsScreen } from './community-accounts.js';
 import { CommunityInvitesScreen } from './community-invites.js';
 import { MembersScreen } from './members-screen.js';
@@ -82,9 +85,12 @@ export interface ImAppProps {
   /** Community bootstrap supplied by the Host or developer preview. */
   bootstrap?: ImBootstrap | null;
   capability: CapabilityBridge;
-  reloadStatus: () => Promise<StatusPayload | null>;
+  reloadStatus: (signal?: AbortSignal) => Promise<StatusPayload | null>;
   /** Fallback identity when the community payload is absent. */
   me?: Partial<ImState['me']>;
+  showGuide?: boolean;
+  target?: string;
+  onGuideSimulation?: (active: boolean) => void;
 }
 
 /** One visible toast. */
@@ -251,11 +257,19 @@ function ToastHost({ toasts }: { toasts: ToastRow[] }): ReactNode {
 }
 
 /** Community-IM application shell. */
-export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps): ReactNode {
+export function ImApp({
+  t,
+  bootstrap,
+  capability,
+  me,
+  reloadStatus,
+  showGuide = false,
+  target,
+  onGuideSimulation,
+}: ImAppProps): ReactNode {
   const [state, dispatch] = useReducer(imReducer, undefined, () =>
     createImState(bootstrap ?? null, me),
   );
-  useLocalPreferences(state, bootstrap);
   useLayoutEffect(() => {
     dispatch({ type: 'snapshot', bootstrap: bootstrap ?? null, me });
   }, [bootstrap, me]);
@@ -278,6 +292,35 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
   const route = stack[stack.length - 1] ?? tabRoute(tab);
   const contentRef = useRef<HTMLDivElement>(null);
   const sheetOrigin = useRef<{ route: ImRoute; trigger: HTMLElement | null } | null>(null);
+  // Keep the guide open while a real task it launched is on top of the stack.
+  const guideEntry = stack.find((entry) => entry.name === 'onboarding');
+  const guideMode = guideEntry && (guideEntry.replay ? 'replay' : 'initial');
+  const guide = useGuide(showGuide, target, capability.status, guideMode);
+  const simulating =
+    route.name === 'onboarding' && (route.page === 'practice' || route.page === 'hosting-demo');
+  useLayoutEffect(() => {
+    if (!simulating) return;
+    onGuideSimulation?.(true);
+    return () => onGuideSimulation?.(false);
+  }, [onGuideSimulation, simulating]);
+  useLocalPreferences(state, bootstrap, simulating);
+  const previousRoute = useRef({ route, guideEntry });
+  useLayoutEffect(() => {
+    const previous = previousRoute.current;
+    previousRoute.current = { route, guideEntry };
+    const leftGuideScreen = previous.route.name === 'onboarding' && route.name !== 'onboarding';
+    const endedGuide = previous.guideEntry !== undefined && guideEntry === undefined;
+    if (!leftGuideScreen && !endedGuide) return;
+    const panel = contentRef.current;
+    const heading = panel?.querySelector<HTMLElement>('[role="heading"][tabindex="-1"]');
+    const entry =
+      route.name === 'tabs'
+        ? panel?.querySelector<HTMLElement>(
+            'button.dshc-im-guide-focus, .dshc-im-guide-focus button',
+          )
+        : undefined;
+    (entry ?? heading)?.focus();
+  }, [guideEntry, route]);
 
   const openSheet = useCallback(
     (config: ImSheetConfig, trigger?: HTMLElement) => {
@@ -324,6 +367,17 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
   const back = useCallback(() => {
     setStack((current) => (current.length > 1 ? current.slice(0, -1) : current));
   }, []);
+  const exitGuide = useCallback<ImUi['exitGuide']>(
+    (destination) => {
+      if (guideEntry === undefined) return;
+      setStack((current) => {
+        if (current.at(-1) !== route) return current;
+        const outside = current.slice(0, current.indexOf(guideEntry));
+        return destination === undefined ? outside : [...outside, destination];
+      });
+    },
+    [guideEntry, route],
+  );
   const reset = useCallback((nextTab: ImTab) => {
     setTab(nextTab);
     setStack([{ name: 'tabs', tab: nextTab }]);
@@ -354,6 +408,7 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
           current.at(-1) === route ? [...current.slice(0, -1), next] : current,
         ),
       back,
+      exitGuide,
       reset,
       sheet: openSheet,
       toast,
@@ -385,7 +440,7 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
       setFolder: setFolderId,
       toggleCommunity,
     }),
-    [push, back, reset, route, state, t, toast, toggleCommunity, openSheet],
+    [push, back, exitGuide, reset, route, state, t, toast, toggleCommunity, openSheet],
   );
 
   // Opening a conversation clears its unread counter (capability channels have
@@ -417,6 +472,7 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
       bootstrap,
       ui,
       capability,
+      guide,
       tab,
       route,
       folderId,
@@ -432,6 +488,7 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
       submit,
       ui,
       capability,
+      guide,
       tab,
       route,
       folderId,
@@ -440,7 +497,21 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
   );
 
   const unread = totalUnread(state);
+  const discoveryError =
+    failure?.code && Object.hasOwn(DISCOVERY_ERRORS, failure.code)
+      ? DISCOVERY_ERRORS[failure.code as ImDiscoveryErrorCode][1]
+      : undefined;
   const screen = ((): ReactNode => {
+    if (route.name === 'onboarding' && guide) {
+      return (
+        <OnboardingScreen
+          page={route.page}
+          step={route.step}
+          guide={guide}
+          reloadStatus={reloadStatus}
+        />
+      );
+    }
     if (route.name === 'chat') {
       if (route.chatId.startsWith('cap:')) {
         return <CapabilityChatScreen chatId={route.chatId} />;
@@ -458,10 +529,12 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
     if (route.name === 'user') return <UserProfileScreen userId={route.userId} />;
     if (route.name === 'community') return <CommunityScreen communityId={route.communityId} />;
     if (route.name === 'discovery') return <DiscoveryScreen />;
-    if (route.name === 'discovery-address') return <DiscoveryAddressScreen mode={route.mode} />;
+    if (route.name === 'discovery-address')
+      return <DiscoveryAddressScreen mode={route.mode} initialAddress={route.address} />;
     if (route.name === 'discovery-site') return <DiscoverySiteScreen origin={route.origin} />;
     if (route.name === 'discovery-sources') return <DiscoverySourcesScreen />;
-    if (route.name === 'community-accounts') return <CommunityAccountsScreen />;
+    if (route.name === 'community-accounts')
+      return <CommunityAccountsScreen initialOrigin={route.origin} />;
     if (route.name === 'community-invites')
       return <CommunityInvitesScreen communityId={route.communityId} />;
     if (route.name === 'community-preview')
@@ -499,10 +572,10 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
     if (route.name === 'operations') return <RoomOperationsScreen chatId={route.chatId} />;
     if (route.name === 'tools') return <ToolsScreen />;
     if (route.name === 'invoke') return <InvokeScreen />;
-    if (route.name === 'admin') return <AdminScreen />;
+    if (route.name === 'admin') return <AdminScreen initialTab={route.tab} />;
     if (route.name === 'secrets') return <SecretsScreen />;
-    if (route.tab === 'members') return <MembersScreen />;
-    if (route.tab === 'profile') return <ProfileScreen />;
+    if (route.name === 'tabs' && route.tab === 'members') return <MembersScreen />;
+    if (route.name === 'tabs' && route.tab === 'profile') return <ProfileScreen />;
     return <ChatsScreen />;
   })();
 
@@ -522,7 +595,7 @@ export function ImApp({ t, bootstrap, capability, me, reloadStatus }: ImAppProps
                 {needsReload
                   ? t('Change saved. Reload community data to see the result.')
                   : t(
-                      failure?.message ?? 'Request failed',
+                      discoveryError ?? failure?.message ?? 'Request failed',
                       failure?.details as Record<string, string | number> | undefined,
                     )}
               </span>

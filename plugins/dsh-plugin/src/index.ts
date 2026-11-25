@@ -25,6 +25,7 @@ import {
   redactedConfigSummary,
 } from '@dsh-commons/dsh-adapter';
 import { CommunityBridge } from './community/bridge.js';
+import { OnboardingStorage } from './onboarding-storage.js';
 import { PluginSettings } from './settings.js';
 import type {
   AdminGateway,
@@ -152,6 +153,7 @@ class CommonsPluginHost implements RouteHost {
   readonly version = PLUGIN_VERSION;
   community?: CommunityBridge;
   readonly settings: PluginSettings;
+  readonly onboarding: OnboardingStorage;
   private communityError?: CommonsPluginError;
   private readonly adminConfig?: DshCommonsConfig['admin'];
   private toolContext?: PluginContextLike;
@@ -170,6 +172,8 @@ class CommonsPluginHost implements RouteHost {
     private readonly rawConfig: unknown,
   ) {
     this.settings = new PluginSettings(ctx, rawConfig, () => this.startCapabilities());
+    const profile = ctx.get('profileContext');
+    this.onboarding = new OnboardingStorage(profile);
     const admin = dshCommonsConfigSchema.shape.admin;
     this.adminConfig = admin.safeParse(isRecord(rawConfig) ? rawConfig.admin : undefined).data;
     ctx.effect(
@@ -181,9 +185,7 @@ class CommonsPluginHost implements RouteHost {
     try {
       const community = parseCommunityPluginConfig(rawConfig);
       if (community.enabled) {
-        this.community = new CommunityBridge(community, this.ctx.get('profileContext'), () =>
-          this.credentials(),
-        );
+        this.community = new CommunityBridge(community, profile, () => this.credentials());
       }
     } catch (error) {
       this.communityError =
@@ -285,6 +287,17 @@ class CommonsPluginHost implements RouteHost {
 
   adminEnabled(): boolean {
     return this.adminConfig?.enabled === true;
+  }
+
+  async onboardingEligible(): Promise<boolean> {
+    if (
+      this.runtime !== undefined ||
+      this.startupError?.code !== 'COMMONS_PLUGIN_NOT_CONFIGURED' ||
+      !this.settings.isDefault()
+    ) {
+      return false;
+    }
+    return !(await this.secretsStatus()).configured;
   }
 
   private adminTokenKey(): string {
@@ -478,7 +491,7 @@ class CommonsPluginHost implements RouteHost {
     }
   }
 
-  async secretsStatus(): Promise<unknown> {
+  async secretsStatus() {
     const key = this.adminTokenKey();
     const envValue = process.env[key];
     const envConfigured = typeof envValue === 'string' && envValue.length > 0;

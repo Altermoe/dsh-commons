@@ -29,7 +29,8 @@
     "build": "node scripts/build-css.mjs && node -e \"require('node:fs').rmSync('lib',{recursive:true,force:true})\" && tsc -p tsconfig.json && tsc -p tsconfig.client.json && node scripts/build-client.mjs",
     "build:client": "node scripts/build-css.mjs && tsc -p tsconfig.client.json && node scripts/build-client.mjs",
     "build:preview": "node scripts/build-css.mjs && tsc -p tsconfig.client.json && node scripts/build-preview.mjs",
-    "test:preview": "pnpm build:preview && playwright test",
+    "test:preview": "pnpm build:preview && playwright test --project preview",
+    "test:onboarding": "playwright test --project onboarding",
     "preview": "pnpm build:preview && node scripts/serve-preview.mjs",
     "dev": "tsc -p tsconfig.json --watch",
     "dev:ui": "vite"

@@ -1513,6 +1513,82 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 .dshc-im-ops-audit__entry strong{color:var(--dsw-alias-label-primary);font-weight:600}
 
 
+.dshc-im-guide,.dshc-im-guide-card{
+  display:flex;flex-direction:column;gap:10px;min-width:0;
+  overflow-wrap:anywhere;
+}
+.dshc-im-guide{padding:14px 12px;align-items:stretch}
+.dshc-im-guide-card{
+  margin:8px 12px;padding:12px;border-radius:var(--dsw-radius-md);
+  border:1px solid var(--dsw-alias-border-l3);background:var(--dsw-alias-bg-layer-1);
+}
+.dshc-im-guide__heading,.dshc-im-guide__subheading{
+  margin:0;line-height:1.2;color:var(--dsw-alias-label-primary);
+}
+.dshc-im-guide__heading{font-size:18px;font-weight:700}
+.dshc-im-guide__subheading{font-size:15px;font-weight:650}
+.dshc-im-guide p,.dshc-im-guide-card p{margin:0;line-height:1.45}
+.dshc-im-guide__hint{
+  margin:0;padding:6px 12px;color:var(--dsw-alias-label-secondary);line-height:1.45;
+  font-size:12px;overflow-wrap:anywhere;
+}
+.dshc-im-guide__note,.dshc-im-guide__steps span{
+  color:var(--dsw-alias-label-secondary);font-size:12px;
+}
+.dshc-im-guide-card__actions,.dshc-im-guide__form,.dshc-im-guide__result{
+  display:flex;flex-direction:column;gap:6px;min-width:0;
+}
+.dshc-im-guide .dshc-im-field{padding:2px 0}
+.dshc-im-guide .dshc-im-button,.dshc-im-guide-card .dshc-im-button{
+  padding-block:5px;white-space:normal;overflow-wrap:anywhere;
+}
+.dshc-im-guide .dshc-im-button--filled,.dshc-im-guide-card .dshc-im-button--filled{
+  --dshc-focus:var(--dshc-solid-fg);
+  background:var(--dshc-solid-bg);color:var(--dshc-solid-fg);
+}
+.dshc-im-guide .dshc-im-button--filled:hover,.dshc-im-guide-card .dshc-im-button--filled:hover{
+  background:var(--dshc-solid-hover);filter:none;
+}
+.dshc-im-guide .dshc-im-button--text,.dshc-im-guide-card .dshc-im-button--text{
+  color:var(--dsw-alias-label-primary);
+}
+.dshc-im-guide :is(.dshc-im-button--text,.dshc-im-guide__link){align-self:start;text-align:start}
+.dshc-im-guide__link{
+  color:var(--dsw-alias-label-primary);text-decoration:underline;padding-block:5px;
+}
+.dshc-im-guide__diagram{
+  margin:0;padding:10px;display:grid;gap:6px;justify-items:center;text-align:center;
+  border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-1);
+  color:var(--dsw-alias-label-secondary);font-size:12px;
+}
+.dshc-im-guide__diagram svg{max-width:100%;height:auto}
+.dshc-im-guide__details,.dshc-im-guide__result,.dshc-im-guide__command,.dshc-im-guide__sample{
+  border:1px solid var(--dsw-alias-border-l3);
+  border-radius:var(--dsw-radius-sm);padding:8px 10px;
+}
+.dshc-im-guide__details p,.dshc-im-guide__details .dshc-im-guide__command{margin-block:8px}
+.dshc-im-guide__details summary{cursor:pointer;font-weight:600}
+.dshc-im-guide__steps{margin:8px 0 0;padding-inline-start:20px}
+.dshc-im-guide__steps li{margin-block:4px}
+.dshc-im-guide__steps li[aria-current="step"]{font-weight:700}
+.dshc-im-guide__command{
+  display:flex;flex-direction:column;gap:3px;align-items:start;background:var(--dsw-alias-bg-layer-1);
+}
+.dshc-im-guide__command code,.dshc-im-guide__sample{white-space:pre-wrap;overflow-wrap:anywhere}
+.dshc-im-guide__command [role="status"]{color:var(--dsw-alias-label-secondary);font-size:12px}
+.dshc-im-guide__command [role="status"]:empty{height:0}
+.dshc-im-guide__messages{display:flex;gap:8px;flex-direction:column}
+.dshc-im-guide__messages [role="status"] .dshc-im-guide__bubble{width:fit-content}
+.dshc-im-guide__bubble{
+  min-width:0;max-width:92%;padding:8px 10px;border-radius:12px;
+  background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);
+}
+.dshc-im-guide__bubble--own{
+  align-self:end;background:var(--dsw-alias-interactive-bg-active);
+}
+.dshc-im-guide__bubble p{white-space:pre-wrap}
+
+
 /* -- Contacts ------------------------------------------------------------- */
 .dshc-im-contactgroup{display:flex;flex-direction:column}
 .dshc-im-letter{
@@ -1833,6 +1909,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
   .dshc-root .dshc-im-sheet{margin:0 4px 4px;border-radius:14px}
   .dshc-root .dshc-im-toasts{bottom:68px}
   .dshc-root .dshc-im-screen__scroll,.dshc-root .dshc-im-chats{padding-inline:0}
+  .dshc-root .dshc-im-guide{padding-inline:8px}
+  .dshc-root .dshc-im-guide-card{margin-inline:8px}
+  .dshc-root .dshc-im-guide__diagram svg{display:none}
   .dshc-root .dshc-im-chat__scroll{padding-inline:6px}
   .dshc-root .dshc-im-chat__pinned{padding-inline:8px}
   .dshc-root .dshc-im-composer{padding-inline:6px;gap:4px}
@@ -2210,6 +2289,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					method: requestInit.method,
 					headers,
 					signal: options.signal,
+					...options.keepalive ? { keepalive: true } : {},
 					...body === void 0 ? {} : { body }
 				});
 			}
@@ -2234,8 +2314,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return request(path);
 		}
 		/** A disconnected or still-starting Host may answer with an HTML page. */
-		async function readPanelStatus() {
-			const data = await request(PANEL_STATUS, { signal: AbortSignal.timeout(3e4) });
+		async function readPanelStatus(signal) {
+			const timeout = AbortSignal.timeout(3e4);
+			const data = await request(PANEL_STATUS, { signal: signal === void 0 ? timeout : AbortSignal.any([signal, timeout]) });
 			if (typeof data?.configured !== "boolean") throw new Error("The DSH host returned an invalid Commons status.");
 			const im = data.community;
 			if (im != null && (!im.me?.id || !Array.isArray(im.chats) || !Array.isArray(im.users) || !Array.isArray(im.communities) || !im.messages)) return {
@@ -2341,6 +2422,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				data: null,
 				error: null
 			});
+			const settled = (0, react.useRef)(state);
 			const alive = (0, react.useRef)(true);
 			const latest = (0, react.useRef)(0);
 			(0, react.useEffect)(() => {
@@ -2349,357 +2431,40 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					alive.current = false;
 				};
 			}, []);
-			return [state, (0, react.useCallback)(async (task) => {
+			return [state, (0, react.useCallback)(async (task, signal) => {
+				if (signal?.aborted) return null;
 				const id = ++latest.current;
 				const sameTransport = transportIsCurrent();
 				const current = () => alive.current && id === latest.current && sameTransport();
-				setState((previous) => ({
+				setState({
 					phase: "loading",
-					data: retainData ? previous.data : null,
+					data: retainData ? settled.current.data : null,
 					error: null
-				}));
+				});
 				try {
 					const data = await task();
-					if (!current()) return null;
-					setState({
+					if (!current() || signal?.aborted) return null;
+					settled.current = {
 						phase: "ready",
 						data,
 						error: null
-					});
+					};
+					setState(settled.current);
 					return data;
 				} catch (error) {
-					if (current()) setState((previous) => ({
-						phase: "error",
-						data: retainData ? previous.data : null,
-						error: failureOf(error)
-					}));
+					if (current() && !signal?.aborted) {
+						settled.current = {
+							phase: "error",
+							data: retainData ? settled.current.data : null,
+							error: failureOf(error)
+						};
+						setState(settled.current);
+					}
 					return null;
+				} finally {
+					if (signal?.aborted && current()) setState(settled.current);
 				}
 			}, [retainData])];
-		}
-		// src/client/components/skeleton.tsx
-		/** One inert bar; width and height are layout, so they stay inline. */
-		function SkeletonBar({ width, height = 9, delay = 0, pill = false }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-				className: pill ? "dshc-u-skelpill" : "dshc-u-skel",
-				"aria-hidden": "true",
-				style: {
-					width,
-					height,
-					animationDelay: `${delay}ms`
-				}
-			});
-		}
-		/** Title-bar widths, cycled so the feed does not read as a repeated pattern. */
-		const TITLE_WIDTHS = [
-			"48%",
-			"38%",
-			"56%",
-			"42%",
-			"50%",
-			"36%"
-		];
-		/** Excerpt widths, paired with {@link TITLE_WIDTHS}. */
-		const LINE_WIDTHS = [
-			"82%",
-			"68%",
-			"90%",
-			"74%",
-			"86%",
-			"62%"
-		];
-		/**
-		* Feed skeleton: the dense-list row shape (avatar rail, two text bars, a
-		* trailing timestamp bar) repeated `count` times.
-		*/
-		function SkeletonFeed({ t, count = 6 }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-u-list",
-				role: "status",
-				"aria-live": "polite",
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-					className: "dshc-u-sr",
-					children: t("Loading…")
-				}), Array.from({ length: count }, (_, index) => {
-					const delay = index * 80;
-					return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: "dshc-u-skelrow",
-						"aria-hidden": "true",
-						children: [
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-u-skelavatar",
-								style: { animationDelay: `${delay}ms` }
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-								className: "dshc-u-skelbody",
-								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
-									width: TITLE_WIDTHS[index % TITLE_WIDTHS.length] ?? "44%",
-									height: 10,
-									delay
-								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
-									width: LINE_WIDTHS[index % LINE_WIDTHS.length] ?? "78%",
-									height: 8,
-									delay: delay + 40
-								})]
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
-								width: 24,
-								height: 8,
-								delay
-							})
-						]
-					}, `skeleton-row-${index}`);
-				})]
-			});
-		}
-		/** Card skeleton: one inset block with two stacked bars, used by forms and tools. */
-		function SkeletonBlocks({ t, count = 2 }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-u-skelstatus",
-				role: "status",
-				"aria-live": "polite",
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-					className: "dshc-u-sr",
-					children: t("Loading…")
-				}), Array.from({ length: count }, (_, index) => {
-					const delay = index * 100;
-					return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: "dshc-u-skelcard",
-						"aria-hidden": "true",
-						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
-							width: "38%",
-							height: 10,
-							delay
-						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
-							width: "76%",
-							height: 8,
-							delay: delay + 40
-						})]
-					}, `skeleton-block-${index}`);
-				})]
-			});
-		}
-		// src/client/components/primitives.tsx
-		/** Inline loading placeholder for one section. */
-		function Loading({ t }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
-				t,
-				count: 2
-			});
-		}
-		/** Muted empty-state paragraph. */
-		function Empty({ text }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-				className: "dshc-u-state-text",
-				children: text
-			});
-		}
-		/** Label/value row used by manifest and invoke details. */
-		function KV({ label, value }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-u-kv",
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-					className: "dshc-u-kvlabel",
-					children: label
-				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-					className: "dshc-u-kvvalue",
-					children: value
-				})]
-			});
-		}
-		/** Labelled form control. `wide` spans the full row of a two-column form. */
-		function Field({ label, children, wide = false }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("label", {
-				className: wide ? "dshc-u-field dshc-u-field-wide" : "dshc-u-field",
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-					className: "dshc-u-fieldlabel",
-					children: label
-				}), children]
-			});
-		}
-		/** One clickable button; `primary` selects the filled style. */
-		function Button({ label, onClick, primary = false, small = false, disabled = false, title, type = "button" }) {
-			const classes = ["dshc-u-btn"];
-			if (primary) classes.push("dshc-u-btn-primary");
-			if (small) classes.push("dshc-u-btn-small");
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
-				type,
-				className: classes.join(" "),
-				onClick,
-				disabled,
-				title,
-				children: label
-			});
-		}
-		/** Stable error panel: code, message, optional details, optional retry. */
-		function ErrorBlock({ t, failure, onRetry }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-u-error",
-				children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-u-errorcode",
-						children: failure.code
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-						className: "dshc-u-muted",
-						children: failure.message
-					}),
-					failure.details === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("pre", {
-						className: "dshc-u-json",
-						children: jsonText(failure.details)
-					}),
-					onRetry === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
-						small: true,
-						label: t("Retry"),
-						onClick: onRetry
-					})
-				]
-			});
-		}
-		/** Single-line text input bound to a string value. */
-		function TextInput({ value, onChange, placeholder }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
-				type: "text",
-				className: "dshc-u-input",
-				value,
-				placeholder,
-				spellCheck: false,
-				onChange: (event) => onChange(event.target.value)
-			});
-		}
-		/** Multi-line text input bound to a string value. */
-		function TextArea({ value, onChange, placeholder }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("textarea", {
-				className: "dshc-u-textarea",
-				value,
-				placeholder,
-				spellCheck: false,
-				onChange: (event) => onChange(event.target.value)
-			});
-		}
-		/** Secret input: the value is written once and never read back. */
-		function PasswordInput({ value, onChange }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
-				type: "password",
-				className: "dshc-u-input",
-				value,
-				autoComplete: "off",
-				spellCheck: false,
-				onChange: (event) => onChange(event.target.value)
-			});
-		}
-		// src/client/components/chat-row.tsx
-		/** Compact chip. Text is mandatory; colour is decorative only. */
-		function Chip({ text, strong = false }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-				className: strong ? "dshc-u-badge dshc-u-badge-strong" : "dshc-u-badge",
-				children: text
-			});
-		}
-		/** Avatar-rail glyph from the first two letters of a name. */
-		function initials$1(value) {
-			return value.replace(/[^a-zA-Z0-9一-龥]/g, "").slice(0, 2).toUpperCase() || "?";
-		}
-		// src/client/components/catalog.tsx
-		/** Capability manifest facts and the session-scoped enable/disable controls. */
-		function ManifestInfo({ t, nodeIsLocal, entry, detail, enable, disable, busy, enabledTools, sessionId }) {
-			const manifest = detail.data?.manifest ?? entry?.manifest ?? null;
-			if (manifest === null) return null;
-			const scopes = Array.isArray(manifest.requiredScopes) ? manifest.requiredScopes : [];
-			const tags = Array.isArray(manifest.tags) ? manifest.tags.filter((tag) => typeof tag === "string") : [];
-			const schema = manifest.input?.schema === void 0 ? "" : jsonText(manifest.input.schema);
-			const toolName = typeof detail.data?.toolName === "string" ? detail.data.toolName : null;
-			const enabled = enabledTools.find((tool) => tool.node === entry?.nodeAlias && tool.capabilityId === manifest.id && tool.version === manifest.version) ?? null;
-			const enableButton = enabled === null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
-				primary: true,
-				label: t("Enable for this session"),
-				onClick: () => enable(manifest),
-				disabled: busy !== "" || sessionId === void 0
-			}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
-				small: true,
-				label: t("Disable for this session"),
-				onClick: () => disable(enabled.toolName),
-				disabled: busy !== ""
-			});
-			const liveHint = sessionId === void 0 && !nodeIsLocal ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-				className: "dshc-u-muted",
-				children: t("Enable needs a live session.")
-			}) : null;
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-u-detail",
-				children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: "dshc-u-detailhead",
-						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-u-avatar",
-							"aria-hidden": "true",
-							children: initials$1(String(manifest.title ?? manifest.id))
-						}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-							className: "dshc-u-col",
-							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h4", {
-								className: "dshc-u-detailtitle",
-								children: String(manifest.title ?? manifest.id)
-							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-								className: "dshc-u-muted dshc-u-code",
-								children: `${manifest.id}@${manifest.version}`
-							})]
-						})]
-					}),
-					toolName === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-u-actions",
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Chip, { text: toolName })
-					}),
-					scopes.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-u-actions",
-						children: scopes.map((scope) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Chip, { text: scope }, scope))
-					}),
-					tags.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-u-actions",
-						children: tags.map((tag) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Chip, { text: tag }, tag))
-					}),
-					manifest.description ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-						className: "dshc-u-detaildesc",
-						children: manifest.description
-					}) : null,
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(KV, {
-						label: t("Provider"),
-						value: `${manifest.provider?.id ?? "?"} · ${manifest.provider?.kind ?? "?"}`
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(KV, {
-						label: t("Version"),
-						value: String(manifest.version ?? "?")
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(KV, {
-						label: t("Scopes"),
-						value: scopes.length === 0 ? t("none") : scopes.join(", ")
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(KV, {
-						label: t("Published"),
-						value: String(manifest.publishedAt ?? "?")
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Field, {
-						label: t("Input schema"),
-						children: schema === "" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-							className: "dshc-u-muted",
-							children: t("No input schema published.")
-						}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("pre", {
-							className: "dshc-u-json",
-							children: schema
-						})
-					}),
-					nodeIsLocal ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-						className: "dshc-u-muted",
-						children: t("Local capabilities cannot be invoked by this node; browse only.")
-					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: "dshc-u-actions",
-						children: [enableButton, enabled !== null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-u-badge",
-							children: t("Enabled for this session")
-						}) : null]
-					}),
-					liveHint
-				]
-			});
 		}
 		// src/client/im/context.ts
 		/**
@@ -3497,6 +3262,2590 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				})
 			});
 		}
+		const PRACTICE_CHECKPOINTS = [
+			"source",
+			"discovery",
+			"community",
+			"chat",
+			"complete"
+		];
+		const HOSTING_STEPS = [
+			"prepare",
+			"ready",
+			"package",
+			"operations",
+			"admin"
+		];
+		const initialGuideProgress = {
+			version: 1,
+			practice: "source",
+			demo: "prepare",
+			hosting: "prepare",
+			skipped: false
+		};
+		function later(steps, current, step) {
+			return steps.indexOf(step) > steps.indexOf(current) ? step : current;
+		}
+		function advanceGuide(progress, update) {
+			switch (update.action) {
+				case "select": return {
+					...progress,
+					branch: update.branch
+				};
+				case "skip": return {
+					...progress,
+					skipped: true
+				};
+				case "practice": return {
+					...progress,
+					practice: later(PRACTICE_CHECKPOINTS, progress.practice, update.step)
+				};
+				case "demo":
+				case "hosting": return {
+					...progress,
+					[update.action]: later(HOSTING_STEPS, progress[update.action], update.step)
+				};
+			}
+		}
+		// src/client/im/content.ts
+		/**
+		* Product-owned content palettes and pickers.
+		*
+		* These are not mock fixtures: emoji, reaction sets, media gradients and avatar
+		* colours are UI content the user picks from, so they belong to the product
+		* (the mock payload only carries the rows that reference them). The palettes
+		* are deliberately small; the point is a complete picker interaction, not a
+		* full emoji catalogue.
+		* @module
+		*/
+		/** Emoji grid offered by the composer's emoji panel. */
+		const EMOJI_GRID = [
+			"😀",
+			"😁",
+			"😂",
+			"🤣",
+			"😊",
+			"😍",
+			"🥰",
+			"😘",
+			"😎",
+			"🤔",
+			"😅",
+			"🙃",
+			"😉",
+			"😢",
+			"😭",
+			"😤",
+			"😡",
+			"🥺",
+			"🤯",
+			"😴",
+			"👍",
+			"👎",
+			"👏",
+			"🙏",
+			"💪",
+			"🤝",
+			"👌",
+			"✌️",
+			"🫶",
+			"👀",
+			"🔥",
+			"✨",
+			"🎉",
+			"❤️",
+			"💔",
+			"💯",
+			"⭐",
+			"🌈",
+			"☀️",
+			"🌙",
+			"🍀",
+			"🌸",
+			"🍕",
+			"☕",
+			"🎵",
+			"📌",
+			"✅",
+			"❌",
+			"⚠️",
+			"💡",
+			"🚀",
+			"🎯",
+			"🏆",
+			"📎",
+			"📷",
+			"🎁",
+			"🐳",
+			"🦊",
+			"🐱",
+			"🐶"
+		];
+		/** Quick reaction bar shown above the message context actions. */
+		const QUICK_REACTIONS = [
+			"👍",
+			"❤️",
+			"🔥",
+			"😂",
+			"😮",
+			"😢",
+			"🎉"
+		];
+		/** Media gradients (content colours, not theme colours). */
+		const MEDIA_GRADIENTS = [
+			["#f6d365", "#fda085"],
+			["#a1c4fd", "#c2e9fb"],
+			["#84fab0", "#8fd3f4"],
+			["#fbc2eb", "#a6c1ee"],
+			["#fdcbf1", "#e6dee9"],
+			["#667eea", "#764ba2"],
+			["#f093fb", "#f5576c"],
+			["#4facfe", "#00f2fe"]
+		];
+		/** Avatar colours offered by the profile/creation forms. */
+		const AVATAR_COLORS = [
+			"#e17076",
+			"#7bc862",
+			"#e5ca77",
+			"#65aadd",
+			"#a695e7",
+			"#ee7aae",
+			"#6ec9cb",
+			"#faa774"
+		];
+		/** Glyphs for the media placeholders in the composer. */
+		const MEDIA_EMOJI = [
+			"🌅",
+			"🏞️",
+			"🌊",
+			"🎆",
+			"🪴",
+			"🍰",
+			"🚲",
+			"🎸",
+			"🐬",
+			"🛰️"
+		];
+		/** Resolve a gradient pair into a CSS background value. */
+		function gradientCss(gradient, angle = 145) {
+			return `linear-gradient(${angle}deg, ${gradient[0]}, ${gradient[1]})`;
+		}
+		// src/client/im/model.ts
+		/** Milliseconds per minute. */
+		const MINUTE_MS = 6e4;
+		/** One day in milliseconds. */
+		const DAY_MS = 864e5;
+		let localCounter = 0;
+		/** Monotonic ids for locally created rows; never parsed back. */
+		function localId(prefix) {
+			localCounter += 1;
+			return `${prefix}-${Date.now().toString(36)}-${localCounter.toString(36)}`;
+		}
+		/** Avatar glyph: two Latin letters, or the single leading CJK character. */
+		function initials$1(name) {
+			const cleaned = name.replace(/[^\p{L}\p{N}]/gu, "");
+			const first = cleaned.slice(0, 1);
+			if (/[\u3400-\u9fff]/.test(first)) return first;
+			return cleaned.slice(0, 2).toUpperCase() || "?";
+		}
+		/** Look up one user by id. */
+		function userById(state, userId) {
+			if (userId === void 0 || userId === "") return void 0;
+			return state.users.find((user) => user.id === userId);
+		}
+		/** Display name of one user id, with a neutral fallback. */
+		function userName(state, userId) {
+			if (userId === state.me.id) return state.me.name;
+			return userById(state, userId)?.name ?? userId;
+		}
+		/** Look up one chat. */
+		function chatById(state, chatId) {
+			return state.chats.find((chat) => chat.id === chatId && chat.hidden !== true);
+		}
+		function visibleChats(state) {
+			return state.chats.filter((chat) => chat.hidden !== true);
+		}
+		/** Look up one community. */
+		function communityById(state, id) {
+			return state.communities.find((community) => community.id === id);
+		}
+		/** The sole source of community ownership is its ordered child list. */
+		function communityForChat(state, chatId) {
+			return state.communities.find((community) => community.chatIds.includes(chatId));
+		}
+		function canCreateRoom(state, community) {
+			if (!state.permissions.credentialValid) return false;
+			const packages = state.permissions.createPackages;
+			return community === void 0 ? packages.length > 0 : community.canAddChats && packages.some(({ id }) => id === community.packageId);
+		}
+		function canManageChat(state, chat) {
+			if (chat.allowedActions) return chat.allowedActions.manage;
+			return state.permissions.credentialValid && chat.kind !== "saved" && (chat.myRole === "owner" || chat.myRole === "admin");
+		}
+		/** The community's rooms and authorized history, including rooms removed from the list. */
+		function communityOperations(state, communityId) {
+			const community = communityById(state, communityId);
+			if (community === void 0 || !state.permissions.credentialValid) return null;
+			const roomsById = new Map(state.chats.map((chat) => [chat.id, chat]));
+			const linkedIds = new Set(community.chatIds);
+			const managed = community.chatIds.flatMap((id) => {
+				const chat = roomsById.get(id);
+				return chat !== void 0 && canManageChat(state, chat) ? [chat] : [];
+			});
+			const audit = state.audit.filter((entry) => entry.communityId === community.id || linkedIds.has(entry.chatId) || entry.communityId === void 0 && entry.packageId === community.packageId && !roomsById.has(entry.chatId));
+			const canCreate = canCreateRoom(state, community);
+			if (!canCreate && managed.length === 0 && audit.length === 0) return null;
+			return {
+				community,
+				canCreate,
+				managed,
+				audit
+			};
+		}
+		function canWriteChat(chat) {
+			if (chat.allowedActions) return chat.allowedActions.send;
+			return chat.kind !== "channel" && chat.myRole !== void 0 && chat.sharedArchived !== true;
+		}
+		/** Display title of a chat. */
+		function chatTitle(chat) {
+			return chat.title ?? (chat.kind === "saved" ? "Saved Messages" : chat.id);
+		}
+		/** Avatar label for a room or the saved folder. */
+		function chatAvatarLabel(chat) {
+			if (chat.kind === "saved") return "★";
+			return initials$1(chatTitle(chat));
+		}
+		/** Look up one message. */
+		function messageById(state, chatId, messageId) {
+			return state.messages[chatId]?.find((message) => message.id === messageId);
+		}
+		/** All messages of a chat, oldest first, tolerating missing history. */
+		function chatMessages(state, chatId) {
+			return state.messages[chatId] ?? [];
+		}
+		/** The newest real (non-service) message of a chat. */
+		function lastMessage(state, chatId) {
+			const messages = state.messages[chatId];
+			if (messages === void 0 || messages.length === 0) return void 0;
+			for (let index = messages.length - 1; index >= 0; index -= 1) {
+				const message = messages[index];
+				if (message !== void 0 && message.content.type !== "service") return message;
+			}
+		}
+		/** Timestamp used to order chat rows and show their list time. */
+		function chatLastAt(state, chat) {
+			const message = lastMessage(state, chat.id);
+			if (message !== void 0) return message.createdAt;
+			return chat.createdAt;
+		}
+		/** Sort key of a chat for the conversation list. */
+		function chatSortKey(state, chat) {
+			const iso = chatLastAt(state, chat);
+			if (iso === void 0) return 0;
+			const parsed = Date.parse(iso);
+			return Number.isNaN(parsed) ? 0 : parsed;
+		}
+		/** Unread count of a chat; marked-unread chats report at least one. */
+		function chatUnread(state, chat) {
+			const count = chat.unreadCount ?? 0;
+			if (count > 0) return count;
+			return chat.manuallyUnread === true ? 1 : 0;
+		}
+		/** Total unread count across the non-archived chat list. */
+		function totalUnread(state) {
+			return visibleChats(state).filter((chat) => chat.archived !== true).reduce((sum, chat) => sum + chatUnread(state, chat), 0);
+		}
+		/** Total unread grouped by community, for the collapsed community row. */
+		function communityUnread(state, community) {
+			return community.chatIds.reduce((sum, id) => {
+				const chat = chatById(state, id);
+				return chat === void 0 || chat.archived === true ? sum : sum + chatUnread(state, chat);
+			}, 0);
+		}
+		/** A chat belongs to a folder when its kind and unread state match. */
+		function chatInFolder(state, chat, folder) {
+			if (folder === void 0 || folder.id === "all") return true;
+			if (folder.unreadOnly === true && chatUnread(state, chat) === 0) return false;
+			const kinds = folder.kinds;
+			if (kinds !== void 0 && kinds.length > 0 && !kinds.includes(chat.kind)) return false;
+			return true;
+		}
+		/** All selectable folders, including Unread. */
+		function visibleFolders(state) {
+			return state.folders;
+		}
+		/** Search visible rooms by title or description. */
+		function searchChats(state, query) {
+			const needle = query.trim().toLowerCase();
+			if (needle === "") return [];
+			return visibleChats(state).filter((chat) => {
+				if (chatTitle(chat).toLowerCase().includes(needle)) return true;
+				if (chat.description !== void 0 && chat.description.toLowerCase().includes(needle)) return true;
+				return false;
+			});
+		}
+		/** Short excerpt of one message body for the conversation list. */
+		function excerptOf(content, t) {
+			switch (content.type) {
+				case "text": return content.text;
+				case "photo": return content.caption ?? t("Photo");
+				case "video": return content.caption ?? t("Video");
+				case "voice": return t("Voice message");
+				case "audio": return `${t("Audio")} · ${content.title}`;
+				case "file": return `${t("File")} · ${content.name}`;
+				case "sticker": return `${content.emoji} ${t("Sticker")}`;
+				case "gif": return `${content.emoji} ${t("GIF")}`;
+				case "poll": return `📊 ${t("Poll")}`;
+				case "link": return `🔗 ${content.title}`;
+				case "location": return `📍 ${content.title}`;
+				case "contact": return `👤 ${t("Member")}`;
+				case "service": return content.text;
+				default: return "";
+			}
+		}
+		/** List excerpt including the sender prefix in group chats and channel posts. */
+		function chatExcerpt(state, chat, t) {
+			if (!state.settings.inAppPreview) return chat.description ?? "";
+			const message = lastMessage(state, chat.id);
+			if (message === void 0) return chat.description ?? "";
+			const body = excerptOf(message.content, t);
+			if (message.senderId === "") return body;
+			if (message.senderId === state.me.id) return `${t("You")}: ${body}`;
+			if (chat.kind === "group") return `${userName(state, message.senderId)}: ${body}`;
+			return body;
+		}
+		/** Pinned chat row: pinned chats come first, then recency. */
+		function sortChats(state, chats) {
+			return [...chats].sort((left, right) => {
+				const pin = Number(right.pinned === true) - Number(left.pinned === true);
+				if (pin !== 0) return pin;
+				return chatSortKey(state, right) - chatSortKey(state, left);
+			});
+		}
+		/** Chats belonging to a community, in hub order. */
+		function communityChats(state, community) {
+			return community.chatIds.map((id) => chatById(state, id)).filter((chat) => chat !== void 0);
+		}
+		/** Unique members of a community, owner first, then chat members. */
+		function communityMembers(state, community) {
+			const ids = /* @__PURE__ */ new Set([community.ownerId]);
+			for (const chat of communityChats(state, community)) for (const id of chat.memberIds ?? []) ids.add(id);
+			return [...ids].map((id) => userById(state, id)).filter((user) => user !== void 0);
+		}
+		/** Members and their role in this room, owner and admins first. */
+		function chatMembers(state, chat) {
+			const rank = {
+				owner: 0,
+				admin: 1,
+				member: 2
+			};
+			return state.memberships.filter((entry) => entry.chatId === chat.id).flatMap(({ userId, role }) => {
+				const user = userId === state.me.id ? {
+					...state.me,
+					online: true
+				} : userById(state, userId);
+				return user === void 0 ? [] : [{
+					...user,
+					role
+				}];
+			}).sort((left, right) => rank[left.role] - rank[right.role] || left.name.localeCompare(right.name));
+		}
+		function mutualChats(state, userId) {
+			return visibleChats(state).filter((chat) => chat.kind !== "saved" && chat.myRole !== void 0 && chat.memberIds?.includes(userId));
+		}
+		function memberDirectory(state) {
+			const ids = new Set(visibleChats(state).flatMap((chat) => chat.kind !== "saved" && chat.myRole !== void 0 ? chat.memberIds ?? [] : []));
+			return state.users.filter((user) => user.id !== state.me.id && ids.delete(user.id));
+		}
+		/** Pinned message of a chat, if any. */
+		function pinnedMessage(state, chatId) {
+			return state.messages[chatId]?.find((message) => message.pinned === true);
+		}
+		/** Reply target of one message. */
+		function replyTarget(state, message) {
+			if (message.replyToId === void 0) return void 0;
+			return messageById(state, message.chatId, message.replyToId);
+		}
+		/** Whether a message came from the signed-in account. */
+		function isMine(state, message) {
+			return message.senderId !== "" && message.senderId === state.me.id;
+		}
+		/** Day key used to group messages (local calendar day). */
+		function dayKey(iso) {
+			const date = new Date(iso);
+			if (Number.isNaN(date.getTime())) return "unknown";
+			return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+		}
+		/** Locale for calendar labels: the host page language, or the platform default. */
+		function pageLocale() {
+			const lang = typeof document === "undefined" ? "" : (document.documentElement.lang ?? "").trim();
+			return lang === "" ? void 0 : lang;
+		}
+		/** Local clock label HH:mm. */
+		function formatClock(iso) {
+			const date = new Date(iso);
+			if (Number.isNaN(date.getTime())) return "";
+			return date.toLocaleTimeString(void 0, {
+				hour: "2-digit",
+				minute: "2-digit",
+				hour12: false
+			});
+		}
+		/** "Today" / "Yesterday" / long date for a day section header. */
+		function formatDayLabel(iso, t, now = Date.now()) {
+			const date = new Date(iso);
+			if (Number.isNaN(date.getTime())) return "";
+			const today = new Date(now);
+			const start = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+			const startOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+			const diff = Math.round((start - startOfDay) / DAY_MS);
+			if (diff === 0) return t("Today");
+			if (diff === 1) return t("Yesterday");
+			return date.toLocaleDateString(pageLocale(), {
+				year: "numeric",
+				month: "long",
+				day: "numeric"
+			});
+		}
+		/** Compact relative time for lists: now → 5m → 3h → 2d. */
+		function formatRelative(iso, t, now = Date.now()) {
+			if (iso === void 0 || iso === "") return "";
+			const parsed = Date.parse(iso);
+			if (Number.isNaN(parsed)) return "";
+			const minutes = Math.round((now - parsed) / MINUTE_MS);
+			if (minutes < 1) return t("now");
+			if (minutes < 60) return t("{count}m", { count: minutes });
+			const hours = Math.floor(minutes / 60);
+			if (hours < 24) return t("{count}h", { count: hours });
+			return t("{count}d", { count: Math.floor(hours / 24) });
+		}
+		/** Chat-list time: clock today, "Yesterday", weekday this week, short date older. */
+		function formatListTime(iso, t, now = Date.now()) {
+			if (iso === void 0 || iso === "") return "";
+			const parsed = new Date(iso);
+			if (Number.isNaN(parsed.getTime())) return "";
+			const today = new Date(now);
+			const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+			const startOfDay = new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate()).getTime();
+			const dayDiff = Math.round((startOfToday - startOfDay) / DAY_MS);
+			if (dayDiff === 0) return formatClock(iso);
+			if (dayDiff === 1) return t("Yesterday");
+			if (dayDiff < 7) return parsed.toLocaleDateString(pageLocale(), { weekday: "short" });
+			return parsed.toLocaleDateString(pageLocale(), {
+				month: "2-digit",
+				day: "2-digit"
+			});
+		}
+		/** Presence line for a direct chat header or profile: online / last seen / empty. */
+		function presenceText(user, t, now = Date.now()) {
+			if (user === void 0) return "";
+			if (user.online) return t("online");
+			if (user.lastSeen !== void 0) return t("last seen {time}", { time: formatRelative(user.lastSeen, t, now) });
+			return user.site ? "" : t("offline");
+		}
+		/** Chat header subtitle: presence, member count or subscriber count. */
+		function chatPresence(state, chat, t) {
+			if (state.features && chat.memberCount === void 0) return "";
+			if (chat.kind === "channel") return t("{count} subscribers", { count: chat.subscriberCount ?? chat.memberCount ?? 0 });
+			if (chat.kind === "group") return t("{count} members", { count: chat.memberCount ?? chat.memberIds?.length ?? 0 });
+			return "";
+		}
+		/** mm:ss duration for media. */
+		function formatDuration(seconds) {
+			const safe = Math.max(0, Math.round(seconds));
+			return `${Math.floor(safe / 60)}:${(safe % 60).toString().padStart(2, "0")}`;
+		}
+		/** Human file size. */
+		function formatBytes(bytes) {
+			const safe = Math.max(0, bytes);
+			if (safe < 1024) return `${safe} B`;
+			if (safe < 1048576) return `${Math.round(safe / 1024)} KB`;
+			if (safe < 1073741824) return `${(safe / 1048576).toFixed(1)} MB`;
+			return `${(safe / 1073741824).toFixed(1)} GB`;
+		}
+		/** Vote totals and per-option percentages for one poll. */
+		function pollResults(poll) {
+			const total = poll.options.reduce((sum, option) => sum + option.votes, 0);
+			const max = poll.options.reduce((top, option) => Math.max(top, option.votes), 0);
+			const percents = {};
+			for (const option of poll.options) percents[option.id] = total === 0 ? 0 : Math.round(option.votes / total * 100);
+			return {
+				total,
+				max,
+				percents
+			};
+		}
+		/** Split plain text into formatting tokens: **bold**, __italic__, `code`, ||spoiler||, links, @mentions. */
+		function parseInline(text) {
+			const tokens = [];
+			const pattern = /(\*\*[^*]+\*\*|__[^_]+__|`[^`]+`|\|\|[^|]+\|\||https?:\/\/[^\s]+|@[A-Za-z0-9_]+)/g;
+			let cursor = 0;
+			for (const match of text.matchAll(pattern)) {
+				const start = match.index ?? 0;
+				if (start > cursor) tokens.push({
+					type: "text",
+					text: text.slice(cursor, start)
+				});
+				const raw = match[0];
+				if (raw.startsWith("**")) tokens.push({
+					type: "bold",
+					text: raw.slice(2, -2)
+				});
+				else if (raw.startsWith("__")) tokens.push({
+					type: "italic",
+					text: raw.slice(2, -2)
+				});
+				else if (raw.startsWith("`")) tokens.push({
+					type: "code",
+					text: raw.slice(1, -1)
+				});
+				else if (raw.startsWith("||")) tokens.push({
+					type: "spoiler",
+					text: raw.slice(2, -2)
+				});
+				else if (raw.startsWith("@")) tokens.push({
+					type: "mention",
+					text: raw
+				});
+				else tokens.push({
+					type: "link",
+					text: raw,
+					href: raw
+				});
+				cursor = start + raw.length;
+			}
+			if (cursor < text.length) tokens.push({
+				type: "text",
+				text: text.slice(cursor)
+			});
+			return tokens;
+		}
+		/** Media shared in one chat, newest first. */
+		function sharedMedia(state, chatId) {
+			const rows = [];
+			for (const message of chatMessages(state, chatId)) if (message.content.type === "photo") for (const media of message.content.media) rows.push({
+				messageId: message.id,
+				media,
+				caption: message.content.caption
+			});
+			else if (message.content.type === "video") rows.push({
+				messageId: message.id,
+				media: message.content.media,
+				caption: message.content.caption
+			});
+			return rows.reverse();
+		}
+		/** Files shared in one chat, newest first. */
+		function sharedFiles(state, chatId) {
+			const rows = [];
+			for (const message of chatMessages(state, chatId)) {
+				if (message.content.type !== "file") continue;
+				rows.push({
+					messageId: message.id,
+					name: message.content.name,
+					sizeBytes: message.content.sizeBytes,
+					ext: message.content.ext,
+					createdAt: message.createdAt
+				});
+			}
+			return rows.reverse();
+		}
+		/** Links shared in one chat, newest first. */
+		function sharedLinks(state, chatId) {
+			const rows = [];
+			for (const message of chatMessages(state, chatId)) if (message.content.type === "link") rows.push({
+				messageId: message.id,
+				link: {
+					url: message.content.url,
+					title: message.content.title,
+					site: message.content.site,
+					description: message.content.description,
+					emoji: message.content.emoji
+				},
+				createdAt: message.createdAt
+			});
+			else if (message.content.type === "text") {
+				const links = /* @__PURE__ */ new Map();
+				if (message.content.preview) links.set(message.content.preview.url, message.content.preview);
+				for (const { href } of parseInline(message.content.text)) {
+					const url = href && URL.parse(href);
+					if (url && !links.has(url.href)) links.set(url.href, {
+						url: url.href,
+						title: url.href,
+						site: url.host
+					});
+				}
+				for (const link of links.values()) rows.push({
+					messageId: message.id,
+					link,
+					createdAt: message.createdAt
+				});
+			}
+			return rows.reverse();
+		}
+		/** Voice and audio rows shared in one chat, newest first. */
+		function sharedVoice(state, chatId) {
+			const rows = [];
+			for (const message of chatMessages(state, chatId)) {
+				const content = message.content;
+				if (content.type === "voice") rows.push({
+					messageId: message.id,
+					title: "Voice message",
+					durationSec: content.durationSec,
+					createdAt: message.createdAt
+				});
+				else if (content.type === "audio") rows.push({
+					messageId: message.id,
+					title: content.title,
+					durationSec: content.durationSec,
+					createdAt: message.createdAt
+				});
+			}
+			return rows.reverse();
+		}
+		/** Filter a content body for the global search tabs. */
+		function contentMatchesFilter(content, filter) {
+			if (filter === "chats" || filter === "messages" || filter === "") return content.type === "text";
+			if (filter === "media") return content.type === "photo" || content.type === "video";
+			if (filter === "files") return content.type === "file";
+			if (filter === "links") return content.type === "link";
+			if (filter === "music") return content.type === "audio";
+			if (filter === "voice") return content.type === "voice";
+			return true;
+		}
+		/** Text used to match one content body in search. */
+		function searchableText(state, content) {
+			switch (content.type) {
+				case "text": return content.text;
+				case "photo":
+				case "video": return content.caption ?? "";
+				case "voice": return "Voice message";
+				case "audio": return `${content.title} ${content.performer ?? ""}`;
+				case "file": return content.name;
+				case "sticker":
+				case "gif": return content.label ?? content.emoji;
+				case "poll": {
+					const poll = state.polls[content.pollId];
+					return poll === void 0 ? "" : `${poll.question} ${poll.options.map((o) => o.text).join(" ")}`;
+				}
+				case "link": return `${content.title} ${content.description ?? ""} ${content.url}`;
+				case "location": return `${content.title} ${content.address}`;
+				case "contact": {
+					const user = userById(state, content.userId);
+					return user === void 0 ? "" : user.name;
+				}
+				case "service": return content.text;
+				default: return "";
+			}
+		}
+		/** Message hits for global search, newest first. */
+		function searchMessages(state, query, filter = "messages") {
+			const needle = query.trim().toLowerCase();
+			if (needle === "") return [];
+			const hits = [];
+			for (const [chatId, messages] of Object.entries(state.messages)) for (const message of messages) {
+				if (!contentMatchesFilter(message.content, filter)) continue;
+				const text = searchableText(state, message.content);
+				if (!text.toLowerCase().includes(needle)) continue;
+				hits.push({
+					chatId,
+					messageId: message.id,
+					createdAt: message.createdAt,
+					senderName: message.senderId === "" ? "" : userName(state, message.senderId),
+					text
+				});
+			}
+			return hits.sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt));
+		}
+		/** Users matching a contact query. */
+		function searchUsers(state, query) {
+			const needle = query.trim().toLowerCase();
+			if (needle === "") return [];
+			return memberDirectory(state).filter((user) => user.name.toLowerCase().includes(needle) || user.username !== void 0 && user.username.toLowerCase().includes(needle));
+		}
+		/** Group contact users into A–Z sections, plus a `#` bucket for other scripts. */
+		function groupUsersByLetter(users) {
+			const buckets = /* @__PURE__ */ new Map();
+			for (const user of users) {
+				const first = user.name.trim().charAt(0).toUpperCase();
+				const letter = /[A-Z]/.test(first) ? first : "#";
+				const bucket = buckets.get(letter);
+				if (bucket === void 0) buckets.set(letter, [user]);
+				else bucket.push(user);
+			}
+			return [...buckets.entries()].sort(([left], [right]) => {
+				if (left === "#") return 1;
+				if (right === "#") return -1;
+				return left.localeCompare(right);
+			}).map(([key, bucketUsers]) => ({
+				key,
+				users: [...bucketUsers].sort((left, right) => left.name.localeCompare(right.name))
+			}));
+		}
+		/** Kind label of a chat used by contact/creation sheets. */
+		function chatKindLabel(kind, t) {
+			switch (kind) {
+				case "group": return t("Group");
+				case "channel": return t("Channel");
+				case "saved": return t("Saved Messages");
+				default: return kind;
+			}
+		}
+		// src/client/im/chat/context-menu.tsx
+		async function copyText(text) {
+			const clipboard = typeof navigator === "undefined" ? void 0 : navigator.clipboard;
+			if (clipboard === void 0) return false;
+			try {
+				await clipboard.writeText(text);
+				return true;
+			} catch {
+				return false;
+			}
+		}
+		function messageText(message, t) {
+			return message.content.type === "text" ? message.content.text : excerptOf(message.content, t);
+		}
+		function openDeleteConfirm(env, messages) {
+			if (messages.length === 0) return;
+			const { t, chat, commands, ui } = env;
+			const chatId = chat.id;
+			const messageIds = messages.map((message) => message.id);
+			const items = [];
+			const confirm = (everyone) => {
+				commands.submit(everyone ? {
+					action: "im.messages.delete",
+					chatId,
+					messageIds
+				} : {
+					action: "im.personal.update",
+					chatId,
+					operation: "hide-messages",
+					messageIds
+				}).then((receipt) => {
+					if (receipt === null) return;
+					ui.toast(t("Deleted"));
+					env.afterAction();
+				});
+			};
+			items.push({
+				id: "delete-personal",
+				icon: "trash",
+				label: t("Delete for me"),
+				danger: true,
+				hint: t("Remove the selected messages from your view."),
+				disabled: commands.busy,
+				onSelect: () => confirm(false)
+			});
+			if (canManageChat(env.state, chat)) items.push({
+				id: "delete-shared",
+				icon: "trash",
+				label: t("Delete for everyone"),
+				danger: true,
+				hint: t("Permanently remove the selected messages for all members."),
+				disabled: commands.busy,
+				onSelect: () => confirm(true)
+			});
+			ui.sheet({
+				title: chatTitle(chat),
+				subtitle: messages.length === 1 ? t("Delete message?") : t("Delete {count} messages?", { count: messages.length }),
+				items
+			});
+		}
+		function openForwardTargets(env, messages) {
+			if (messages.length === 0) return;
+			const { t, state, chat: origin, commands, ui } = env;
+			const targets = visibleChats(state).filter((chat) => chat.id !== origin.id && canWriteChat(chat) && (!state.features || chat.kind === "saved" || origin.site && origin.site === chat.site));
+			if (targets.length === 0) {
+				ui.toast(t("No other chats to forward to."));
+				return;
+			}
+			ui.sheet({
+				title: t("Forward to…"),
+				items: targets.map((chat) => ({
+					id: chat.id,
+					label: chat.kind === "saved" ? t("Saved Messages") : chatTitle(chat),
+					hint: chatKindLabel(chat.kind, t),
+					disabled: commands.busy,
+					onSelect: () => {
+						commands.submit({
+							action: "im.messages.forward",
+							chatId: chat.id,
+							fromChatId: origin.id,
+							messageIds: messages.map((message) => message.id)
+						}).then((receipt) => {
+							if (receipt === null) return;
+							ui.toast(t("Forwarded"));
+							env.afterAction();
+						});
+					}
+				}))
+			});
+		}
+		function openMessageActions(env, message) {
+			if (message.content.type === "service") return;
+			const { t, state, chat, commands, dispatch, ui } = env;
+			const writable = canWriteChat(chat);
+			const mine = message.senderId === state.me.id;
+			const text = messageText(message, t);
+			const items = (!state.features || chat.interactions && !chat.sharedArchived ? QUICK_REACTIONS : []).map((emoji) => ({
+				id: "react-" + emoji,
+				label: emoji,
+				onSelect: () => {
+					if (chat.interactions) {
+						const selected = message.reactions?.find((item) => item.emoji === emoji)?.mine !== true;
+						commands.submit({
+							action: "im.messages.react",
+							chatId: chat.id,
+							messageId: message.id,
+							emoji,
+							selected
+						});
+					} else dispatch({
+						type: "react",
+						chatId: message.chatId,
+						messageId: message.id,
+						emoji
+					});
+				}
+			}));
+			if (writable && (!state.features || chat.kind !== "saved")) items.push({
+				id: "reply",
+				icon: "reply",
+				label: t("Reply"),
+				onSelect: () => env.reply(message)
+			});
+			items.push({
+				id: "forward",
+				icon: "forward",
+				label: t("Forward"),
+				onSelect: () => openForwardTargets(env, [message])
+			}, {
+				id: "copy",
+				icon: "copy",
+				label: t("Copy"),
+				onSelect: () => {
+					copyText(text).then((ok) => ui.toast(ok ? t("Copied") : t("Copy failed")));
+				}
+			});
+			if (canManageChat(state, chat)) {
+				const pinned = message.pinned === true;
+				items.push({
+					id: "pin",
+					icon: "pin",
+					disabled: commands.busy,
+					label: pinned ? t("Unpin for everyone") : t("Pin for everyone"),
+					onSelect: () => void commands.submit({
+						action: "im.messages.pin",
+						chatId: chat.id,
+						messageId: pinned ? null : message.id
+					})
+				});
+			}
+			if (writable && mine && message.content.type === "text" && (!state.features || chat.kind !== "saved")) items.push({
+				id: "edit",
+				icon: "edit",
+				label: t("Edit"),
+				onSelect: () => env.edit(message)
+			});
+			items.push({
+				id: "delete",
+				icon: "trash",
+				label: t("Delete"),
+				danger: true,
+				onSelect: () => openDeleteConfirm(env, [message])
+			}, {
+				id: "select",
+				icon: "check",
+				label: t("Select messages"),
+				onSelect: () => env.select(message)
+			});
+			ui.sheet({
+				title: t("Message actions"),
+				subtitle: text.length > 80 ? text.slice(0, 80) + "…" : text,
+				items
+			});
+		}
+		// src/client/im/discovery.ts
+		const DISCOVERY_ERRORS = {
+			IM_COMMUNITY_UNVERIFIED: [422, "The address could not be verified. Check the site address with the organizer."],
+			IM_COMMUNITY_OFFLINE: [503, "The community site is offline. Try again later."],
+			IM_COMMUNITY_NOT_LISTED: [404, "This community is no longer publicly listed."],
+			IM_COMMUNITY_SIGN_IN_REQUIRED: [401, "Sign in to the community site first."],
+			IM_COMMUNITY_ACCOUNT_EXISTS: [409, "You already have a site account. Sign in to it instead."],
+			IM_COMMUNITY_ACCOUNT_NOT_FOUND: [404, "This site account does not exist yet. Create one first."],
+			IM_INVITE_REQUIRED: [403, "An invitation is required to join this community."],
+			IM_INVITE_EXPIRED: [410, "This invitation has expired. Ask the inviter for a new link."],
+			IM_INVITE_REVOKED: [410, "This invitation was revoked. Ask the inviter for a new link."],
+			IM_INVITE_EXHAUSTED: [409, "This invitation is full. Ask the inviter for a new link."],
+			IM_SOURCE_UNREACHABLE: [504, "The community index could not be reached."],
+			IM_SOURCE_INVALID: [422, "The community index is invalid."],
+			IM_SOURCE_VERSION_UNSUPPORTED: [422, "This community index version is unsupported."]
+		};
+		/** URL preserves path case, percent encoding and query parameters. Loopback HTTP is for local services. */
+		function httpsAddress(input) {
+			const trimmed = input.trim();
+			if (!/^https?:\/\/[^/\\]/i.test(trimmed)) return null;
+			try {
+				const url = new URL(trimmed);
+				if (url.protocol === "http:" && ![
+					"localhost",
+					"127.0.0.1",
+					"[::1]"
+				].includes(url.hostname)) return null;
+				if (url.username !== "" || url.password !== "") return null;
+				url.hash = "";
+				return url;
+			} catch {
+				return null;
+			}
+		}
+		function communitySiteOrigin(input) {
+			const trimmed = input.trim();
+			const url = httpsAddress(trimmed.includes("://") ? trimmed : `https://${trimmed}`);
+			return url?.pathname === "/" && url.search === "" ? url.origin : null;
+		}
+		function addressHost(address) {
+			return httpsAddress(address)?.host ?? address;
+		}
+		function discoveryCards(discovery, sourceUrl = "", query = "") {
+			const cards = /* @__PURE__ */ new Map();
+			for (const source of discovery.sources) {
+				if (sourceUrl !== "" && source.url !== sourceUrl) continue;
+				for (const entry of source.entries) {
+					const address = httpsAddress(entry.url)?.href;
+					if (address === void 0) continue;
+					const binding = discovery.verified[address];
+					if (binding?.listed === false) continue;
+					const url = binding?.url ?? address;
+					const card = cards.get(url) ?? {
+						url,
+						recommendations: []
+					};
+					card.recommendations.push({
+						...entry,
+						sourceUrl: source.url,
+						sourceTitle: source.title
+					});
+					cards.set(url, card);
+				}
+			}
+			const needle = query.trim().toLowerCase();
+			return [...cards.values()].filter((card) => card.recommendations.some(({ title, tags }) => [
+				title,
+				...tags ?? [],
+				addressHost(card.url)
+			].some((value) => value?.toLowerCase().includes(needle) === true)));
+		}
+		// src/client/onboarding/hosting-model.ts
+		const INITIAL_PACKAGE_TITLE = "我的社区服务";
+		const READY_EXAMPLE = "{\"status\":\"ready\",\"database\":\"ok\",\"matrix\":\"ok\",\"media\":\"ok\"}";
+		const READY_COMPONENTS = [
+			"database",
+			"matrix",
+			"media"
+		];
+		/** Validate before inserting the account ID into a terminal command. */
+		function accountId(value) {
+			const id = value?.trim().toLowerCase();
+			return id && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(id) ? id : void 0;
+		}
+		function bootstrapCommand(id) {
+			const owner = accountId(id);
+			if (owner === void 0) return void 0;
+			return `node deploy/community.mjs exec -T node node dist/cli/community.js bootstrap first-package "${INITIAL_PACKAGE_TITLE}" ${owner}`;
+		}
+		function readReadyResult(value) {
+			try {
+				const parsed = JSON.parse(value);
+				if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+			} catch {}
+		}
+		// src/client/onboarding/shared.tsx
+		function GuideScreen({ title, heading, stepKey, onBack, children }) {
+			const { t, guide } = useImApp();
+			const focus = (0, react.useRef)(null);
+			(0, react.useLayoutEffect)(() => {
+				const heading = focus.current;
+				if (!heading) return;
+				heading.closest(".dshc-im-screen__scroll")?.scrollTo(0, 0);
+				heading.focus({ preventScroll: true });
+			}, [stepKey]);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title,
+					onBack
+				}),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-guide",
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h2", {
+							className: "dshc-im-guide__heading",
+							ref: focus,
+							tabIndex: -1,
+							children: heading
+						}),
+						guide?.saveWarning ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+							className: "dshc-im-guide__note",
+							role: "status",
+							children: t("You can continue here. Progress is unavailable the next time you open Commons.")
+						}) : null,
+						children
+					]
+				})
+			});
+		}
+		function GuideSteps({ labels, current, completed }) {
+			const { t } = useImApp();
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("details", {
+				className: "dshc-im-guide__details",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("summary", { children: [
+					t("Steps and progress"),
+					" · ",
+					t("{count} steps left", { count: labels.length - completed })
+				] }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("ol", {
+					className: "dshc-im-guide__steps",
+					children: labels.map((label, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("li", {
+						"aria-current": index === current ? "step" : void 0,
+						children: [
+							t(label),
+							" ",
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", { children: ["· ", t(index === current ? "Current step" : index < completed ? "Done" : "To do")] })
+						]
+					}, label))
+				})]
+			});
+		}
+		function GuideDiagram({ kind }) {
+			const { t } = useImApp();
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("figure", {
+				className: "dshc-im-guide__diagram",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("svg", {
+					width: "180",
+					height: "46",
+					viewBox: "0 0 180 46",
+					fill: "none",
+					stroke: "currentColor",
+					strokeWidth: "1.5",
+					strokeLinecap: "round",
+					strokeLinejoin: "round",
+					"aria-hidden": "true",
+					children: kind === "discovery" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M5 8h36v30H5z M12 16h22m-22 7h22m-22 7h14 M48 23h15l-4-4m4 4-4 4 M72 19l18-11 18 11v19H72z M85 38V26h10v12 M115 23h15l-4-4m4 4-4 4 M139 8h36v23h-19l-8 7v-7h-9z M146 18h22m-22 6h14" }) : kind === "chat" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M93 2h75a5 5 0 0 1 5 5v9a5 5 0 0 1-5 5h-3v5l-7-5H93a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5z M100 11h62 M12 24h70a5 5 0 0 1 5 5v9a5 5 0 0 1-5 5H24l-7 2v-2h-5a5 5 0 0 1-5-5v-9a5 5 0 0 1 5-5z M20 33h55" }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: "M74 4h32v16H74z M80 12h20 M90 20v8H30v4m60-4h60v4 M9 33h42v11H9z M129 33h42v11h-42z M18 38h24m96 0h24" })
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("figcaption", { children: t({
+					discovery: "An index recommends a community. Join a group in that community to chat.",
+					chat: "Send a message in Seedling Lounge. Sprout, the practice helper, replies in the same group.",
+					hosting: "The package owner manages communities. The node administrator manages trusted nodes."
+				}[kind]) })]
+			});
+		}
+		// src/client/onboarding/hosting.tsx
+		const titles = {
+			prepare: "Prepare your computer",
+			ready: "Start the community site",
+			package: "Open your first service package",
+			operations: "Verify package operations",
+			admin: "Verify node administration"
+		};
+		const nodeDownload = "https://nodejs.org/en/download";
+		const dockerDownloads = {
+			windows: "https://docs.docker.com/desktop/setup/install/windows-install/",
+			mac: "https://docs.docker.com/desktop/setup/install/mac-install/",
+			linux: "https://docs.docker.com/engine/install/"
+		};
+		const platforms = {
+			windows: "Windows",
+			mac: "macOS",
+			linux: "Linux"
+		};
+		function computerPlatform() {
+			const platform = navigator.platform.toLowerCase();
+			if (platform.startsWith("win")) return "windows";
+			return platform.startsWith("mac") ? "mac" : "linux";
+		}
+		function ExternalLink({ href, label }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("a", {
+				className: "dshc-im-guide__link",
+				href,
+				target: "_blank",
+				rel: "noopener noreferrer",
+				children: label
+			});
+		}
+		function CommandLine({ command }) {
+			const { t } = useImApp();
+			const [feedback, setFeedback] = (0, react.useState)("");
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-guide__command",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("code", { children: command }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						label: t("Copy command"),
+						onClick: () => void copyText(command).then((copied) => setFeedback(t(copied ? "Copied" : "Select the command to copy it manually.")))
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						role: "status",
+						children: feedback
+					})
+				]
+			});
+		}
+		function HostingIntro({ guide }) {
+			const { t, ui } = useImApp();
+			const open = (branch) => {
+				guide.update({
+					action: "select",
+					branch
+				});
+				ui.push({
+					name: "onboarding",
+					page: branch
+				});
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(GuideScreen, {
+				title: t("Beginner guide"),
+				heading: t("Learn to host a community"),
+				stepKey: "hosting",
+				onBack: ui.back,
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("To join a community someone else runs, go to Chats. To serve your own community from your computer, start here.") }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Members connect to a site address. A Commons node on your computer runs the site. A service package groups the communities and rooms managed by one account.") }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(GuideDiagram, { kind: "hosting" }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+						label: t("Walk through a demo"),
+						onClick: () => open("hosting-demo")
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						label: t("Work on my computer"),
+						onClick: () => open("hosting-live")
+					})
+				]
+			});
+		}
+		function HostingDemo({ step, next }) {
+			const { t } = useImApp();
+			const examples = {
+				prepare: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("On the computer running DSH, install Node.js and Docker, then open a terminal in the project folder.") }),
+				ready: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: t("Site ready") }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("code", {
+						className: "dshc-im-guide__sample",
+						children: READY_EXAMPLE
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Database, chat and attachments are all reachable.") })
+				] }),
+				package: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: t("Your service package is visible") }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("p", { children: [
+						t("Garden community service"),
+						" · ",
+						t("Owner account"),
+						" ",
+						t("Garden keeper")
+					] }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("A new package can be empty. Create communities and rooms after verifying operations.") })
+				] }),
+				operations: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: t("Package operations verified") }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("The owner verifies a passkey on the community site. The package then offers an operations audit and community creation.") }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(DelegationLesson, {})
+				] }),
+				admin: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: t("Trusted nodes") }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Read succeeded · 0 trusted nodes") }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("The node uses its own admin credential. A community operator verifies separately on the site.") })
+				] })
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-guide__result",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-guide__note",
+					children: t("Demo")
+				}), examples[step]]
+			}), next && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+				label: t("Next demo step"),
+				onClick: next
+			})] });
+		}
+		function Prepare({ next, platform, setPlatform }) {
+			const { t } = useImApp();
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Use a computer you manage that runs both DSH and the community services. When it is off, members cannot reach the site.") }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SelectField, {
+					label: t("Operating system"),
+					value: platform,
+					options: Object.entries(platforms).map(([id, title]) => ({
+						id,
+						title
+					})),
+					onChange: (id) => setPlatform(id)
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Node.js runs the deployment commands. Docker runs the background services.") }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ExternalLink, {
+					href: nodeDownload,
+					label: t("Download Node.js")
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ExternalLink, {
+					href: dockerDownloads[platform],
+					label: t("Install Docker for {platform}", { platform: platforms[platform] })
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Extract the full project that matches your plugin version. Open a terminal in the folder containing deploy. Copy a command below, paste it into the terminal, then press Enter.") }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommandLine, { command: "node --version" }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommandLine, { command: "docker compose version" }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommandLine, { command: "docker info" }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("details", {
+					className: "dshc-im-guide__details",
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("summary", { children: t("Fix a preparation problem") }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Check the Node.js version against engines.node in the project’s package.json. If a command is missing, install it and reopen the terminal. If Docker cannot connect, start Docker and retry docker info.") }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("If the deployment script is missing, open the terminal one level above the deploy folder.") })
+					]
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+					label: t("My tools are ready"),
+					onClick: next
+				})
+			] });
+		}
+		function Readiness({ guide, next }) {
+			const { t } = useImApp();
+			const { hosting, setHosting } = guide;
+			const site = communitySiteOrigin(hosting.address);
+			const [output, setOutput] = (0, react.useState)("");
+			const result = readReadyResult(output);
+			const mismatch = output.trim() !== "" && (!result || result.status !== "ready" || READY_COMPONENTS.some((item) => result[item] !== "ok"));
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Initialize private deployment settings, then download and start the services. Run one line at a time from your project folder.") }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommandLine, { command: "node deploy/community.mjs init" }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommandLine, { command: "node deploy/community.mjs up" }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+					label: t("Community site address"),
+					value: hosting.address,
+					onChange: (address) => {
+						setHosting({ address });
+						setOutput("");
+					},
+					maxLength: 2048,
+					hint: site === null ? t("Use an HTTPS site address or a local loopback address.") : void 0
+				}),
+				site && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ExternalLink, {
+					href: site + "/v1/community/ready",
+					label: t("Open or retry the readiness page")
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Compare the browser response to this result. The three fields report database, chat and attachment access.") }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("code", {
+					className: "dshc-im-guide__sample",
+					children: READY_EXAMPLE
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("details", {
+					className: "dshc-im-guide__details",
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("summary", { children: t("If the site is still starting") }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+							label: t("Paste the readiness result to check each service"),
+							value: output,
+							onChange: setOutput,
+							multiline: true,
+							maxLength: 2048
+						}),
+						result ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							role: "status",
+							children: [result.status !== "ready" && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("The overall status is still waiting.") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("ul", {
+								className: "dshc-im-guide__steps",
+								children: READY_COMPONENTS.map((item) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("li", { children: [
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("code", { children: item }),
+									" · ",
+									t(result[item] === "ok" ? "Ready" : "Waiting")
+								] }, item))
+							})]
+						}) : output.trim() === "" ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+							role: "status",
+							children: t("Copy the JSON result from the readiness page.")
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("For database, chat or attachment errors, check the corresponding container logs, then retry the readiness page.") }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommandLine, { command: "node deploy/community.mjs logs --tail 100 node postgres" }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommandLine, { command: "node deploy/community.mjs logs --tail 100 node synapse" }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommandLine, { command: "node deploy/community.mjs logs --tail 100 node rustfs" })
+					]
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("localhost means the computer opening the address. To invite friends, configure an HTTPS domain using docs/guides/community-docker.md and try the readiness page from another device. Keep the site address stable after creating accounts.") }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("details", {
+					className: "dshc-im-guide__details",
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("summary", { children: t("Pause the local services") }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommandLine, { command: "node deploy/community.mjs down" }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("The volumes keep your data. Run up to start the services again.") })
+					]
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+					label: t("I saw the ready result"),
+					disabled: site === null || mismatch,
+					onClick: () => {
+						if (site === null) return;
+						setHosting((attempt) => ({
+							...attempt,
+							readyOrigin: site
+						}));
+						next();
+					}
+				})
+			] });
+		}
+		function DelegationLesson() {
+			const { t } = useImApp();
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("details", {
+				className: "dshc-im-guide__details",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("summary", { children: t("Optional · Delegate package operations") }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("In Accounts, choose the site and service package, then check your helper’s account ID for the same site. For example, a helper named Robin might give you account ID {id}.", { id: "63a2f898-3179-45d3-acbb-9a08acb2da0b" }) }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Choose Delegate operations for seven days. To end it early, select the same account and choose Revoke delegation.") })
+				]
+			});
+		}
+		function PackageOrOperations({ guide, step, reloadStatus, goto }) {
+			const { t, ui, capability } = useImApp();
+			const { hosting, setHosting } = guide;
+			const site = communitySiteOrigin(hosting.address);
+			const [checked, setChecked] = (0, react.useState)(false);
+			const [confirm, setConfirm] = (0, react.useState)();
+			const checkRequest = (0, react.useRef)();
+			const check = (0, react.useCallback)(async () => {
+				checkRequest.current?.abort();
+				const controller = new AbortController();
+				checkRequest.current = controller;
+				setChecked(false);
+				const status = await reloadStatus(controller.signal);
+				if (!controller.signal.aborted) setChecked(status !== null);
+			}, [reloadStatus]);
+			(0, react.useEffect)(() => {
+				check();
+				return () => checkRequest.current?.abort();
+			}, [check]);
+			const status = capability.status;
+			const snapshot = checked && status.phase === "ready" ? status.data?.community : void 0;
+			const account = snapshot?.discovery?.accounts?.find((entry) => entry.origin === site && entry.signedIn && !entry.issue);
+			const owner = accountId(account?.accountId);
+			const binding = owner && `${site}/${owner}`;
+			const packageId = accountId(hosting.packageId);
+			const pack = owner !== void 0 && packageId !== void 0 ? snapshot?.servicePackages?.find((entry) => entry.site === site && entry.owner && entry.packageId === packageId) : void 0;
+			const command = bootstrapCommand(owner);
+			const openAccounts = () => ui.push({
+				name: "community-accounts",
+				origin: site ?? void 0
+			});
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("p", { children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: t("Community site address") }),
+					" · ",
+					site ?? hosting.address
+				] }),
+				hosting.readyOrigin === site && site !== null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+					className: "dshc-im-guide__note",
+					children: t("Readiness compared by you in the browser")
+				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+					label: t("Recheck the site address and readiness"),
+					onClick: () => goto("ready")
+				}),
+				step === "package" ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("For a local site, open Plugin settings → Advanced settings, add this exact address under Allowed private community origins and save.") }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						label: t("Plugin settings"),
+						onClick: () => ui.push({
+							name: "settings",
+							page: "plugin"
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Open Browse by domain, enter the site address, and verify your account on that site. Then open My profile → Account, choose the same site and copy your Community account ID.") }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						label: t("Browse by domain"),
+						disabled: site === null || status.data?.community?.discovery === void 0,
+						onClick: () => ui.push({
+							name: "discovery-address",
+							mode: "site",
+							address: site ?? void 0
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						label: t("Community accounts"),
+						onClick: openAccounts
+					}),
+					binding && command ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("This package will belong to {name} ({account}) on {site}.", {
+							name: account?.name ?? owner,
+							account: owner,
+							site: site ?? ""
+						}) }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("The example package name is {name}.", { name: INITIAL_PACKAGE_TITLE }) }),
+						confirm === binding ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommandLine, { command }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							label: t("Confirm the owner account"),
+							onClick: () => setConfirm(binding)
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Keep the same bootstrap key and owner account when retrying. If the key already belongs to another account, return to Accounts and check the owner.") })
+					] }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Sign in to this site, then refresh to read your account ID.") }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+						label: t("Package ID returned by the terminal"),
+						value: hosting.packageId ?? "",
+						onChange: (packageId) => setHosting((attempt) => ({
+							...attempt,
+							packageId
+						})),
+						maxLength: 36
+					})
+				] }) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("In Accounts, choose this site and select Verify for community operations. Use a passkey on the site, then open the package’s Operations audit or use the package to create a community.") }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						label: t("Community accounts"),
+						onClick: openAccounts
+					}),
+					pack === void 0 && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						label: t("Check the package ID and owner"),
+						onClick: () => goto("package")
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(DelegationLesson, {})
+				] }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+					label: t("Refresh site and account data"),
+					disabled: status.phase === "loading",
+					onClick: () => void check()
+				}),
+				status.phase === "loading" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+					role: "status",
+					children: t("Loading…")
+				}) : status.phase === "error" || status.data?.communityError ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+					role: "status",
+					children: t("The Host could not read the site and account data. Try refreshing.")
+				}) : null,
+				pack ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-guide__result",
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: t("Your service package is visible") }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", { children: [
+							pack.title,
+							" · ",
+							pack.packageId
+						] }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-guide__note",
+							children: t("Read back by the Host for this site and account")
+						}),
+						step === "operations" && pack.operator ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Package operations verified") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+							label: t("Operations audit"),
+							onClick: () => ui.push({
+								name: "package-audit",
+								packageId: pack.id
+							})
+						})] }) : null
+					]
+				}) : packageId && snapshot ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+					role: "status",
+					children: t("The Host has not found this package for the current site account.")
+				}) : null,
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+					label: t("Continue"),
+					disabled: pack === void 0 || step === "operations" && !pack.operator,
+					onClick: () => goto(step === "package" ? "operations" : "admin")
+				})
+			] });
+		}
+		const windowsKeyCommands = [
+			"$commonsKeyDir = New-Item -ItemType Directory (Join-Path $env:LOCALAPPDATA (\"DSH-Commons-key-\" + [guid]::NewGuid()))",
+			"icacls $commonsKeyDir.FullName /inheritance:r /grant:r \"$([System.Security.Principal.WindowsIdentity]::GetCurrent().Name):(OI)(CI)F\"",
+			"node deploy/community.mjs cp node:/data/node-key.json (Join-Path $commonsKeyDir.FullName \"node-key.json\")",
+			"Join-Path $commonsKeyDir.FullName \"node-key.json\""
+		];
+		const posixKeyCommands = [
+			"commonsKeyDir=$(mktemp -d \"$HOME/dsh-commons-key.XXXXXX\")",
+			"node deploy/community.mjs cp node:/data/node-key.json \"$commonsKeyDir/node-key.json\"",
+			"chmod 600 \"$commonsKeyDir/node-key.json\"",
+			"printf \"%s\\n\" \"$commonsKeyDir/node-key.json\""
+		];
+		function AdminSetup({ guide, platform, backToReady }) {
+			const { t, ui, capability } = useImApp();
+			const site = communitySiteOrigin(guide.hosting.address);
+			const endpoint = communitySiteOrigin(capability.status.data?.node?.endpoint ?? "");
+			const canRead = capability.status.phase === "ready" && site !== null && site === endpoint && capability.admin?.enabled === true && capability.admin.tokenConfigured === true;
+			const commands = platform === "windows" ? windowsKeyCommands : posixKeyCommands;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("p", { children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: t("Local node address") }),
+					" · ",
+					site ?? guide.hosting.address
+				] }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+					label: t("Change the site address"),
+					onClick: backToReady
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("The signing key proves that you manage this node. Put the path to the file in Node signing key file. Keep the file itself in a private directory on the computer running DSH.") }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("details", {
+					className: "dshc-im-guide__details",
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("summary", { children: t("Copy the signing key to a new private file") }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Run these lines in the same terminal from the project folder. Verify the directory permissions command succeeded before copying the key. The last line prints the full file path.") }),
+						commands.map((command) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommandLine, { command }, command))
+					]
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("In Plugin settings, enter the site address and the full key path. Under Advanced settings, enable node administration. For the default deployment choose Admin token and keep the credential name DSH_COMMONS_ADMIN_TOKEN. Then save the settings.") }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("A credential name identifies where this profile stores the token.") }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("After settings reload, expand Admin token. Privately open .data/community/compose.env in a local editor and copy the value after DSH_ADMIN_TOKEN=. Paste it into New admin token and choose Save token.") }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("details", {
+					className: "dshc-im-guide__details",
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("summary", { children: t("Example credential name and token") }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("p", { children: [
+							t("Admin credential name"),
+							" · ",
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("code", { children: "DSH_COMMONS_ADMIN_TOKEN" })
+						] }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("p", { children: [
+							t("New admin token"),
+							" · ",
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("code", { children: "sample-token-for-the-guide" })
+						] })
+					]
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("details", {
+					className: "dshc-im-guide__details",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("summary", { children: t("If the node uses IAM") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Select IAM for admin authentication and save the settings. In the same token form, save a short-lived token issued by your administrator with dsh.admin permission.") })]
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+					label: t("Plugin settings"),
+					onClick: () => ui.push({
+						name: "settings",
+						page: "plugin"
+					})
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("After Token configured appears, go to My profile → Commons → Manage node → Trusted nodes. The Host must successfully read the list, even if the list is empty.") }),
+				capability.status.data?.node && site !== endpoint ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+					role: "status",
+					children: t("The configured local node differs from the guide’s site address. Check the address before reading Trusted nodes.")
+				}) : null,
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+					label: t("Refresh node and credential status"),
+					onClick: () => capability.refresh()
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+					label: t("Trusted nodes"),
+					disabled: !canRead,
+					onClick: () => ui.push({
+						name: "admin",
+						tab: "peers"
+					})
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+					className: "dshc-im-guide__note",
+					children: t("If the settings or credential store is read-only, ask the administrator of this DSH installation. Disable node administration to close the local controls. Remove token clears the value stored in this profile. The issuer handles revocation and rotation.")
+				})
+			] });
+		}
+		function HostingScreen({ guide, demo, step: requested, reloadStatus }) {
+			const { t, ui } = useImApp();
+			const [platform, setPlatform] = (0, react.useState)(computerPlatform);
+			const page = demo ? "hosting-demo" : "hosting-live";
+			const action = demo ? "demo" : "hosting";
+			const step = requested ?? guide.progress[action];
+			const index = HOSTING_STEPS.indexOf(step);
+			const goto = (step) => {
+				guide.update({
+					action,
+					step
+				});
+				ui.replace({
+					name: "onboarding",
+					page,
+					step
+				});
+			};
+			const back = () => index === 0 ? ui.back() : goto(HOSTING_STEPS[index - 1]);
+			const next = () => goto(HOSTING_STEPS[index + 1]);
+			let body;
+			if (demo) body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(HostingDemo, {
+				step,
+				next: step === "admin" ? void 0 : next
+			});
+			else if (step === "prepare") body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Prepare, {
+				next,
+				platform,
+				setPlatform
+			});
+			else if (step === "ready") body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Readiness, {
+				guide,
+				next
+			});
+			else if (step === "admin") body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminSetup, {
+				guide,
+				platform,
+				backToReady: () => goto("ready")
+			});
+			else body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PackageOrOperations, {
+				guide,
+				step,
+				reloadStatus,
+				goto
+			}, step);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(GuideScreen, {
+				title: t(demo ? "Hosting demo" : "Host on my computer"),
+				heading: t(titles[step]),
+				stepKey: step,
+				onBack: back,
+				children: [
+					body,
+					demo && step === "admin" && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+						label: t("Work on my computer"),
+						onClick: () => {
+							guide.update({
+								action: "select",
+								branch: "hosting-live"
+							});
+							ui.replace({
+								name: "onboarding",
+								page: "hosting-live"
+							});
+						}
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(GuideSteps, {
+						labels: HOSTING_STEPS.map((step) => titles[step]),
+						current: demo && step === "admin" ? -1 : index,
+						completed: demo && step === "admin" ? HOSTING_STEPS.length : index
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						label: t(demo && step === "admin" ? "Finish" : "Leave guide for now"),
+						onClick: () => ui.exitGuide()
+					})
+				]
+			});
+		}
+		// src/client/onboarding/practice-model.ts
+		const EXAMPLE_INDEX = "https://guide.example/index.json";
+		const EXAMPLE_CODE = "GARDEN-24";
+		const previous = {
+			welcome: null,
+			source: "welcome",
+			"source-preview": "source",
+			discovery: "source-preview",
+			card: "discovery",
+			verification: "card",
+			"confirm-community": "verification",
+			community: "confirm-community",
+			announcement: "community",
+			group: "community",
+			chat: "group",
+			complete: null
+		};
+		function startPractice(step) {
+			return { page: step === "source" ? "welcome" : step };
+		}
+		function practiceBack(state) {
+			return previous[state.page];
+		}
+		function practiceReducer(state, event) {
+			switch (event.type) {
+				case "go": return { page: event.page };
+				case "back": {
+					const page = practiceBack(state);
+					return page === null ? state : { page };
+				}
+				case "send": {
+					if (state.page !== "chat" || state.message !== void 0) return state;
+					const message = event.text.trim().slice(0, 500);
+					return message === "" ? state : {
+						page: "chat",
+						message,
+						replied: false
+					};
+				}
+				case "reply": return state.message !== void 0 && !state.replied ? {
+					...state,
+					replied: true
+				} : state;
+			}
+		}
+		// src/client/onboarding/practice.tsx
+		const tasks = [
+			"Subscribe to an index",
+			"Join the community",
+			"Join a group",
+			"Send a message"
+		];
+		const pages = {
+			welcome: {
+				heading: "Join your first community",
+				task: 0
+			},
+			source: {
+				heading: "Add a community source",
+				task: 0
+			},
+			"source-preview": {
+				heading: "Source preview",
+				task: 0
+			},
+			discovery: {
+				heading: "Discover & join",
+				task: 1
+			},
+			card: {
+				heading: "Weekend Garden",
+				task: 1
+			},
+			verification: {
+				heading: "Simulated site verification",
+				task: 1
+			},
+			"confirm-community": {
+				heading: "Weekend Garden",
+				task: 1
+			},
+			community: {
+				heading: "Weekend Garden",
+				task: 2
+			},
+			announcement: {
+				heading: "Garden Announcements",
+				task: 2
+			},
+			group: {
+				heading: "Seedling Lounge",
+				task: 2
+			},
+			chat: {
+				heading: "Seedling Lounge",
+				task: 3
+			},
+			complete: {
+				heading: "Practice complete",
+				task: -1
+			}
+		};
+		function PracticeFinished() {
+			const { t, ui } = useImApp();
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Your next message in a real group will be visible to its members.") }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+					label: t("Join a real community"),
+					onClick: () => ui.replace({
+						name: "onboarding",
+						page: "real"
+					})
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+					label: t("Learn to host a community"),
+					onClick: () => ui.replace({
+						name: "onboarding",
+						page: "hosting"
+					})
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+					label: t("Finish"),
+					onClick: () => ui.exitGuide()
+				})
+			] });
+		}
+		function PracticeChat({ state, onSend }) {
+			const { t } = useImApp();
+			const [draft, setDraft] = (0, react.useState)("");
+			const own = (0, react.useRef)(null);
+			(0, react.useLayoutEffect)(() => {
+				if (state.message !== void 0) own.current?.focus();
+			}, [state.message]);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(GuideDiagram, { kind: "chat" }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-guide__messages",
+					children: [state.message === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-guide__bubble dshc-im-guide__bubble--own",
+						ref: own,
+						tabIndex: -1,
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: t("You") }),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: state.message }),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("small", { children: t(state.replied ? "Sent" : "Sending…") })
+						]
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						role: "status",
+						"aria-atomic": "true",
+						children: state.replied ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-guide__bubble",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: t("Sprout · Practice helper") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Got it! Welcome to Seedling Lounge.") })]
+						}) : null
+					})]
+				}),
+				state.message === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("form", {
+					className: "dshc-im-guide__form",
+					onSubmit: (event) => {
+						event.preventDefault();
+						onSend(draft);
+						setDraft("");
+					},
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+							label: t("Message to Seedling Lounge (practice)"),
+							value: draft,
+							onChange: setDraft,
+							maxLength: 500
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+							label: t("Fill in a greeting"),
+							onClick: () => setDraft(t("Hi everyone, I’m new here!"))
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							type: "submit",
+							label: t("Send"),
+							disabled: draft.trim() === ""
+						})
+					]
+				}) : null,
+				state.replied ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h3", {
+					className: "dshc-im-guide__subheading",
+					children: t("Practice complete")
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PracticeFinished, {})] }) : null
+			] });
+		}
+		function PracticeScreen({ guide }) {
+			const { t, ui } = useImApp();
+			const [state, dispatch] = (0, react.useReducer)(practiceReducer, guide.progress.practice, startPractice);
+			const [address, setAddress] = (0, react.useState)("");
+			const [code, setCode] = (0, react.useState)("");
+			const reportedReply = (0, react.useRef)(false);
+			const { update } = guide;
+			const { page, message, replied } = state;
+			(0, react.useEffect)(() => {
+				if (message === void 0 || replied) return;
+				if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+					dispatch({ type: "reply" });
+					return;
+				}
+				const timer = window.setTimeout(() => dispatch({ type: "reply" }), 650);
+				return () => window.clearTimeout(timer);
+			}, [message, replied]);
+			(0, react.useEffect)(() => {
+				if (!replied || reportedReply.current) return;
+				reportedReply.current = true;
+				update({
+					action: "practice",
+					step: "complete"
+				});
+			}, [replied, update]);
+			const go = (page, checkpoint) => {
+				dispatch({
+					type: "go",
+					page
+				});
+				if (checkpoint !== void 0) update({
+					action: "practice",
+					step: checkpoint
+				});
+			};
+			const { heading, task } = pages[page];
+			let body;
+			switch (page) {
+				case "welcome":
+					body = /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Use a sample community to practice joining and sending a message.") }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(GuideDiagram, { kind: "discovery" }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							label: t("Add a community source"),
+							onClick: () => go("source")
+						})
+					] });
+					break;
+				case "source":
+					body = /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("form", {
+						className: "dshc-im-guide__form",
+						onSubmit: (event) => {
+							event.preventDefault();
+							if (address.trim() === "https://guide.example/index.json") go("source-preview");
+						},
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								label: t("Community index URL"),
+								value: address,
+								onChange: setAddress,
+								maxLength: 2048,
+								hint: t("An index is a list of communities collected by someone else.")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+								label: t("Fill in example"),
+								onClick: () => setAddress(EXAMPLE_INDEX)
+							}),
+							address.trim() === "" || address.trim() === "https://guide.example/index.json" ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Try the sample address here. Open discovery to use your own address.") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+								label: t("Discover & join"),
+								onClick: () => ui.replace({
+									name: "onboarding",
+									page: "real"
+								})
+							})] }),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+								type: "submit",
+								label: t("Preview source"),
+								disabled: address.trim() !== EXAMPLE_INDEX
+							})
+						]
+					});
+					break;
+				case "source-preview":
+					body = /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "data",
+							title: t("Gardeners’ Bulletin"),
+							subtitle: EXAMPLE_INDEX
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("{count} valid entries", { count: 1 }) }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							label: t("Subscribe"),
+							onClick: () => go("discovery", "discovery")
+						})
+					] });
+					break;
+				case "discovery":
+					body = /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Recommended by Gardeners’ Bulletin") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+						icon: "community",
+						title: t("Weekend Garden"),
+						chevron: true,
+						onClick: () => go("card")
+					})] });
+					break;
+				case "card":
+				case "confirm-community":
+					body = /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("p", { children: [
+						t("Hosted on {site}", { site: "garden.example" }),
+						" · ",
+						t("Open to join")
+					] }), page === "card" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+						label: t("Create a site account"),
+						onClick: () => {
+							setCode("");
+							go("verification");
+						}
+					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Example account verified") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+						label: t("Confirm join"),
+						onClick: () => go("community", "community")
+					})] })] });
+					break;
+				case "verification":
+					body = /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("form", {
+						className: "dshc-im-guide__form",
+						onSubmit: (event) => {
+							event.preventDefault();
+							if (code.trim() === "GARDEN-24") go("confirm-community");
+						},
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Enter the sample code to verify your practice account in this panel.") }),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								label: t("Example short code"),
+								value: code,
+								onChange: setCode,
+								maxLength: 32,
+								hint: EXAMPLE_CODE
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+								label: t("Fill in example"),
+								onClick: () => setCode(EXAMPLE_CODE)
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+								type: "submit",
+								label: t("Verify example account"),
+								disabled: code.trim() !== EXAMPLE_CODE
+							})
+						]
+					});
+					break;
+				case "community":
+					body = /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: t("Joined") }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Chat in a group. Read updates from the operators in a channel.") }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "users",
+							title: t("Seedling Lounge"),
+							subtitle: t("Group"),
+							chevron: true,
+							onClick: () => go("group")
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "channel",
+							title: t("Garden Announcements"),
+							subtitle: t("Channel"),
+							chevron: true,
+							onClick: () => go("announcement")
+						})
+					] });
+					break;
+				case "announcement":
+					body = /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("The garden opens at ten on Saturday. Questions are welcome in Seedling Lounge.") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+						label: t("Go to Seedling Lounge"),
+						onClick: () => go("group")
+					})] });
+					break;
+				case "group":
+					body = /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Join this group to send a message to the practice helper.") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+						label: t("Join group"),
+						onClick: () => go("chat", "chat")
+					})] });
+					break;
+				case "chat":
+					body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PracticeChat, {
+						state,
+						onSend: (text) => dispatch({
+							type: "send",
+							text
+						})
+					});
+					break;
+				case "complete": body = /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PracticeFinished, {}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+					label: t("Practice again"),
+					onClick: () => go("welcome")
+				})] });
+			}
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(GuideScreen, {
+				title: t("Practice joining a community"),
+				heading: t(heading),
+				stepKey: page,
+				onBack: () => practiceBack(state) === null ? ui.back() : dispatch({ type: "back" }),
+				children: [
+					body,
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(GuideSteps, {
+						labels: tasks,
+						current: replied ? -1 : task,
+						completed: PRACTICE_CHECKPOINTS.indexOf(guide.progress.practice)
+					}),
+					replied || page === "complete" ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						label: t("Leave practice for now"),
+						onClick: () => ui.exitGuide()
+					})
+				]
+			});
+		}
+		// src/client/onboarding/screen.tsx
+		function GuideChoices({ guide, card = false }) {
+			const { t, ui } = useImApp();
+			const { branch, practice } = guide.progress;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+					label: t(practice !== "complete" && (practice !== "source" || branch === "practice") ? "Resume practice" : practice === "complete" ? "Review the practice" : "Practice joining a community"),
+					onClick: () => {
+						guide.update({
+							action: "select",
+							branch: "practice"
+						});
+						ui.push({
+							name: "onboarding",
+							page: "practice"
+						});
+					}
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+					label: t("Learn to host a community"),
+					onClick: () => ui.push({
+						name: "onboarding",
+						page: "hosting"
+					})
+				}),
+				branch === "hosting-demo" || branch === "hosting-live" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+					label: t("Resume hosting guide"),
+					onClick: () => ui.push({
+						name: "onboarding",
+						page: branch
+					})
+				}) : null,
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+					label: t("Discover & join"),
+					onClick: () => ui.push(card ? { name: "discovery" } : {
+						name: "onboarding",
+						page: "real"
+					})
+				})
+			] });
+		}
+		function FirstRunCard({ guide }) {
+			const { t } = useImApp();
+			const card = (0, react.useRef)(null);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("section", {
+				className: "dshc-im-guide-card dshc-im-guide-focus",
+				"aria-label": t("Beginner guide"),
+				ref: card,
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h2", {
+						className: "dshc-im-guide__heading",
+						children: t("Beginner guide")
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Send a first message in a sample community, or learn to run your own site.") }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-guide-card__actions",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(GuideChoices, {
+							guide,
+							card: true
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+							label: t("Skip for now"),
+							onClick: () => {
+								card.current?.closest(".dshc-im-screen")?.querySelector(".dshc-im-tabhead__title")?.focus();
+								guide.update({ action: "skip" });
+							}
+						})]
+					})
+				]
+			});
+		}
+		function RealCommunityGuide() {
+			const { t, state, ui } = useImApp();
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(GuideScreen, {
+				title: t("Beginner guide"),
+				heading: t("Join a real community"),
+				stepKey: "real",
+				onBack: ui.back,
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Your next message in a real group will be visible to its members.") }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("In Discover & join, choose a recommended index or add an HTTPS index from the organizer. Use Paste an invitation link for an invitation or Browse by domain for a site address.") }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Check the site and joining conditions on the community card. Sign in or create a site account, then confirm joining and choose a group where you can speak.") }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+						label: t("Discover & join"),
+						onClick: () => ui.exitGuide({ name: "discovery" })
+					}),
+					!state.discovery && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Enable community discovery and chats in Plugin settings to use real communities.") })
+				]
+			});
+		}
+		function PasskeysLesson() {
+			const { t, ui } = useImApp();
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(GuideScreen, {
+				title: t("Beginner guide"),
+				heading: t("Passkeys and one-time recovery codes"),
+				stepKey: "passkeys",
+				onBack: ui.back,
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("A passkey uses your device’s fingerprint, face or screen-lock code to verify your identity.") }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("On a new computer, sign in to your existing account on the same site. In My profile → Account, choose the site and Show signed-in devices. If you lose a device, revoke its session from another signed-in device.") }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Keep your one-time recovery codes offline in a place you can find again. Each code can be used once.") }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+						label: t("Community accounts"),
+						onClick: () => ui.push({ name: "community-accounts" })
+					})
+				]
+			});
+		}
+		function OnboardingScreen({ page, step, guide, reloadStatus }) {
+			const { t, ui } = useImApp();
+			if (page === "practice") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PracticeScreen, { guide });
+			if (page === "hosting") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(HostingIntro, { guide });
+			if (page === "hosting-demo" || page === "hosting-live") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(HostingScreen, {
+				guide,
+				step,
+				demo: page === "hosting-demo",
+				reloadStatus
+			}, page);
+			if (page === "real") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RealCommunityGuide, {});
+			if (page === "passkeys") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PasskeysLesson, {});
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(GuideScreen, {
+				title: t("Commons"),
+				heading: t("Beginner guide"),
+				stepKey: "start",
+				onBack: ui.back,
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(GuideChoices, { guide }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+					label: t("Passkeys and one-time recovery codes"),
+					onClick: () => ui.push({
+						name: "onboarding",
+						page: "passkeys"
+					})
+				})]
+			});
+		}
+		const initialHostingAttempt = { address: "http://localhost:18090" };
+		function useGuide(enabled, target, status, mode) {
+			const reported = status.data?.onboarding;
+			const host = reported?.progress?.version === 1 ? reported : void 0;
+			const persistent = host?.persistent;
+			const [local, setLocal] = (0, react.useState)(initialGuideProgress);
+			const [saveFailed, setSaveFailed] = (0, react.useState)(false);
+			const [replayProgress, setReplayProgress] = (0, react.useState)(initialGuideProgress);
+			const [hosting, setHosting] = (0, react.useState)(initialHostingAttempt);
+			(0, react.useLayoutEffect)(() => {
+				if (mode !== void 0) return;
+				setHosting(initialHostingAttempt);
+				setReplayProgress(initialGuideProgress);
+			}, [mode]);
+			const queue = (0, react.useRef)(Promise.resolve());
+			const replay = mode === "replay";
+			const update = (0, react.useCallback)((event) => {
+				if (replay) {
+					setReplayProgress((progress) => advanceGuide(progress, event));
+					return;
+				}
+				setLocal((progress) => advanceGuide(progress, event));
+				if (persistent === false) return;
+				queue.current = queue.current.then(async () => {
+					try {
+						await request("onboarding", {
+							method: "POST",
+							body: JSON.stringify(event),
+							signal: AbortSignal.timeout(5e3),
+							keepalive: true
+						});
+					} catch {
+						setSaveFailed(true);
+					}
+				});
+			}, [persistent, replay]);
+			return (0, react.useMemo)(() => {
+				if (!enabled) return void 0;
+				const saved = host?.progress ?? initialGuideProgress;
+				let progress = advanceGuide(saved, {
+					action: "practice",
+					step: local.practice
+				});
+				progress = advanceGuide(progress, {
+					action: "demo",
+					step: local.demo
+				});
+				progress = advanceGuide(progress, {
+					action: "hosting",
+					step: local.hosting
+				});
+				progress.branch = local.branch ?? saved.branch;
+				progress.skipped ||= local.skipped;
+				return {
+					progress: replay ? replayProgress : progress,
+					showCard: target === void 0 && status.error === null && status.data?.communityError === void 0 && host?.eligible === true && !progress.skipped && (progress.practice !== "complete" || progress.branch?.startsWith("hosting") === true),
+					saveWarning: !replay && (saveFailed || persistent === false || host === void 0 && ["ready", "error"].includes(status.phase)),
+					update,
+					hosting,
+					setHosting
+				};
+			}, [
+				enabled,
+				host,
+				hosting,
+				local,
+				persistent,
+				replay,
+				replayProgress,
+				saveFailed,
+				status.data?.communityError,
+				status.error,
+				status.phase,
+				target,
+				update
+			]);
+		}
+		// src/client/components/skeleton.tsx
+		/** One inert bar; width and height are layout, so they stay inline. */
+		function SkeletonBar({ width, height = 9, delay = 0, pill = false }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+				className: pill ? "dshc-u-skelpill" : "dshc-u-skel",
+				"aria-hidden": "true",
+				style: {
+					width,
+					height,
+					animationDelay: `${delay}ms`
+				}
+			});
+		}
+		/** Title-bar widths, cycled so the feed does not read as a repeated pattern. */
+		const TITLE_WIDTHS = [
+			"48%",
+			"38%",
+			"56%",
+			"42%",
+			"50%",
+			"36%"
+		];
+		/** Excerpt widths, paired with {@link TITLE_WIDTHS}. */
+		const LINE_WIDTHS = [
+			"82%",
+			"68%",
+			"90%",
+			"74%",
+			"86%",
+			"62%"
+		];
+		/**
+		* Feed skeleton: the dense-list row shape (avatar rail, two text bars, a
+		* trailing timestamp bar) repeated `count` times.
+		*/
+		function SkeletonFeed({ t, count = 6 }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-u-list",
+				role: "status",
+				"aria-live": "polite",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-u-sr",
+					children: t("Loading…")
+				}), Array.from({ length: count }, (_, index) => {
+					const delay = index * 80;
+					return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-u-skelrow",
+						"aria-hidden": "true",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-u-skelavatar",
+								style: { animationDelay: `${delay}ms` }
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+								className: "dshc-u-skelbody",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+									width: TITLE_WIDTHS[index % TITLE_WIDTHS.length] ?? "44%",
+									height: 10,
+									delay
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+									width: LINE_WIDTHS[index % LINE_WIDTHS.length] ?? "78%",
+									height: 8,
+									delay: delay + 40
+								})]
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+								width: 24,
+								height: 8,
+								delay
+							})
+						]
+					}, `skeleton-row-${index}`);
+				})]
+			});
+		}
+		/** Card skeleton: one inset block with two stacked bars, used by forms and tools. */
+		function SkeletonBlocks({ t, count = 2 }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-u-skelstatus",
+				role: "status",
+				"aria-live": "polite",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-u-sr",
+					children: t("Loading…")
+				}), Array.from({ length: count }, (_, index) => {
+					const delay = index * 100;
+					return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-u-skelcard",
+						"aria-hidden": "true",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+							width: "38%",
+							height: 10,
+							delay
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+							width: "76%",
+							height: 8,
+							delay: delay + 40
+						})]
+					}, `skeleton-block-${index}`);
+				})]
+			});
+		}
+		// src/client/components/primitives.tsx
+		/** Inline loading placeholder for one section. */
+		function Loading({ t }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
+				t,
+				count: 2
+			});
+		}
+		/** Muted empty-state paragraph. */
+		function Empty({ text }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+				className: "dshc-u-state-text",
+				children: text
+			});
+		}
+		/** Label/value row used by manifest and invoke details. */
+		function KV({ label, value }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-u-kv",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-u-kvlabel",
+					children: label
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-u-kvvalue",
+					children: value
+				})]
+			});
+		}
+		/** Labelled form control. `wide` spans the full row of a two-column form. */
+		function Field({ label, children, wide = false }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("label", {
+				className: wide ? "dshc-u-field dshc-u-field-wide" : "dshc-u-field",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-u-fieldlabel",
+					children: label
+				}), children]
+			});
+		}
+		/** One clickable button; `primary` selects the filled style. */
+		function Button({ label, onClick, primary = false, small = false, disabled = false, title, type = "button" }) {
+			const classes = ["dshc-u-btn"];
+			if (primary) classes.push("dshc-u-btn-primary");
+			if (small) classes.push("dshc-u-btn-small");
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+				type,
+				className: classes.join(" "),
+				onClick,
+				disabled,
+				title,
+				children: label
+			});
+		}
+		/** Stable error panel: code, message, optional details, optional retry. */
+		function ErrorBlock({ t, failure, onRetry }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-u-error",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-u-errorcode",
+						children: failure.code
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-u-muted",
+						children: failure.message
+					}),
+					failure.details === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("pre", {
+						className: "dshc-u-json",
+						children: jsonText(failure.details)
+					}),
+					onRetry === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
+						small: true,
+						label: t("Retry"),
+						onClick: onRetry
+					})
+				]
+			});
+		}
+		/** Single-line text input bound to a string value. */
+		function TextInput({ value, onChange, placeholder }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+				type: "text",
+				className: "dshc-u-input",
+				value,
+				placeholder,
+				spellCheck: false,
+				onChange: (event) => onChange(event.target.value)
+			});
+		}
+		/** Multi-line text input bound to a string value. */
+		function TextArea({ value, onChange, placeholder }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("textarea", {
+				className: "dshc-u-textarea",
+				value,
+				placeholder,
+				spellCheck: false,
+				onChange: (event) => onChange(event.target.value)
+			});
+		}
+		/** Secret input: the value is written once and never read back. */
+		function PasswordInput({ value, onChange }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+				type: "password",
+				className: "dshc-u-input",
+				value,
+				autoComplete: "off",
+				spellCheck: false,
+				onChange: (event) => onChange(event.target.value)
+			});
+		}
+		// src/client/components/chat-row.tsx
+		/** Compact chip. Text is mandatory; colour is decorative only. */
+		function Chip({ text, strong = false }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+				className: strong ? "dshc-u-badge dshc-u-badge-strong" : "dshc-u-badge",
+				children: text
+			});
+		}
+		/** Avatar-rail glyph from the first two letters of a name. */
+		function initials(value) {
+			return value.replace(/[^a-zA-Z0-9一-龥]/g, "").slice(0, 2).toUpperCase() || "?";
+		}
+		// src/client/components/catalog.tsx
+		/** Capability manifest facts and the session-scoped enable/disable controls. */
+		function ManifestInfo({ t, nodeIsLocal, entry, detail, enable, disable, busy, enabledTools, sessionId }) {
+			const manifest = detail.data?.manifest ?? entry?.manifest ?? null;
+			if (manifest === null) return null;
+			const scopes = Array.isArray(manifest.requiredScopes) ? manifest.requiredScopes : [];
+			const tags = Array.isArray(manifest.tags) ? manifest.tags.filter((tag) => typeof tag === "string") : [];
+			const schema = manifest.input?.schema === void 0 ? "" : jsonText(manifest.input.schema);
+			const toolName = typeof detail.data?.toolName === "string" ? detail.data.toolName : null;
+			const enabled = enabledTools.find((tool) => tool.node === entry?.nodeAlias && tool.capabilityId === manifest.id && tool.version === manifest.version) ?? null;
+			const enableButton = enabled === null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
+				primary: true,
+				label: t("Enable for this session"),
+				onClick: () => enable(manifest),
+				disabled: busy !== "" || sessionId === void 0
+			}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
+				small: true,
+				label: t("Disable for this session"),
+				onClick: () => disable(enabled.toolName),
+				disabled: busy !== ""
+			});
+			const liveHint = sessionId === void 0 && !nodeIsLocal ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+				className: "dshc-u-muted",
+				children: t("Enable needs a live session.")
+			}) : null;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-u-detail",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-u-detailhead",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-u-avatar",
+							"aria-hidden": "true",
+							children: initials(String(manifest.title ?? manifest.id))
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-u-col",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h4", {
+								className: "dshc-u-detailtitle",
+								children: String(manifest.title ?? manifest.id)
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+								className: "dshc-u-muted dshc-u-code",
+								children: `${manifest.id}@${manifest.version}`
+							})]
+						})]
+					}),
+					toolName === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-u-actions",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Chip, { text: toolName })
+					}),
+					scopes.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-u-actions",
+						children: scopes.map((scope) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Chip, { text: scope }, scope))
+					}),
+					tags.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-u-actions",
+						children: tags.map((tag) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Chip, { text: tag }, tag))
+					}),
+					manifest.description ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-u-detaildesc",
+						children: manifest.description
+					}) : null,
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(KV, {
+						label: t("Provider"),
+						value: `${manifest.provider?.id ?? "?"} · ${manifest.provider?.kind ?? "?"}`
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(KV, {
+						label: t("Version"),
+						value: String(manifest.version ?? "?")
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(KV, {
+						label: t("Scopes"),
+						value: scopes.length === 0 ? t("none") : scopes.join(", ")
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(KV, {
+						label: t("Published"),
+						value: String(manifest.publishedAt ?? "?")
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Field, {
+						label: t("Input schema"),
+						children: schema === "" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+							className: "dshc-u-muted",
+							children: t("No input schema published.")
+						}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("pre", {
+							className: "dshc-u-json",
+							children: schema
+						})
+					}),
+					nodeIsLocal ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-u-muted",
+						children: t("Local capabilities cannot be invoked by this node; browse only.")
+					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-u-actions",
+						children: [enableButton, enabled !== null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-u-badge",
+							children: t("Enabled for this session")
+						}) : null]
+					}),
+					liveHint
+				]
+			});
+		}
 		// src/client/components/admin.tsx
 		/**
 		* Administration and credential surfaces. Every request goes through the Host's
@@ -3789,8 +6138,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		* Administration: grants, peers, audit, and publishing. Every request goes
 		* through the Host's admin route, which owns the token and the node link.
 		*/
-		function AdminSection({ t }) {
-			const [tab, setTab] = (0, react.useState)("grants");
+		function AdminSection({ t, initialTab = "grants", openToken, finishGuide }) {
+			const [tab, setTab] = (0, react.useState)(initialTab);
 			const [busy, setBusy] = (0, react.useState)(false);
 			const [failure, setFailure] = (0, react.useState)(null);
 			const [response, setResponse] = (0, react.useState)(null);
@@ -3800,7 +6149,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const reloadGrants = (0, react.useCallback)(() => runGrants(() => postJson("admin", { action: "grants.list" })), [runGrants]);
 			const reloadPeers = (0, react.useCallback)(() => runPeers(() => postJson("admin", { action: "peers.list" })), [runPeers]);
 			const reloadAudit = (0, react.useCallback)(() => runAudit(() => postJson("admin", { action: "audit.list" })), [runAudit]);
-			(0, react.useEffect)(() => {
+			(0, react.useLayoutEffect)(() => {
 				if (tab === "grants") reloadGrants();
 				else if (tab === "peers") reloadPeers();
 				else if (tab === "audit") reloadAudit();
@@ -3810,6 +6159,18 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				reloadPeers,
 				reloadAudit
 			]);
+			(0, react.useEffect)(() => {
+				if (tab !== "peers") return;
+				const refresh = () => {
+					if (document.visibilityState === "visible") reloadPeers();
+				};
+				window.addEventListener(SETTINGS_CHANGED, refresh);
+				document.addEventListener("visibilitychange", refresh);
+				return () => {
+					window.removeEventListener(SETTINGS_CHANGED, refresh);
+					document.removeEventListener("visibilitychange", refresh);
+				};
+			}, [tab, reloadPeers]);
 			const submit = async (action, body) => {
 				if (busy) return;
 				setResponse(null);
@@ -3912,6 +6273,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					})]
 				});
 			} else if (tab === "peers") {
+				const verified = peers.phase === "ready" && Array.isArray(peers.data?.peers);
+				const denied = peers.error?.status === 401 || peers.error?.status === 403;
 				const rows = (peers.data?.peers ?? []).map((peer, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 					className: "dshc-u-listitem",
 					children: [
@@ -3960,21 +6323,50 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}, peer.nodeId ?? `peer-${index}`));
 				body = /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 					className: "dshc-u-section",
-					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminList, {
-						t,
-						state: peers,
-						emptyText: t("No trusted nodes yet."),
-						rows,
-						reload: reloadPeers
-					}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("details", {
-						className: "dshc-im-commons-details",
-						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("summary", { children: t("Add or update a trusted node") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminForm, {
+					children: [
+						verified && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-u-section",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+								role: "status",
+								children: t("Node administration verified")
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "dshc-u-row",
+								children: [finishGuide && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
+									small: true,
+									label: t("Finish"),
+									onClick: finishGuide
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
+									small: true,
+									label: t("Refresh"),
+									onClick: () => void reloadPeers()
+								})]
+							})]
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminList, {
 							t,
-							action: "peers.upsert",
-							busy,
-							submit: (a, b) => void submit(a, b)
-						})]
-					})]
+							state: peers,
+							emptyText: t("No trusted nodes yet."),
+							rows,
+							reload: reloadPeers
+						}),
+						denied && openToken && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+							className: "dshc-u-muted",
+							children: t("The node rejected this credential. Save a valid admin token and retry Trusted nodes.")
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
+							small: true,
+							label: t("Set admin token"),
+							onClick: openToken
+						})] }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("details", {
+							className: "dshc-im-commons-details",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("summary", { children: t("Add or update a trusted node") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminForm, {
+								t,
+								action: "peers.upsert",
+								busy,
+								submit: (a, b) => void submit(a, b)
+							})]
+						})
+					]
 				});
 			} else if (tab === "audit") {
 				const rows = (audit.data?.invocations ?? []).map((record, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
@@ -4460,129 +6852,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				]
 			});
 		}
-		// src/client/im/content.ts
-		/**
-		* Product-owned content palettes and pickers.
-		*
-		* These are not mock fixtures: emoji, reaction sets, media gradients and avatar
-		* colours are UI content the user picks from, so they belong to the product
-		* (the mock payload only carries the rows that reference them). The palettes
-		* are deliberately small; the point is a complete picker interaction, not a
-		* full emoji catalogue.
-		* @module
-		*/
-		/** Emoji grid offered by the composer's emoji panel. */
-		const EMOJI_GRID = [
-			"😀",
-			"😁",
-			"😂",
-			"🤣",
-			"😊",
-			"😍",
-			"🥰",
-			"😘",
-			"😎",
-			"🤔",
-			"😅",
-			"🙃",
-			"😉",
-			"😢",
-			"😭",
-			"😤",
-			"😡",
-			"🥺",
-			"🤯",
-			"😴",
-			"👍",
-			"👎",
-			"👏",
-			"🙏",
-			"💪",
-			"🤝",
-			"👌",
-			"✌️",
-			"🫶",
-			"👀",
-			"🔥",
-			"✨",
-			"🎉",
-			"❤️",
-			"💔",
-			"💯",
-			"⭐",
-			"🌈",
-			"☀️",
-			"🌙",
-			"🍀",
-			"🌸",
-			"🍕",
-			"☕",
-			"🎵",
-			"📌",
-			"✅",
-			"❌",
-			"⚠️",
-			"💡",
-			"🚀",
-			"🎯",
-			"🏆",
-			"📎",
-			"📷",
-			"🎁",
-			"🐳",
-			"🦊",
-			"🐱",
-			"🐶"
-		];
-		/** Quick reaction bar shown above the message context actions. */
-		const QUICK_REACTIONS = [
-			"👍",
-			"❤️",
-			"🔥",
-			"😂",
-			"😮",
-			"😢",
-			"🎉"
-		];
-		/** Media gradients (content colours, not theme colours). */
-		const MEDIA_GRADIENTS = [
-			["#f6d365", "#fda085"],
-			["#a1c4fd", "#c2e9fb"],
-			["#84fab0", "#8fd3f4"],
-			["#fbc2eb", "#a6c1ee"],
-			["#fdcbf1", "#e6dee9"],
-			["#667eea", "#764ba2"],
-			["#f093fb", "#f5576c"],
-			["#4facfe", "#00f2fe"]
-		];
-		/** Avatar colours offered by the profile/creation forms. */
-		const AVATAR_COLORS = [
-			"#e17076",
-			"#7bc862",
-			"#e5ca77",
-			"#65aadd",
-			"#a695e7",
-			"#ee7aae",
-			"#6ec9cb",
-			"#faa774"
-		];
-		/** Glyphs for the media placeholders in the composer. */
-		const MEDIA_EMOJI = [
-			"🌅",
-			"🏞️",
-			"🌊",
-			"🎆",
-			"🪴",
-			"🍰",
-			"🚲",
-			"🎸",
-			"🐬",
-			"🛰️"
-		];
-		/** Resolve a gradient pair into a CSS background value. */
-		function gradientCss(gradient, angle = 145) {
-			return `linear-gradient(${angle}deg, ${gradient[0]}, ${gradient[1]})`;
-		}
 		// src/client/im/settings/shared.tsx
 		/** Drill-in settings screen: back header, scrolling body, optional footer. */
 		function SettingsPageShell({ title, children, footer }) {
@@ -4690,567 +6959,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}, tool.toolName))]
 			})] });
 		}
-		// src/client/im/model.ts
-		/** Milliseconds per minute. */
-		const MINUTE_MS = 6e4;
-		/** One day in milliseconds. */
-		const DAY_MS = 864e5;
-		let localCounter = 0;
-		/** Monotonic ids for locally created rows; never parsed back. */
-		function localId(prefix) {
-			localCounter += 1;
-			return `${prefix}-${Date.now().toString(36)}-${localCounter.toString(36)}`;
-		}
-		/** Avatar glyph: two Latin letters, or the single leading CJK character. */
-		function initials(name) {
-			const cleaned = name.replace(/[^\p{L}\p{N}]/gu, "");
-			const first = cleaned.slice(0, 1);
-			if (/[\u3400-\u9fff]/.test(first)) return first;
-			return cleaned.slice(0, 2).toUpperCase() || "?";
-		}
-		/** Look up one user by id. */
-		function userById(state, userId) {
-			if (userId === void 0 || userId === "") return void 0;
-			return state.users.find((user) => user.id === userId);
-		}
-		/** Display name of one user id, with a neutral fallback. */
-		function userName(state, userId) {
-			if (userId === state.me.id) return state.me.name;
-			return userById(state, userId)?.name ?? userId;
-		}
-		/** Look up one chat. */
-		function chatById(state, chatId) {
-			return state.chats.find((chat) => chat.id === chatId && chat.hidden !== true);
-		}
-		function visibleChats(state) {
-			return state.chats.filter((chat) => chat.hidden !== true);
-		}
-		/** Look up one community. */
-		function communityById(state, id) {
-			return state.communities.find((community) => community.id === id);
-		}
-		/** The sole source of community ownership is its ordered child list. */
-		function communityForChat(state, chatId) {
-			return state.communities.find((community) => community.chatIds.includes(chatId));
-		}
-		function canCreateRoom(state, community) {
-			if (!state.permissions.credentialValid) return false;
-			const packages = state.permissions.createPackages;
-			return community === void 0 ? packages.length > 0 : community.canAddChats && packages.some(({ id }) => id === community.packageId);
-		}
-		function canManageChat(state, chat) {
-			if (chat.allowedActions) return chat.allowedActions.manage;
-			return state.permissions.credentialValid && chat.kind !== "saved" && (chat.myRole === "owner" || chat.myRole === "admin");
-		}
-		/** The community's rooms and authorized history, including rooms removed from the list. */
-		function communityOperations(state, communityId) {
-			const community = communityById(state, communityId);
-			if (community === void 0 || !state.permissions.credentialValid) return null;
-			const roomsById = new Map(state.chats.map((chat) => [chat.id, chat]));
-			const linkedIds = new Set(community.chatIds);
-			const managed = community.chatIds.flatMap((id) => {
-				const chat = roomsById.get(id);
-				return chat !== void 0 && canManageChat(state, chat) ? [chat] : [];
-			});
-			const audit = state.audit.filter((entry) => entry.communityId === community.id || linkedIds.has(entry.chatId) || entry.communityId === void 0 && entry.packageId === community.packageId && !roomsById.has(entry.chatId));
-			const canCreate = canCreateRoom(state, community);
-			if (!canCreate && managed.length === 0 && audit.length === 0) return null;
-			return {
-				community,
-				canCreate,
-				managed,
-				audit
-			};
-		}
-		function canWriteChat(chat) {
-			if (chat.allowedActions) return chat.allowedActions.send;
-			return chat.kind !== "channel" && chat.myRole !== void 0 && chat.sharedArchived !== true;
-		}
-		/** Display title of a chat. */
-		function chatTitle(chat) {
-			return chat.title ?? (chat.kind === "saved" ? "Saved Messages" : chat.id);
-		}
-		/** Avatar label for a room or the saved folder. */
-		function chatAvatarLabel(chat) {
-			if (chat.kind === "saved") return "★";
-			return initials(chatTitle(chat));
-		}
-		/** Look up one message. */
-		function messageById(state, chatId, messageId) {
-			return state.messages[chatId]?.find((message) => message.id === messageId);
-		}
-		/** All messages of a chat, oldest first, tolerating missing history. */
-		function chatMessages(state, chatId) {
-			return state.messages[chatId] ?? [];
-		}
-		/** The newest real (non-service) message of a chat. */
-		function lastMessage(state, chatId) {
-			const messages = state.messages[chatId];
-			if (messages === void 0 || messages.length === 0) return void 0;
-			for (let index = messages.length - 1; index >= 0; index -= 1) {
-				const message = messages[index];
-				if (message !== void 0 && message.content.type !== "service") return message;
-			}
-		}
-		/** Timestamp used to order chat rows and show their list time. */
-		function chatLastAt(state, chat) {
-			const message = lastMessage(state, chat.id);
-			if (message !== void 0) return message.createdAt;
-			return chat.createdAt;
-		}
-		/** Sort key of a chat for the conversation list. */
-		function chatSortKey(state, chat) {
-			const iso = chatLastAt(state, chat);
-			if (iso === void 0) return 0;
-			const parsed = Date.parse(iso);
-			return Number.isNaN(parsed) ? 0 : parsed;
-		}
-		/** Unread count of a chat; marked-unread chats report at least one. */
-		function chatUnread(state, chat) {
-			const count = chat.unreadCount ?? 0;
-			if (count > 0) return count;
-			return chat.manuallyUnread === true ? 1 : 0;
-		}
-		/** Total unread count across the non-archived chat list. */
-		function totalUnread(state) {
-			return visibleChats(state).filter((chat) => chat.archived !== true).reduce((sum, chat) => sum + chatUnread(state, chat), 0);
-		}
-		/** Total unread grouped by community, for the collapsed community row. */
-		function communityUnread(state, community) {
-			return community.chatIds.reduce((sum, id) => {
-				const chat = chatById(state, id);
-				return chat === void 0 || chat.archived === true ? sum : sum + chatUnread(state, chat);
-			}, 0);
-		}
-		/** A chat belongs to a folder when its kind and unread state match. */
-		function chatInFolder(state, chat, folder) {
-			if (folder === void 0 || folder.id === "all") return true;
-			if (folder.unreadOnly === true && chatUnread(state, chat) === 0) return false;
-			const kinds = folder.kinds;
-			if (kinds !== void 0 && kinds.length > 0 && !kinds.includes(chat.kind)) return false;
-			return true;
-		}
-		/** All selectable folders, including Unread. */
-		function visibleFolders(state) {
-			return state.folders;
-		}
-		/** Search visible rooms by title or description. */
-		function searchChats(state, query) {
-			const needle = query.trim().toLowerCase();
-			if (needle === "") return [];
-			return visibleChats(state).filter((chat) => {
-				if (chatTitle(chat).toLowerCase().includes(needle)) return true;
-				if (chat.description !== void 0 && chat.description.toLowerCase().includes(needle)) return true;
-				return false;
-			});
-		}
-		/** Short excerpt of one message body for the conversation list. */
-		function excerptOf(content, t) {
-			switch (content.type) {
-				case "text": return content.text;
-				case "photo": return content.caption ?? t("Photo");
-				case "video": return content.caption ?? t("Video");
-				case "voice": return t("Voice message");
-				case "audio": return `${t("Audio")} · ${content.title}`;
-				case "file": return `${t("File")} · ${content.name}`;
-				case "sticker": return `${content.emoji} ${t("Sticker")}`;
-				case "gif": return `${content.emoji} ${t("GIF")}`;
-				case "poll": return `📊 ${t("Poll")}`;
-				case "link": return `🔗 ${content.title}`;
-				case "location": return `📍 ${content.title}`;
-				case "contact": return `👤 ${t("Member")}`;
-				case "service": return content.text;
-				default: return "";
-			}
-		}
-		/** List excerpt including the sender prefix in group chats and channel posts. */
-		function chatExcerpt(state, chat, t) {
-			if (!state.settings.inAppPreview) return chat.description ?? "";
-			const message = lastMessage(state, chat.id);
-			if (message === void 0) return chat.description ?? "";
-			const body = excerptOf(message.content, t);
-			if (message.senderId === "") return body;
-			if (message.senderId === state.me.id) return `${t("You")}: ${body}`;
-			if (chat.kind === "group") return `${userName(state, message.senderId)}: ${body}`;
-			return body;
-		}
-		/** Pinned chat row: pinned chats come first, then recency. */
-		function sortChats(state, chats) {
-			return [...chats].sort((left, right) => {
-				const pin = Number(right.pinned === true) - Number(left.pinned === true);
-				if (pin !== 0) return pin;
-				return chatSortKey(state, right) - chatSortKey(state, left);
-			});
-		}
-		/** Chats belonging to a community, in hub order. */
-		function communityChats(state, community) {
-			return community.chatIds.map((id) => chatById(state, id)).filter((chat) => chat !== void 0);
-		}
-		/** Unique members of a community, owner first, then chat members. */
-		function communityMembers(state, community) {
-			const ids = /* @__PURE__ */ new Set([community.ownerId]);
-			for (const chat of communityChats(state, community)) for (const id of chat.memberIds ?? []) ids.add(id);
-			return [...ids].map((id) => userById(state, id)).filter((user) => user !== void 0);
-		}
-		/** Members and their role in this room, owner and admins first. */
-		function chatMembers(state, chat) {
-			const rank = {
-				owner: 0,
-				admin: 1,
-				member: 2
-			};
-			return state.memberships.filter((entry) => entry.chatId === chat.id).flatMap(({ userId, role }) => {
-				const user = userId === state.me.id ? {
-					...state.me,
-					online: true
-				} : userById(state, userId);
-				return user === void 0 ? [] : [{
-					...user,
-					role
-				}];
-			}).sort((left, right) => rank[left.role] - rank[right.role] || left.name.localeCompare(right.name));
-		}
-		function mutualChats(state, userId) {
-			return visibleChats(state).filter((chat) => chat.kind !== "saved" && chat.myRole !== void 0 && chat.memberIds?.includes(userId));
-		}
-		function memberDirectory(state) {
-			const ids = new Set(visibleChats(state).flatMap((chat) => chat.kind !== "saved" && chat.myRole !== void 0 ? chat.memberIds ?? [] : []));
-			return state.users.filter((user) => user.id !== state.me.id && ids.delete(user.id));
-		}
-		/** Pinned message of a chat, if any. */
-		function pinnedMessage(state, chatId) {
-			return state.messages[chatId]?.find((message) => message.pinned === true);
-		}
-		/** Reply target of one message. */
-		function replyTarget(state, message) {
-			if (message.replyToId === void 0) return void 0;
-			return messageById(state, message.chatId, message.replyToId);
-		}
-		/** Whether a message came from the signed-in account. */
-		function isMine(state, message) {
-			return message.senderId !== "" && message.senderId === state.me.id;
-		}
-		/** Day key used to group messages (local calendar day). */
-		function dayKey(iso) {
-			const date = new Date(iso);
-			if (Number.isNaN(date.getTime())) return "unknown";
-			return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
-		}
-		/** Locale for calendar labels: the host page language, or the platform default. */
-		function pageLocale() {
-			const lang = typeof document === "undefined" ? "" : (document.documentElement.lang ?? "").trim();
-			return lang === "" ? void 0 : lang;
-		}
-		/** Local clock label HH:mm. */
-		function formatClock(iso) {
-			const date = new Date(iso);
-			if (Number.isNaN(date.getTime())) return "";
-			return date.toLocaleTimeString(void 0, {
-				hour: "2-digit",
-				minute: "2-digit",
-				hour12: false
-			});
-		}
-		/** "Today" / "Yesterday" / long date for a day section header. */
-		function formatDayLabel(iso, t, now = Date.now()) {
-			const date = new Date(iso);
-			if (Number.isNaN(date.getTime())) return "";
-			const today = new Date(now);
-			const start = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
-			const startOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-			const diff = Math.round((start - startOfDay) / DAY_MS);
-			if (diff === 0) return t("Today");
-			if (diff === 1) return t("Yesterday");
-			return date.toLocaleDateString(pageLocale(), {
-				year: "numeric",
-				month: "long",
-				day: "numeric"
-			});
-		}
-		/** Compact relative time for lists: now → 5m → 3h → 2d. */
-		function formatRelative(iso, t, now = Date.now()) {
-			if (iso === void 0 || iso === "") return "";
-			const parsed = Date.parse(iso);
-			if (Number.isNaN(parsed)) return "";
-			const minutes = Math.round((now - parsed) / MINUTE_MS);
-			if (minutes < 1) return t("now");
-			if (minutes < 60) return t("{count}m", { count: minutes });
-			const hours = Math.floor(minutes / 60);
-			if (hours < 24) return t("{count}h", { count: hours });
-			return t("{count}d", { count: Math.floor(hours / 24) });
-		}
-		/** Chat-list time: clock today, "Yesterday", weekday this week, short date older. */
-		function formatListTime(iso, t, now = Date.now()) {
-			if (iso === void 0 || iso === "") return "";
-			const parsed = new Date(iso);
-			if (Number.isNaN(parsed.getTime())) return "";
-			const today = new Date(now);
-			const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
-			const startOfDay = new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate()).getTime();
-			const dayDiff = Math.round((startOfToday - startOfDay) / DAY_MS);
-			if (dayDiff === 0) return formatClock(iso);
-			if (dayDiff === 1) return t("Yesterday");
-			if (dayDiff < 7) return parsed.toLocaleDateString(pageLocale(), { weekday: "short" });
-			return parsed.toLocaleDateString(pageLocale(), {
-				month: "2-digit",
-				day: "2-digit"
-			});
-		}
-		/** Presence line for a direct chat header or profile: online / last seen / empty. */
-		function presenceText(user, t, now = Date.now()) {
-			if (user === void 0) return "";
-			if (user.online) return t("online");
-			if (user.lastSeen !== void 0) return t("last seen {time}", { time: formatRelative(user.lastSeen, t, now) });
-			return user.site ? "" : t("offline");
-		}
-		/** Chat header subtitle: presence, member count or subscriber count. */
-		function chatPresence(state, chat, t) {
-			if (state.features && chat.memberCount === void 0) return "";
-			if (chat.kind === "channel") return t("{count} subscribers", { count: chat.subscriberCount ?? chat.memberCount ?? 0 });
-			if (chat.kind === "group") return t("{count} members", { count: chat.memberCount ?? chat.memberIds?.length ?? 0 });
-			return "";
-		}
-		/** mm:ss duration for media. */
-		function formatDuration(seconds) {
-			const safe = Math.max(0, Math.round(seconds));
-			return `${Math.floor(safe / 60)}:${(safe % 60).toString().padStart(2, "0")}`;
-		}
-		/** Human file size. */
-		function formatBytes(bytes) {
-			const safe = Math.max(0, bytes);
-			if (safe < 1024) return `${safe} B`;
-			if (safe < 1048576) return `${Math.round(safe / 1024)} KB`;
-			if (safe < 1073741824) return `${(safe / 1048576).toFixed(1)} MB`;
-			return `${(safe / 1073741824).toFixed(1)} GB`;
-		}
-		/** Vote totals and per-option percentages for one poll. */
-		function pollResults(poll) {
-			const total = poll.options.reduce((sum, option) => sum + option.votes, 0);
-			const max = poll.options.reduce((top, option) => Math.max(top, option.votes), 0);
-			const percents = {};
-			for (const option of poll.options) percents[option.id] = total === 0 ? 0 : Math.round(option.votes / total * 100);
-			return {
-				total,
-				max,
-				percents
-			};
-		}
-		/** Split plain text into formatting tokens: **bold**, __italic__, `code`, ||spoiler||, links, @mentions. */
-		function parseInline(text) {
-			const tokens = [];
-			const pattern = /(\*\*[^*]+\*\*|__[^_]+__|`[^`]+`|\|\|[^|]+\|\||https?:\/\/[^\s]+|@[A-Za-z0-9_]+)/g;
-			let cursor = 0;
-			for (const match of text.matchAll(pattern)) {
-				const start = match.index ?? 0;
-				if (start > cursor) tokens.push({
-					type: "text",
-					text: text.slice(cursor, start)
-				});
-				const raw = match[0];
-				if (raw.startsWith("**")) tokens.push({
-					type: "bold",
-					text: raw.slice(2, -2)
-				});
-				else if (raw.startsWith("__")) tokens.push({
-					type: "italic",
-					text: raw.slice(2, -2)
-				});
-				else if (raw.startsWith("`")) tokens.push({
-					type: "code",
-					text: raw.slice(1, -1)
-				});
-				else if (raw.startsWith("||")) tokens.push({
-					type: "spoiler",
-					text: raw.slice(2, -2)
-				});
-				else if (raw.startsWith("@")) tokens.push({
-					type: "mention",
-					text: raw
-				});
-				else tokens.push({
-					type: "link",
-					text: raw,
-					href: raw
-				});
-				cursor = start + raw.length;
-			}
-			if (cursor < text.length) tokens.push({
-				type: "text",
-				text: text.slice(cursor)
-			});
-			return tokens;
-		}
-		/** Media shared in one chat, newest first. */
-		function sharedMedia(state, chatId) {
-			const rows = [];
-			for (const message of chatMessages(state, chatId)) if (message.content.type === "photo") for (const media of message.content.media) rows.push({
-				messageId: message.id,
-				media,
-				caption: message.content.caption
-			});
-			else if (message.content.type === "video") rows.push({
-				messageId: message.id,
-				media: message.content.media,
-				caption: message.content.caption
-			});
-			return rows.reverse();
-		}
-		/** Files shared in one chat, newest first. */
-		function sharedFiles(state, chatId) {
-			const rows = [];
-			for (const message of chatMessages(state, chatId)) {
-				if (message.content.type !== "file") continue;
-				rows.push({
-					messageId: message.id,
-					name: message.content.name,
-					sizeBytes: message.content.sizeBytes,
-					ext: message.content.ext,
-					createdAt: message.createdAt
-				});
-			}
-			return rows.reverse();
-		}
-		/** Links shared in one chat, newest first. */
-		function sharedLinks(state, chatId) {
-			const rows = [];
-			for (const message of chatMessages(state, chatId)) if (message.content.type === "link") rows.push({
-				messageId: message.id,
-				link: {
-					url: message.content.url,
-					title: message.content.title,
-					site: message.content.site,
-					description: message.content.description,
-					emoji: message.content.emoji
-				},
-				createdAt: message.createdAt
-			});
-			else if (message.content.type === "text") {
-				const links = /* @__PURE__ */ new Map();
-				if (message.content.preview) links.set(message.content.preview.url, message.content.preview);
-				for (const { href } of parseInline(message.content.text)) {
-					const url = href && URL.parse(href);
-					if (url && !links.has(url.href)) links.set(url.href, {
-						url: url.href,
-						title: url.href,
-						site: url.host
-					});
-				}
-				for (const link of links.values()) rows.push({
-					messageId: message.id,
-					link,
-					createdAt: message.createdAt
-				});
-			}
-			return rows.reverse();
-		}
-		/** Voice and audio rows shared in one chat, newest first. */
-		function sharedVoice(state, chatId) {
-			const rows = [];
-			for (const message of chatMessages(state, chatId)) {
-				const content = message.content;
-				if (content.type === "voice") rows.push({
-					messageId: message.id,
-					title: "Voice message",
-					durationSec: content.durationSec,
-					createdAt: message.createdAt
-				});
-				else if (content.type === "audio") rows.push({
-					messageId: message.id,
-					title: content.title,
-					durationSec: content.durationSec,
-					createdAt: message.createdAt
-				});
-			}
-			return rows.reverse();
-		}
-		/** Filter a content body for the global search tabs. */
-		function contentMatchesFilter(content, filter) {
-			if (filter === "chats" || filter === "messages" || filter === "") return content.type === "text";
-			if (filter === "media") return content.type === "photo" || content.type === "video";
-			if (filter === "files") return content.type === "file";
-			if (filter === "links") return content.type === "link";
-			if (filter === "music") return content.type === "audio";
-			if (filter === "voice") return content.type === "voice";
-			return true;
-		}
-		/** Text used to match one content body in search. */
-		function searchableText(state, content) {
-			switch (content.type) {
-				case "text": return content.text;
-				case "photo":
-				case "video": return content.caption ?? "";
-				case "voice": return "Voice message";
-				case "audio": return `${content.title} ${content.performer ?? ""}`;
-				case "file": return content.name;
-				case "sticker":
-				case "gif": return content.label ?? content.emoji;
-				case "poll": {
-					const poll = state.polls[content.pollId];
-					return poll === void 0 ? "" : `${poll.question} ${poll.options.map((o) => o.text).join(" ")}`;
-				}
-				case "link": return `${content.title} ${content.description ?? ""} ${content.url}`;
-				case "location": return `${content.title} ${content.address}`;
-				case "contact": {
-					const user = userById(state, content.userId);
-					return user === void 0 ? "" : user.name;
-				}
-				case "service": return content.text;
-				default: return "";
-			}
-		}
-		/** Message hits for global search, newest first. */
-		function searchMessages(state, query, filter = "messages") {
-			const needle = query.trim().toLowerCase();
-			if (needle === "") return [];
-			const hits = [];
-			for (const [chatId, messages] of Object.entries(state.messages)) for (const message of messages) {
-				if (!contentMatchesFilter(message.content, filter)) continue;
-				const text = searchableText(state, message.content);
-				if (!text.toLowerCase().includes(needle)) continue;
-				hits.push({
-					chatId,
-					messageId: message.id,
-					createdAt: message.createdAt,
-					senderName: message.senderId === "" ? "" : userName(state, message.senderId),
-					text
-				});
-			}
-			return hits.sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt));
-		}
-		/** Users matching a contact query. */
-		function searchUsers(state, query) {
-			const needle = query.trim().toLowerCase();
-			if (needle === "") return [];
-			return memberDirectory(state).filter((user) => user.name.toLowerCase().includes(needle) || user.username !== void 0 && user.username.toLowerCase().includes(needle));
-		}
-		/** Group contact users into A–Z sections, plus a `#` bucket for other scripts. */
-		function groupUsersByLetter(users) {
-			const buckets = /* @__PURE__ */ new Map();
-			for (const user of users) {
-				const first = user.name.trim().charAt(0).toUpperCase();
-				const letter = /[A-Z]/.test(first) ? first : "#";
-				const bucket = buckets.get(letter);
-				if (bucket === void 0) buckets.set(letter, [user]);
-				else bucket.push(user);
-			}
-			return [...buckets.entries()].sort(([left], [right]) => {
-				if (left === "#") return 1;
-				if (right === "#") return -1;
-				return left.localeCompare(right);
-			}).map(([key, bucketUsers]) => ({
-				key,
-				users: [...bucketUsers].sort((left, right) => left.name.localeCompare(right.name))
-			}));
-		}
-		/** Kind label of a chat used by contact/creation sheets. */
-		function chatKindLabel(kind, t) {
-			switch (kind) {
-				case "group": return t("Group");
-				case "channel": return t("Channel");
-				case "saved": return t("Saved Messages");
-				default: return kind;
-			}
-		}
 		// src/client/im/capability-screens.tsx
 		/**
 		* Capability-plane screens inside the community shell.
@@ -5356,7 +7064,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						className: "dshc-im-avatar dshc-im-avatar--sm",
 						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 							className: "dshc-im-avatar__text",
-							children: initials(title)
+							children: initials$1(title)
 						})
 					}),
 					onBack: () => ui.back(),
@@ -5497,7 +7205,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 								className: "dshc-im-avatar dshc-im-avatar--hero",
 								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 									className: "dshc-im-avatar__text",
-									children: initials(title)
+									children: initials$1(title)
 								})
 							}),
 							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("h2", {
@@ -5674,9 +7382,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 		}
 		/** Node management, with a direct route to token setup when needed. */
-		function AdminScreen() {
+		function AdminScreen({ initialTab } = {}) {
 			const { t, ui, capability } = useImApp();
 			const admin = capability.admin;
+			const node = capability.status.data?.node;
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
 				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
 					title: t("Manage node"),
@@ -5696,7 +7405,12 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					})
 				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 					className: "dshc-im-pane dshc-im-pad--legacy",
-					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminSection, { t })
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminSection, {
+						t,
+						initialTab,
+						openToken: () => ui.push({ name: "secrets" }),
+						finishGuide: initialTab === "peers" ? () => ui.exitGuide() : void 0
+					}, JSON.stringify([node?.endpoint, node?.nodeId]))
 				})
 			});
 		}
@@ -6265,77 +7979,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}) : null]
 			});
 		}
-		// src/client/im/discovery.ts
-		const DISCOVERY_ERRORS = {
-			IM_COMMUNITY_UNVERIFIED: [422, "The address could not be verified as this community."],
-			IM_COMMUNITY_OFFLINE: [503, "The community site is offline. Try again later."],
-			IM_COMMUNITY_NOT_LISTED: [404, "This community is no longer publicly listed."],
-			IM_COMMUNITY_SIGN_IN_REQUIRED: [401, "Sign in to the community site first."],
-			IM_COMMUNITY_ACCOUNT_EXISTS: [409, "You already have a site account. Sign in to it instead."],
-			IM_COMMUNITY_ACCOUNT_NOT_FOUND: [404, "This site account does not exist yet. Create one first."],
-			IM_INVITE_REQUIRED: [403, "An invitation is required to join this community."],
-			IM_INVITE_EXPIRED: [410, "This invitation has expired."],
-			IM_INVITE_REVOKED: [410, "This invitation was revoked."],
-			IM_INVITE_EXHAUSTED: [409, "There are no places left on this invitation."],
-			IM_SOURCE_UNREACHABLE: [504, "The community index could not be reached."],
-			IM_SOURCE_INVALID: [422, "The community index is invalid."],
-			IM_SOURCE_VERSION_UNSUPPORTED: [422, "This community index version is unsupported."]
-		};
-		/** URL preserves path case, percent encoding and query parameters. Loopback HTTP is for local services. */
-		function httpsAddress(input) {
-			const trimmed = input.trim();
-			if (!/^https?:\/\/[^/\\]/i.test(trimmed)) return null;
-			try {
-				const url = new URL(trimmed);
-				if (url.protocol === "http:" && ![
-					"localhost",
-					"127.0.0.1",
-					"[::1]"
-				].includes(url.hostname)) return null;
-				if (url.username !== "" || url.password !== "") return null;
-				url.hash = "";
-				return url;
-			} catch {
-				return null;
-			}
-		}
-		function communitySiteOrigin(input) {
-			const trimmed = input.trim();
-			const url = httpsAddress(trimmed.includes("://") ? trimmed : `https://${trimmed}`);
-			return url?.pathname === "/" && url.search === "" ? url.origin : null;
-		}
-		function addressHost(address) {
-			return httpsAddress(address)?.host ?? address;
-		}
-		function discoveryCards(discovery, sourceUrl = "", query = "") {
-			const cards = /* @__PURE__ */ new Map();
-			for (const source of discovery.sources) {
-				if (sourceUrl !== "" && source.url !== sourceUrl) continue;
-				for (const entry of source.entries) {
-					const address = httpsAddress(entry.url)?.href;
-					if (address === void 0) continue;
-					const binding = discovery.verified[address];
-					if (binding?.listed === false) continue;
-					const url = binding?.url ?? address;
-					const card = cards.get(url) ?? {
-						url,
-						recommendations: []
-					};
-					card.recommendations.push({
-						...entry,
-						sourceUrl: source.url,
-						sourceTitle: source.title
-					});
-					cards.set(url, card);
-				}
-			}
-			const needle = query.trim().toLowerCase();
-			return [...cards.values()].filter((card) => card.recommendations.some(({ title, tags }) => [
-				title,
-				...tags ?? [],
-				addressHost(card.url)
-			].some((value) => value?.toLowerCase().includes(needle) === true)));
-		}
 		// src/client/im/chats/community-row.tsx
 		/** One community hub row with its expand/collapse chevron. */
 		function CommunityRow({ children, unread, community, expanded }) {
@@ -6503,7 +8146,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		/** Conversation list root tab (the app's default page). */
 		function ChatsScreen() {
-			const { t, state, dispatch, commands, ui, capability, folderId, expandedCommunities } = useImApp();
+			const { t, state, dispatch, commands, ui, capability, guide, folderId, expandedCommunities } = useImApp();
 			const folder = folderById(state, folderId);
 			const rows = listRows(state, folderId);
 			const archived = archivedChats(state);
@@ -6597,6 +8240,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					className: "dshc-im-chats",
 					children: [
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(FolderBar, {}),
+						guide?.showCard && folderId === "all" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(FirstRunCard, { guide }) : null,
 						state.discovery === void 0 ? null : hasJoined ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
 							icon: "search",
 							title: t("Discover & join"),
@@ -7000,180 +8644,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					onClick: results.more,
 					disabled: results.busy
 				}) : null]
-			});
-		}
-		// src/client/im/chat/context-menu.tsx
-		async function copyText(text) {
-			const clipboard = typeof navigator === "undefined" ? void 0 : navigator.clipboard;
-			if (clipboard === void 0) return false;
-			try {
-				await clipboard.writeText(text);
-				return true;
-			} catch {
-				return false;
-			}
-		}
-		function messageText(message, t) {
-			return message.content.type === "text" ? message.content.text : excerptOf(message.content, t);
-		}
-		function openDeleteConfirm(env, messages) {
-			if (messages.length === 0) return;
-			const { t, chat, commands, ui } = env;
-			const chatId = chat.id;
-			const messageIds = messages.map((message) => message.id);
-			const items = [];
-			const confirm = (everyone) => {
-				commands.submit(everyone ? {
-					action: "im.messages.delete",
-					chatId,
-					messageIds
-				} : {
-					action: "im.personal.update",
-					chatId,
-					operation: "hide-messages",
-					messageIds
-				}).then((receipt) => {
-					if (receipt === null) return;
-					ui.toast(t("Deleted"));
-					env.afterAction();
-				});
-			};
-			items.push({
-				id: "delete-personal",
-				icon: "trash",
-				label: t("Delete for me"),
-				danger: true,
-				hint: t("Remove the selected messages from your view."),
-				disabled: commands.busy,
-				onSelect: () => confirm(false)
-			});
-			if (canManageChat(env.state, chat)) items.push({
-				id: "delete-shared",
-				icon: "trash",
-				label: t("Delete for everyone"),
-				danger: true,
-				hint: t("Permanently remove the selected messages for all members."),
-				disabled: commands.busy,
-				onSelect: () => confirm(true)
-			});
-			ui.sheet({
-				title: chatTitle(chat),
-				subtitle: messages.length === 1 ? t("Delete message?") : t("Delete {count} messages?", { count: messages.length }),
-				items
-			});
-		}
-		function openForwardTargets(env, messages) {
-			if (messages.length === 0) return;
-			const { t, state, chat: origin, commands, ui } = env;
-			const targets = visibleChats(state).filter((chat) => chat.id !== origin.id && canWriteChat(chat) && (!state.features || chat.kind === "saved" || origin.site && origin.site === chat.site));
-			if (targets.length === 0) {
-				ui.toast(t("No other chats to forward to."));
-				return;
-			}
-			ui.sheet({
-				title: t("Forward to…"),
-				items: targets.map((chat) => ({
-					id: chat.id,
-					label: chat.kind === "saved" ? t("Saved Messages") : chatTitle(chat),
-					hint: chatKindLabel(chat.kind, t),
-					disabled: commands.busy,
-					onSelect: () => {
-						commands.submit({
-							action: "im.messages.forward",
-							chatId: chat.id,
-							fromChatId: origin.id,
-							messageIds: messages.map((message) => message.id)
-						}).then((receipt) => {
-							if (receipt === null) return;
-							ui.toast(t("Forwarded"));
-							env.afterAction();
-						});
-					}
-				}))
-			});
-		}
-		function openMessageActions(env, message) {
-			if (message.content.type === "service") return;
-			const { t, state, chat, commands, dispatch, ui } = env;
-			const writable = canWriteChat(chat);
-			const mine = message.senderId === state.me.id;
-			const text = messageText(message, t);
-			const items = (!state.features || chat.interactions && !chat.sharedArchived ? QUICK_REACTIONS : []).map((emoji) => ({
-				id: "react-" + emoji,
-				label: emoji,
-				onSelect: () => {
-					if (chat.interactions) {
-						const selected = message.reactions?.find((item) => item.emoji === emoji)?.mine !== true;
-						commands.submit({
-							action: "im.messages.react",
-							chatId: chat.id,
-							messageId: message.id,
-							emoji,
-							selected
-						});
-					} else dispatch({
-						type: "react",
-						chatId: message.chatId,
-						messageId: message.id,
-						emoji
-					});
-				}
-			}));
-			if (writable && (!state.features || chat.kind !== "saved")) items.push({
-				id: "reply",
-				icon: "reply",
-				label: t("Reply"),
-				onSelect: () => env.reply(message)
-			});
-			items.push({
-				id: "forward",
-				icon: "forward",
-				label: t("Forward"),
-				onSelect: () => openForwardTargets(env, [message])
-			}, {
-				id: "copy",
-				icon: "copy",
-				label: t("Copy"),
-				onSelect: () => {
-					copyText(text).then((ok) => ui.toast(ok ? t("Copied") : t("Copy failed")));
-				}
-			});
-			if (canManageChat(state, chat)) {
-				const pinned = message.pinned === true;
-				items.push({
-					id: "pin",
-					icon: "pin",
-					disabled: commands.busy,
-					label: pinned ? t("Unpin for everyone") : t("Pin for everyone"),
-					onSelect: () => void commands.submit({
-						action: "im.messages.pin",
-						chatId: chat.id,
-						messageId: pinned ? null : message.id
-					})
-				});
-			}
-			if (writable && mine && message.content.type === "text" && (!state.features || chat.kind !== "saved")) items.push({
-				id: "edit",
-				icon: "edit",
-				label: t("Edit"),
-				onSelect: () => env.edit(message)
-			});
-			items.push({
-				id: "delete",
-				icon: "trash",
-				label: t("Delete"),
-				danger: true,
-				onSelect: () => openDeleteConfirm(env, [message])
-			}, {
-				id: "select",
-				icon: "check",
-				label: t("Select messages"),
-				onSelect: () => env.select(message)
-			});
-			ui.sheet({
-				title: t("Message actions"),
-				subtitle: text.length > 80 ? text.slice(0, 80) + "…" : text,
-				items
 			});
 		}
 		// src/client/im/chat/message-content.tsx
@@ -9793,7 +11263,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				})] })
 			});
 			const composerHint = chat.sharedArchived === true ? t("This room is archived and read-only.") : chat.kind === "channel" ? t("Only authorized operators can post announcements.") : void 0;
-			const footer = selecting ? void 0 : chat.myRole === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(JoinRoomButton, { chat }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Composer, {
+			const footer = selecting ? void 0 : chat.myRole === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(JoinRoomButton, { chat }) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [writable && state.features && chat.kind === "group" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+				className: "dshc-im-guide__hint",
+				children: t("Posting to {group} · Visible to group members", { group: title })
+			}) : null, /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Composer, {
 				chatId,
 				replyTo,
 				editing,
@@ -9801,7 +11274,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				onSent: focusedHistory ? showLatest : void 0,
 				disabled: !writable,
 				disabledHint: composerHint
-			});
+			})] });
 			const renderLogItem = (item) => {
 				if (item.kind === "day") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 					className: "dshc-im-chat__day",
@@ -10066,14 +11539,17 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 								})
 							})]
 						}) : null,
-						canChangeMembership && joined ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						canChangeMembership && joined ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 							className: "dshc-im-pad",
-							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+								className: "dshc-im-guide__hint",
+								children: t("Leaving ends your membership and access to the community’s member-only rooms.")
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
 								label: t("Leave community"),
 								tone: "danger",
 								disabled: commands.busy,
 								onClick: () => void toggleMembership()
-							})
+							})]
 						}) : null
 					]
 				})
@@ -10200,11 +11676,11 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				children: [account?.issue ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
 					className: "dshc-im-discovery-error",
 					role: "alert",
-					children: t(account.issue)
+					children: t(account.issue === "IM_AUTH_EXPIRED" ? "The verification code expired. Start verification again in this panel." : account.issue)
 				}) : null, flow ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 					role: "status",
 					children: [
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Enter this code on the site to continue.") }),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Open the verification page you started for {site}. Check the address before entering this code.", { site: addressHost(origin) }) }),
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: flow.code }),
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("a", {
 							href: flow.uri,
@@ -10216,10 +11692,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}) : null]
 			});
 		}
-		function CommunityAccountsScreen() {
-			const { t, state, commands, ui } = useImApp();
+		function CommunityAccountsScreen({ initialOrigin } = {}) {
+			const { t, state, commands, ui, guide } = useImApp();
 			const accounts = state.discovery?.accounts ?? [];
-			const [selected, select] = (0, react.useState)("");
+			const [selected, select] = (0, react.useState)(initialOrigin ?? "");
 			const [sessions, setSessions] = (0, react.useState)();
 			const [passkeys, setPasskeys] = (0, react.useState)();
 			const [codes, setCodes] = (0, react.useState)([]);
@@ -10316,6 +11792,15 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
 								title: t("Passkeys"),
 								children: [
+									guide && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+										icon: "info",
+										title: t("Passkeys and one-time recovery codes"),
+										chevron: true,
+										onClick: () => ui.push({
+											name: "onboarding",
+											page: "passkeys"
+										})
+									}),
 									operator ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
 										/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
 											icon: "key",
@@ -10582,7 +12067,17 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						onClick: openSources
 					})
 				}),
-				children: discovery === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				children: discovery === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					icon: "community",
+					title: t("This Host does not provide community services yet."),
+					action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						label: t("Plugin settings"),
+						onClick: () => ui.push({
+							name: "settings",
+							page: "plugin"
+						})
+					})
+				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 					className: "dshc-im-pane",
 					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
@@ -10681,13 +12176,17 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						disabled,
 						onClick: () => signIn("create")
 					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-im-guide__hint",
+						children: t("A passkey uses your device’s fingerprint, face or screen-lock code to verify your identity.")
+					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(DeviceVerification, { origin })
 				]
 			});
 		}
-		function DiscoveryAddressScreen({ mode }) {
+		function DiscoveryAddressScreen({ mode, initialAddress }) {
 			const { t, commands, ui } = useImApp();
-			const [address, setAddress] = (0, react.useState)("");
+			const [address, setAddress] = (0, react.useState)(initialAddress ?? "");
 			const browse = mode === "site";
 			const origin = browse ? communitySiteOrigin(address) : httpsAddress(address)?.href;
 			const validAddress = typeof origin === "string";
@@ -10759,15 +12258,21 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						chevron: true,
 						disabled: commands.busy,
 						onClick: () => void openCommunity(url, true)
-					}, url)) }), site.signedIn ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					}, url)) }), site.signedIn ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 						className: "dshc-im-pad",
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
 							label: t("View my communities"),
 							onClick: () => {
 								ui.setFolder("all");
 								ui.reset("chats");
 							}
-						})
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+							label: t("Manage signed-in devices"),
+							onClick: () => ui.push({
+								name: "community-accounts",
+								origin
+							})
+						})]
 					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SiteSignIn, { origin })]
 				})
 			});
@@ -10817,7 +12322,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					onClick: () => void join()
 				})
 			});
-			else if (!signedIn && issue !== "IM_COMMUNITY_NOT_LISTED") action = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SiteSignIn, { origin });
+			else if (!signedIn && issue === void 0) action = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SiteSignIn, { origin });
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
 				header,
 				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
@@ -10839,6 +12344,16 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							className: "dshc-im-discovery-error",
 							role: "status",
 							children: t(DISCOVERY_ERRORS[issue][1])
+						}),
+						signedIn && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-im-pad",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+								label: t("Manage signed-in devices"),
+								onClick: () => ui.push({
+									name: "community-accounts",
+									origin
+								})
+							})
 						}),
 						action
 					]
@@ -10885,6 +12400,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							" ",
 							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SourceTime, { at: source.cacheExpiresAt })
 						] })] })]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-im-guide__hint",
+						children: t("Removing a source clears its recommendations. You stay in communities you joined.")
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 						className: "dshc-im-discovery-actions",
@@ -10938,21 +12457,28 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 								event.preventDefault();
 								if (normalized !== void 0) previewSource(normalized);
 							},
-							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
-								label: t("Community index URL"),
-								value: address,
-								onChange: setAddress,
-								placeholder: "https://…",
-								maxLength: 2048,
-								hint: address.trim() !== "" && normalized === void 0 ? t("Enter a valid HTTPS link.") : void 0
-							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-								className: "dshc-im-pad",
-								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
-									type: "submit",
-									label: t("Preview source"),
-									disabled: commands.busy || normalized === void 0 || alreadySubscribed
+							children: [
+								discovery.sources.length === 0 && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+									className: "dshc-im-guide__hint",
+									children: t("An index is a list of communities collected by someone else.")
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+									label: t("Community index URL"),
+									value: address,
+									onChange: setAddress,
+									placeholder: "https://…",
+									maxLength: 2048,
+									hint: address.trim() !== "" && normalized === void 0 ? t("Enter a valid HTTPS link.") : void 0
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+									className: "dshc-im-pad",
+									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+										type: "submit",
+										label: t("Preview source"),
+										disabled: commands.busy || normalized === void 0 || alreadySubscribed
+									})
 								})
-							})]
+							]
 						}),
 						alreadySubscribed ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
 							className: "dshc-im-emptyinline",
@@ -11362,8 +12888,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				]
 			});
 		}
-		// src/client/im/reducer.ts
-		/** Default local preferences for a fresh profile. */
+		// src/community/preferences.ts
 		const DEFAULT_SETTINGS = {
 			groupNotifications: true,
 			channelNotifications: true,
@@ -11375,6 +12900,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			wallpaper: "plain",
 			corners: "default"
 		};
+		// src/client/im/reducer.ts
+		/** Project a shared snapshot and apply panel-local actions. */
 		/** A neutral built-in folder list when the bootstrap ships none (real Host). */
 		const FALLBACK_FOLDERS = [
 			{
@@ -12466,7 +13993,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		// src/client/im/profile-screen.tsx
 		/** Profile tab root. */
 		function ProfileScreen() {
-			const { t, state, ui, bootstrap } = useImApp();
+			const { t, state, ui, bootstrap, guide } = useImApp();
 			const me = state.me;
 			const live = !!state.features;
 			const entries = [
@@ -12589,6 +14116,20 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							]
 						}),
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilityLinks, {}),
+						guide && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+							title: t("Help"),
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								className: "dshc-im-guide-focus",
+								icon: "info",
+								title: t("Beginner guide"),
+								chevron: true,
+								onClick: () => ui.push({
+									name: "onboarding",
+									page: "start",
+									replay: true
+								})
+							})
+						}),
 						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
 							title: t("Settings"),
 							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
@@ -15001,8 +16542,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			};
 		}
 		// src/client/im/use-local-preferences.ts
-		function useLocalPreferences(state, bootstrap) {
-			const stored = (0, react.useRef)("");
+		function useLocalPreferences(state, bootstrap, paused) {
+			const stored = (0, react.useRef)();
 			const current = state.features && bootstrap?.me.id === state.me.id;
 			const { id } = state.me;
 			const { drafts, folders, recentSearches, settings, blockedUsers } = state;
@@ -15019,14 +16560,24 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					id,
 					preferences
 				});
-				if (stored.current === value) return;
+				if (stored.current?.id !== id) {
+					stored.current = {
+						id,
+						value
+					};
+					return;
+				}
+				if (paused || stored.current.value === value) return;
 				const timeout = setTimeout(() => {
 					postJson("im/command", {
 						action: "im.preferences.update",
 						principal: id,
 						preferences
 					}).then(() => {
-						stored.current = value;
+						if (stored.current?.id === id) stored.current = {
+							id,
+							value
+						};
 					}).catch(() => void 0);
 				}, 350);
 				return () => clearTimeout(timeout);
@@ -15036,6 +16587,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				drafts,
 				folders,
 				id,
+				paused,
 				recentSearches,
 				settings
 			]);
@@ -15189,9 +16741,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 		}
 		/** Community-IM application shell. */
-		function ImApp({ t, bootstrap, capability, me, reloadStatus }) {
+		function ImApp({ t, bootstrap, capability, me, reloadStatus, showGuide = false, target, onGuideSimulation }) {
 			const [state, dispatch] = (0, react.useReducer)(imReducer, void 0, () => createImState(bootstrap ?? null, me));
-			useLocalPreferences(state, bootstrap);
 			(0, react.useLayoutEffect)(() => {
 				dispatch({
 					type: "snapshot",
@@ -15218,6 +16769,33 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const route = stack[stack.length - 1] ?? tabRoute(tab);
 			const contentRef = (0, react.useRef)(null);
 			const sheetOrigin = (0, react.useRef)(null);
+			const guideEntry = stack.find((entry) => entry.name === "onboarding");
+			const guideMode = guideEntry && (guideEntry.replay ? "replay" : "initial");
+			const guide = useGuide(showGuide, target, capability.status, guideMode);
+			const simulating = route.name === "onboarding" && (route.page === "practice" || route.page === "hosting-demo");
+			(0, react.useLayoutEffect)(() => {
+				if (!simulating) return;
+				onGuideSimulation?.(true);
+				return () => onGuideSimulation?.(false);
+			}, [onGuideSimulation, simulating]);
+			useLocalPreferences(state, bootstrap, simulating);
+			const previousRoute = (0, react.useRef)({
+				route,
+				guideEntry
+			});
+			(0, react.useLayoutEffect)(() => {
+				const previous = previousRoute.current;
+				previousRoute.current = {
+					route,
+					guideEntry
+				};
+				const leftGuideScreen = previous.route.name === "onboarding" && route.name !== "onboarding";
+				const endedGuide = previous.guideEntry !== void 0 && guideEntry === void 0;
+				if (!leftGuideScreen && !endedGuide) return;
+				const panel = contentRef.current;
+				const heading = panel?.querySelector("[role=\"heading\"][tabindex=\"-1\"]");
+				((route.name === "tabs" ? panel?.querySelector("button.dshc-im-guide-focus, .dshc-im-guide-focus button") : void 0) ?? heading)?.focus();
+			}, [guideEntry, route]);
 			const openSheet = (0, react.useCallback)((config, trigger) => {
 				const content = contentRef.current;
 				const active = trigger ?? content?.ownerDocument.activeElement;
@@ -15250,6 +16828,14 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const back = (0, react.useCallback)(() => {
 				setStack((current) => current.length > 1 ? current.slice(0, -1) : current);
 			}, []);
+			const exitGuide = (0, react.useCallback)((destination) => {
+				if (guideEntry === void 0) return;
+				setStack((current) => {
+					if (current.at(-1) !== route) return current;
+					const outside = current.slice(0, current.indexOf(guideEntry));
+					return destination === void 0 ? outside : [...outside, destination];
+				});
+			}, [guideEntry, route]);
 			const reset = (0, react.useCallback)((nextTab) => {
 				setTab(nextTab);
 				setStack([{
@@ -15276,6 +16862,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				push,
 				replace: (next) => setStack((current) => current.at(-1) === route ? [...current.slice(0, -1), next] : current),
 				back,
+				exitGuide,
 				reset,
 				sheet: openSheet,
 				toast,
@@ -15319,6 +16906,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			}), [
 				push,
 				back,
+				exitGuide,
 				reset,
 				route,
 				state,
@@ -15356,6 +16944,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				bootstrap,
 				ui,
 				capability,
+				guide,
 				tab,
 				route,
 				folderId,
@@ -15370,13 +16959,21 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				submit,
 				ui,
 				capability,
+				guide,
 				tab,
 				route,
 				folderId,
 				expandedCommunities
 			]);
 			const unread = totalUnread(state);
+			const discoveryError = failure?.code && Object.hasOwn(DISCOVERY_ERRORS, failure.code) ? DISCOVERY_ERRORS[failure.code][1] : void 0;
 			const screen = (() => {
+				if (route.name === "onboarding" && guide) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(OnboardingScreen, {
+					page: route.page,
+					step: route.step,
+					guide,
+					reloadStatus
+				});
 				if (route.name === "chat") {
 					if (route.chatId.startsWith("cap:")) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilityChatScreen, { chatId: route.chatId });
 					return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatScreen, {
@@ -15397,10 +16994,13 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				if (route.name === "user") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(UserProfileScreen, { userId: route.userId });
 				if (route.name === "community") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityScreen, { communityId: route.communityId });
 				if (route.name === "discovery") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DiscoveryScreen, {});
-				if (route.name === "discovery-address") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DiscoveryAddressScreen, { mode: route.mode });
+				if (route.name === "discovery-address") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DiscoveryAddressScreen, {
+					mode: route.mode,
+					initialAddress: route.address
+				});
 				if (route.name === "discovery-site") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DiscoverySiteScreen, { origin: route.origin });
 				if (route.name === "discovery-sources") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DiscoverySourcesScreen, {});
-				if (route.name === "community-accounts") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityAccountsScreen, {});
+				if (route.name === "community-accounts") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityAccountsScreen, { initialOrigin: route.origin });
 				if (route.name === "community-invites") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityInvitesScreen, { communityId: route.communityId });
 				if (route.name === "community-preview") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityPreviewScreen, { previewId: route.previewId });
 				if (route.name === "archived") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ArchivedScreen, {});
@@ -15435,10 +17035,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				if (route.name === "operations") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RoomOperationsScreen, { chatId: route.chatId });
 				if (route.name === "tools") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToolsScreen, {});
 				if (route.name === "invoke") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InvokeScreen, {});
-				if (route.name === "admin") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminScreen, {});
+				if (route.name === "admin") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminScreen, { initialTab: route.tab });
 				if (route.name === "secrets") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SecretsScreen, {});
-				if (route.tab === "members") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MembersScreen, {});
-				if (route.tab === "profile") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ProfileScreen, {});
+				if (route.name === "tabs" && route.tab === "members") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MembersScreen, {});
+				if (route.name === "tabs" && route.tab === "profile") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ProfileScreen, {});
 				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatsScreen, {});
 			})();
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ImAppContext.Provider, {
@@ -15458,7 +17058,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 								needsReload || failure !== null ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 									className: "dshc-im-command-feedback",
 									role: "alert",
-									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: needsReload ? t("Change saved. Reload community data to see the result.") : t(failure?.message ?? "Request failed", failure?.details) }), needsReload || checking ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: needsReload ? t("Change saved. Reload community data to see the result.") : t(discoveryError ?? failure?.message ?? "Request failed", failure?.details) }), needsReload || checking ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
 										label: t(checking ? "Check operation" : "Reload community"),
 										disabled: busy,
 										onClick: () => void retry()
@@ -15536,10 +17136,11 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const [tools, runTools] = useRequest();
 			const [busy, setBusy] = (0, react.useState)("");
 			const [actionError, setActionError] = (0, react.useState)(null);
+			const [simulatingGuide, setSimulatingGuide] = (0, react.useState)(false);
 			const requestedTarget = typeof props.target === "string" && props.target !== "" ? props.target : void 0;
 			const statusRequest = (0, react.useRef)(null);
-			const reloadStatus = (0, react.useCallback)(() => {
-				const request = runStatus(readPanelStatus);
+			const reloadStatus = (0, react.useCallback)((signal) => {
+				const request = runStatus(() => readPanelStatus(signal), signal);
 				statusRequest.current = request;
 				request.then(() => {
 					if (statusRequest.current === request) statusRequest.current = null;
@@ -15579,7 +17180,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const liveCommunity = statusData?.community?.features?.version === 1;
 			const authorizing = statusData?.community?.discovery?.accounts?.some((entry) => entry.verification !== void 0) === true;
 			(0, react.useEffect)(() => {
-				if (!liveCommunity && !statusData?.healthPending) return;
+				if (simulatingGuide || !liveCommunity && !statusData?.healthPending) return;
 				const refresh = () => {
 					if (document.visibilityState === "visible") refreshStatus();
 				};
@@ -15593,6 +17194,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				authorizing,
 				liveCommunity,
 				refreshStatus,
+				simulatingGuide,
 				statusData?.healthPending
 			]);
 			const configured = statusData?.configured === true;
@@ -15665,13 +17267,15 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				loadTools();
 			}, [loadTools]);
 			const refreshAll = (0, react.useCallback)(() => {
+				if (simulatingGuide) return;
 				reloadStatus();
 				loadCatalog();
 				loadTools();
 			}, [
 				reloadStatus,
 				loadCatalog,
-				loadTools
+				loadTools,
+				simulatingGuide
 			]);
 			(0, react.useEffect)(() => {
 				window.addEventListener(SETTINGS_CHANGED, refreshAll);
@@ -15781,7 +17385,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					bootstrap: statusData?.community ?? null,
 					capability: bridge,
 					me,
-					reloadStatus
+					reloadStatus,
+					showGuide: true,
+					target: requestedTarget,
+					onGuideSimulation: setSimulatingGuide
 				})]
 			});
 		}
@@ -16053,16 +17660,16 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"{count} valid entries": "{count} 条有效推荐",
 			Subscribe: "确认订阅",
 			"Recommended sources": "推荐来源",
-			"The address could not be verified as this community.": "无法核验此地址所指的社区。",
+			"The address could not be verified. Check the site address with the organizer.": "无法核验社区身份，请向组织者核对站点地址。",
 			"The community site is offline. Try again later.": "社区站点离线，请稍后重试。",
 			"This community is no longer publicly listed.": "此社区已关闭公开收录。",
 			"Sign in to the community site first.": "请先登录社区站点。",
 			"You already have a site account. Sign in to it instead.": "你已有站内账号，请登录已有账号。",
 			"This site account does not exist yet. Create one first.": "本站还没有你的账号，请先创建账号。",
 			"An invitation is required to join this community.": "请使用有效邀请加入此社区。",
-			"This invitation has expired.": "此邀请已过期。",
-			"This invitation was revoked.": "此邀请已撤销。",
-			"There are no places left on this invitation.": "此邀请的名额已用完。",
+			"This invitation has expired. Ask the inviter for a new link.": "邀请已过期，请向邀请人索取新链接。",
+			"This invitation was revoked. Ask the inviter for a new link.": "邀请已撤销，请向邀请人索取新链接。",
+			"This invitation is full. Ask the inviter for a new link.": "邀请名额已满，请向邀请人索取新链接。",
 			"The community index could not be reached.": "无法连接此社区索引。",
 			"The community index is invalid.": "此社区索引的格式无效。",
 			"This community index version is unsupported.": "不支持此社区索引的版本。",
@@ -16522,6 +18129,282 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"This creation flow is unavailable.": "该创建流程不可用。",
 			"This settings page is unavailable.": "该设置页不可用。"
 		};
+		// src/client/im/locale/index.ts
+		/**
+		* Chinese dictionary fragments of the community-IM surface.
+		*
+		* English source text doubles as the translation key, exactly like the
+		* pre-existing panel dictionary: `t('English text')` is already correct before
+		* a dictionary loads, and this module only adds the Chinese rendering.
+		* @module
+		*/
+		/** Merged Chinese dictionary of the IM surface. */
+		const IM_ZH = {
+			Actions: "操作",
+			Cancel: "取消",
+			Chats: "聊天",
+			Create: "新建",
+			Profile: "资料",
+			"My profile": "我的",
+			Help: "帮助",
+			"Main navigation": "主导航",
+			Search: "搜索",
+			"Clear search": "清除搜索",
+			"Loading…": "正在加载…",
+			"Search members": "搜索成员",
+			"New group": "新建群组",
+			"New channel": "新建频道",
+			"New community": "新建社区",
+			Back: "返回",
+			Close: "关闭",
+			More: "更多",
+			Commons: "Commons",
+			"Commons capabilities": "Commons 能力",
+			Today: "今天",
+			Yesterday: "昨天",
+			Photo: "图片",
+			Video: "视频",
+			"Voice message": "语音消息",
+			Audio: "音频",
+			File: "文件",
+			Sticker: "贴纸",
+			GIF: "GIF",
+			Poll: "投票",
+			You: "你",
+			Channel: "频道",
+			Group: "群组",
+			Community: "社区",
+			"Saved Messages": "收藏夹",
+			online: "在线",
+			offline: "离线",
+			"last seen {time}": "最后在线 {time}",
+			"{count} subscribers": "{count} 位订阅者",
+			"Scopes ({count})": "{count} 项权限",
+			"{count} members": "{count} 位成员",
+			"Not configured": "未配置",
+			"not configured": "未配置",
+			"admin: on": "管理：开",
+			"admin: off": "管理：关",
+			"Capability channels": "能力频道",
+			"This capability channel is no longer published.": "该能力频道已不再发布。",
+			"Refresh the catalog to see the current channels.": "刷新目录以查看当前频道。",
+			"No description published for this capability.": "该能力未发布描述。",
+			Views: "浏览",
+			"Enable for this session": "在本会话启用",
+			"Disable for this session": "在本会话停用",
+			"Enabled for this session": "已在本会话启用",
+			Provider: "提供方",
+			Owner: "所有者",
+			local: "本机",
+			none: "无",
+			Function: "功能",
+			"Channel details": "频道详情",
+			"Channel detail tabs": "频道详情标签页",
+			"No media shared in this channel.": "该频道没有分享媒体。",
+			"No files shared in this channel.": "该频道没有分享文件。",
+			"No links shared in this channel.": "该频道没有分享链接。",
+			"The capability catalog carries no shared content in the MVP.": "MVP 中能力目录不携带共享内容。",
+			"Local node": "本机节点",
+			Peers: "节点",
+			"{count} entries dropped by verification": "{count} 个条目未通过校验被丢弃",
+			Mute: "静音",
+			Unmute: "取消静音",
+			Muted: "已静音",
+			Unmuted: "已取消静音",
+			Tools: "工具",
+			Invoke: "调用",
+			"Session tools": "会话工具",
+			"Choose what the assistant can use in this chat": "选择助手在当前会话中可用的工具",
+			"Open Commons from a chat to manage its tools": "从 DSH 对话打开 Commons 管理工具",
+			"Tools you add are available to the assistant in that chat.": "添加的工具可由该会话中的助手使用。",
+			"Available to the assistant in this chat": "当前会话可用",
+			"Look up capabilities": "查找能力",
+			"Built-in catalog search": "内置的目录查询工具",
+			"No extra tools are enabled. Open a capability below to see if you can add it.": "当前没有额外工具。打开下方的能力，查看是否可以添加。",
+			"Browse capabilities": "浏览能力",
+			"Run a capability": "运行能力",
+			"Send a request to another node and see the result": "向其他节点发送请求并查看结果",
+			"No remote nodes available": "没有可用的远程节点",
+			"Connect this Commons installation to another node before running a capability.": "连接到其他 Commons 节点后，即可运行对方提供的能力。",
+			"Manage node": "节点管理",
+			"Manage access, trusted nodes and published capabilities": "管理授权、信任节点和能力发布",
+			"Node management is turned off": "节点管理尚未开启",
+			"Ask the node administrator to enable management for this DSH profile.": "请联系节点管理员，为当前 DSH 配置启用节点管理。",
+			"An admin token is required": "节点管理需要令牌",
+			"Ask the node administrator for the token.": "请向节点管理员获取令牌。",
+			"Set admin token": "设置管理令牌",
+			"Set the token required to manage this node": "设置管理当前节点所需的令牌",
+			Retry: "重试",
+			"Request failed: {message}": "请求失败：{message}",
+			Refresh: "刷新",
+			Loading: "加载中",
+			Clear: "清除",
+			...IM_CHATS_ZH,
+			...IM_CHAT_ZH,
+			...IM_COMPOSER_ZH,
+			...IM_INFO_ZH,
+			...IM_SETTINGS_ZH,
+			...IM_OPS_ZH,
+			...IM_DISCOVERY_ZH
+		};
+		// src/client/onboarding/locale.ts
+		const GUIDE_ZH = {
+			"Beginner guide": "新手引导",
+			"Practice joining a community": "练习加入社区",
+			"Learn to host a community": "了解怎样开站",
+			"Send a first message in a sample community, or learn to run your own site.": "在示例社区发出第一条消息，或了解怎样运行自己的站点。",
+			"Skip for now": "跳过",
+			"Resume practice": "继续上次练习",
+			"Review the practice": "回顾聊天练习",
+			"Resume hosting guide": "继续开站指南",
+			"Leave practice for now": "暂时离开练习",
+			"Leave guide for now": "暂时离开指南",
+			"You can continue here. Progress is unavailable the next time you open Commons.": "本次可以继续。进度无法保存，下次打开 Commons 可能需要重新开始。",
+			"Steps and progress": "步骤与进度",
+			"{count} steps left": "剩余 {count} 步",
+			"Current step": "当前步骤",
+			"To do": "待办",
+			Done: "已完成",
+			Finish: "结束",
+			Continue: "继续",
+			"Subscribe to an index": "订阅社区索引",
+			"Join the community": "加入社区",
+			"Join a group": "加入群组",
+			"Send a message": "发一条消息",
+			"Use a sample community to practice joining and sending a message.": "用示例社区练习加入和发消息。",
+			"An index recommends a community. Join a group in that community to chat.": "索引推荐社区。加入这个社区的群组后，就能在群里聊天。",
+			"An index is a list of communities collected by someone else.": "索引是别人整理的一份社区清单。",
+			"Gardeners’ Bulletin": "花友通讯",
+			"Recommended by Gardeners’ Bulletin": "花友通讯推荐",
+			"Weekend Garden": "周末花园",
+			"Hosted on {site}": "所属站 {site}",
+			"Fill in example": "填入示例",
+			"Try the sample address here. Open discovery to use your own address.": "在练习里使用示例地址。想用自己的地址，可以打开「发现与加入」。",
+			"Simulated site verification": "模拟站点验证",
+			"Example short code": "示例短码",
+			"Enter the sample code to verify your practice account in this panel.": "在面板内输入示例短码，验证练习账号。",
+			"Verify example account": "确认示例短码",
+			"Example account verified": "示例账号已验证",
+			"Seedling Lounge": "新手茶座",
+			"Garden Announcements": "花园公告",
+			"Chat in a group. Read updates from the operators in a channel.": "群组里可以聊天，频道里可以读运营者发的公告。",
+			"The garden opens at ten on Saturday. Questions are welcome in Seedling Lounge.": "花园星期六上午十点开放。有问题可以去新手茶座聊。",
+			"Go to Seedling Lounge": "去新手茶座",
+			"Join this group to send a message to the practice helper.": "加入群组后，可以给练习助手发消息。",
+			"Send a message in Seedling Lounge. Sprout, the practice helper, replies in the same group.": "在新手茶座发出消息后，练习助手小芽会在同一个群里回复。",
+			"Message to Seedling Lounge (practice)": "发给新手茶座的练习消息",
+			"Fill in a greeting": "填入问候",
+			"Hi everyone, I’m new here!": "大家好，我第一次来！",
+			"Sending…": "发送中…",
+			"Sprout · Practice helper": "小芽 · 练习助手",
+			"Got it! Welcome to Seedling Lounge.": "收到啦！欢迎来新手茶座。",
+			"Practice complete": "练习完成",
+			"Practice again": "重新练习",
+			"Your next message in a real group will be visible to its members.": "下一条发在真实群里的消息，群成员能看到。",
+			"Join a real community": "去加入真实社区",
+			"In Discover & join, choose a recommended index or add an HTTPS index from the organizer. Use Paste an invitation link for an invitation or Browse by domain for a site address.": "在「发现与加入」选择推荐索引，或添加组织者给你的 HTTPS 索引地址。有邀请时选「粘贴邀请链接」，有站点地址时选「按域名浏览」。",
+			"Check the site and joining conditions on the community card. Sign in or create a site account, then confirm joining and choose a group where you can speak.": "核对社区名片上的站点和加入条件。登录已有账号或创建站内账号，确认加入社区，再加入可发言的群。",
+			"Enable community discovery and chats in Plugin settings to use real communities.": "在「插件设置」启用社区发现与聊天后，即可使用真实社区。",
+			"A passkey uses your device’s fingerprint, face or screen-lock code to verify your identity.": "通行密钥会跟随设备提示，用指纹、人脸或锁屏密码确认身份。",
+			"Open the verification page you started for {site}. Check the address before entering this code.": "打开你刚为 {site} 发起的验证页，核对地址后再输入短码。",
+			"The verification code expired. Start verification again in this panel.": "站点验证短码已过期，请回面板重新发起。",
+			"Passkeys and one-time recovery codes": "通行密钥与一次性恢复码",
+			"Manage signed-in devices": "管理已登录设备",
+			"On a new computer, sign in to your existing account on the same site. In My profile → Account, choose the site and Show signed-in devices. If you lose a device, revoke its session from another signed-in device.": "换电脑时，在同一个站点登录原有账号。在「我的 → 账号」选中站点，点「查看已登录设备」。丢失设备时，可以用另一台已登录的设备撤销该会话。",
+			"Keep your one-time recovery codes offline in a place you can find again. Each code can be used once.": "把恢复码离线保存在自己能找回的地方。每个恢复码只能使用一次。",
+			"Removing a source clears its recommendations. You stay in communities you joined.": "移除来源会从你的推荐清单里删除这些推荐。已加入的社区仍在。",
+			"Leaving ends your membership and access to the community’s member-only rooms.": "退出社区会结束成员身份，并失去访问该社区成员专用房间的权限。",
+			"Posting to {group} · Visible to group members": "发送到 {group} · 群成员可见",
+			"To join a community someone else runs, go to Chats. To serve your own community from your computer, start here.": "想加入别人办的社区，可以直接去聊天。想用自己的电脑提供社区服务，可以从这里开始。",
+			"Members connect to a site address. A Commons node on your computer runs the site. A service package groups the communities and rooms managed by one account.": "成员通过站点地址访问社区。电脑上的 Commons 节点为站点提供服务。同一个账号管理的一组社区和房间放在一个服务包里。",
+			"The package owner manages communities. The node administrator manages trusted nodes.": "服务包所属人管理社区。节点管理员管理信任节点。",
+			"Walk through a demo": "查看开站演示",
+			"Work on my computer": "在我的电脑上操作",
+			"Hosting demo": "开站演示",
+			"Host on my computer": "在本机开站",
+			Demo: "演示",
+			"Next demo step": "下一步演示",
+			"Prepare your computer": "准备电脑",
+			"Start the community site": "让站点运行",
+			"Open your first service package": "开第一个服务包",
+			"Verify package operations": "验证服务包运营权限",
+			"Verify node administration": "验证节点管理",
+			"On the computer running DSH, install Node.js and Docker, then open a terminal in the project folder.": "在运行 DSH 的电脑上安装 Node.js 和 Docker，再在项目文件夹打开终端。",
+			"Site ready": "站点就绪",
+			"Database, chat and attachments are all reachable.": "资料、聊天和附件均可用。",
+			"Your service package is visible": "已读到你的服务包",
+			"Garden community service": "花园社区服务",
+			"Owner account": "所属账号",
+			"Garden keeper": "花园管理员",
+			"A new package can be empty. Create communities and rooms after verifying operations.": "新服务包可以是空的。验证运营权限后，就可以用它创建社区和房间。",
+			"Package operations verified": "服务包运营权限已验证",
+			"The owner verifies a passkey on the community site. The package then offers an operations audit and community creation.": "所属人在社区站点用通行密钥验证身份后，可以打开服务包的运营审计，或用这个包新建社区。",
+			"Read succeeded · 0 trusted nodes": "读取成功 · 0 个信任节点",
+			"The node uses its own admin credential. A community operator verifies separately on the site.": "节点管理使用专用凭证。社区运营权限需要在站点单独验证。",
+			"Use a computer you manage that runs both DSH and the community services. When it is off, members cannot reach the site.": "在你管理的同一台电脑上运行 DSH 和社区服务。电脑关机时，成员连不上站点。",
+			"Operating system": "操作系统",
+			"Node.js runs the deployment commands. Docker runs the background services.": "Node.js 用来执行部署命令，Docker 用来运行后台服务。",
+			"Download Node.js": "下载 Node.js",
+			"Install Docker for {platform}": "安装 Docker（{platform}）",
+			"Extract the full project that matches your plugin version. Open a terminal in the folder containing deploy. Copy a command below, paste it into the terminal, then press Enter.": "解压与插件版本对应的完整项目，在含有 deploy 的文件夹打开终端。复制下方一行命令，粘贴到终端，再按回车。",
+			"Copy command": "复制命令",
+			"Select the command to copy it manually.": "选中命令文本进行复制。",
+			"Fix a preparation problem": "准备遇到问题",
+			"Check the Node.js version against engines.node in the project’s package.json. If a command is missing, install it and reopen the terminal. If Docker cannot connect, start Docker and retry docker info.": "对照项目 package.json 里的 engines.node 检查 Node.js 版本。找不到命令时先安装软件，再重新打开终端。连不上 Docker 时，启动 Docker 后重试 docker info。",
+			"If the deployment script is missing, open the terminal one level above the deploy folder.": "找不到部署脚本时，在 deploy 文件夹的上一级打开终端。",
+			"My tools are ready": "工具已准备好",
+			"Initialize private deployment settings, then download and start the services. Run one line at a time from your project folder.": "先生成私密部署设置，再下载并启动服务。在项目文件夹内逐行运行。",
+			"Community site address": "社区站点地址",
+			"Use an HTTPS site address or a local loopback address.": "请用 HTTPS 站点地址或本机回环地址。",
+			"Open or retry the readiness page": "打开或重试就绪页",
+			"Compare the browser response to this result. The three fields report database, chat and attachment access.": "把浏览器里的结果与下方示例比对。database 对应资料，matrix 对应聊天，media 对应附件。",
+			"If the site is still starting": "站点尚未就绪",
+			"Paste the readiness result to check each service": "粘贴就绪结果，核对各项状态",
+			"Copy the JSON result from the readiness page.": "请从就绪页复制 JSON 结果。",
+			Ready: "就绪",
+			Waiting: "等待就绪",
+			"The overall status is still waiting.": "站点整体尚未就绪。",
+			"For database, chat or attachment errors, check the corresponding container logs, then retry the readiness page.": "资料、聊天或附件出错时，读取对应的容器日志，再重试就绪页。",
+			"localhost means the computer opening the address. To invite friends, configure an HTTPS domain using docs/guides/community-docker.md and try the readiness page from another device. Keep the site address stable after creating accounts.": "localhost 指打开这个地址的那台电脑。想邀请朋友时，按 docs/guides/community-docker.md 配置对外 HTTPS 域名，再用另一台设备打开就绪页。开户后请保持站点地址稳定。",
+			"Pause the local services": "暂停本机服务",
+			"The volumes keep your data. Run up to start the services again.": "卷内资料会保留。下次运行 up 即可重新启动服务。",
+			"I saw the ready result": "我看到了就绪结果",
+			"Readiness compared by you in the browser": "你已在浏览器比对就绪结果",
+			"Recheck the site address and readiness": "再次核对站点地址与就绪结果",
+			"For a local site, open Plugin settings → Advanced settings, add this exact address under Allowed private community origins and save.": "自建本机站时，在「插件设置 → 高级设置」的「允许访问的私网社区来源」添加这个完整地址并保存。",
+			"Open Browse by domain, enter the site address, and verify your account on that site. Then open My profile → Account, choose the same site and copy your Community account ID.": "打开「按域名浏览」，输入站点地址并在站点完成账号验证。再到「我的 → 账号」选择同一个站点，复制自己的站内账号 ID。",
+			"This package will belong to {name} ({account}) on {site}.": "这个包将交给 {site} 上的 {name}（{account}）。",
+			"The example package name is {name}.": "示例包名为「{name}」。",
+			"Confirm the owner account": "确认所属账号",
+			"Keep the same bootstrap key and owner account when retrying. If the key already belongs to another account, return to Accounts and check the owner.": "重试时请使用同一个开包键和所属账号。如果键已属于其他账号，请回账号页核对所属人。",
+			"Sign in to this site, then refresh to read your account ID.": "请先登录此站点，再刷新读取你的账号 ID。",
+			"Package ID returned by the terminal": "终端返回的 packageId",
+			"In Accounts, choose this site and select Verify for community operations. Use a passkey on the site, then open the package’s Operations audit or use the package to create a community.": "在「账号」选中此站点，点「验证运营权限」。在站点用通行密钥确认后，打开该包的「运营审计」或用它新建社区。",
+			"Check the package ID and owner": "核对服务包编号与所属账号",
+			"Optional · Delegate package operations": "选学 · 委派服务包运营权限",
+			"In Accounts, choose the site and service package, then check your helper’s account ID for the same site. For example, a helper named Robin might give you account ID {id}.": "在「账号」选择站点和服务包，核对帮手在同一站点的站内账号 ID。演示账号小林的 ID 为 {id}。",
+			"Choose Delegate operations for seven days. To end it early, select the same account and choose Revoke delegation.": "点「委派七天运营权限」。要提前结束时，对同一账号选择「撤销委派」。",
+			"Refresh site and account data": "刷新站点与账号数据",
+			"The Host could not read the site and account data. Try refreshing.": "Host 未能读取站点和账号数据，请刷新重试。",
+			"Read back by the Host for this site and account": "Host 已按当前站点和账号回读",
+			"The Host has not found this package for the current site account.": "Host 未在当前站内账号下读到此包。",
+			"Change the site address": "修改站点地址",
+			"The signing key proves that you manage this node. Put the path to the file in Node signing key file. Keep the file itself in a private directory on the computer running DSH.": "签名密钥用来证明你管理这个节点。请把文件路径填入「节点签名密钥文件」。密钥文件保存在 DSH 所在电脑的私密目录。",
+			"Copy the signing key to a new private file": "复制签名密钥到新的私密文件",
+			"Run these lines in the same terminal from the project folder. Verify the directory permissions command succeeded before copying the key. The last line prints the full file path.": "在同一个项目终端逐行运行。先确认私密目录设置成功，再复制密钥。最后一行显示密钥文件的完整路径。",
+			"In Plugin settings, enter the site address and the full key path. Under Advanced settings, enable node administration. For the default deployment choose Admin token and keep the credential name DSH_COMMONS_ADMIN_TOKEN. Then save the settings.": "在「插件设置」填写站点地址与完整密钥路径，在「高级设置」勾选「启用节点管理」。默认部署选「管理令牌」，沿用凭证名 DSH_COMMONS_ADMIN_TOKEN，再保存设置。",
+			"A credential name identifies where this profile stores the token.": "凭证名是当前配置存放令牌的位置名称。",
+			"After settings reload, expand Admin token. Privately open .data/community/compose.env in a local editor and copy the value after DSH_ADMIN_TOKEN=. Paste it into New admin token and choose Save token.": "设置重载后展开「管理令牌」。用本地编辑器私下打开 .data/community/compose.env，只复制 DSH_ADMIN_TOKEN 等号右边的值。填入「新管理令牌」，再点「保存令牌」。",
+			"Example credential name and token": "凭证名与令牌示例",
+			"If the node uses IAM": "使用 IAM 的站点",
+			"Select IAM for admin authentication and save the settings. In the same token form, save a short-lived token issued by your administrator with dsh.admin permission.": "管理身份验证方式选 IAM 并保存设置。用同一个只写表单保存管理员签发的、具有 dsh.admin 权限的短期令牌。",
+			"After Token configured appears, go to My profile → Commons → Manage node → Trusted nodes. The Host must successfully read the list, even if the list is empty.": "看到「令牌已设置」后，打开「我的 → Commons → 节点管理 → 信任节点」。Host 成功读到列表即通过，空列表也算成功。",
+			"The configured local node differs from the guide’s site address. Check the address before reading Trusted nodes.": "已配置的本机节点地址与向导中的站点地址不同。请先核对地址，再读取信任节点。",
+			"Refresh node and credential status": "刷新节点与凭证状态",
+			"If the settings or credential store is read-only, ask the administrator of this DSH installation. Disable node administration to close the local controls. Remove token clears the value stored in this profile. The issuer handles revocation and rotation.": "设置或凭证存储只读时，请联系这台 DSH 的管理者。关闭节点管理会关闭本机入口。「移除令牌」会清除本配置中保存的值。需要撤销或轮换令牌时，由签发方处理。",
+			"Node administration verified": "节点管理已验证",
+			"The node rejected this credential. Save a valid admin token and retry Trusted nodes.": "节点拒绝了当前凭证。请保存有效的管理令牌，再重试「信任节点」。"
+		};
 		/** Panel + community-IM Chinese dictionary. */
 		const ZH = {
 			Commons: "Commons",
@@ -16772,111 +18655,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"No media shared in this channel.": "该频道没有分享媒体。",
 			"No files shared in this channel.": "该频道没有分享文件。",
 			"No links shared in this channel.": "该频道没有分享链接。",
-			Actions: "操作",
-			Cancel: "取消",
-			Chats: "聊天",
-			Create: "新建",
-			Profile: "资料",
-			"My profile": "我的",
-			"Main navigation": "主导航",
-			Search: "搜索",
-			"Clear search": "清除搜索",
-			"Loading…": "正在加载…",
-			"Search members": "搜索成员",
-			"New group": "新建群组",
-			"New channel": "新建频道",
-			"New community": "新建社区",
-			Back: "返回",
-			Close: "关闭",
-			More: "更多",
-			Commons: "Commons",
-			"Commons capabilities": "Commons 能力",
-			Today: "今天",
-			Yesterday: "昨天",
-			Photo: "图片",
-			Video: "视频",
-			"Voice message": "语音消息",
-			Audio: "音频",
-			File: "文件",
-			Sticker: "贴纸",
-			GIF: "GIF",
-			Poll: "投票",
-			You: "你",
-			Channel: "频道",
-			Group: "群组",
-			Community: "社区",
-			"Saved Messages": "收藏夹",
-			online: "在线",
-			offline: "离线",
-			"last seen {time}": "最后在线 {time}",
-			"{count} subscribers": "{count} 位订阅者",
-			"Scopes ({count})": "{count} 项权限",
-			"{count} members": "{count} 位成员",
-			"Not configured": "未配置",
-			"not configured": "未配置",
-			"admin: on": "管理：开",
-			"admin: off": "管理：关",
-			"Capability channels": "能力频道",
-			"This capability channel is no longer published.": "该能力频道已不再发布。",
-			"Refresh the catalog to see the current channels.": "刷新目录以查看当前频道。",
-			"No description published for this capability.": "该能力未发布描述。",
-			Views: "浏览",
-			"Enable for this session": "在本会话启用",
-			"Disable for this session": "在本会话停用",
-			"Enabled for this session": "已在本会话启用",
-			Provider: "提供方",
-			Owner: "所有者",
-			local: "本机",
-			none: "无",
-			Function: "功能",
-			"Channel details": "频道详情",
-			"Channel detail tabs": "频道详情标签页",
-			"No media shared in this channel.": "该频道没有分享媒体。",
-			"No files shared in this channel.": "该频道没有分享文件。",
-			"No links shared in this channel.": "该频道没有分享链接。",
-			"The capability catalog carries no shared content in the MVP.": "MVP 中能力目录不携带共享内容。",
-			"Local node": "本机节点",
-			Peers: "节点",
-			"{count} entries dropped by verification": "{count} 个条目未通过校验被丢弃",
-			Mute: "静音",
-			Unmute: "取消静音",
-			Muted: "已静音",
-			Unmuted: "已取消静音",
-			Tools: "工具",
-			Invoke: "调用",
-			"Session tools": "会话工具",
-			"Choose what the assistant can use in this chat": "选择助手在当前会话中可用的工具",
-			"Open Commons from a chat to manage its tools": "从 DSH 对话打开 Commons 管理工具",
-			"Tools you add are available to the assistant in that chat.": "添加的工具可由该会话中的助手使用。",
-			"Available to the assistant in this chat": "当前会话可用",
-			"Look up capabilities": "查找能力",
-			"Built-in catalog search": "内置的目录查询工具",
-			"No extra tools are enabled. Open a capability below to see if you can add it.": "当前没有额外工具。打开下方的能力，查看是否可以添加。",
-			"Browse capabilities": "浏览能力",
-			"Run a capability": "运行能力",
-			"Send a request to another node and see the result": "向其他节点发送请求并查看结果",
-			"No remote nodes available": "没有可用的远程节点",
-			"Connect this Commons installation to another node before running a capability.": "连接到其他 Commons 节点后，即可运行对方提供的能力。",
-			"Manage node": "节点管理",
-			"Manage access, trusted nodes and published capabilities": "管理授权、信任节点和能力发布",
-			"Node management is turned off": "节点管理尚未开启",
-			"Ask the node administrator to enable management for this DSH profile.": "请联系节点管理员，为当前 DSH 配置启用节点管理。",
-			"An admin token is required": "节点管理需要令牌",
-			"Ask the node administrator for the token.": "请向节点管理员获取令牌。",
-			"Set admin token": "设置管理令牌",
-			"Set the token required to manage this node": "设置管理当前节点所需的令牌",
-			Retry: "重试",
-			"Request failed: {message}": "请求失败：{message}",
-			Refresh: "刷新",
-			Loading: "加载中",
-			Clear: "清除",
-			...IM_CHATS_ZH,
-			...IM_CHAT_ZH,
-			...IM_COMPOSER_ZH,
-			...IM_INFO_ZH,
-			...IM_SETTINGS_ZH,
-			...IM_OPS_ZH,
-			...IM_DISCOVERY_ZH
+			...IM_ZH,
+			...GUIDE_ZH
 		};
 		// src/client/index.tsx
 		/** Services this plugin waits for before touching any registry. */

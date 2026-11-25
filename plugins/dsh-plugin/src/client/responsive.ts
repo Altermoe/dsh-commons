@@ -102,6 +102,9 @@ const MINI = `
   .dshc-root .dshc-im-sheet{margin:0 4px 4px;border-radius:14px}
   .dshc-root .dshc-im-toasts{bottom:68px}
   .dshc-root .dshc-im-screen__scroll,.dshc-root .dshc-im-chats{padding-inline:0}
+  .dshc-root .dshc-im-guide{padding-inline:8px}
+  .dshc-root .dshc-im-guide-card{margin-inline:8px}
+  .dshc-root .dshc-im-guide__diagram svg{display:none}
   .dshc-root .dshc-im-chat__scroll{padding-inline:6px}
   .dshc-root .dshc-im-chat__pinned{padding-inline:8px}
   .dshc-root .dshc-im-composer{padding-inline:6px;gap:4px}

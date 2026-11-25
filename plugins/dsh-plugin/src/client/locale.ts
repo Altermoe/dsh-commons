@@ -7,6 +7,7 @@
  * @module
  */
 import { IM_ZH } from './im/locale/index.js';
+import { GUIDE_ZH } from './onboarding/locale.js';
 
 /** Translation key to Chinese copy; placeholders are `{name}`. */
 const BASE_ZH: Record<string, string> = {
@@ -276,4 +277,4 @@ const BASE_ZH: Record<string, string> = {
 };
 
 /** Panel + community-IM Chinese dictionary. */
-export const ZH: Record<string, string> = { ...BASE_ZH, ...IM_ZH };
+export const ZH: Record<string, string> = { ...BASE_ZH, ...IM_ZH, ...GUIDE_ZH };

@@ -16,6 +16,7 @@ import { CHATS_CSS } from './chats.js';
 import { COMPOSER_CSS } from './composer.js';
 import { DISCOVERY_CSS } from './discovery.js';
 import { INFO_CSS } from './info.js';
+import { ONBOARDING_CSS } from './onboarding.js';
 import { OPS_CSS } from './ops.js';
 import { SETTINGS_CSS } from './settings.js';
 import { SHELL_CSS } from './shell.js';
@@ -30,4 +31,5 @@ ${CHAT_CSS}
 ${COMPOSER_CSS}
 ${INFO_CSS}
 ${OPS_CSS}
+${ONBOARDING_CSS}
 ${SETTINGS_CSS}`;

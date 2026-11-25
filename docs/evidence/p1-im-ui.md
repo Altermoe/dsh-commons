@@ -205,3 +205,13 @@ pnpm --filter @dsh-commons/dsh-plugin test:preview
 - 220px 中文预览中，方向键切换「全部聊天 / 未读」并更新原列表，横向滚动让焦点环完整可见，Tab 离开整组。清除搜索后焦点回到输入框。[筛选组件](../../plugins/dsh-plugin/src/client/im/chats/folder-bar.tsx) · [搜索控件](../../plugins/dsh-plugin/src/client/im/primitives.tsx)
 - 从「更多」按 Enter 打开时，焦点进入首个可用的非危险操作。Tab 和 Shift+Tab 循环，底层导航从 Chromium 可访问性树移除。Esc 和「取消」回到触发按钮，选择「归档聊天」聚焦新页标题。两个并排面板的筛选与 Esc 互相独立。[操作菜单](../../plugins/dsh-plugin/src/client/im/app.tsx)
 - 浏览器模拟强制颜色时，选中下划线和焦点环仍可见。模拟减少动态效果时，菜单立即交接焦点。真实 DSH Web / Desktop 主题和 Windows 辅助技术复验待执行。[缺口清单](gaps.md)
+
+## 14. 首次安装引导回归
+
+2026-11-25，运行 `pnpm build` 和 `pnpm --filter @dsh-commons/dsh-plugin test:onboarding`。Chromium 加载发布用的 `client.js`，Host 路由写入临时 profile。6 条用例覆盖中英文、明暗主题、220px 面板、键盘焦点、减少动态效果和断线续练。[产物回归](../../plugins/dsh-plugin/tests/browser/onboarding.spec.mjs)
+
+- 完成示例索引订阅、模拟验证、加入社区和群组。公告页无输入框。连点发送只显示一条自己的消息。回复前离开仍处于已入群检查点，重开后可以重新发送。完成时显示小芽的一条回复，并提示真实群消息的可见范围。[练习页](../../plugins/dsh-plugin/src/client/onboarding/practice.tsx)
+- 练习期间，浏览器调用的写路由只有引导进度。用例同时监测外部请求和宿主凭证写入，计数均为零。断开浏览器与 Host 的连接后仍可完成练习，界面会提示当前进度无法保存。[产物回归](../../plugins/dsh-plugin/tests/browser/onboarding.spec.mjs)
+- 验证跳过与刷新、带 `target` 的入口、从「我的」重开、开站演示和外部就绪结果的手动比对。进度文件仅含版本、分支、检查点和跳过标记，两个 profile 独立。真实服务包与节点管理结果使用各自的 Host 回读。[进度回归](../../tests/e2e/first-run-onboarding.spec.ts) · [开站向导](../../plugins/dsh-plugin/src/client/onboarding/hosting.tsx) · [验收缺口](gaps.md)
+
+`pnpm fmt:check`、`pnpm lint`、`pnpm build`、严格文档检查、配置参考检查、6 条独立预览回归和 6 条引导产物回归通过。`pnpm test:coverage` 的 591 项测试全部通过，整仓行覆盖率为 90.62%。[CI 配置](../../.github/workflows/ci.yml) · [覆盖率配置](../../vitest.config.ts)

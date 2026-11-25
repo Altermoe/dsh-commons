@@ -52,17 +52,21 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
   const [tools, runTools] = useRequest<ToolsPayload>();
   const [busy, setBusy] = useState('');
   const [actionError, setActionError] = useState<Failure | null>(null);
+  const [simulatingGuide, setSimulatingGuide] = useState(false);
   const requestedTarget =
     typeof props.target === 'string' && props.target !== '' ? props.target : undefined;
   const statusRequest = useRef<Promise<StatusPayload | null> | null>(null);
-  const reloadStatus = useCallback(() => {
-    const request = runStatus(readPanelStatus);
-    statusRequest.current = request;
-    void request.then(() => {
-      if (statusRequest.current === request) statusRequest.current = null;
-    });
-    return request;
-  }, [runStatus]);
+  const reloadStatus = useCallback(
+    (signal?: AbortSignal) => {
+      const request = runStatus(() => readPanelStatus(signal), signal);
+      statusRequest.current = request;
+      void request.then(() => {
+        if (statusRequest.current === request) statusRequest.current = null;
+      });
+      return request;
+    },
+    [runStatus],
+  );
   const refreshStatus = useCallback(() => {
     if (!statusRequest.current) void reloadStatus();
   }, [reloadStatus]);
@@ -99,7 +103,7 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
       (entry) => entry.verification !== undefined,
     ) === true;
   useEffect(() => {
-    if (!liveCommunity && !statusData?.healthPending) return;
+    if (simulatingGuide || (!liveCommunity && !statusData?.healthPending)) return;
     const refresh = () => {
       if (document.visibilityState === 'visible') refreshStatus();
     };
@@ -109,7 +113,7 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
       clearInterval(timer);
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, [authorizing, liveCommunity, refreshStatus, statusData?.healthPending]);
+  }, [authorizing, liveCommunity, refreshStatus, simulatingGuide, statusData?.healthPending]);
   const configured = statusData?.configured === true;
   const admin: AdminStatus | null = statusData?.admin ?? null;
   const nodes = useMemo<NodeHealth[]>(() => {
@@ -159,10 +163,11 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
     loadTools();
   }, [loadTools]);
   const refreshAll = useCallback(() => {
+    if (simulatingGuide) return;
     void reloadStatus();
     loadCatalog();
     loadTools();
-  }, [reloadStatus, loadCatalog, loadTools]);
+  }, [reloadStatus, loadCatalog, loadTools, simulatingGuide]);
   useEffect(() => {
     window.addEventListener(SETTINGS_CHANGED, refreshAll);
     return () => window.removeEventListener(SETTINGS_CHANGED, refreshAll);
@@ -285,6 +290,9 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
         capability={bridge}
         me={me}
         reloadStatus={reloadStatus}
+        showGuide
+        target={requestedTarget}
+        onGuideSimulation={setSimulatingGuide}
       />
     </div>
   );

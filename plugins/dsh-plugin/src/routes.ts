@@ -11,6 +11,7 @@ import { errorResponse, normalizePluginError } from '@dsh-commons/dsh-adapter';
 import type { ConnectionLike, PluginContextLike } from '@dsh-commons/dsh-adapter';
 import { z, ZodError } from 'zod';
 import type { CommunityBridge } from './community/bridge.js';
+import type { OnboardingStorage } from './onboarding-storage.js';
 import type { PluginSettings } from './settings.js';
 
 /** One route level below the shared `/api` bridge. */
@@ -23,6 +24,7 @@ export const INVOKE_PATH = `${ROUTES_PREFIX}/invoke`;
 export const ADMIN_PATH = `${ROUTES_PREFIX}/admin`;
 export const SECRETS_PATH = `${ROUTES_PREFIX}/secrets`;
 export const SETTINGS_PATH = `${ROUTES_PREFIX}/settings`;
+export const ONBOARDING_PATH = `${ROUTES_PREFIX}/onboarding`;
 
 /** Structured logger handed in by `index.ts`. */
 export type RouteLogger = (level: 'info' | 'warn' | 'error', message: string) => void;
@@ -36,6 +38,8 @@ export interface RouteHost {
   readonly version: string;
   readonly community?: CommunityBridge;
   readonly settings: PluginSettings;
+  readonly onboarding: OnboardingStorage;
+  onboardingEligible(): Promise<boolean>;
   diagnostics(): object;
   /** Whether the admin route should be registered at all. */
   adminEnabled(): boolean;
@@ -308,24 +312,39 @@ function routeSpecs(host: RouteHost): RouteSpec[] {
       ),
     },
     {
+      path: ONBOARDING_PATH,
+      methods: ['POST'],
+      fetch: guard(async (request) =>
+        jsonResponse(200, await host.onboarding.update(await readJson(request))),
+      ),
+    },
+    {
       path: STATUS_PATH,
       methods: ['GET'],
       fetch: guard(async (request) => {
         const query = new URL(request.url).searchParams;
         const cachedHealth = query.get('health') === 'cached';
-        if (!community || query.get('imVersion') !== '1')
+        if (query.get('imVersion') !== '1')
           return jsonResponse(200, await host.status(cachedHealth));
-        if (query.has('view'))
+        if (community && query.has('view'))
           return jsonResponse(200, { community: { page: await community.page(query) } });
-        const [status, im] = await Promise.all([
+        const [status, im, progress] = await Promise.all([
           host.status(cachedHealth),
-          community.snapshot(query).catch((error: unknown) => {
+          community?.snapshot(query).catch((error: unknown) => {
             return { communityError: normalizePluginError(error).body.error };
           }),
+          host.onboarding.read(),
         ]);
+        const eligible =
+          im !== undefined && 'used' in im && !im.used && (await host.onboardingEligible());
         return jsonResponse(
           200,
-          Object.assign({}, status, im && 'communityError' in im ? im : { community: im }),
+          Object.assign(
+            {},
+            status,
+            im && ('communityError' in im ? im : { community: im.community }),
+            { onboarding: { ...progress, eligible } },
+          ),
         );
       }),
     },

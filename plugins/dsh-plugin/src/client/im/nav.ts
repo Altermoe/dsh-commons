@@ -14,6 +14,9 @@
  */
 
 import type { ReactNode } from 'react';
+import type { HostingStep } from '../../onboarding.js';
+import type { GuidePage } from '../onboarding/screen.js';
+import type { GuideSession } from '../onboarding/use-guide.js';
 import type {
   CatalogEntry,
   CatalogPayload,
@@ -65,15 +68,16 @@ export type ImCreateKind = 'group' | 'channel' | 'community' | 'folder';
 /** One entry of the app's navigation stack. */
 export type ImRoute =
   | { name: 'tabs'; tab: ImTab }
+  | { name: 'onboarding'; page: GuidePage; step?: HostingStep; replay?: true }
   | { name: 'chat'; chatId: string; messageId?: string }
   | { name: 'info'; chatId: string; tab?: ImInfoTab }
   | { name: 'user'; userId: string }
   | { name: 'community'; communityId: string }
   | { name: 'discovery' }
-  | { name: 'discovery-address'; mode: 'link' | 'site' }
+  | { name: 'discovery-address'; mode: 'link' | 'site'; address?: string }
   | { name: 'discovery-site'; origin: string }
   | { name: 'discovery-sources' }
-  | { name: 'community-accounts' }
+  | { name: 'community-accounts'; origin?: string }
   | { name: 'community-invites'; communityId: string }
   | { name: 'community-preview'; previewId: string }
   | { name: 'archived' }
@@ -85,7 +89,7 @@ export type ImRoute =
   | { name: 'operations'; chatId: string }
   | { name: 'tools' }
   | { name: 'invoke' }
-  | { name: 'admin' }
+  | { name: 'admin'; tab?: 'peers' }
   | { name: 'secrets' };
 
 /** One selectable row of a bottom action sheet. */
@@ -125,6 +129,8 @@ export interface ImUi {
   push(route: ImRoute): void;
   replace(route: ImRoute): void;
   back: () => void;
+  /** Return to the guide's entry screen, optionally opening a real task from there. */
+  exitGuide(destination?: Exclude<ImRoute, { name: 'tabs' | 'onboarding' }>): void;
   /** Replace the whole stack with the tab root of one tab. */
   reset(tab: ImTab): void;
   sheet(config: ImSheetConfig, trigger?: HTMLElement): void;
@@ -172,6 +178,7 @@ export interface ImAppContextValue {
   commands: { busy: boolean; submit: (command: ImCommand) => Promise<ImCommandReceipt | null> };
   ui: ImUi;
   capability: CapabilityBridge;
+  guide?: GuideSession;
   /** Current root tab; stays meaningful while a drill-in screen is open. */
   tab: ImTab;
   /** Topmost route. */

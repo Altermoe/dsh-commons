@@ -1,27 +1,7 @@
 /** Project a shared snapshot and apply panel-local actions. */
+import { DEFAULT_SETTINGS } from '../../community/preferences.js';
 import type { ImAction } from './actions.js';
-import type {
-  ImBootstrap,
-  ImChat,
-  ImFolder,
-  ImMessage,
-  ImPoll,
-  ImSettings,
-  ImState,
-} from './types.js';
-
-/** Default local preferences for a fresh profile. */
-export const DEFAULT_SETTINGS: ImSettings = {
-  groupNotifications: true,
-  channelNotifications: true,
-  inAppPreview: true,
-  inAppSounds: true,
-  saveToGallery: true,
-  autoDownload: 'wifi',
-  textSize: 100,
-  wallpaper: 'plain',
-  corners: 'default',
-};
+import type { ImBootstrap, ImChat, ImFolder, ImMessage, ImPoll, ImState } from './types.js';
 
 /** A neutral built-in folder list when the bootstrap ships none (real Host). */
 const FALLBACK_FOLDERS: ImFolder[] = [
