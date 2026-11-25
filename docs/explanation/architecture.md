@@ -1,40 +1,54 @@
 ---
-title: 架构（P0 已实现部分）
+title: Commons 架构
 type: explanation
 status: current
 audience: [contributor, agent]
 owner: cyrene
-verified: 2026-11-23
+verified: 2026-11-25
 applies_to: 当前 main
 ---
 
-# 架构（P0 已实现部分）
+# Commons 架构
 
-> 本文描述本仓库中可运行、可测试的实现。P0 的设计取舍与当前缺口分别见实施计划和未实现与未验证清单。 [P0 实施计划](../plans/archive/p0.md) · [缺口清单](../evidence/gaps.md)
+Commons 节点提供跨节点能力调用，并可按配置启用社区服务。两条路径分别判权，社区 Matrix 离线时，已获授权的能力调用可以继续执行。 [应用模块](../../apps/node-server/src/app.module.ts) · [独立性回归](../../tests/e2e/community-independence.spec.ts)
+
+> [P0 实施计划](../plans/archive/p0.md) · [社区后端验证](../evidence/p1-community-backend.md) · [缺口清单](../evidence/gaps.md)
 
 ## 1. 总览
 
-```text
-            ┌──────────────────────────────┐
-            │  packages/protocol            │
-            │  Manifest / Envelope / 错误码  │
-            │  JCS 规范化 / Ed25519 签名     │
-            └──────────────┬───────────────┘
-                           │ 被所有层依赖
-     ┌─────────────────────┼─────────────────────┐
-     │                     │                     │
-┌────▼─────────┐   ┌───────▼────────┐   ┌────────▼────────┐
-│ packages/sdk │   │ apps/node-server│   │ packages/im-    │
-│ 出站客户端    │   │ 能力平面         │   │ adapter         │
-└──────────────┘   └───────┬────────┘   └────────┬────────┘
-                           │                     │
-                    ┌──────▼──────┐       ┌──────▼──────┐
-                    │ PostgreSQL  │       │ Matrix / 内存│
-                    │ / PGlite    │       │  IM 系统     │
-                    └─────────────┘       └─────────────┘
+### 部署与资源层级
+
+一套站点部署栈运行一个 Commons 节点。Compose 中的 `node` 和 `migrate` 共用 Commons 应用镜像，节点在数据库迁移成功后启动。PostgreSQL 单独运行，默认部署也启动 Synapse 和 RustFS。服务主可以接入已有的 Matrix homeserver 和 S3 对象存储。 [Dockerfile](../../deploy/Community.Dockerfile) · [Compose 清单](../../deploy/community.compose.yml) · [部署指南](../guides/community-docker.md)
+
+```mermaid
+flowchart TD
+  Deploy["站点部署栈"] --> Node["Commons 节点 / 站点"]
+  Node -->|社区服务| Package["服务包 packageId"]
+  Package -->|资源归属| Community["社区 communityId"]
+  Package -->|资源归属| Room["房间 chatId · 群组 / 频道"]
+  Community -.->|可选挂载| Room
+  Room --> Message["消息及其附件、投票与反应"]
+  Node -->|发布| Capability["可调用能力 id@version"]
+  Capability -->|委托执行| Provider["Provider"]
 ```
 
-三个逻辑平面：Agent 层（P0 不在仓库内）、能力平面（`apps/node-server`）、IM 平面（通过 `packages/im-adapter` 接入）。能力平面的代码不 import 任何 IM SDK 类型。
+| 层级 | 标识 | 职责 |
+| --- | --- | --- |
+| 节点 / 站点 | `nodeId`、规范 HTTPS origin | 节点持有自己的签名密钥。启用社区服务后，由站点签发个人账号与设备会话，一个站点可托管多个服务包。 [站内身份与签发边界](../adr/0006-community-service-identity-and-rooms.md#身份和资源由谁签发) |
+| 服务包 | `packageId` | 站内的资源归属、运营委派和审计范围。每个包绑定一个站内所属人，可委派创建、社区管理、房间运营权限。开包时社区与房间均为空。 [开包流程](../guides/community-docker.md#开包并验证) · [服务包模型](../../apps/node-server/src/db/migrations/0002-community.ts) |
+| 社区 | `communityId`、站内 `slug` | 管发现、加入策略、邀请和社区成员资格。可从空社区开始挂载房间。已挂载房间的私有内容同时要求社区成员资格和房间成员资格。 [社区模型与读取判定](../../apps/node-server/src/community/resources.ts) |
+| 房间 | `chatId`，绑定 Matrix `room_id` | 承载独立的成员关系、角色和消息历史。群组与频道共用房间模型。群组成员可在房间可写时发言、回复和发起投票。频道由有房间运营权限的成员发公告，消息使用频道署名，审计记录实际操作者。 [房间类型与消息命令](../../packages/protocol/src/community.ts) · [Matrix 房间映射](../adr/0006-community-service-identity-and-rooms.md#身份和资源由谁签发) |
+
+房间的 `package_id` 决定运营授权和审计归属，`space_id` 决定当前挂载的社区。房间可独立存在，建房时若指定社区，房间与该社区须归同一包。后续可在同一站点跨包移动，节点核验房间及所涉及社区的管理权限，并按目标社区复核房间成员资格。 [创建与移动](../../apps/node-server/src/community/rooms.ts) · [跨包移动及审计回归](../../tests/integration/community.spec.ts)
+
+### 社区功能与可调用能力
+
+- 社区功能是对资源的操作，例如服务包委派、社区邀请、群发言、频道公告和房间置顶。已读、静音和个人清空按账号与房间保存。站点通过 `/v1/community/me` 的 `features` 声明支持的功能，媒体功能取决于对象存储配置。 [社区接口契约](../../specs/002-community-service/spec.md#读写资源) · [个人视图模型](../../apps/node-server/src/db/migrations/0002-community.ts) · [功能声明](../../apps/node-server/src/community/read.ts)
+- 可调用能力由节点发布，以 `id@version` 标识。Manifest 声明输入、输出、所需 scopes 和负责执行的 Provider。目标节点核验 peer、签名和 grant 后调用 Provider。面板中带「功能」页的 `cap:` 频道入口由已验签的能力目录生成。 [能力调用契约](../../specs/001-cross-node-invocation/spec.md) · [面板能力入口](../../plugins/dsh-plugin/src/client/im/capability-screens.tsx)
+
+### 代码边界
+
+`apps/node-server` 把能力目录、授权、调用和审计模块与可选的 `CommunityModule` 组装在同一个 Nest 应用中。工作区的 `packages/protocol` 定义能力与社区线协议，`packages/sdk` 提供签名出站客户端，`packages/im-adapter` 提供能力目录发布和社区房间的 IM 端口。 [节点模块](../../apps/node-server/src/app.module.ts) · [协议导出](../../packages/protocol/package.json) · [出站调用客户端](../../packages/sdk/src/client.ts) · [IM 端口](../../packages/im-adapter/src/index.ts)
 
 ## 2. 启动与配置
 
@@ -64,6 +78,8 @@ applies_to: 当前 main
 审计写入失败不会让成功的调用变成 500，但会记录错误日志；这是刻意取舍：审计可用性不应反压业务。
 
 ## 4. 数据模型
+
+能力平面使用以下数据库表。
 
 | 表 | 作用 | 关键约束 |
 | --- | --- | --- |
@@ -96,11 +112,15 @@ applies_to: 当前 main
 
 ## 7. IM 平面
 
-- `packages/im-adapter` 定义 `ImAdapter` 端口：`ensureChannel` / `joinChannel` / `postMessage` / `listMessages` / `listMembers` / `mapEvent`。
-- `InMemoryImAdapter` 用于本地与 e2e；`MatrixImAdapter` 直接调用 Matrix Client-Server API，不引入 SDK。
-- `ChannelCatalogService` 只做一件事：拉取并验证 peer 目录 → 渲染成一条消息 → 发到房间。调用授权与调用路径完全不经过 IM。
-- `ImAdapter` 的 channel 表示 IM 房间，Matrix 用 `room_id` 标识。社区 IM 把群组和频道作为两种发言模式。群成员可以发言，频道公告由具备会话运营权限的成员发布。能力目录的 `cap:` 频道继续使用已验证的目录条目。 [社区选择器](../../plugins/dsh-plugin/src/client/im/model.ts) · [能力频道](../../plugins/dsh-plugin/src/client/im/capability-screens.tsx)
-- 预览和真实 Host 通过 `StatusPayload.community` 向面板提供当前身份的数据。真实 Host 使用 DSH profile 凭证服务，按站点绑定会话。房间、历史和运营审计由节点逐请求授权，面板使用同源分页入口。 [Host 端到端测试](../../tests/e2e/community-host.spec.ts)
+### 能力目录发布
+
+- `ImAdapter` 提供 `ensureChannel`、`joinChannel`、`postMessage`、`listMessages`、`listMembers` 和 `mapEvent`。此处的 `channelId` 指发布目录的 IM 房间，在 Matrix 中用 `room_id` 标识。 [适配器端口](../../packages/im-adapter/src/types.ts)
+- `InMemoryImAdapter` 用于本地与 e2e。`MatrixImAdapter` 直接调用 Matrix Client-Server API。`ChannelCatalogService` 将拉取并验证过的 peer 目录作为一条消息发往目标房间。 [适配器选择](../../apps/node-server/src/im/im.module.ts) · [目录发布](../../apps/node-server/src/im/channel-catalog.service.ts)
+
+### 社区房间
+
+- 节点用 PostgreSQL 管理资源归属、成员资格、审计和可见性。后台 worker 通过 `CommunityRooms` 端口和 Matrix Application Service 建房、入房和投递消息。Matrix 承载消息时间线，节点逐请求授权房间、历史和运营审计的读取。 [Matrix 与节点分工](../adr/0006-community-service-identity-and-rooms.md#matrix-与节点的分工) · [工作队列](../../apps/node-server/src/community/worker.ts) · [社区读模型](../../apps/node-server/src/community/read.ts)
+- 私有附件的字节存入配置的 S3 兼容存储。下载经节点校验该账号对关联消息的当前可见性。 [媒体接口契约](../../specs/002-community-service/spec.md#私有媒体) · [媒体读权限](../../apps/node-server/src/community/media.ts)
 
 ## 8. DSH 插件层
 
@@ -114,6 +134,7 @@ DSH Host plugin (ctx.connection.fetch 路由, owner-only)
         │
         ├── CommonsGateway ──► 节点 HTTP（catalog / admin）
         │                   └► DshClient（Ed25519 签名 invoke）──► peer 节点
+        ├── CommunityBridge ──► 社区所属站 HTTP
         ├── ctx.tools.register('commons_catalog')             （全局，只读）
         └── agent.ctx.tools.register('commons__…')            （按会话，显式启用）
 ```
@@ -121,12 +142,12 @@ DSH Host plugin (ctx.connection.fetch 路由, owner-only)
 - 适配层不 import 任何 `@deepseek-ai/*` 包，DSH API 以结构化类型声明；兼容性由活体验证与 [`reference/compatibility.md`](../reference/compatibility.md) §5 记录。
 - 默认只注册一个只读目录工具；能力工具必须由用户在面板中按会话启用，关闭即释放。
 - 面板数据只走 Host 路由，私钥与管理 token 不进入浏览器。
+- 预览和真实 Host 通过 `StatusPayload.community` 向面板提供当前身份的数据。真实 Host 使用 DSH profile 凭证服务按站点保管会话，面板经同源入口分页读取。 [社区桥接](../../plugins/dsh-plugin/src/community/bridge.ts) · [Host 端到端测试](../../tests/e2e/community-host.spec.ts)
 - 管理操作有独立开关（`admin.enabled` + credentials），不以模型工具形式暴露。
 
 ## 9. 已知边界
 
-
 - 能力目录以显式登记的公钥逐页验签；出站请求受精确 origin 配置约束。 [能力出站用例](../../tests/e2e/capability-operations.spec.ts)
 - PGlite 是单连接，集成测试的"并发"是串行化竞争；多连接并发需 Docker + testcontainers。
-- Matrix 不支持加密房间，`/messages` 只取最近 N 条。
+- 社区接入普通 Matrix 房间，历史按当前可见性逐页查询。目录发布所用的 Matrix 适配器读取最近 N 条消息。 [社区历史契约](../../specs/002-community-service/spec.md#读写资源) · [目录发布适配器](../../packages/im-adapter/src/matrix.adapter.ts)
 - 详细差异见 [`reference/compatibility.md`](../reference/compatibility.md)。
