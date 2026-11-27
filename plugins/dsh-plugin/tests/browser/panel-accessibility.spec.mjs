@@ -114,14 +114,14 @@ for (const theme of ['light', 'dark']) {
     await expect(allChats).toBeChecked();
 
     await search.focus();
-    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
     await expect(more).toBeFocused();
     const moreFocus = await focusContrast(more);
-    await page.keyboard.press('Tab');
+    await page.keyboard.press('Shift+Tab');
     await expect(search).toBeFocused();
     const searchEntry = await controlContrast(page, search);
 
-    await search.focus();
+    await more.focus();
     await page.keyboard.press('Tab');
     await expect(allChats).toBeFocused();
     const filter = await controlContrast(page, chip);
@@ -199,7 +199,7 @@ test('chat folders use native arrow selection and one tab stop at 220px', async 
   await expect(all).toBeChecked();
   await expect(saved).toBeVisible();
 
-  await panel.getByRole('button', { name: '搜索', exact: true }).click();
+  await panel.getByRole('button', { name: '搜索会话和近期消息', exact: true }).click();
   const search = panel.getByRole('searchbox', { name: '搜索' });
   await search.fill('找不到的会话');
   const clear = panel.getByRole('button', { name: '清除搜索', exact: true });

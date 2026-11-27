@@ -132,6 +132,9 @@ test('skips the card across refresh and opens the guide from Help with or withou
 
   await page.goto(server.origin);
   await keyboard(page, 'Skip for now');
+  await expect(
+    page.getByRole('button', { name: 'Search chats and recent messages' }),
+  ).toBeFocused();
   await expect.poll(async () => (await progress(server)).skipped).toBe(true);
   await page.reload();
   await expect(page.getByRole('button', { name: 'Join your first community' })).toBeVisible();

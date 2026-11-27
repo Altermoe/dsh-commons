@@ -12,9 +12,6 @@ export const IM_CHATS_ZH: Record<string, string> = {
   // Root tab / header
   Settings: '设置',
   'Search messages and chats': '搜索消息和聊天',
-  'All caught up': '全部已读',
-  '{count} unread': '{count} 条未读',
-  '{count} online': '{count} 人在线',
   'Chat folders': '聊天文件夹',
   'Edit folders': '管理文件夹',
   'All chats': '全部聊天',

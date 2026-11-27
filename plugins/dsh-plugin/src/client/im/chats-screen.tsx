@@ -1,5 +1,5 @@
 /**
- * Chats root tab: headlines, search entry, folder capsules and the
+ * Chats root tab: search, chat actions, folder capsules and the
  * dense conversation list, including the verified capability channels.
  *
  * The list is a projection of the optional community bootstrap plus the Host
@@ -32,7 +32,6 @@ import {
   Screen,
   ScreenHeader,
   Section,
-  TabHeader,
   TextButton,
 } from './primitives.js';
 import type { ImFolder } from './types.js';
@@ -51,9 +50,6 @@ export function ChatsScreen(): ReactNode {
   const rows = listRows(state, folderId);
   const archived = archivedChats(state);
   const unread = totalUnread(state);
-  const online = state.users.filter((user) => user.online && user.id !== state.me.id).length;
-  const summary = [unread > 0 ? t('{count} unread', { count: unread }) : t('All caught up')];
-  if (online > 0) summary.push(t('{count} online', { count: online }));
 
   const showCapability = showsCapabilityChannels(folder);
   const hasCommunityService = capability.status.data?.community != null;
@@ -119,36 +115,27 @@ export function ChatsScreen(): ReactNode {
     <>
       <Screen
         header={
-          <TabHeader
-            title={t('Commons')}
-            subtitle={capability.status.data ? summary.join(' · ') : undefined}
-            actions={
-              <>
-                <IconButton icon="search" label={t('Search')} onClick={openSearch} />
-                <IconButton
-                  icon="more"
-                  label={t('More')}
-                  hasPopup="dialog"
-                  onClick={openOverflow}
-                />
-              </>
-            }
-          >
-            <button
-              type="button"
-              className="dshc-im-search dshc-im-chats__search"
-              onClick={openSearch}
-            >
-              <span className="dshc-im-search__glyph" aria-hidden="true">
-                <Icon name="search" size={17} />
-              </span>
-              <span className="dshc-im-chats__searchlabel">
-                {t(
-                  state.features ? 'Search chats and recent messages' : 'Search messages and chats',
-                )}
-              </span>
-            </button>
-          </TabHeader>
+          <header className="dshc-im-tabhead">
+            <div className="dshc-im-tabhead__row">
+              <button
+                type="button"
+                className="dshc-im-search dshc-im-chats__search"
+                onClick={openSearch}
+              >
+                <span className="dshc-im-search__glyph" aria-hidden="true">
+                  <Icon name="search" size={17} />
+                </span>
+                <span className="dshc-im-chats__searchlabel">
+                  {t(
+                    state.features
+                      ? 'Search chats and recent messages'
+                      : 'Search messages and chats',
+                  )}
+                </span>
+              </button>
+              <IconButton icon="more" label={t('More')} hasPopup="dialog" onClick={openOverflow} />
+            </div>
+          </header>
         }
       >
         <div className="dshc-im-chats">

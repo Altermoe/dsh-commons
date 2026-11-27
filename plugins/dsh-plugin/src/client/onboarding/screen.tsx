@@ -73,7 +73,7 @@ export function FirstRunCard({ guide }: { guide: GuideSession }): ReactNode {
           onClick={() => {
             card.current
               ?.closest('.dshc-im-screen')
-              ?.querySelector<HTMLElement>('.dshc-im-tabhead__title')
+              ?.querySelector<HTMLButtonElement>('.dshc-im-chats__search')
               ?.focus();
             guide.update({ action: 'skip' });
           }}

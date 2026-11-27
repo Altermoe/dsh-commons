@@ -319,7 +319,7 @@ export function ImApp({
             'button.dshc-im-guide-focus, .dshc-im-guide-focus button',
           )
         : undefined;
-    (entry ?? heading)?.focus();
+    (entry ?? heading ?? panel)?.focus();
   }, [guideEntry, route]);
 
   const openSheet = useCallback(

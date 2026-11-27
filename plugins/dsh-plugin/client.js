@@ -478,7 +478,7 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
 
 /* -- Search entry (a button that looks like the search field) ------------- */
 .dshc-im-chats__search{
-  display:flex;width:100%;align-items:center;gap:8px;min-height:38px;
+  flex:1;min-width:0;gap:8px;min-height:38px;
   padding:0 12px;border:0;border-radius:19px;
   background:var(--dshc-surface);color:var(--dshc-secondary);
   font:inherit;font-size:14px;text-align:left;cursor:pointer;
@@ -5395,7 +5395,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
 							label: t("Skip for now"),
 							onClick: () => {
-								card.current?.closest(".dshc-im-screen")?.querySelector(".dshc-im-tabhead__title")?.focus();
+								card.current?.closest(".dshc-im-screen")?.querySelector(".dshc-im-chats__search")?.focus();
 								guide.update({ action: "skip" });
 							}
 						})]
@@ -8149,7 +8149,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		// src/client/im/chats-screen.tsx
 		/**
-		* Chats root tab: headlines, search entry, folder capsules and the
+		* Chats root tab: search, chat actions, folder capsules and the
 		* dense conversation list, including the verified capability channels.
 		*
 		* The list is a projection of the optional community bootstrap plus the Host
@@ -8172,9 +8172,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const rows = listRows(state, folderId);
 			const archived = archivedChats(state);
 			const unread = totalUnread(state);
-			const online = state.users.filter((user) => user.online && user.id !== state.me.id).length;
-			const summary = [unread > 0 ? t("{count} unread", { count: unread }) : t("All caught up")];
-			if (online > 0) summary.push(t("{count} online", { count: online }));
 			const showCapability = showsCapabilityChannels(folder);
 			const hasCommunityService = capability.status.data?.community != null;
 			const statusFailure = capability.status.error ?? capability.status.data?.communityError;
@@ -8227,33 +8224,30 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}, event.currentTarget);
 			};
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
-				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabHeader, {
-					title: t("Commons"),
-					subtitle: capability.status.data ? summary.join(" · ") : void 0,
-					actions: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
-						icon: "search",
-						label: t("Search"),
-						onClick: openSearch
-					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
-						icon: "more",
-						label: t("More"),
-						hasPopup: "dialog",
-						onClick: openOverflow
-					})] }),
-					children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
-						type: "button",
-						className: "dshc-im-search dshc-im-chats__search",
-						onClick: openSearch,
-						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-im-search__glyph",
-							"aria-hidden": "true",
-							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
-								name: "search",
-								size: 17
-							})
-						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-im-chats__searchlabel",
-							children: t(state.features ? "Search chats and recent messages" : "Search messages and chats")
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("header", {
+					className: "dshc-im-tabhead",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-tabhead__row",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+							type: "button",
+							className: "dshc-im-search dshc-im-chats__search",
+							onClick: openSearch,
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-search__glyph",
+								"aria-hidden": "true",
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+									name: "search",
+									size: 17
+								})
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-chats__searchlabel",
+								children: t(state.features ? "Search chats and recent messages" : "Search messages and chats")
+							})]
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+							icon: "more",
+							label: t("More"),
+							hasPopup: "dialog",
+							onClick: openOverflow
 						})]
 					})
 				}),
@@ -16819,7 +16813,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				if (!leftGuideScreen && !endedGuide) return;
 				const panel = contentRef.current;
 				const heading = panel?.querySelector("[role=\"heading\"][tabindex=\"-1\"]");
-				((route.name === "tabs" ? panel?.querySelector("button.dshc-im-guide-focus, .dshc-im-guide-focus button") : void 0) ?? heading)?.focus();
+				((route.name === "tabs" ? panel?.querySelector("button.dshc-im-guide-focus, .dshc-im-guide-focus button") : void 0) ?? heading ?? panel)?.focus();
 			}, [guideEntry, route]);
 			const openSheet = (0, react.useCallback)((config, trigger) => {
 				const content = contentRef.current;
@@ -17507,9 +17501,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Search inside a chat to find older messages.": "要查找更早的消息，请进入对应会话搜索。",
 			Settings: "设置",
 			"Search messages and chats": "搜索消息和聊天",
-			"All caught up": "全部已读",
-			"{count} unread": "{count} 条未读",
-			"{count} online": "{count} 人在线",
 			"Chat folders": "聊天文件夹",
 			"Edit folders": "管理文件夹",
 			"All chats": "全部聊天",

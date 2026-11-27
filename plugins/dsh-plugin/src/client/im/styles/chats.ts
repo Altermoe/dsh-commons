@@ -22,7 +22,7 @@ export const CHATS_CSS = `
 
 /* -- Search entry (a button that looks like the search field) ------------- */
 .dshc-im-chats__search{
-  display:flex;width:100%;align-items:center;gap:8px;min-height:38px;
+  flex:1;min-width:0;gap:8px;min-height:38px;
   padding:0 12px;border:0;border-radius:19px;
   background:var(--dshc-surface);color:var(--dshc-secondary);
   font:inherit;font-size:14px;text-align:left;cursor:pointer;

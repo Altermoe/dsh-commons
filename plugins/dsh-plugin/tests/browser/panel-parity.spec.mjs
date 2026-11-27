@@ -95,6 +95,7 @@ const CASES = [
     members: 'Members',
     profile: 'My profile',
     search: 'Search',
+    searchEntry: 'Search chats and recent messages',
     expand: 'Expand community',
     write: 'Write a message',
     attach: 'Attach',
@@ -110,6 +111,7 @@ const CASES = [
     members: '成员',
     profile: '我的',
     search: '搜索',
+    searchEntry: '搜索会话和近期消息',
     expand: '展开社区',
     write: '写消息',
     attach: '附件',
@@ -133,6 +135,7 @@ for (const scenario of CASES) {
       members,
       profile,
       search,
+      searchEntry,
       expand,
       write,
       attach,
@@ -176,9 +179,26 @@ for (const scenario of CASES) {
           'background-color',
           'rgb(72, 104, 178)',
         );
-        await panel.getByRole('button', { name: search, exact: true }).focus();
-        await panel.getByRole('button', { name: search, exact: true }).press('Tab');
-        await expect(panel.getByRole('button', { name: more, exact: true })).toBeFocused();
+        const header = panel.locator('.dshc-im-tabhead');
+        const entry = header.getByRole('button', { name: searchEntry, exact: true });
+        const overflow = header.getByRole('button', { name: more, exact: true });
+        await expect(header).toHaveText(searchEntry);
+        await expect(header.getByRole('button')).toHaveCount(2);
+        await expect(entry).toBeVisible();
+        await expect(overflow).toBeVisible();
+        const entryBounds = await entry.boundingBox();
+        const moreBounds = await overflow.boundingBox();
+        expect(entryBounds.x + entryBounds.width).toBeLessThan(moreBounds.x);
+        expect(entryBounds.y + entryBounds.height / 2).toBeCloseTo(
+          moreBounds.y + moreBounds.height / 2,
+        );
+
+        await entry.press('Enter');
+        const input = panel.getByRole('searchbox', { name: search, exact: true });
+        await expect(input).toBeFocused();
+        await input.press('Escape');
+        await entry.press('Tab');
+        await expect(overflow).toBeFocused();
       }
       await comparePanels(preview, artifact, [
         ':scope',
