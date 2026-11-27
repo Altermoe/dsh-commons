@@ -4,6 +4,7 @@
 
 ## 开发入口
 
+- 任何面向用户的报错都须说明发生了什么，并给出用户可执行的解决措施。需要管理员协助时，说明应联系谁、请其检查什么。
 - 查根脚本、运行时要求和包管理器版本，按上手指南准备环境。 [根 package.json](package.json) · [上手指南](docs/getting-started.md)
 - 插件构建与预览命令见包脚本，预览、调试和宿主安装步骤见插件指南。 [插件 package.json](plugins/dsh-plugin/package.json) · [插件指南](docs/guides/dsh-plugin.md)
 - 修改协议前先读跨节点调用契约，语义变更须同步更新契约。模块职责和平台差异见架构与兼容性说明。 [跨节点调用契约](specs/001-cross-node-invocation/spec.md) · [架构说明](docs/explanation/architecture.md) · [兼容性说明](docs/reference/compatibility.md)
