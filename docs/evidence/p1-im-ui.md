@@ -4,7 +4,7 @@ type: evidence
 status: current
 audience: [contributor, agent]
 owner: cyrene
-verified: 2026-11-24
+verified: 2026-11-27
 applies_to: 当前 main
 ---
 
@@ -229,3 +229,9 @@ Chromium 通过 DSH 模块加载协议挂载构建后的 `client.js`。500 CSS p
 在 Windows 安装包附带的 DSH Web 0.2.2-rc.1 中，用隔离 profile 从「右侧栏 → 新建标签 → Commons」加载与仓库相同的构建产物。面板为 719×962 CSS px 时，拖动分隔条可将中栏加宽到 320 CSS px。拖动宿主右栏手柄缩到 459×962 CSS px，底栏悬浮，滚动区延伸至面板底部。从「我的」打开「关于」再拉宽，右侧保留「关于」，中栏恢复为个人菜单并保留宽度。真实 Commons 状态路由返回 200，浏览器无未捕获异常。 [宿主安装步骤](../guides/dsh-plugin.md#1-安装) · [缺口清单](gaps.md)
 
 构建、格式、Lint、文档和配置参考检查通过。Chromium 通过 11 项预览及 6 项引导测试。端到端测试以 `--maxWorkers=2` 重跑通过，同样并发下 `pnpm test:coverage` 的 594 项测试通过，行覆盖率为 90.62%。 [CI 配置](../../.github/workflows/ci.yml) · [覆盖率配置](../../vitest.config.ts)
+
+## 17. 2026-11-27 · Host 通知与社区空态
+
+在 DSH Web 独立 profile 中加载构建后的插件，关闭社区服务，将本机节点指向未监听的回环地址。575 CSS px 面板顶部出现一条同宽提示。点开可分别查看社区服务缺失与目录连接失败的处理步骤，展开技术详情可见 `PEER_UNREACHABLE`。重试后宿主再次请求目录，插件设置可从通知直接打开。关闭顶部提示后，「聊天 → 更多 → 通知面板」仍能查看这两项故障。聊天列表的「去发现」可打开发现页。 [宿主安装步骤](../guides/dsh-plugin.md#1-安装) · [通知面板实现](../../plugins/dsh-plugin/src/client/im/host-notifications.tsx)
+
+Chromium 产物回归在 220 和 760 CSS px 下测量顶部提示与面板的边界。用例还验证故障恢复后通知消失、同一故障再次发生时重新提示。列表回归覆盖一个站点离线而另一个站点有群组、文件夹筛选后无匹配项及只有收藏夹的情况。 [产物回归](../../plugins/dsh-plugin/tests/browser/host-notifications.spec.mjs) · [聊天列表测试](../../plugins/dsh-plugin/src/client/im/capability-screens.spec.ts) · [通知聚合测试](../../plugins/dsh-plugin/src/client/im/host-notices.spec.ts)

@@ -45,6 +45,8 @@ import { MembersScreen } from './members-screen.js';
 import { createImState, imReducer } from './reducer.js';
 import { CreateScreen } from './create-screen.js';
 import { Icon } from './icons.js';
+import { hostNotices } from './host-notices.js';
+import { HostNoticeBanner, HostNotificationsScreen } from './host-notifications.js';
 import { InfoScreen } from './info-screen.js';
 import { MediaViewer } from './media-viewer.js';
 import type {
@@ -303,12 +305,33 @@ export function ImApp({
   }, [bootstrap?.me.id]);
   const toastId = useRef(0);
   const route = stack[stack.length - 1] ?? tabRoute(tab);
+  const notices = useMemo(() => hostNotices(capability), [capability]);
+  const [dismissedNotices, setDismissedNotices] = useState<readonly string[]>([]);
+  const bannerNotices = notices.filter((notice) => !dismissedNotices.includes(notice.id));
+  useEffect(() => {
+    // A refresh clears in-flight request errors. Only a settled result confirms recovery.
+    if (
+      capability.status.phase === 'loading' ||
+      capability.catalog.phase === 'loading' ||
+      capability.tools.phase === 'loading'
+    )
+      return;
+    setDismissedNotices((previous) => {
+      const active = previous.filter((id) => notices.some((notice) => notice.id === id));
+      return active.length === previous.length ? previous : active;
+    });
+  }, [capability.catalog.phase, capability.status.phase, capability.tools.phase, notices]);
   const atRoot = route.name === 'tabs';
   const section = SECTIONS[tab];
   const SectionScreen = section.screen;
   const contentRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (route.name === 'notifications') {
+      mainRef.current?.querySelector<HTMLElement>('[role="heading"][tabindex="-1"]')?.focus();
+    }
+  }, [route]);
   const sheetOrigin = useRef<{ route: ImRoute; trigger: HTMLElement | null } | null>(null);
   // Keep the guide open while a real task it launched is on top of the stack.
   const guideEntry = stack.find((entry) => entry.name === 'onboarding');
@@ -547,6 +570,7 @@ export function ImApp({
       return <InfoScreen chatId={route.chatId} tab={route.tab} />;
     }
     if (route.name === 'user') return <UserProfileScreen userId={route.userId} />;
+    if (route.name === 'notifications') return <HostNotificationsScreen notices={notices} />;
     if (route.name === 'community') return <CommunityScreen communityId={route.communityId} />;
     if (route.name === 'discovery') return <DiscoveryScreen />;
     if (route.name === 'discovery-address')
@@ -606,53 +630,65 @@ export function ImApp({
         data-corners={state.settings.corners}
         style={{ ['--dshc-im-text-scale' as string]: `${state.settings.textSize / 100}` }}
       >
-        <div className="dshc-im-shell" data-section-root={atRoot} ref={contentRef} tabIndex={-1}>
-          <div className="dshc-im-stage">
-            {needsReload || failure !== null ? (
-              <div className="dshc-im-command-feedback" role="alert">
-                <span>
-                  {needsReload
-                    ? t('Change saved. Reload community data to see the result.')
-                    : t(
-                        discoveryError ?? failure?.message ?? 'Request failed',
-                        failure?.details as Record<string, string | number> | undefined,
-                      )}
-                </span>
-                {needsReload || checking ? (
-                  <TextButton
-                    label={t(checking ? 'Check operation' : 'Reload community')}
-                    disabled={busy}
-                    onClick={() => void retry()}
-                  />
-                ) : (
-                  <TextButton label={t('Dismiss')} onClick={dismiss} />
-                )}
-              </div>
-            ) : null}
-            <div className="dshc-im-workspace">
-              <SectionNavigation label={t('Resize section navigation')} paneRef={sectionRef}>
-                <ImAppContext.Provider value={{ ...contextValue, ui: sectionUi }}>
-                  <SectionScreen />
-                </ImAppContext.Provider>
-              </SectionNavigation>
-              <div className="dshc-im-main" ref={mainRef}>
-                {screen}
+        <div className="dshc-im-content" ref={contentRef} tabIndex={-1}>
+          {route.name !== 'notifications' && bannerNotices.length > 0 ? (
+            <HostNoticeBanner
+              notices={bannerNotices}
+              onOpen={() => push({ name: 'notifications' })}
+              onDismiss={() => {
+                setDismissedNotices(notices.map((notice) => notice.id));
+                contentRef.current?.focus({ preventScroll: true });
+              }}
+            />
+          ) : null}
+          <div className="dshc-im-shell" data-section-root={atRoot}>
+            <div className="dshc-im-stage">
+              {needsReload || failure !== null ? (
+                <div className="dshc-im-command-feedback" role="alert">
+                  <span>
+                    {needsReload
+                      ? t('Change saved. Reload community data to see the result.')
+                      : t(
+                          discoveryError ?? failure?.message ?? 'Request failed',
+                          failure?.details as Record<string, string | number> | undefined,
+                        )}
+                  </span>
+                  {needsReload || checking ? (
+                    <TextButton
+                      label={t(checking ? 'Check operation' : 'Reload community')}
+                      disabled={busy}
+                      onClick={() => void retry()}
+                    />
+                  ) : (
+                    <TextButton label={t('Dismiss')} onClick={dismiss} />
+                  )}
+                </div>
+              ) : null}
+              <div className="dshc-im-workspace">
+                <SectionNavigation label={t('Resize section navigation')} paneRef={sectionRef}>
+                  <ImAppContext.Provider value={{ ...contextValue, ui: sectionUi }}>
+                    <SectionScreen />
+                  </ImAppContext.Provider>
+                </SectionNavigation>
+                <div className="dshc-im-main" ref={mainRef}>
+                  {screen}
+                </div>
               </div>
             </div>
+            <nav className="dshc-im-tabbar" aria-label={t('Main navigation')}>
+              {(['members', 'chats', 'profile'] as const).map((id) => (
+                <TabItem
+                  key={id}
+                  tab={id}
+                  icon={SECTIONS[id].icon}
+                  label={t(SECTIONS[id].label)}
+                  active={tab === id}
+                  badge={id === 'chats' ? unread : undefined}
+                  onSelect={reset}
+                />
+              ))}
+            </nav>
           </div>
-          <nav className="dshc-im-tabbar" aria-label={t('Main navigation')}>
-            {(['members', 'chats', 'profile'] as const).map((id) => (
-              <TabItem
-                key={id}
-                tab={id}
-                icon={SECTIONS[id].icon}
-                label={t(SECTIONS[id].label)}
-                active={tab === id}
-                badge={id === 'chats' ? unread : undefined}
-                onSelect={reset}
-              />
-            ))}
-          </nav>
         </div>
         {sheet === null ? null : <SheetHost config={sheet} t={t} onClose={() => setSheet(null)} />}
         <ToastHost toasts={toasts} />

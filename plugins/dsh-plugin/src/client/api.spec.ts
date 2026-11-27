@@ -5,7 +5,7 @@
  * the difference between "a body that mentions an error" and "a failed call",
  * which decides whether the panel shows data or an error block.
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readPanelStatus, request, setTransport } from './api.ts';
 import type { TransportResponse } from './types.ts';
 
@@ -21,9 +21,20 @@ function respond(body: unknown, status = 200): TransportResponse {
 
 afterEach(() => {
   setTransport(null);
+  vi.unstubAllGlobals();
 });
 
 describe('request', () => {
+  it('requests a fresh health probe on retry while routine refreshes use cached health', async () => {
+    const fetch = vi.fn(async (_url: string) => respond({ configured: true }));
+    vi.stubGlobal('fetch', fetch);
+    await readPanelStatus();
+    await readPanelStatus(undefined, 'fresh');
+    expect(fetch.mock.calls.map(([url]) => url.split('?')[1])).toEqual([
+      'imVersion=1&health=cached',
+      'imVersion=1',
+    ]);
+  });
   it('keeps capability status available when a community snapshot is incomplete', async () => {
     setTransport(async () => respond({ configured: true, subject: 'user:alice', community: {} }));
     const status = await readPanelStatus();

@@ -87,7 +87,9 @@ export function DiscoveryScreen(): ReactNode {
           title={t('Discover & join')}
           onBack={ui.back}
           actions={
-            <IconButton icon="settings" label={t('Community sources')} onClick={openSources} />
+            discovery && (
+              <IconButton icon="settings" label={t('Community sources')} onClick={openSources} />
+            )
           }
         />
       }
@@ -95,7 +97,10 @@ export function DiscoveryScreen(): ReactNode {
       {discovery === undefined ? (
         <EmptyState
           icon="community"
-          title={t('This Host does not provide community services yet.')}
+          title={t('Community discovery is unavailable')}
+          text={t(
+            'Check the Host connection and turn on “Enable community discovery and chats” in Plugin settings.',
+          )}
           action={
             <TextButton
               label={t('Plugin settings')}

@@ -67,6 +67,17 @@ describe('verified capability channels without community data', () => {
     expandedCommunities: [],
   };
 
+  function renderChats(context: ImAppContextValue): string {
+    vi.stubGlobal('React', React);
+    return renderToStaticMarkup(
+      React.createElement(
+        ImAppContext.Provider,
+        { value: context },
+        React.createElement(ChatsScreen),
+      ),
+    );
+  }
+
   it('shows catalog scope counts and keeps node health out of community membership', () => {
     // The unit project's JSX transform expects React in scope at render time.
     vi.stubGlobal('React', React);
@@ -104,28 +115,81 @@ describe('verified capability channels without community data', () => {
     expect(html).not.toContain('Profile photo and passkeys');
   });
 
-  it('renders navigation before the first Host response and offers settings when both services are absent', () => {
+  it('renders navigation and waits for the first Host response before offering discovery', () => {
     vi.stubGlobal('React', React);
     const first = renderToStaticMarkup(React.createElement(CommonsPanel, { t: app.t }));
     expect(first).toContain('aria-label="Main navigation"');
     expect(first).toContain('aria-label="My profile"');
-    const context = {
+    expect(first).toContain('Loading…');
+    expect(first).not.toContain('No available communities');
+    const empty = renderChats({
       ...app,
       capability: {
         ...app.capability,
         entries: [],
         status: { ...ready, data: { configured: false } },
       },
-    };
-    const empty = renderToStaticMarkup(
-      React.createElement(
-        ImAppContext.Provider,
-        { value: context },
-        React.createElement(ChatsScreen),
-      ),
-    );
-    expect(empty).toContain('Plugin settings');
+    });
+    expect(empty).toContain('No available communities');
+    expect(empty).toContain('Discover communities');
+    expect(empty).not.toContain('This Host does not provide');
+    expect(empty).not.toContain('Plugin settings');
     expect(empty).not.toContain('cordis.patch.yml');
+  });
+
+  it('shows discovery alongside saved messages and verified tools when no Host supplies rooms', () => {
+    const savedOnly = createImState();
+    savedOnly.chats.push({ id: 'saved', kind: 'saved', color: '' });
+    const html = renderChats({
+      ...app,
+      state: savedOnly,
+      capability: {
+        ...app.capability,
+        dropped: [{ id: 'invalid-tool' }],
+        status: { ...ready, data: { configured: true, community: savedOnly } },
+      },
+    });
+    expect(html).toContain('Saved Messages');
+    expect(html).toContain('echo.echo');
+    expect(html).toContain('Discover communities');
+    expect(html).not.toContain('entries dropped');
+  });
+
+  it('keeps errors out of the list and distinguishes an empty folder from no available sites', () => {
+    const failure = { code: 'PEER_UNREACHABLE', message: 'Could not reach site A' };
+    const failed = { phase: 'error', data: null, error: failure } as const;
+    const capability = { ...app.capability, status: failed, catalog: failed, entries: [] };
+    const empty = renderChats({ ...app, capability });
+    expect(empty).toContain('Discover communities');
+    expect(empty).not.toContain(failure.code);
+    expect(empty).not.toContain(failure.message);
+    expect(empty).not.toContain('Capability channels');
+    const state = createImState();
+    state.chats.push({ id: 'site-b-room', title: 'Group on site B', kind: 'group', color: '' });
+    state.discovery = {
+      accounts: [
+        { origin: 'https://a.test', signedIn: false, operator: false, issue: failure.code },
+        { origin: 'https://b.test', signedIn: true, operator: false },
+      ],
+      sources: [],
+      recommendedSources: [],
+      verified: {},
+    };
+    const partial = {
+      ...app,
+      state,
+      capability: {
+        ...capability,
+        status: { ...ready, data: { configured: true, community: state } },
+      },
+    };
+    const all = renderChats(partial);
+    expect(all).toContain('Group on site B');
+    expect(all).not.toContain('No available communities');
+    expect(all).not.toContain(failure.message);
+    const filtered = renderChats({ ...partial, folderId: 'channels' });
+    expect(filtered).toContain('No chats in this folder');
+    expect(filtered).not.toContain('No available communities');
   });
 
   it('exposes native playback and authenticated downloads for real attachments', () => {

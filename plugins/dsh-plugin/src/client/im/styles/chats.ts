@@ -129,10 +129,6 @@ export const CHATS_CSS = `
   flex:none;font-size:11px;color:var(--dsw-alias-label-tertiary);
   font-variant-numeric:tabular-nums;
 }
-.dshc-im-caps__note{
-  margin:0;padding:8px 14px;font-size:11px;line-height:1.4;
-  color:var(--dsw-alias-label-tertiary);
-}
 .dshc-im-caps__skel{display:flex;flex-direction:column}
 .dshc-im-caps__skel-line{border-radius:4px}
 .dshc-im-caps__skel-line--title{width:52%;height:10px}

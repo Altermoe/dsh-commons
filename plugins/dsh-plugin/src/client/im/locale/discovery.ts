@@ -1,5 +1,8 @@
 export const IM_DISCOVERY_ZH: Record<string, string> = {
   'Discover & join': '发现与加入',
+  'Community discovery is unavailable': '暂时无法发现社区',
+  'Check the Host connection and turn on “Enable community discovery and chats” in Plugin settings.':
+    '请检查与 Host 的连接，并在插件设置中勾选“启用社区发现与聊天”。',
   'No communities yet': '还没有加入社区',
   'Join your first community': '加入第一个社区',
   'This Host does not provide community services yet.': '当前 Host 尚未提供社区服务。',

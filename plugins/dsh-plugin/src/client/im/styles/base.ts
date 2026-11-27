@@ -27,7 +27,7 @@ export const BASE_CSS = `
   --dshc-im-warn:var(--dsw-alias-state-warn-primary);
   --dshc-im-idle:var(--dsw-alias-state-idle-primary);
 }
-.dshc-im-screen{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
+.dshc-im-content,.dshc-im-screen{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
 .dshc-im-screen__scroll{
   display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;
   overscroll-behavior:contain;padding-bottom:8px;

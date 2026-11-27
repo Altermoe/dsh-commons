@@ -63,6 +63,28 @@ export const SHELL_CSS = `
   border-bottom:1px solid var(--dsw-alias-border-l3);background:var(--dshc-surface);
   color:var(--dsw-alias-label-primary);font-size:12px;overflow-wrap:anywhere;
 }
+.dshc-im-notice-banner{
+  display:flex;flex:none;align-items:center;gap:4px;min-width:0;padding:2px 6px;
+  border-bottom:1px solid var(--dshc-im-hairline);
+  background:color-mix(in srgb,var(--dshc-im-warn) 9%,var(--dshc-base));color:var(--dshc-text);
+}
+.dshc-im-notice-banner__open{
+  display:flex;flex:1;align-items:center;gap:8px;min-width:0;min-height:36px;padding:4px 6px;
+  border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:13px;
+  text-align:start;cursor:pointer;
+}
+.dshc-im-notice-banner__open:hover{background:var(--dshc-hover)}
+.dshc-im-notice-banner__open>svg{flex:none;color:var(--dshc-im-warn)}
+.dshc-im-notice-banner__summary{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dshc-im-notice-banner__link{flex:none;color:var(--dshc-im-accent);font-size:12px;font-weight:600}
+.dshc-im-notices{display:grid;gap:10px;margin:0;padding:12px;list-style:none}
+.dshc-im-notice{
+  display:grid;gap:8px;min-width:0;padding:12px 14px 6px;border-radius:12px;
+  background:var(--dshc-surface);overflow-wrap:anywhere;
+}
+.dshc-im-notice>h3{margin:0;font-size:14px;font-weight:600}
+.dshc-im-notice p{margin:0;color:var(--dshc-secondary);font-size:13px;line-height:1.5}
+.dshc-im-notice__actions{display:flex;flex-wrap:wrap;gap:4px}
 
 /* -- Floating action button ---------------------------------------------- */
 .dshc-im-fab{

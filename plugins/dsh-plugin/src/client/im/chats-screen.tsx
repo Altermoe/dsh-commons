@@ -13,7 +13,6 @@
 
 import { Fragment } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
-import { ErrorBlock } from '../components/primitives.js';
 import { SkeletonFeed } from '../components/skeleton.js';
 import { FirstRunCard } from '../onboarding/screen.js';
 import { CapabilitySection } from './chats/capability-section.js';
@@ -22,6 +21,7 @@ import { CommunityRow } from './chats/community-row.js';
 import { FolderBar } from './chats/folder-bar.js';
 import { archivedChats, folderById, listRows } from './chats/rows.js';
 import { useImApp } from './context.js';
+import { hasCommunityRooms } from './host-notices.js';
 import { Icon } from './icons.js';
 import { canCreateRoom, chatUnread, totalUnread, visibleChats } from './model.js';
 import {
@@ -52,11 +52,11 @@ export function ChatsScreen(): ReactNode {
   const unread = totalUnread(state);
 
   const showCapability = showsCapabilityChannels(folder);
-  const hasCommunityService = capability.status.data?.community != null;
-  const statusFailure = capability.status.error ?? capability.status.data?.communityError;
-  const hasJoined = state.communities.some((community) => community.isMember);
-  const hasOtherChats =
-    rows.length === 0 && folderId !== 'all' && listRows(state, 'all').length > 0;
+  const hasRooms = hasCommunityRooms(state);
+  const loadingCommunity =
+    capability.status.data === null &&
+    (capability.status.phase === 'idle' || capability.status.phase === 'loading');
+  const listEmpty = rows.length === 0 && (!showCapability || capability.entries.length === 0);
   const canCreate = canCreateRoom(state);
 
   const openSearch = (): void => ui.push({ name: 'search', mode: 'global' });
@@ -87,6 +87,12 @@ export function ChatsScreen(): ReactNode {
             label: t('Archived chats'),
             hint: t('{count} chats', { count: archived.length }),
             onSelect: () => ui.push({ name: 'archived' }),
+          },
+          {
+            id: 'notifications',
+            icon: 'bell',
+            label: t('Notification center'),
+            onSelect: () => ui.push({ name: 'notifications' }),
           },
           ...(canCreate
             ? [
@@ -141,19 +147,11 @@ export function ChatsScreen(): ReactNode {
         <div className="dshc-im-chats">
           <FolderBar />
           {guide?.showCard && folderId === 'all' ? <FirstRunCard guide={guide} /> : null}
-          {state.discovery === undefined ? null : hasJoined ? (
+          {hasRooms && state.discovery !== undefined ? (
             <Section>
               <ListRow icon="search" title={t('Discover & join')} chevron onClick={openDiscovery} />
             </Section>
-          ) : (
-            <EmptyState
-              icon="community"
-              title={t('No communities yet')}
-              action={
-                <PrimaryButton label={t('Join your first community')} onClick={openDiscovery} />
-              }
-            />
-          )}
+          ) : null}
           {rows.length === 0 ? null : (
             <div className="dshc-im-chatlist">
               {rows.map((row) => {
@@ -179,49 +177,37 @@ export function ChatsScreen(): ReactNode {
             </div>
           )}
           {showCapability ? <CapabilitySection /> : null}
-          {statusFailure && (
-            <ErrorBlock t={t} failure={statusFailure} onRetry={() => capability.refresh()} />
-          )}
-          {!capability.status.data ? (
-            statusFailure ? null : (
-              <SkeletonFeed t={t} />
-            )
-          ) : !hasCommunityService ? (
+          {loadingCommunity ? (
+            <SkeletonFeed t={t} />
+          ) : !hasRooms ? (
             <EmptyState
               icon="community"
-              title={t('This Host does not provide community services yet.')}
+              title={t('No available communities')}
+              action={<PrimaryButton label={t('Discover communities')} onClick={openDiscovery} />}
+            />
+          ) : listEmpty && folder !== undefined && folder.id !== 'all' ? (
+            <EmptyState
+              icon="folder"
+              title={t('No chats in this folder')}
+              text={t('Pick another folder or create a new one.')}
               action={
                 <TextButton
-                  label={t('Plugin settings')}
-                  onClick={() => ui.push({ name: 'settings', page: 'plugin' })}
+                  label={t('Edit folders')}
+                  onClick={() => ui.push({ name: 'settings', page: 'folders' })}
                 />
               }
             />
-          ) : rows.length === 0 && (hasOtherChats || state.discovery === undefined) ? (
-            hasOtherChats ? (
-              <EmptyState
-                icon="folder"
-                title={t('No chats in this folder')}
-                text={t('Pick another folder or create a new one.')}
-                action={
-                  <TextButton
-                    label={t('Edit folders')}
-                    onClick={() => ui.push({ name: 'settings', page: 'folders' })}
-                  />
-                }
-              />
-            ) : (
-              <EmptyState
-                icon="chats"
-                title={t('No chats yet')}
-                text={t('Groups and channels appear here when available.')}
-                action={
-                  canCreate ? (
-                    <PrimaryButton label={t('New chat')} onClick={() => ui.compose()} />
-                  ) : undefined
-                }
-              />
-            )
+          ) : listEmpty && state.discovery === undefined ? (
+            <EmptyState
+              icon="chats"
+              title={t('No chats yet')}
+              text={t('Groups and channels appear here when available.')}
+              action={
+                canCreate ? (
+                  <PrimaryButton label={t('New chat')} onClick={() => ui.compose()} />
+                ) : undefined
+              }
+            />
           ) : null}
         </div>
       </Screen>

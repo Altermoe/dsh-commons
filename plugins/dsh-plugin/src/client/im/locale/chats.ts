@@ -68,6 +68,8 @@ export const IM_CHATS_ZH: Record<string, string> = {
   'Open channel': '打开频道',
 
   // Empty states
+  'No available communities': '没有可用社区',
+  'Discover communities': '去发现',
   'No chats yet': '还没有聊天',
   'No chats in this folder': '此文件夹中没有聊天',
   'Pick another folder or create a new one.': '换个文件夹，或新建一个。',

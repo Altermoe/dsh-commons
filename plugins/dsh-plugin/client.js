@@ -41,7 +41,7 @@ window.__ModuleLoader__.load({
   --dshc-im-warn:var(--dsw-alias-state-warn-primary);
   --dshc-im-idle:var(--dsw-alias-state-idle-primary);
 }
-.dshc-im-screen{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
+.dshc-im-content,.dshc-im-screen{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
 .dshc-im-screen__scroll{
   display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;
   overscroll-behavior:contain;padding-bottom:8px;
@@ -392,6 +392,28 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
   border-bottom:1px solid var(--dsw-alias-border-l3);background:var(--dshc-surface);
   color:var(--dsw-alias-label-primary);font-size:12px;overflow-wrap:anywhere;
 }
+.dshc-im-notice-banner{
+  display:flex;flex:none;align-items:center;gap:4px;min-width:0;padding:2px 6px;
+  border-bottom:1px solid var(--dshc-im-hairline);
+  background:color-mix(in srgb,var(--dshc-im-warn) 9%,var(--dshc-base));color:var(--dshc-text);
+}
+.dshc-im-notice-banner__open{
+  display:flex;flex:1;align-items:center;gap:8px;min-width:0;min-height:36px;padding:4px 6px;
+  border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:13px;
+  text-align:start;cursor:pointer;
+}
+.dshc-im-notice-banner__open:hover{background:var(--dshc-hover)}
+.dshc-im-notice-banner__open>svg{flex:none;color:var(--dshc-im-warn)}
+.dshc-im-notice-banner__summary{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dshc-im-notice-banner__link{flex:none;color:var(--dshc-im-accent);font-size:12px;font-weight:600}
+.dshc-im-notices{display:grid;gap:10px;margin:0;padding:12px;list-style:none}
+.dshc-im-notice{
+  display:grid;gap:8px;min-width:0;padding:12px 14px 6px;border-radius:12px;
+  background:var(--dshc-surface);overflow-wrap:anywhere;
+}
+.dshc-im-notice>h3{margin:0;font-size:14px;font-weight:600}
+.dshc-im-notice p{margin:0;color:var(--dshc-secondary);font-size:13px;line-height:1.5}
+.dshc-im-notice__actions{display:flex;flex-wrap:wrap;gap:4px}
 
 /* -- Floating action button ---------------------------------------------- */
 .dshc-im-fab{
@@ -610,10 +632,6 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
 .dshc-im-caps__count{
   flex:none;font-size:11px;color:var(--dsw-alias-label-tertiary);
   font-variant-numeric:tabular-nums;
-}
-.dshc-im-caps__note{
-  margin:0;padding:8px 14px;font-size:11px;line-height:1.4;
-  color:var(--dsw-alias-label-tertiary);
 }
 .dshc-im-caps__skel{display:flex;flex-direction:column}
 .dshc-im-caps__skel-line{border-radius:4px}
@@ -2372,7 +2390,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				return textOf(value);
 			}
 		}
-		const PANEL_STATUS = "status?imVersion=1&health=cached";
+		const PANEL_STATUS = "status?imVersion=1";
+		const CACHED_PANEL_STATUS = PANEL_STATUS + "&health=cached";
 		/** Capture the current transport generation before starting an asynchronous operation. */
 		function transportIsCurrent() {
 			return () => true;
@@ -2421,9 +2440,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return request(path);
 		}
 		/** A disconnected or still-starting Host may answer with an HTML page. */
-		async function readPanelStatus(signal) {
+		async function readPanelStatus(signal, health = "cached") {
 			const timeout = AbortSignal.timeout(3e4);
-			const data = await request(PANEL_STATUS, { signal: signal === void 0 ? timeout : AbortSignal.any([signal, timeout]) });
+			const data = await request(health === "cached" ? CACHED_PANEL_STATUS : PANEL_STATUS, { signal: signal === void 0 ? timeout : AbortSignal.any([signal, timeout]) });
 			if (typeof data?.configured !== "boolean") throw new Error("The DSH host returned an invalid Commons status.");
 			const im = data.community;
 			if (im != null && (!im.me?.id || !Array.isArray(im.chats) || !Array.isArray(im.users) || !Array.isArray(im.communities) || !im.messages)) return {
@@ -5741,6 +5760,18 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				})]
 			});
 		}
+		// src/client/components/chat-row.tsx
+		/** Compact chip. Text is mandatory; colour is decorative only. */
+		function Chip({ text, strong = false }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+				className: strong ? "dshc-u-badge dshc-u-badge-strong" : "dshc-u-badge",
+				children: text
+			});
+		}
+		/** Avatar-rail glyph from the first two letters of a name. */
+		function initials(value) {
+			return value.replace(/[^a-zA-Z0-9一-龥]/g, "").slice(0, 2).toUpperCase() || "?";
+		}
 		// src/client/components/primitives.tsx
 		/** Inline loading placeholder for one section. */
 		function Loading({ t }) {
@@ -5849,18 +5880,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				spellCheck: false,
 				onChange: (event) => onChange(event.target.value)
 			});
-		}
-		// src/client/components/chat-row.tsx
-		/** Compact chip. Text is mandatory; colour is decorative only. */
-		function Chip({ text, strong = false }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-				className: strong ? "dshc-u-badge dshc-u-badge-strong" : "dshc-u-badge",
-				children: text
-			});
-		}
-		/** Avatar-rail glyph from the first two letters of a name. */
-		function initials(value) {
-			return value.replace(/[^a-zA-Z0-9一-龥]/g, "").slice(0, 2).toUpperCase() || "?";
 		}
 		// src/client/components/catalog.tsx
 		/** Capability manifest facts and the session-scoped enable/disable controls. */
@@ -7901,64 +7920,29 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}, `capability-skeleton-${index}`))
 			});
 		}
-		/**
-		* Capability channel block.
-		*
-		* Returns `null` when the catalog has nothing to say: no entries, no loading
-		* and no error. Callers decide whether the folder shows capability channels at
-		* all (`all` or a channel-type folder).
-		*/
+		/** Verified channels and their loading placeholder in the selected folder. */
 		function CapabilitySection() {
 			const { t, capability } = useImApp();
 			const phase = capability.catalog.phase;
 			const loading = phase === "loading" || phase === "idle";
-			const error = capability.catalog.error;
 			const entries = capability.entries;
-			const dropped = capability.dropped;
-			if (!loading && error === null && entries.length === 0 && dropped.length === 0) return null;
+			if (!loading && entries.length === 0) return null;
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("section", {
 				className: "dshc-im-caps",
 				"aria-label": t("Capability channels"),
-				children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: "dshc-im-caps__head",
-						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-im-caps__title",
-							children: t("Capability channels")
-						}), loading ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-im-caps__count",
-							children: entries.length
-						})]
-					}),
-					loading ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilitySkeleton, {}) : null,
-					error === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: "dshc-im-errorbox",
-						children: [
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-im-errorbox__code",
-								children: error.code
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-								className: "dshc-im-errorbox__message",
-								children: error.message
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
-								type: "button",
-								className: "dshc-im-button dshc-im-button--text",
-								onClick: () => capability.refresh(),
-								children: t("Retry")
-							})
-						]
-					}),
-					loading ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-im-chatlist",
-						children: entries.map((entry) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilityRow, { entry }, capabilityChatId(entry)))
-					}),
-					dropped.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-						className: "dshc-im-caps__note",
-						children: t("{count} entries dropped by verification", { count: dropped.length })
-					})
-				]
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-caps__head",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-caps__title",
+						children: t("Capability channels")
+					}), loading ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-caps__count",
+						children: entries.length
+					})]
+				}), loading ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilitySkeleton, {}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-im-chatlist",
+					children: entries.map((entry) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilityRow, { entry }, capabilityChatId(entry)))
+				})]
 			});
 		}
 		// src/client/im/chats/chat-row.tsx
@@ -8245,6 +8229,68 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				})]
 			});
 		}
+		// src/client/im/host-notices.ts
+		/** The Host snapshot aggregates rooms from every connected community site. */
+		function hasCommunityRooms(bootstrap) {
+			return bootstrap?.chats.some(({ kind }) => kind === "group" || kind === "channel") === true;
+		}
+		function hostNotices(capability) {
+			const notices = [];
+			const add = (notice) => {
+				const scope = notice.kind === "catalog" ? "node" : notice.kind;
+				notices.push({
+					...notice,
+					id: JSON.stringify([
+						scope,
+						notice.source,
+						notice.code
+					])
+				});
+			};
+			const addFailure = (kind, { code, message, details }, source) => {
+				add({
+					kind,
+					source,
+					code,
+					message,
+					details
+				});
+			};
+			const { status, catalog, dropped, nodes, actionError, tools } = capability;
+			const data = status.data;
+			if (status.error) addFailure("status", status.error);
+			if (data?.error) addFailure("configuration", data.error);
+			if (data?.communityError) addFailure("community", data.communityError);
+			else if (data && !data.community) add({ kind: "unsupported" });
+			const accounts = data?.community?.discovery?.accounts ?? [];
+			for (const account of accounts.toSorted((left, right) => left.origin.localeCompare(right.origin))) if (account.issue) add({
+				kind: "site",
+				source: account.origin,
+				code: account.issue
+			});
+			const source = capability.catalogAlias;
+			for (const node of nodes) {
+				if (node.online !== false) continue;
+				const diagnostic = node.error?.match(/^([A-Z][A-Z_0-9]+): (.+)$/s);
+				const code = diagnostic?.[1];
+				if (node.alias === source && code && code === catalog.error?.code) continue;
+				add({
+					kind: "node",
+					source: node.alias,
+					code,
+					message: diagnostic?.[2] ?? node.error
+				});
+			}
+			if (catalog.error) addFailure("catalog", catalog.error, source);
+			if (dropped.length) add({
+				kind: "verification",
+				source,
+				count: dropped.length
+			});
+			const sessionError = [actionError, tools.error].find((error) => error?.code === "COMMONS_PLUGIN_SESSION_NOT_LIVE");
+			if (sessionError && capability.sessionId) addFailure("session", sessionError);
+			return notices;
+		}
 		// src/client/im/chats-screen.tsx
 		/**
 		* Chats root tab: search, chat actions, folder capsules and the
@@ -8271,10 +8317,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const archived = archivedChats(state);
 			const unread = totalUnread(state);
 			const showCapability = showsCapabilityChannels(folder);
-			const hasCommunityService = capability.status.data?.community != null;
-			const statusFailure = capability.status.error ?? capability.status.data?.communityError;
-			const hasJoined = state.communities.some((community) => community.isMember);
-			const hasOtherChats = rows.length === 0 && folderId !== "all" && listRows(state, "all").length > 0;
+			const hasRooms = hasCommunityRooms(state);
+			const loadingCommunity = capability.status.data === null && (capability.status.phase === "idle" || capability.status.phase === "loading");
+			const listEmpty = rows.length === 0 && (!showCapability || capability.entries.length === 0);
 			const canCreate = canCreateRoom(state);
 			const openSearch = () => ui.push({
 				name: "search",
@@ -8304,6 +8349,12 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							label: t("Archived chats"),
 							hint: t("{count} chats", { count: archived.length }),
 							onSelect: () => ui.push({ name: "archived" })
+						},
+						{
+							id: "notifications",
+							icon: "bell",
+							label: t("Notification center"),
+							onSelect: () => ui.push({ name: "notifications" })
 						},
 						...canCreate ? [{
 							id: "create",
@@ -8354,19 +8405,12 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					children: [
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(FolderBar, {}),
 						guide?.showCard && folderId === "all" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(FirstRunCard, { guide }) : null,
-						state.discovery === void 0 ? null : hasJoined ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+						hasRooms && state.discovery !== void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
 							icon: "search",
 							title: t("Discover & join"),
 							chevron: true,
 							onClick: openDiscovery
-						}) }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
-							icon: "community",
-							title: t("No communities yet"),
-							action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
-								label: t("Join your first community"),
-								onClick: openDiscovery
-							})
-						}),
+						}) }) : null,
 						rows.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 							className: "dshc-im-chatlist",
 							children: rows.map((row) => {
@@ -8385,22 +8429,14 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							})
 						}),
 						showCapability ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilitySection, {}) : null,
-						statusFailure && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
-							t,
-							failure: statusFailure,
-							onRetry: () => capability.refresh()
-						}),
-						!capability.status.data ? statusFailure ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, { t }) : !hasCommunityService ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+						loadingCommunity ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, { t }) : !hasRooms ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 							icon: "community",
-							title: t("This Host does not provide community services yet."),
-							action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-								label: t("Plugin settings"),
-								onClick: () => ui.push({
-									name: "settings",
-									page: "plugin"
-								})
+							title: t("No available communities"),
+							action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+								label: t("Discover communities"),
+								onClick: openDiscovery
 							})
-						}) : rows.length === 0 && (hasOtherChats || state.discovery === void 0) ? hasOtherChats ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+						}) : listEmpty && folder !== void 0 && folder.id !== "all" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 							icon: "folder",
 							title: t("No chats in this folder"),
 							text: t("Pick another folder or create a new one."),
@@ -8411,7 +8447,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 									page: "folders"
 								})
 							})
-						}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+						}) : listEmpty && state.discovery === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 							icon: "chats",
 							title: t("No chats yet"),
 							text: t("Groups and channels appear here when available."),
@@ -12178,7 +12214,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
 					title: t("Discover & join"),
 					onBack: ui.back,
-					actions: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+					actions: discovery && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
 						icon: "settings",
 						label: t("Community sources"),
 						onClick: openSources
@@ -12186,7 +12222,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}),
 				children: discovery === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 					icon: "community",
-					title: t("This Host does not provide community services yet."),
+					title: t("Community discovery is unavailable"),
+					text: t("Check the Host connection and turn on “Enable community discovery and chats” in Plugin settings."),
 					action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
 						label: t("Plugin settings"),
 						onClick: () => ui.push({
@@ -13651,6 +13688,173 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				kind,
 				communityId
 			}, kind);
+		}
+		// src/client/im/host-notifications.tsx
+		const NODE_REMEDY = "Check the node address in Plugin settings and ask its administrator to confirm the node is running. Then retry.";
+		const KEY_REMEDY = "In Plugin settings, check that the node signing key points to a file the DSH Host can read.";
+		const NODE_REMEDIES = /* @__PURE__ */ new Map([
+			["PEER_UNREACHABLE", NODE_REMEDY],
+			["PEER_OUTBOUND_DENIED", "Confirm the node address with its administrator and ask them to check the outbound access policy."],
+			["CATALOG_SIGNATURE_INVALID", "Verify the node’s public key with its administrator, then correct the peer key in Plugin settings."]
+		]);
+		function siteCopy(code) {
+			switch (code) {
+				case "IM_AUTH_EXPIRED":
+				case "IM_COMMUNITY_SIGN_IN_REQUIRED": return {
+					title: "The community site needs you to sign in",
+					remedy: "Open Community accounts, sign in to this site and complete verification.",
+					destination: "accounts"
+				};
+				case "IM_COMMUNITY_UNVERIFIED": return {
+					title: "The community site could not be verified",
+					remedy: "Confirm the site address and identity with the organizer before connecting again."
+				};
+				case "IM_COMMUNITY_OFFLINE": return {
+					title: "The community site is offline",
+					remedy: "Check your connection and ask the site administrator to restore service. Then retry."
+				};
+				default: return {
+					title: "Could not load this community site",
+					remedy: "Retry the connection. If it still fails, send the error code to the site administrator."
+				};
+			}
+		}
+		function noticeCopy(notice) {
+			switch (notice.kind) {
+				case "unsupported": return {
+					title: "This Host does not provide community chats",
+					remedy: "In Plugin settings, turn on “Enable community discovery and chats” and save. If it is already on, ask the Host administrator to check the Commons plugin.",
+					destination: "settings"
+				};
+				case "configuration": return {
+					title: "Commons needs a configuration change",
+					remedy: ["COMMONS_PLUGIN_KEY_UNAVAILABLE", "COMMONS_PLUGIN_NOT_CONFIGURED"].includes(notice.code ?? "") ? KEY_REMEDY : "Open Plugin settings, correct the configuration reported in the error and save your changes.",
+					destination: "settings"
+				};
+				case "community": return {
+					title: "Could not load community chats",
+					remedy: "Retry to reload the chats. If the error persists, ask the Host administrator to check the community service using the error details."
+				};
+				case "node":
+				case "catalog": return {
+					title: notice.kind === "node" ? "The node is unavailable" : "Could not load capability channels",
+					remedy: NODE_REMEDIES.get(notice.code ?? "") ?? (notice.kind === "node" ? NODE_REMEDY : "Check the node address in Plugin settings. If the catalog still fails to load, send the error details to the node administrator."),
+					destination: "settings"
+				};
+				case "verification": return {
+					title: "{count} entries dropped by verification",
+					remedy: "Ask the publisher to check the manifest and signing key, then refresh the catalog."
+				};
+				case "site": return siteCopy(notice.code);
+				case "session": return {
+					title: "Session tools are unavailable",
+					remedy: "Open the DSH chat where you want to use the tool, open Commons from that chat and enable the tool again."
+				};
+				case "status": return {
+					title: "Could not read the DSH Host status",
+					remedy: "Check your connection to DSH and retry. If the Host still does not respond, ask its administrator to check that Commons is running."
+				};
+			}
+		}
+		function noticeTitle(t, notice, copy) {
+			const title = t(copy.title, { count: notice.count });
+			return notice.source ? `${title} · ${addressHost(notice.source)}` : title;
+		}
+		function HostNoticeBanner({ notices, onOpen, onDismiss }) {
+			const { t } = useImApp();
+			const first = notices[0];
+			if (!first) return null;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("header", {
+				className: "dshc-im-notice-banner",
+				"aria-live": "polite",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+					type: "button",
+					className: "dshc-im-notice-banner__open",
+					onClick: onOpen,
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+							name: "warning",
+							size: 17
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+							className: "dshc-im-notice-banner__summary",
+							children: [noticeTitle(t, first, noticeCopy(first)), notices.length > 1 && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [" · ", t("{count} notices", { count: notices.length })] })]
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-notice-banner__link",
+							children: t("View solutions")
+						})
+					]
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+					icon: "close",
+					size: "sm",
+					label: t("Dismiss banner"),
+					onClick: onDismiss
+				})]
+			});
+		}
+		function HostNoticeRow({ notice }) {
+			const { t, ui, capability } = useImApp();
+			const copy = noticeCopy(notice);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("li", {
+				className: "dshc-im-notice",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h3", { children: noticeTitle(t, notice, copy) }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t(copy.remedy) }),
+					(notice.code || notice.message || notice.details !== void 0) && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("details", {
+						className: "dshc-im-commons-details",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("summary", { children: t("Technical details") }),
+							notice.code && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("code", { children: notice.code }),
+							notice.message && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: notice.message }),
+							notice.details !== void 0 && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("pre", {
+								className: "dshc-u-json",
+								children: jsonText(notice.details)
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-notice__actions",
+						children: [
+							copy.destination === "settings" && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+								label: t("Plugin settings"),
+								onClick: () => ui.push({
+									name: "settings",
+									page: "plugin"
+								})
+							}),
+							copy.destination === "accounts" && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+								label: t("Community accounts"),
+								onClick: () => ui.push({
+									name: "community-accounts",
+									origin: notice.source
+								})
+							}),
+							notice.kind !== "session" && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+								label: t("Retry"),
+								onClick: () => capability.refresh()
+							})
+						]
+					})
+				]
+			});
+		}
+		function HostNotificationsScreen({ notices }) {
+			const { t, ui, capability } = useImApp();
+			const loading = capability.status.phase === "loading" || capability.catalog.phase === "loading" || capability.status.phase === "idle";
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Notification center"),
+					onBack: ui.back
+				}),
+				children: notices.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					icon: "bell",
+					title: t(loading ? "Loading…" : "No active notifications")
+				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("ul", {
+					className: "dshc-im-notices",
+					children: notices.map((notice) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(HostNoticeRow, { notice }, notice.id))
+				})
+			});
 		}
 		// src/client/im/info-screen.tsx
 		function InfoScreen({ chatId, tab }) {
@@ -16999,12 +17203,30 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			}, [bootstrap?.me.id]);
 			const toastId = (0, react.useRef)(0);
 			const route = stack[stack.length - 1] ?? tabRoute(tab);
+			const notices = (0, react.useMemo)(() => hostNotices(capability), [capability]);
+			const [dismissedNotices, setDismissedNotices] = (0, react.useState)([]);
+			const bannerNotices = notices.filter((notice) => !dismissedNotices.includes(notice.id));
+			(0, react.useEffect)(() => {
+				if (capability.status.phase === "loading" || capability.catalog.phase === "loading" || capability.tools.phase === "loading") return;
+				setDismissedNotices((previous) => {
+					const active = previous.filter((id) => notices.some((notice) => notice.id === id));
+					return active.length === previous.length ? previous : active;
+				});
+			}, [
+				capability.catalog.phase,
+				capability.status.phase,
+				capability.tools.phase,
+				notices
+			]);
 			const atRoot = route.name === "tabs";
 			const section = SECTIONS[tab];
 			const SectionScreen = section.screen;
 			const contentRef = (0, react.useRef)(null);
 			const sectionRef = (0, react.useRef)(null);
 			const mainRef = (0, react.useRef)(null);
+			(0, react.useLayoutEffect)(() => {
+				if (route.name === "notifications") mainRef.current?.querySelector("[role=\"heading\"][tabindex=\"-1\"]")?.focus();
+			}, [route]);
 			const sheetOrigin = (0, react.useRef)(null);
 			const guideEntry = stack.find((entry) => entry.name === "onboarding");
 			const guideMode = guideEntry && (guideEntry.replay ? "replay" : "initial");
@@ -17237,6 +17459,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					});
 				}
 				if (route.name === "user") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(UserProfileScreen, { userId: route.userId });
+				if (route.name === "notifications") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(HostNotificationsScreen, { notices });
 				if (route.name === "community") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityScreen, { communityId: route.communityId });
 				if (route.name === "discovery") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DiscoveryScreen, {});
 				if (route.name === "discovery-address") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DiscoveryAddressScreen, {
@@ -17297,56 +17520,66 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					style: { ["--dshc-im-text-scale"]: `${state.settings.textSize / 100}` },
 					children: [
 						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-							className: "dshc-im-shell",
-							"data-section-root": atRoot,
+							className: "dshc-im-content",
 							ref: contentRef,
 							tabIndex: -1,
-							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-								className: "dshc-im-stage",
-								children: [needsReload || failure !== null ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-									className: "dshc-im-command-feedback",
-									role: "alert",
-									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: needsReload ? t("Change saved. Reload community data to see the result.") : t(discoveryError ?? failure?.message ?? "Request failed", failure?.details) }), needsReload || checking ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-										label: t(checking ? "Check operation" : "Reload community"),
-										disabled: busy,
-										onClick: () => void retry()
-									}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-										label: t("Dismiss"),
-										onClick: dismiss
+							children: [route.name !== "notifications" && bannerNotices.length > 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(HostNoticeBanner, {
+								notices: bannerNotices,
+								onOpen: () => push({ name: "notifications" }),
+								onDismiss: () => {
+									setDismissedNotices(notices.map((notice) => notice.id));
+									contentRef.current?.focus({ preventScroll: true });
+								}
+							}) : null, /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "dshc-im-shell",
+								"data-section-root": atRoot,
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+									className: "dshc-im-stage",
+									children: [needsReload || failure !== null ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+										className: "dshc-im-command-feedback",
+										role: "alert",
+										children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: needsReload ? t("Change saved. Reload community data to see the result.") : t(discoveryError ?? failure?.message ?? "Request failed", failure?.details) }), needsReload || checking ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+											label: t(checking ? "Check operation" : "Reload community"),
+											disabled: busy,
+											onClick: () => void retry()
+										}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+											label: t("Dismiss"),
+											onClick: dismiss
+										})]
+									}) : null, /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+										className: "dshc-im-workspace",
+										children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SectionNavigation, {
+											label: t("Resize section navigation"),
+											paneRef: sectionRef,
+											children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ImAppContext.Provider, {
+												value: {
+													...contextValue,
+													ui: sectionUi
+												},
+												children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SectionScreen, {})
+											})
+										}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+											className: "dshc-im-main",
+											ref: mainRef,
+											children: screen
+										})]
 									})]
-								}) : null, /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-									className: "dshc-im-workspace",
-									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SectionNavigation, {
-										label: t("Resize section navigation"),
-										paneRef: sectionRef,
-										children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ImAppContext.Provider, {
-											value: {
-												...contextValue,
-												ui: sectionUi
-											},
-											children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SectionScreen, {})
-										})
-									}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-										className: "dshc-im-main",
-										ref: mainRef,
-										children: screen
-									})]
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("nav", {
+									className: "dshc-im-tabbar",
+									"aria-label": t("Main navigation"),
+									children: [
+										"members",
+										"chats",
+										"profile"
+									].map((id) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabItem, {
+										tab: id,
+										icon: SECTIONS[id].icon,
+										label: t(SECTIONS[id].label),
+										active: tab === id,
+										badge: id === "chats" ? unread : void 0,
+										onSelect: reset
+									}, id))
 								})]
-							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("nav", {
-								className: "dshc-im-tabbar",
-								"aria-label": t("Main navigation"),
-								children: [
-									"members",
-									"chats",
-									"profile"
-								].map((id) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabItem, {
-									tab: id,
-									icon: SECTIONS[id].icon,
-									label: t(SECTIONS[id].label),
-									active: tab === id,
-									badge: id === "chats" ? unread : void 0,
-									onSelect: reset
-								}, id))
 							})]
 						}),
 						sheet === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SheetHost, {
@@ -17383,15 +17616,17 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const sessionId = typeof props.sessionId === "string" && props.sessionId !== "" ? props.sessionId : void 0;
 			const [status, runStatus] = useRequest(true);
 			const [catalogRequest, runCatalog] = useRequest();
+			const [catalogAlias, setCatalogAlias] = (0, react.useState)();
 			const [detail, runDetail] = useRequest();
 			const [tools, runTools] = useRequest();
 			const [busy, setBusy] = (0, react.useState)("");
-			const [actionError, setActionError] = (0, react.useState)(null);
+			const [actionFailure, setActionFailure] = (0, react.useState)(null);
+			const actionError = actionFailure && actionFailure.sessionId === sessionId ? actionFailure.error : null;
 			const [simulatingGuide, setSimulatingGuide] = (0, react.useState)(false);
 			const requestedTarget = typeof props.target === "string" && props.target !== "" ? props.target : void 0;
 			const statusRequest = (0, react.useRef)(null);
-			const reloadStatus = (0, react.useCallback)((signal) => {
-				const request = runStatus(() => readPanelStatus(signal), signal);
+			const reloadStatus = (0, react.useCallback)((signal, health = "cached") => {
+				const request = runStatus(() => readPanelStatus(signal, health), signal);
 				statusRequest.current = request;
 				request.then(() => {
 					if (statusRequest.current === request) statusRequest.current = null;
@@ -17471,24 +17706,28 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					data: null,
 					error: null
 				};
-				if (catalogRequest.data && catalogRequest.data.sourceAlias !== selectedAlias) return {
+				if (catalogAlias !== selectedAlias) return {
 					phase: "loading",
 					data: null,
 					error: null
 				};
 				return catalogRequest;
-			}, [catalogRequest, selectedAlias]);
+			}, [
+				catalogRequest,
+				catalogAlias,
+				selectedAlias
+			]);
 			const loadCatalog = (0, react.useCallback)(() => {
 				if (selectedAlias === void 0) return;
 				const body = selectedLocal ? { action: "local" } : {
 					action: "peer",
 					node: selectedAlias
 				};
+				setCatalogAlias(selectedAlias);
 				runCatalog(async () => {
 					const data = await postJson("catalog", body);
 					return {
 						...data,
-						sourceAlias: selectedAlias,
 						entries: Array.isArray(data?.entries) ? data.entries.map((entry) => ({
 							...entry,
 							nodeAlias: entry.nodeAlias ?? selectedAlias
@@ -17519,7 +17758,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			}, [loadTools]);
 			const refreshAll = (0, react.useCallback)(() => {
 				if (simulatingGuide) return;
-				reloadStatus();
+				reloadStatus(void 0, "fresh");
 				loadCatalog();
 				loadTools();
 			}, [
@@ -17547,7 +17786,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const enable = (0, react.useCallback)((manifest) => {
 				if (sessionId === void 0 || !selectedInfo) return;
 				setBusy("enable");
-				setActionError(null);
+				setActionFailure(null);
 				(async () => {
 					try {
 						await postJson("tools", {
@@ -17559,7 +17798,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						});
 						loadTools();
 					} catch (error) {
-						setActionError(failureOf(error));
+						setActionFailure({
+							sessionId,
+							error: failureOf(error)
+						});
 					} finally {
 						setBusy("");
 					}
@@ -17572,7 +17814,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const disable = (0, react.useCallback)((toolName) => {
 				if (sessionId === void 0) return;
 				setBusy("disable");
-				setActionError(null);
+				setActionFailure(null);
 				(async () => {
 					try {
 						await postJson("tools", {
@@ -17582,13 +17824,17 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						});
 						loadTools();
 					} catch (error) {
-						setActionError(failureOf(error));
+						setActionFailure({
+							sessionId,
+							error: failureOf(error)
+						});
 					} finally {
 						setBusy("");
 					}
 				})();
 			}, [sessionId, loadTools]);
 			const bridge = (0, react.useMemo)(() => ({
+				catalogAlias: selectedAlias,
 				entries,
 				dropped,
 				nodes,
@@ -17607,6 +17853,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				enable,
 				disable
 			}), [
+				selectedAlias,
 				entries,
 				dropped,
 				nodes,
@@ -17779,6 +18026,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Verified capability channel": "已认证能力频道",
 			"View channel details": "查看频道详情",
 			"Open channel": "打开频道",
+			"No available communities": "没有可用社区",
+			"Discover communities": "去发现",
 			"No chats yet": "还没有聊天",
 			"No chats in this folder": "此文件夹中没有聊天",
 			"Pick another folder or create a new one.": "换个文件夹，或新建一个。",
@@ -17864,6 +18113,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		// src/client/im/locale/discovery.ts
 		const IM_DISCOVERY_ZH = {
 			"Discover & join": "发现与加入",
+			"Community discovery is unavailable": "暂时无法发现社区",
+			"Check the Host connection and turn on “Enable community discovery and chats” in Plugin settings.": "请检查与 Host 的连接，并在插件设置中勾选“启用社区发现与聊天”。",
 			"No communities yet": "还没有加入社区",
 			"Join your first community": "加入第一个社区",
 			"This Host does not provide community services yet.": "当前 Host 尚未提供社区服务。",
@@ -17973,6 +18224,40 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			IM_BACKEND_UNAVAILABLE: "社区后端暂时不可用。",
 			IM_NOT_FOUND: "社区资源已不可用。",
 			IM_MEDIA_TOO_LARGE: "附件超过可上传的大小。"
+		};
+		// src/client/im/locale/host-notifications.ts
+		const IM_HOST_NOTIFICATIONS_ZH = {
+			"Notification center": "通知面板",
+			"Dismiss banner": "关闭顶部提示",
+			"No active notifications": "暂无通知",
+			"View solutions": "查看解决办法",
+			"{count} notices": "共 {count} 条通知",
+			"This Host does not provide community chats": "当前 Host 未提供社区聊天",
+			"In Plugin settings, turn on “Enable community discovery and chats” and save. If it is already on, ask the Host administrator to check the Commons plugin.": "在插件设置中勾选“启用社区发现与聊天”并保存。如果已经启用，请联系 Host 管理员检查 Commons 插件。",
+			"Commons needs a configuration change": "Commons 配置需要修正",
+			"In Plugin settings, check that the node signing key points to a file the DSH Host can read.": "打开插件设置，确认节点签名密钥文件路径正确，且 DSH 宿主有权读取该文件。",
+			"Open Plugin settings, correct the configuration reported in the error and save your changes.": "打开插件设置，根据错误详情修正配置后保存。",
+			"Could not load community chats": "无法加载社区聊天",
+			"Retry to reload the chats. If the error persists, ask the Host administrator to check the community service using the error details.": "点击重试以重新加载聊天。如果仍然失败，请将错误详情发给 Host 管理员，请其检查社区服务。",
+			"The node is unavailable": "节点不可用",
+			"Check the node address in Plugin settings and ask its administrator to confirm the node is running. Then retry.": "在插件设置中核对节点地址，请管理员确认该节点正在运行，然后重试。",
+			"Could not load capability channels": "无法加载能力频道",
+			"Confirm the node address with its administrator and ask them to check the outbound access policy.": "请向节点管理员核对节点地址，并请其检查出站访问策略。",
+			"Verify the node’s public key with its administrator, then correct the peer key in Plugin settings.": "请向节点管理员核对公钥，再到插件设置中修正对应节点的公钥。",
+			"Check the node address in Plugin settings. If the catalog still fails to load, send the error details to the node administrator.": "在插件设置中核对节点地址。如果仍无法加载目录，请将错误详情发给节点管理员。",
+			"Ask the publisher to check the manifest and signing key, then refresh the catalog.": "请发布者核对能力清单和签名密钥，修正后刷新目录。",
+			"The community site needs you to sign in": "社区站点需要登录",
+			"Open Community accounts, sign in to this site and complete verification.": "打开社区账号，登录该站点并完成验证。",
+			"The community site could not be verified": "无法验证社区站点身份",
+			"Confirm the site address and identity with the organizer before connecting again.": "请向社区组织者核对站点地址和身份，确认后重新连接。",
+			"The community site is offline": "社区站点离线",
+			"Check your connection and ask the site administrator to restore service. Then retry.": "请检查网络连接，联系站点管理员确认服务已恢复，然后重试。",
+			"Could not load this community site": "无法加载社区站点",
+			"Retry the connection. If it still fails, send the error code to the site administrator.": "请重试连接。如果仍然失败，请将错误码发给站点管理员。",
+			"Session tools are unavailable": "当前会话无法启用工具",
+			"Open the DSH chat where you want to use the tool, open Commons from that chat and enable the tool again.": "请进入需要使用工具的 DSH 对话，从该对话打开 Commons，再次启用工具。",
+			"Could not read the DSH Host status": "无法读取 DSH 宿主状态",
+			"Check your connection to DSH and retry. If the Host still does not respond, ask its administrator to check that Commons is running.": "请检查与 DSH 的连接并重试。如果宿主仍无响应，请联系管理员确认 Commons 插件正在运行。"
 		};
 		// src/client/im/locale/info.ts
 		/**
@@ -18497,7 +18782,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			...IM_INFO_ZH,
 			...IM_SETTINGS_ZH,
 			...IM_OPS_ZH,
-			...IM_DISCOVERY_ZH
+			...IM_DISCOVERY_ZH,
+			...IM_HOST_NOTIFICATIONS_ZH
 		};
 		// src/client/onboarding/locale.ts
 		const GUIDE_ZH = {

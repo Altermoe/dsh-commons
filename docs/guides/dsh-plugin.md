@@ -4,7 +4,7 @@ type: guide
 status: current
 audience: [user, operator, agent]
 owner: cyrene
-verified: 2026-11-24
+verified: 2026-11-27
 applies_to: DSH 0.2.2-rc.5 CLI、DSH Desktop 0.2.2-rc.3 随附的 Web 宿主
 ---
 
@@ -69,7 +69,7 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 | `skeleton` | 所有路由挂起，骨架屏（app bar、搜索胶囊、列表行）常驻 |
 | `slow` | 2.4 秒后才返回，先看到骨架再看到数据 |
 | `empty` | 没有社区数据、没有能力目录 |
-| `error` | `status` 返回 500，聊天页提供重试，底栏仍可导航 |
+| `error` | `status` 返回 500，面板顶部提示可打开通知面板查看解决办法并重试 |
 | `offline` | peer 全部离线，调用返回 `PEER_UNREACHABLE` |
 | `unconfigured` | 未设置签名身份，显示社区发现和插件设置入口 |
 
@@ -79,7 +79,7 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 
 预览把当前身份可见的数据放在 `GET api/dsh-commons/status` 的 `community` 字段中，消息历史、成员和资料按需读取。共享写入、审计和个人会话操作保留在同一份内存状态中，切换场景或使用「重置 mock 数据」可重新加载种子。 [预览 transport 测试](../../plugins/dsh-plugin/src/client/mock/im-transport.spec.ts)
 
-打开 `?scene=discovery`，从聊天页点「加入第一个社区」。左侧可复制站点地址、一次性邀请和索引地址。用邀请创建站内账号并确认加入，再从左侧切换「公司 DSH」，按域名浏览并登录已有账号，点「查看我加入的社区」回到聊天页。在「社区来源」预览并订阅两份索引，切换左侧的校友会索引响应后刷新该来源，即可查看缓存提示或空清单撤回。 [发现与加入验证](../evidence/p1-im-ui.md)
+打开 `?scene=discovery`，从聊天页点「去发现」。左侧可复制站点地址、一次性邀请和索引地址。用邀请创建站内账号并确认加入，再从左侧切换「公司 DSH」，按域名浏览并登录已有账号，点「查看我加入的社区」回到聊天页。在「社区来源」预览并订阅两份索引，切换左侧的校友会索引响应后刷新该来源，即可查看缓存提示或空清单撤回。 [发现与加入验证](../evidence/p1-im-ui.md)
 
 - 预览控制台的 `target` 选择面板展示的节点目录（`local` / `peer-b` / `archive`）。产品入口由 DSH 右栏导航将目标别名传给 `CommonsPanel`，缺省时使用本机目录。 [右栏接线](../../plugins/dsh-plugin/src/client/index.tsx)
 - `session` 开关控制是否传入 `sessionId`，用于验证会话级操作被禁用的形态。
@@ -234,7 +234,8 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 
 | 区域 | 内容 |
 | --- | --- |
-| 聊天首页 | 显示已加入的社区，首次使用时可点「加入第一个社区」。宿主暂未就绪时可从聊天页重试，也可切换到「我的」。 |
+| 聊天首页 | 显示已加入的社区。所有站点都没有可用群组或频道时，点「去发现」打开社区发现页。 |
+| 通知面板 | 点顶部全宽提示查看故障和解决办法。关闭提示后，可从「聊天 → 更多 → 通知面板」查看仍需处理的问题。 |
 | 插件设置 | 查看当前 profile 的配置、签名身份诊断和管理凭证状态，保存后立即生效。 |
 | 目标 | 本地节点与每个已配置 peer 及其在线状态 |
 | 频道 | 搜索所选节点的已验证目录；点行进入该频道的 IM 会话，从会话顶部进入频道详情，其中「功能」tab 展示 manifest（provider、scopes、输入 schema、生成的工具名）与本会话的启用/停用 |
@@ -243,7 +244,7 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 | 管理（可选） | grants / peers / audit / 能力发布与下架 / IM 发布，走 owner-only 管理路由 |
 | 管理 token | 已配置/缺失状态 + 只写表单，token 值永不读回或显示 |
 
-错误以稳定 `code`、`message` 与可选 `details` 呈现；加载与空状态都有明确提示。签名或 manifest 校验失败的目录条目只以 `dropped` 提示出现，不渲染为能力。
+通知面板列出受影响的节点或站点及可执行的解决措施。展开「技术详情」可查看宿主返回的错误码、原始信息和诊断数据。签名或 manifest 校验失败时，通知面板会显示受影响的目录条目数。 [通知面板](../../plugins/dsh-plugin/src/client/im/host-notifications.tsx) · [产物回归](../../plugins/dsh-plugin/tests/browser/host-notifications.spec.mjs)
 
 所有数据都经 Host 的 `/api/dsh-commons/*` 路由；浏览器不直连 Commons 节点，也拿不到私钥或 token。远程 manifest 文本只按纯文本渲染，不执行 Markdown/HTML。
 

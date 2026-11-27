@@ -85,7 +85,8 @@ export function jsonText(value: unknown): string {
 
 let transport: Transport | null = null;
 let transportRevision = 0;
-const PANEL_STATUS = 'status?imVersion=1&health=cached';
+const PANEL_STATUS = 'status?imVersion=1';
+const CACHED_PANEL_STATUS = PANEL_STATUS + '&health=cached';
 
 /**
  * Replace the network boundary. The standalone preview installs an in-memory
@@ -124,7 +125,7 @@ export async function request<T>(
   let response: TransportResponse;
   if (transport !== null) {
     response = await transport(
-      path === PANEL_STATUS || path === 'status?imVersion=1' ? 'status' : path,
+      path === PANEL_STATUS || path === CACHED_PANEL_STATUS ? 'status' : path,
       requestInit,
     );
   } else {
@@ -173,11 +174,17 @@ export function getJson<T>(path: string): Promise<T> {
 }
 
 /** A disconnected or still-starting Host may answer with an HTML page. */
-export async function readPanelStatus(signal?: AbortSignal): Promise<StatusPayload> {
+export async function readPanelStatus(
+  signal?: AbortSignal,
+  health: 'cached' | 'fresh' = 'cached',
+): Promise<StatusPayload> {
   const timeout = AbortSignal.timeout(30_000);
-  const data = await request<StatusPayload | null>(PANEL_STATUS, {
-    signal: signal === undefined ? timeout : AbortSignal.any([signal, timeout]),
-  });
+  const data = await request<StatusPayload | null>(
+    health === 'cached' ? CACHED_PANEL_STATUS : PANEL_STATUS,
+    {
+      signal: signal === undefined ? timeout : AbortSignal.any([signal, timeout]),
+    },
+  );
   if (typeof data?.configured !== 'boolean')
     throw new Error('The DSH host returned an invalid Commons status.');
   const im = data.community;

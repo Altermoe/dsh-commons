@@ -73,6 +73,7 @@ export type ImRoute =
   | { name: 'info'; chatId: string; tab?: ImInfoTab }
   | { name: 'user'; userId: string }
   | { name: 'community'; communityId: string }
+  | { name: 'notifications' }
   | { name: 'discovery' }
   | { name: 'discovery-address'; mode: 'link' | 'site'; address?: string }
   | { name: 'discovery-site'; origin: string }
@@ -150,6 +151,7 @@ export interface ImUi {
  * in the same app shell.
  */
 export interface CapabilityBridge {
+  catalogAlias?: string;
   entries: CatalogEntry[];
   dropped: DroppedEntry[];
   nodes: NodeHealth[];
