@@ -39,11 +39,12 @@ export default defineConfig({
         tertiary: token('alias-label-tertiary'),
         base: 'var(--dshc-base)',
         layer: 'var(--dshc-surface)',
-        raised: token('alias-bg-layer-2'),
+        raised: 'var(--dshc-raised)',
         border: token('alias-border-l3'),
-        selected: token('alias-border-selected'),
-        accent: token('alias-button-primary-fill'),
-        'accent-fg': token('alias-label-primary-foreground'),
+        selected: 'var(--dshc-selected)',
+        accent: 'var(--dshc-accent)',
+        'accent-fill': 'var(--dshc-accent-fill)',
+        'accent-fg': 'var(--dshc-accent-fg)',
         hover: 'var(--dshc-hover)',
         active: 'var(--dshc-active)',
         btn: 'var(--dshc-btn-bg, var(--dshc-surface))',
@@ -66,7 +67,7 @@ export default defineConfig({
     ['dshc-u-appbar', 'flex flex-none items-center gap-2.5 px-3.5 pt-2 pb-2 bg-dshc-base'],
     [
       'dshc-u-brand',
-      'flex-none flex w-9 h-9 items-center justify-center rounded-full bg-dshc-accent text-dshc-accent-fg',
+      'flex-none flex w-9 h-9 items-center justify-center rounded-full bg-dshc-accent-fill text-dshc-accent-fg',
     ],
     ['dshc-u-apptitles', 'flex flex-col flex-1 min-w-0 gap-0.5'],
     ['dshc-u-appname', 'text-18px font-600 text-dshc-accent leading-[1.15]'],
@@ -125,7 +126,7 @@ export default defineConfig({
     // Unread-style pill; here it carries the capability's scope count.
     [
       'dshc-u-count',
-      'inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-10px font-600 tabular-nums bg-dshc-accent text-dshc-accent-fg',
+      'inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-10px font-600 tabular-nums bg-dshc-accent-fill text-dshc-accent-fg',
     ],
     // -- Status badge: shape AND text, never colour alone --------------------
     [
@@ -212,7 +213,7 @@ export default defineConfig({
     ['dshc-u-tablabel', 'text-11px leading-none max-w-full truncate'],
     [
       'dshc-u-tabcount',
-      'absolute -top-1 -right-2 min-w-[18px] h-[18px] px-1 rounded-full inline-flex items-center justify-center bg-dshc-accent text-dshc-accent-fg text-10px font-600 tabular-nums',
+      'absolute -top-1 -right-2 min-w-[18px] h-[18px] px-1 rounded-full inline-flex items-center justify-center bg-dshc-accent-fill text-dshc-accent-fg text-10px font-600 tabular-nums',
     ],
     ['dshc-u-tabpanel', 'dshc-u-scroll p-3 gap-3 outline-none'],
     ['dshc-u-tabpanel-flush', 'dshc-u-tabpanel p-0 gap-0'],
@@ -267,7 +268,7 @@ export default defineConfig({
       'dshc-u-msgbubble',
       'px-3 py-2 rounded-md bg-dshc-layer text-13px text-dshc-label whitespace-pre-wrap wrap-anywhere',
     ],
-    ['dshc-u-msgbubble-mine', 'bg-dshc-accent text-dshc-accent-fg'],
+    ['dshc-u-msgbubble-mine', 'bg-dshc-accent-fill text-dshc-accent-fg'],
     ['dshc-u-msgtime', 'text-10px text-dshc-tertiary tabular-nums'],
     ['dshc-u-msgtime-mine', 'self-end'],
     ['dshc-u-chatcomposer', 'flex flex-none items-center gap-2 px-3 py-2 bg-dshc-base'],
@@ -281,7 +282,7 @@ export default defineConfig({
     ],
     [
       'dshc-u-composersend',
-      'flex-none flex w-9 h-9 items-center justify-center rounded-full border-0 bg-dshc-accent text-dshc-accent-fg cursor-pointer hover:bg-dshc-hover disabled:opacity-55 disabled:cursor-default',
+      'flex-none flex w-9 h-9 items-center justify-center rounded-full border-0 bg-dshc-accent-fill text-dshc-accent-fg cursor-pointer hover:bg-dshc-hover disabled:opacity-55 disabled:cursor-default',
     ],
     ['dshc-u-composericon', 'flex-none inline-flex text-dshc-tertiary'],
     // -- Channel detail page -------------------------------------------------

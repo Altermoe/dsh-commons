@@ -2,12 +2,14 @@ import type { ImCommand, ImCommandReceipt, ImDiscoveryCommand } from '../im/comm
 import { chatTitle, localId, newMessage } from '../im/model.js';
 import type {
   ImAuditEntry,
+  ImAttachment,
   ImBootstrap,
   ImChat,
   ImCommunity,
   ImMe,
   ImMessage,
   ImPersonalChat,
+  ImReaction,
   ImRole,
   ImServicePackage,
   ImUser,
@@ -45,6 +47,9 @@ interface CommunityState {
   bans: Map<string, Set<string>>;
   personal: Map<string, Map<string, ImPersonalChat>>;
   unread: Map<string, Map<string, number>>;
+  manuallyUnread: Map<string, Map<string, boolean>>;
+  reactions: Map<string, Map<string, string[]>>;
+  votes: Map<string, Map<string, string[]>>;
   lastSent: Map<string, Map<string, number>>;
   unpublished: Map<string, number>;
   audit: ImAuditEntry[];
@@ -91,6 +96,13 @@ function initialize(now: number, operator: boolean): CommunityState {
     grants,
     personal: new Map([[me, personal]]),
     unread,
+    manuallyUnread: new Map(
+      seed.chats
+        .filter(({ manuallyUnread }) => manuallyUnread)
+        .map(({ id }) => [id, new Map([[me, true]])]),
+    ),
+    reactions: new Map(),
+    votes: new Map(),
     unpublished,
     communities: new Map(
       seed.communities.map(({ id, ownerId, site }) => [
@@ -198,6 +210,39 @@ function canAccessRoom(
   return entry === undefined || canAccessCommunity(state, id, clientId, entry);
 }
 
+function reactionsFor(
+  state: CommunityState,
+  message: ImMessage,
+  userId: string,
+): ImReaction[] | undefined {
+  const changes = state.reactions.get(message.id);
+  if (!changes) {
+    return userId === state.seed.me.id
+      ? message.reactions
+      : message.reactions?.map((reaction) => ({ ...reaction, mine: false }));
+  }
+  const reactions = new Map((message.reactions ?? []).map((value) => [value.emoji, { ...value }]));
+  for (const [id, selection] of changes ?? []) {
+    const before =
+      id === state.seed.me.id
+        ? (message.reactions ?? []).filter(({ mine }) => mine).map(({ emoji }) => emoji)
+        : [];
+    for (const emoji of new Set([...before, ...selection])) {
+      const reaction = reactions.get(emoji) ?? { emoji, count: 0 };
+      reaction.count += Number(selection.includes(emoji)) - Number(before.includes(emoji));
+      reactions.set(emoji, reaction);
+    }
+  }
+  return [...reactions.values()]
+    .filter(({ count }) => count > 0)
+    .map((reaction) => ({
+      ...reaction,
+      mine:
+        changes?.get(userId)?.includes(reaction.emoji) ??
+        (userId === state.seed.me.id && reaction.mine === true),
+    }));
+}
+
 function snapshot(state: CommunityState, id: string, clientId: string, now: number): ImBootstrap {
   const user = actor(state, id);
   const { seed } = state;
@@ -225,12 +270,7 @@ function snapshot(state: CommunityState, id: string, clientId: string, now: numb
       pinned: undefined,
       muted: undefined,
       unreadCount: joined ? (state.unread.get(chat.id)?.get(id) ?? 0) : 0,
-      manuallyUnread:
-        joined &&
-        id === seed.me.id &&
-        chat.manuallyUnread === true &&
-        state.lastSent.get(chat.id)?.has(id) !== true &&
-        personal.get(chat.id)?.hiddenMessageIds === undefined,
+      manuallyUnread: joined && state.manuallyUnread.get(chat.id)?.get(id) === true,
       ...(manages
         ? {
             bannedUserIds: [...(state.bans.get(chat.id) ?? [])],
@@ -252,10 +292,7 @@ function snapshot(state: CommunityState, id: string, clientId: string, now: numb
       return {
         ...message,
         delivery: message.senderId === id ? message.delivery : undefined,
-        reactions:
-          id === seed.me.id
-            ? message.reactions
-            : message.reactions?.map((reaction) => ({ ...reaction, mine: false })),
+        reactions: reactionsFor(state, message, id),
       };
     });
   }
@@ -290,7 +327,13 @@ function snapshot(state: CommunityState, id: string, clientId: string, now: numb
     polls: Object.fromEntries(
       Object.entries(seed.polls)
         .filter(([pollId]) => pollIds.has(pollId))
-        .map(([pollId, poll]) => [pollId, id === seed.me.id ? poll : { ...poll, myVotes: [] }]),
+        .map(([pollId, poll]) => [
+          pollId,
+          {
+            ...poll,
+            myVotes: state.votes.get(pollId)?.get(id) ?? (id === seed.me.id ? poll.myVotes : []),
+          },
+        ]),
     ),
     recentSearches: id === seed.me.id ? seed.recentSearches : [],
     communities,
@@ -382,6 +425,7 @@ function appendMessages(
     setUserValue(state.unread, chatId, userId, userId === author ? 0 : before + rows.length);
   }
   setUserValue(state.lastSent, chat.id, author, now);
+  setUserValue(state.manuallyUnread, chat.id, author, false);
 }
 
 function updateCommunityMembership(
@@ -424,6 +468,7 @@ function removeMember(state: CommunityState, chatId: string, userId: string): vo
     (entry) => entry.chatId !== chatId || entry.userId !== userId,
   );
   state.unread.get(chatId)?.delete(userId);
+  state.manuallyUnread.get(chatId)?.delete(userId);
 }
 
 function deleteRoom(state: CommunityState, chat: ImChat): void {
@@ -544,7 +589,7 @@ function changeRoom(
     case 'im.messages.clear':
       state.seed.messages[chat.id] = [];
       state.unread.delete(chat.id);
-      chat.manuallyUnread = false;
+      state.manuallyUnread.delete(chat.id);
       return;
     default:
       throw new MockImError('IM_INVALID_INPUT');
@@ -570,9 +615,17 @@ function updatePersonal(
       case 'hide':
         return { hidden: true };
       case 'read':
+        requireMessages(state, chat.id, [command.messageId]);
+        setUserValue(state.unread, chat.id, id, 0);
+        setUserValue(state.manuallyUnread, chat.id, id, false);
+        return {};
       case 'mark-unread':
+        setUserValue(state.manuallyUnread, chat.id, id, true);
+        return {};
       case 'mark-read':
-        throw new MockImError('IM_INVALID_INPUT');
+        setUserValue(state.unread, chat.id, id, 0);
+        setUserValue(state.manuallyUnread, chat.id, id, false);
+        return {};
       case 'clear':
       case 'hide-messages': {
         if (!canRead(state, id, chat)) throw new MockImError('IM_FORBIDDEN');
@@ -589,7 +642,10 @@ function updatePersonal(
     }
   })();
   setUserValue(state.personal, id, chat.id, { ...previous, ...change });
-  if (command.operation === 'clear') setUserValue(state.unread, chat.id, id, 0);
+  if (command.operation === 'clear') {
+    setUserValue(state.unread, chat.id, id, 0);
+    setUserValue(state.manuallyUnread, chat.id, id, false);
+  }
 }
 
 function perform(
@@ -598,6 +654,7 @@ function perform(
   clientId: string,
   command: Exclude<ImCommand, ImDiscoveryCommand>,
   now: number,
+  attachments?: ImAttachment[],
 ): string | undefined {
   const { id } = user;
   if (command.action === 'im.community.create') {
@@ -668,6 +725,8 @@ function perform(
       return;
     case 'im.messages.send': {
       requireSend(state, id, chat, now);
+      if (command.content.type === 'text' && !command.content.text && !attachments?.length)
+        throw new MockImError('IM_INVALID_INPUT');
       if (command.replyToId !== undefined) requireMessages(state, chat.id, [command.replyToId]);
       if (command.content.type === 'contact' && !state.people.has(command.content.userId)) {
         throw new MockImError('IM_NOT_FOUND');
@@ -698,6 +757,7 @@ function perform(
         delivery: 'sent',
         at: new Date(now).toISOString(),
       });
+      if (attachments?.length) message.attachments = attachments;
       appendMessages(state, chat, id, [message], now);
       return message.id;
     }
@@ -711,6 +771,66 @@ function perform(
       message.content = { type: 'text', text: command.text };
       message.editedAt = new Date(now).toISOString();
       return message.id;
+    }
+    case 'im.messages.react': {
+      if (!canRead(state, id, chat)) throw new MockImError('IM_FORBIDDEN');
+      requireActive(chat);
+      const [message] = requireMessages(state, chat.id, [command.messageId]);
+      if (!message) throw new MockImError('IM_NOT_FOUND');
+      const selected = new Set(
+        reactionsFor(state, message, id)
+          ?.filter(({ mine }) => mine)
+          .map(({ emoji }) => emoji),
+      );
+      if (command.selected) selected.add(command.emoji);
+      else selected.delete(command.emoji);
+      setUserValue(state.reactions, message.id, id, [...selected]);
+      return message.id;
+    }
+    case 'im.messages.vote': {
+      if (!canRead(state, id, chat)) throw new MockImError('IM_FORBIDDEN');
+      requireActive(chat);
+      const [message] = requireMessages(state, chat.id, [command.messageId]);
+      const poll = message?.content.type === 'poll' && state.seed.polls[message.content.pollId];
+      if (!poll || poll.closed) throw new MockImError('IM_NOT_FOUND');
+      const options = new Set(command.choices.map((index) => poll.options[index]?.id));
+      if (options.has(undefined) || (!poll.multiple && options.size > 1))
+        throw new MockImError('IM_INVALID_INPUT');
+      const before =
+        state.votes.get(poll.id)?.get(id) ?? (id === state.seed.me.id ? poll.myVotes : []);
+      for (const option of poll.options)
+        option.votes += Number(options.has(option.id)) - Number(before.includes(option.id));
+      setUserValue(
+        state.votes,
+        poll.id,
+        id,
+        poll.options.filter(({ id }) => options.has(id)).map(({ id }) => id),
+      );
+      return message.id;
+    }
+    case 'im.messages.poll': {
+      const { question, options, multiple, anonymous } = command.poll;
+      const pollId = localId('poll');
+      return perform(
+        state,
+        user,
+        clientId,
+        {
+          action: 'im.messages.send',
+          chatId: chat.id,
+          content: { type: 'poll', pollId },
+          poll: {
+            id: pollId,
+            question,
+            multiple,
+            anonymous,
+            quiz: false,
+            myVotes: [],
+            options: options.map((text, index) => ({ id: `${pollId}-${index}`, text, votes: 0 })),
+          },
+        },
+        now,
+      );
     }
     case 'im.messages.forward': {
       requireSend(state, id, chat, now);
@@ -753,7 +873,12 @@ function perform(
 export interface MockCommunity {
   defaultIdentity: string;
   read(identityId: string, clientId: string): ImBootstrap;
-  execute(identityId: string, clientId: string, input: unknown): ImCommandReceipt;
+  execute(
+    identityId: string,
+    clientId: string,
+    input: unknown,
+    attachments?: ImAttachment[],
+  ): ImCommandReceipt;
 }
 
 /** Bind multiple preview transports to a single transactional in-memory store. */
@@ -766,7 +891,7 @@ export function createMockCommunity(
   return {
     defaultIdentity: state.seed.me.id,
     read: (identityId, clientId) => snapshot(state, identityId, clientId, clock()),
-    execute(identityId, clientId, input) {
+    execute(identityId, clientId, input, attachments) {
       const command = parseImCommand(input);
       if (command === null) throw new MockImError('IM_INVALID_INPUT');
       const draft = structuredClone(state);
@@ -784,7 +909,7 @@ export function createMockCommunity(
             (communityId) =>
               updateCommunityMembership(draft, identityId, community(draft, communityId), true),
           )
-        : perform(draft, user, clientId, command, now);
+        : perform(draft, user, clientId, command, now, attachments);
       state = draft;
       return id === undefined ? { ok: true } : { ok: true, id };
     },

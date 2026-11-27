@@ -19,9 +19,16 @@ const STRUCTURAL_CSS = `
    instead of viewport media queries. */
 .dshc-root{
   --dshc-base:var(--dsw-alias-bg-base);
-  --dshc-surface:var(--dsw-alias-bg-layer-1);
   --dshc-text:var(--dsw-alias-label-primary);
   --dshc-secondary:var(--dsw-alias-label-secondary);
+  /* The host's default light theme uses the same color for all background layers. */
+  --dshc-surface:var(--dsw-alias-bg-multi-select,color-mix(in srgb,var(--dshc-base) 95%,var(--dshc-text)));
+  --dshc-raised:color-mix(in srgb,var(--dshc-surface) 95%,var(--dshc-text));
+  --dshc-info:var(--dsw-alias-button-info-fill,var(--dsw-alias-button-primary-fill));
+  --dshc-accent:color-mix(in srgb,var(--dshc-info) 85%,var(--dshc-text));
+  --dshc-accent-fill:var(--dsw-static-deepseek-600,var(--dshc-info));
+  --dshc-accent-fg:var(--dsw-alias-label-on-color,var(--dsw-static-neutral-bluish-00,var(--dsw-alias-label-primary-foreground)));
+  --dshc-selected:var(--dsw-alias-border-selected,var(--dshc-accent));
   --dshc-hover:var(--dsw-alias-interactive-bg-hover);
   --dshc-active:var(--dsw-alias-interactive-bg-active);
   --dshc-solid-bg:var(--dshc-text);
@@ -30,10 +37,13 @@ const STRUCTURAL_CSS = `
   --dshc-solid-active:color-mix(in srgb,var(--dshc-solid-bg) 88%,var(--dshc-solid-fg));
   --dshc-danger-text:color-mix(in srgb,var(--dsw-alias-state-error-primary) 55%,var(--dshc-text));
   --dshc-focus:var(--dshc-text);
-  display:flex;flex-direction:column;box-sizing:border-box;height:100%;min-height:0;
+  display:flex;flex-direction:column;height:100%;min-height:0;min-width:0;
   color:var(--dshc-text);font:var(--dsw-font-s-14);background:var(--dshc-base);
   container:${PANEL_CONTAINER_NAME} / inline-size;
 }
+/* Keep the layout and typography of our own controls consistent in the host slot. */
+.dshc-root,.dshc-root :where(*){box-sizing:border-box}
+.dshc-root :where(button,input,select,textarea){font:inherit;color:inherit}
 .dshc-root .dshc-u-btn-primary{
   --dshc-btn-bg:var(--dshc-solid-bg);
   --dshc-btn-text:var(--dshc-solid-fg);

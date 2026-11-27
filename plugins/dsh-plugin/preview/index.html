@@ -6,22 +6,23 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>Commons · UI preview</title>
-    <style>
+    <style id="dshc-preview-theme">
       /* Host theme shim. These --dsw-* variables stand in for the DSH theme
          package so the real panel can render outside the DSH page. They are NOT
          a product skin: the panel itself only ever reads host tokens. */
       :root,
       :root[data-theme='light'] {
-        --dsw-alias-label-primary: #1c1e21;
+        --dsw-alias-label-primary: #0f1115;
         --dsw-alias-label-secondary: #4a4f57;
         --dsw-alias-label-tertiary: #7b828c;
         --dsw-alias-label-primary-foreground: #ffffff;
+        --dsw-static-neutral-bluish-00: #ffffff;
         --dsw-alias-bg-base: #ffffff;
-        --dsw-alias-bg-layer-1: #f5f6f8;
-        --dsw-alias-bg-layer-2: #ebedf1;
+        --dsw-alias-bg-multi-select: #f5f6f7;
         --dsw-alias-border-l3: #dfe2e8;
         --dsw-alias-border-selected: #9fb8d8;
-        --dsw-alias-button-primary-fill: #2f6fd0;
+        --dsw-alias-button-info-fill: #4176e6;
+        --dsw-static-deepseek-600: #4868b2;
         --dsw-alias-button-ghost-active-fill: #f5f6f8;
         --dsw-alias-button-ghost-active-hover: #e8ebf0;
         --dsw-alias-interactive-bg-hover: #f0f2f6;
@@ -35,21 +36,20 @@
         --dsw-alias-markdown-code-block: #f2f3f6;
         --dsw-font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
         --dsw-font-s-14: 400 14px/1.5 var(--dsw-font-family);
-        --dsw-radius-xs: 3px;
-        --dsw-radius-sm: 5px;
-        --dsw-radius-md: 8px;
+        --dsw-radius-xs: 4px;
+        --dsw-radius-sm: 8px;
+        --dsw-radius-md: 12px;
       }
       :root[data-theme='dark'] {
-        --dsw-alias-label-primary: #e8eaed;
+        --dsw-alias-label-primary: #f9fafb;
         --dsw-alias-label-secondary: #b4bac3;
         --dsw-alias-label-tertiary: #8b929c;
-        --dsw-alias-label-primary-foreground: #ffffff;
-        --dsw-alias-bg-base: #1c1f24;
-        --dsw-alias-bg-layer-1: #24282f;
-        --dsw-alias-bg-layer-2: #2e333b;
+        --dsw-alias-label-primary-foreground: #0f1115;
+        --dsw-alias-bg-base: #151517;
+        --dsw-alias-bg-multi-select: #212123;
         --dsw-alias-border-l3: #3a4049;
         --dsw-alias-border-selected: #5b7fb5;
-        --dsw-alias-button-primary-fill: #4b86dc;
+        --dsw-alias-button-info-fill: #7aaaff;
         --dsw-alias-button-ghost-active-fill: #24282f;
         --dsw-alias-button-ghost-active-hover: #31363f;
         --dsw-alias-interactive-bg-hover: #2c313a;
@@ -62,7 +62,8 @@
         --dsw-alias-state-idle-primary: #8b929c;
         --dsw-alias-markdown-code-block: #262b32;
       }
-
+    </style>
+    <style>
       /* The preview page is a developer tool, not the product. It owns its own
          document, so it may carry a palette and a reset that the panel must not. */
       :root,
@@ -101,7 +102,8 @@
         --pv-shadow-soft: 0 6px 18px rgb(0 0 0 / 0.45);
         color-scheme: dark;
       }
-      * {
+      [class^='pv-'],
+      .pv-inspector * {
         box-sizing: border-box;
       }
       html,
@@ -118,12 +120,11 @@
       #root {
         height: 100%;
       }
-      button {
+      .pv-inspector button {
         font: inherit;
         color: inherit;
       }
-      button:focus-visible,
-      [role='switch']:focus-visible {
+      .pv-inspector button:focus-visible {
         outline: 2px solid var(--pv-accent);
         outline-offset: 1px;
       }
@@ -473,9 +474,6 @@
         overflow: hidden;
         background: var(--dsw-alias-bg-base);
         border-radius: 24px;
-      }
-      .pv-frame-screen > div {
-        height: 100%;
       }
 
       /* Live size badge, only while a drag is in flight. Absolute so starting a

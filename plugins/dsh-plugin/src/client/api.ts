@@ -289,6 +289,11 @@ export async function readImPage<V extends ImResourcePage['view']>(
 }
 
 export async function uploadImMedia(chatId: string, file: File): Promise<string> {
+  const uploadTransport = transport;
+  const uploadIsCurrent = transportIsCurrent();
+  const checkTransport = () => {
+    if (!uploadIsCurrent()) throw new DOMException('Media upload was interrupted', 'AbortError');
+  };
   const uploadId = crypto.randomUUID();
   const prefix = `im/media?chat=${encodeURIComponent(chatId)}`;
   const partPath = `${prefix}&upload=${uploadId}`;
@@ -306,11 +311,16 @@ export async function uploadImMedia(chatId: string, file: File): Promise<string>
   });
   if (!ready) {
     for (let index = 0; index < partCount; index++) {
-      const response = await fetch(`${API}${partPath}&part=${index}`, {
-        method: 'PUT',
-        headers: { 'content-type': 'application/octet-stream' },
-        body: file.slice(index * partSize, (index + 1) * partSize),
-      });
+      checkTransport();
+      const path = `${partPath}&part=${index}`;
+      const blob = file.slice(index * partSize, (index + 1) * partSize, file.type);
+      const response = uploadTransport
+        ? await uploadTransport(path, { method: 'PUT', blob })
+        : await fetch(API + path, {
+            method: 'PUT',
+            headers: { 'content-type': 'application/octet-stream' },
+            body: blob,
+          });
       if (!response.ok) {
         const result = (await response.json().catch(() => undefined)) as
           | { error?: unknown }
@@ -322,7 +332,9 @@ export async function uploadImMedia(chatId: string, file: File): Promise<string>
       }
     }
   }
+  checkTransport();
   const result = await postJson<{ mediaId: string }>(partPath, {});
+  checkTransport();
   return result.mediaId;
 }
 

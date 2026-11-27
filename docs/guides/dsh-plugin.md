@@ -27,7 +27,7 @@ Client 半用 React 18 + TSX 编写，由 `plugins/dsh-plugin/scripts/build-clie
 
 ## 0. 不装 DSH 也能看 UI（UI 开发者预览页）
 
-P1 的 MVP 提供一个独立的 UI 开发者预览页，**不需要 DSH 宿主、Commons 节点、密钥或后端**，数据全部来自内存 mock：
+独立的 UI 开发者预览页可以离线运行，使用与 DSH 插件相同的面板组件和样式。常用场景按正式社区载荷渲染，预览数据由内存 transport 提供。 [面板入口](../../plugins/dsh-plugin/src/client/components/panel.tsx) · [预览场景](../../plugins/dsh-plugin/src/client/preview/scenarios.ts)
 
 ```bash
 pnpm --filter @dsh-commons/dsh-plugin dev:ui
@@ -60,7 +60,8 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 
 | 场景 | 复现的状态 |
 | --- | --- |
-| `ready` | 社区、会话和成员，含本地目录与能力频道 |
+| `ready` | 社区、会话和成员，含本地目录与能力频道，按正式社区载荷渲染 |
+| `mvp` | 早期 MVP 的贴纸、位置卡等富内容示例 |
 | `discovery` | 无创建权的新人可通过域名、邀请和多源索引发现社区，并在另一份 DSH 登录后读回成员关系 |
 | `nocommunity` | Host 省略社区载荷时，能力频道和 Commons 节点入口可用 |
 | `operator` | 可新建会话，对综合讨论有运营权限，在求助答疑是普通成员 |
@@ -76,7 +77,7 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 
 「我的 → 插件设置」始终可打开。配置签名身份后，Commons 分组会显示对应的能力入口。社区资料和通行密钥由「我的 → 账号」管理。 [个人页](../../plugins/dsh-plugin/src/client/im/profile-screen.tsx) · [社区 IM 验证记录](../evidence/p1-im-ui.md)
 
-预览把当前身份可见的数据放在 `GET api/dsh-commons/status` 的 `community` 字段中。共享写入、审计和个人会话操作保留在同一份内存状态中，切换场景或使用「重置 mock 数据」可重新加载种子。 [预览 transport 测试](../../plugins/dsh-plugin/src/client/mock/im-transport.spec.ts)
+预览把当前身份可见的数据放在 `GET api/dsh-commons/status` 的 `community` 字段中，消息历史、成员和资料按需读取。共享写入、审计和个人会话操作保留在同一份内存状态中，切换场景或使用「重置 mock 数据」可重新加载种子。 [预览 transport 测试](../../plugins/dsh-plugin/src/client/mock/im-transport.spec.ts)
 
 打开 `?scene=discovery`，从聊天页点「加入第一个社区」。左侧可复制站点地址、一次性邀请和索引地址。用邀请创建站内账号并确认加入，再从左侧切换「公司 DSH」，按域名浏览并登录已有账号，点「查看我加入的社区」回到聊天页。在「社区来源」预览并订阅两份索引，切换左侧的校友会索引响应后刷新该来源，即可查看缓存提示或空清单撤回。 [发现与加入验证](../evidence/p1-im-ui.md)
 
@@ -87,7 +88,7 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 - 档位读数（迷你 / 窄 / 常规 / 宽 / 扩展）只在预览层出现，对应宿主右栏：浮动分栏最窄 220px、右侧栏拖拽底线 300px、默认约 45% 视口、最大 70%。
 - 状态同步进 URL，可直接交付复现链接：`?scene=skeleton&theme=dark&lang=en&frame=320&height=844&session=off&target=peer-b`；`frame` 为宽、`height` 为高、`target` 为节点别名，非法值回退默认、越界值 clamp（`file://` 下 `replaceState` 失败时忽略）。
 - mock 有状态：启用/停用工具、发起调用写入审计、创建/撤销 grant 都会影响后续响应；错误路径也可复现（离线节点 `PEER_UNREACHABLE`、无授权 `NO_GRANT`、签名校验丢弃条目）。
-- 页面里的 `--dsw-*` 变量是**宿主主题垫片**，不是产品皮肤；真实主题由 DSH 宿主题包提供。
+- 面板从 `--dsw-*` 宿主 token 取色，并统一映射卡片层次、蓝色强调色和控件文字。浏览器回归将相同载荷分别送入独立预览和正式插件产物，比对关键界面在明暗主题下的布局和计算样式。 [面板样式](../../plugins/dsh-plugin/src/client/styles.ts) · [产物比对用例](../../plugins/dsh-plugin/tests/browser/panel-parity.spec.mjs)
 
 实施范围与验收见 [P1 MVP 界面修改计划](../plans/archive/p1-mvp-ui-revision.md) 和 [验证记录](../evidence/p1-im-ui.md)。
 

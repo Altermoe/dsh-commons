@@ -38,7 +38,7 @@ export const INFO_CSS = `
 .dshc-im-quick{display:flex;align-items:stretch;justify-content:center;gap:8px;padding:6px 14px 10px}
 .dshc-im-quick__btn{
   display:flex;flex:1;min-width:0;max-width:120px;flex-direction:column;align-items:center;gap:4px;
-  padding:9px 4px;border:0;border-radius:12px;background:var(--dsw-alias-bg-layer-1);
+  padding:9px 4px;border:0;border-radius:12px;background:var(--dshc-surface);
   color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;cursor:pointer;
 }
 .dshc-im-quick__btn:hover{background:var(--dsw-alias-interactive-bg-hover)}
@@ -48,7 +48,7 @@ export const INFO_CSS = `
 /* -- People and conversation rows ----------------------------------------- */
 .dshc-im-list{
   display:flex;flex-direction:column;margin:0 12px;border-radius:14px;overflow:hidden;
-  background:var(--dsw-alias-bg-layer-1);
+  background:var(--dshc-surface);
 }
 .dshc-im-list>.dshc-im-person+.dshc-im-person{border-top:1px solid var(--dshc-im-hairline)}
 .dshc-im-listmeta{
@@ -100,7 +100,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 .dshc-im-album__tile{
   position:relative;display:flex;aspect-ratio:1/1;align-items:center;justify-content:center;
   border:0;border-radius:9px;padding:0;overflow:hidden;cursor:pointer;
-  color:var(--dsw-alias-label-primary-foreground);background-size:cover;background-position:center;
+  color:var(--dshc-accent-fg);background-size:cover;background-position:center;
 }
 .dshc-im-album__emoji{font-size:26px;line-height:1}
 .dshc-im-album__badge{

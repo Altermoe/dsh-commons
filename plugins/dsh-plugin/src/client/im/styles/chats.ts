@@ -40,7 +40,7 @@ export const CHATS_CSS = `
 .dshc-im-folderbar__edit{
   display:inline-flex;flex:none;align-items:center;justify-content:center;
   width:30px;height:30px;padding:0;border:0;border-radius:15px;
-  background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary);cursor:pointer;
+  background:var(--dshc-surface);color:var(--dsw-alias-label-secondary);cursor:pointer;
 }
 .dshc-im-folderbar__edit:hover{background:var(--dshc-hover)}
 .dshc-im-folderbar__edit:active{background:var(--dshc-active)}
@@ -139,6 +139,6 @@ export const CHATS_CSS = `
 .dshc-im-capavatar{
   display:inline-flex;flex:none;align-items:center;justify-content:center;
   width:54px;height:54px;border-radius:50%;
-  background:var(--dsw-alias-bg-layer-2);color:var(--dshc-im-accent);
+  background:var(--dshc-raised);color:var(--dshc-im-accent);
 }
 `;

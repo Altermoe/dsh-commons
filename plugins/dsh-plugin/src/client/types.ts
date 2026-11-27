@@ -39,7 +39,7 @@ export interface TransportResponse {
 /** One Host route call, possibly answered in memory by the preview. */
 export type Transport = (
   path: string,
-  init?: { method?: string; body?: string },
+  init?: { method?: string; body?: string; blob?: Blob },
 ) => Promise<TransportResponse>;
 
 /** Loading phase of one Host route call. */

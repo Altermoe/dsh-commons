@@ -29,7 +29,7 @@ const link = z.object({
   emoji: z.string().optional(),
 });
 const content = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('text'), text, preview: link.optional() }),
+  z.object({ type: z.literal('text'), text: z.string().trim(), preview: link.optional() }),
   z.object({
     type: z.literal('photo'),
     media: z.array(media).min(1),
@@ -71,7 +71,8 @@ const poll = z.object({
 
 const personal = z.discriminatedUnion('operation', [
   z.object({ operation: z.enum(['pin', 'mute', 'archive']), value: z.boolean() }),
-  z.object({ operation: z.enum(['hide', 'clear']) }),
+  z.object({ operation: z.enum(['hide', 'clear', 'mark-read', 'mark-unread']) }),
+  z.object({ operation: z.literal('read'), messageId: id }),
   z.object({ operation: z.literal('hide-messages'), messageIds: ids }),
 ]);
 const room = z.object({ chatId: id });
@@ -130,6 +131,26 @@ const commands = z.discriminatedUnion('action', [
     poll: poll.optional(),
   }),
   room.extend({ action: is('im.messages.edit'), messageId: id, text }),
+  room.extend({
+    action: is('im.messages.react'),
+    messageId: id,
+    emoji: z.string().min(1).max(24),
+    selected: z.boolean(),
+  }),
+  room.extend({
+    action: is('im.messages.vote'),
+    messageId: id,
+    choices: z.array(z.number().int().nonnegative()).max(10),
+  }),
+  room.extend({
+    action: is('im.messages.poll'),
+    poll: z.object({
+      question: text,
+      options: z.array(text).min(2).max(10),
+      multiple: z.boolean(),
+      anonymous: z.boolean(),
+    }),
+  }),
   room.extend({ action: is('im.messages.forward'), fromChatId: id, messageIds: ids }),
   room.extend({ action: is('im.messages.announce'), text }),
   room.extend({ action: is('im.messages.pin'), messageId: id.nullable() }),

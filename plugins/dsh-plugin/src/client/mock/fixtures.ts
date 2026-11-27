@@ -27,8 +27,10 @@ import type {
 import { DISCOVERY_USER } from './discovery-fixtures.js';
 import type { MockSourceResponse } from './discovery-fixtures.js';
 import { MockImError } from './im-error.js';
+import { createImPreview } from './im-preview.js';
 import { createMockCommunity } from './im-store.js';
 import type { MockCommunity } from './im-store.js';
+import type { GuideUpdate } from '../../onboarding.js';
 
 /** Read one untrusted body field as text without Object's default stringification. */
 function field(body: Record<string, unknown>, key: string, fallback = ''): string {
@@ -53,6 +55,7 @@ export const OFFLINE_ALIAS = 'archive';
  */
 export type PreviewScenario =
   | 'ready'
+  | 'mvp'
   | 'discovery'
   | 'nocommunity'
   | 'skeleton'
@@ -67,6 +70,8 @@ export type PreviewScenario =
 /** Transport tuning for one preview mount. */
 export interface MockTransportOptions {
   scenario?: PreviewScenario;
+  /** Use the negotiated Host snapshot and on-demand reads. */
+  contract?: 'v1';
   /** Per-route latency in ms; `slow` overrides it with a 2.4s round trip. */
   delayMs?: number;
   /** Bind this transport to an actor in the shared preview. */
@@ -216,6 +221,7 @@ export const DROPPED: DroppedEntry[] = [
 /** Mutable session state so enable/disable and revoke really change the UI. */
 export interface MockState {
   community?: MockCommunity;
+  imPreview?: ReturnType<typeof createImPreview>;
   sourceResponse?: MockSourceResponse;
   clock: () => number;
   tools: ToolEntry[];
@@ -368,6 +374,7 @@ export function createMockTransport(
   const scenario = options.scenario ?? 'ready';
   const hasCommunity = [
     'ready',
+    'mvp',
     'discovery',
     'unconfigured',
     'slow',
@@ -388,6 +395,7 @@ export function createMockTransport(
       ? DISCOVERY_USER
       : im?.defaultIdentity);
   const clientId = options.clientId ?? 'default';
+  const preview = options.contract === 'v1' ? (state.imPreview ??= createImPreview()) : undefined;
   const delayMs = scenario === 'slow' ? 2_400 : (options.delayMs ?? 90);
   const wait = delayMs > 0 ? () => new Promise((resolve) => setTimeout(resolve, delayMs)) : null;
   return async (path, init) => {
@@ -420,8 +428,16 @@ export function createMockTransport(
         );
       }
     }
+    const [route = '', search] = path.split('?', 2);
     const readIm = () => im?.read(identityId ?? '', clientId);
-    switch (path) {
+    const statusCommunity = () => {
+      const seed = readIm();
+      return seed && preview ? preview.status(seed, clientId) : seed;
+    };
+    switch (route) {
+      case 'onboarding':
+        if (!preview || init?.method !== 'POST') return fail('NOT_FOUND', 'No preview data', 404);
+        return reply(preview.updateGuide(clientId, body as GuideUpdate));
       case 'settings':
         if (init?.method === 'POST')
           return fail(
@@ -445,8 +461,27 @@ export function createMockTransport(
           },
         });
       case 'status': {
-        if (scenario === 'unconfigured')
-          return reply({ version: '0.1.0-preview', configured: false, community: readIm() });
+        const query = new URLSearchParams(search);
+        if (query.has('view')) {
+          const seed = readIm();
+          if (!preview || !seed) return fail('IM_NOT_FOUND', 'No community page', 404);
+          try {
+            return reply({ community: { page: preview.page(seed, clientId, query) } });
+          } catch (error) {
+            if (error instanceof MockImError)
+              return fail(error.code, error.message, error.status, error.details);
+            throw error;
+          }
+        }
+        if (scenario === 'unconfigured') {
+          const community = statusCommunity();
+          return reply({
+            version: '0.1.0-preview',
+            configured: false,
+            community,
+            onboarding: preview?.guide(clientId, community),
+          });
+        }
         if (scenario === 'error') {
           return fail(
             'COMMONS_PLUGIN_CONFIG_INVALID',
@@ -458,7 +493,7 @@ export function createMockTransport(
         const nodes = scenario === 'offline' ? OFFLINE_PEERS : NODES;
         let community: StatusPayload['community'];
         try {
-          community = readIm();
+          community = statusCommunity();
         } catch (error) {
           if (error instanceof MockImError)
             return fail(error.code, error.message, error.status, error.details);
@@ -473,6 +508,7 @@ export function createMockTransport(
           peers: nodes.slice(1),
           admin: { enabled: true, tokenConfigured: state.secretConfigured },
           tools: { catalog: 'commons_catalog' },
+          ...(preview && { onboarding: preview.guide(clientId, community) }),
           ...(community === undefined ? {} : { community }),
         } satisfies StatusPayload);
       }
@@ -483,7 +519,31 @@ export function createMockTransport(
         if (init?.method !== 'POST')
           return fail('IM_INVALID_INPUT', 'Use POST to submit a community action.');
         try {
-          return reply(im.execute(identityId, clientId, body));
+          const seed = preview && im.read(identityId, clientId);
+          const local = seed && preview.command(seed, clientId, body);
+          return reply(
+            local ??
+              im.execute(
+                identityId,
+                clientId,
+                body,
+                seed && preview.attachments(seed, clientId, body),
+              ),
+          );
+        } catch (error) {
+          if (error instanceof MockImError)
+            return fail(error.code, error.message, error.status, error.details);
+          throw error;
+        }
+      }
+      case 'im/media': {
+        const seed = readIm();
+        if (!preview || !seed || !['POST', 'PUT'].includes(init?.method ?? ''))
+          return fail('IM_NOT_FOUND', 'No preview media', 404);
+        try {
+          return reply(
+            preview.upload(seed, clientId, new URLSearchParams(search), body, init?.blob),
+          );
         } catch (error) {
           if (error instanceof MockImError)
             return fail(error.code, error.message, error.status, error.details);

@@ -17,16 +17,10 @@ import type { ReactNode } from 'react';
 import { MEDIA_GRADIENTS, gradientCss } from '../content.js';
 import { useImApp } from '../context.js';
 import { Icon } from '../icons.js';
-import {
-  chatTitle,
-  formatBytes,
-  formatDuration,
-  parseInline,
-  pollResults,
-  userById,
-} from '../model.js';
+import { chatTitle, formatDuration, parseInline, pollResults, userById } from '../model.js';
 import { Avatar } from '../primitives.js';
 import type { ImChat, ImContent, ImMessage } from '../types.js';
+import { FileCard } from './attachment.js';
 
 /** Props of `<MessageContent>`. */
 export interface MessageContentProps {
@@ -340,26 +334,6 @@ function AudioBody({ content }: { content: Extract<ImContent, { type: 'audio' }>
   );
 }
 
-/** File attachment row. */
-function FileBody({ content }: { content: Extract<ImContent, { type: 'file' }> }): ReactNode {
-  return (
-    <div className="dshc-im-file">
-      <span className="dshc-im-file__tile" aria-hidden="true">
-        <Icon name="file" size={19} />
-      </span>
-      <span className="dshc-im-file__body">
-        <span className="dshc-im-file__name">{content.name}</span>
-        <span className="dshc-im-file__meta">
-          {content.ext.toUpperCase()} · {formatBytes(content.sizeBytes)}
-        </span>
-      </span>
-      <span className="dshc-im-file__download" aria-hidden="true">
-        <Icon name="download" size={17} />
-      </span>
-    </div>
-  );
-}
-
 /** Deterministic content gradient for a GIF glyph. */
 function gifGradient(seed: string): [string, string] {
   const point = seed.codePointAt(0) ?? 0;
@@ -543,7 +517,7 @@ export function MessageContent({ message, chat }: MessageContentProps): ReactNod
     case 'audio':
       return <AudioBody content={content} />;
     case 'file':
-      return <FileBody content={content} />;
+      return <FileCard name={content.name} size={content.sizeBytes} extension={content.ext} />;
     case 'sticker':
       return (
         <span className="dshc-im-sticker">

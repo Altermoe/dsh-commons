@@ -50,6 +50,7 @@ import { createMockTransport, initialState } from '../mock/fixtures.js';
 import type { MockState, PreviewScenario } from '../mock/fixtures.js';
 import type { Translate, TranslateParams } from '../types.js';
 import {
+  DEFAULT_TARGET,
   FRAME_LIMITS,
   FRAME_WIDTH_PRESETS,
   PREVIEW_TARGETS,
@@ -141,7 +142,7 @@ const StablePanel = memo(function StablePanel({
 }: {
   t: Translate;
   sessionId: string | undefined;
-  target: PreviewTarget;
+  target?: PreviewTarget;
 }) {
   return <CommonsPanel t={t} sessionId={sessionId} target={target} />;
 });
@@ -174,16 +175,22 @@ function PanelMount({
   if (shared.current === null) shared.current = initialState();
   shared.current.sourceResponse = sourceResponse;
   if (installed.current !== client) {
-    setTransport(createMockTransport(shared.current, { scenario, clientId: client }));
+    setTransport(
+      createMockTransport(shared.current, {
+        scenario,
+        clientId: client,
+        ...(scenario === 'mvp' ? {} : { contract: 'v1' }),
+      }),
+    );
     installed.current = client;
   }
   const t = useMemo(() => translate(locale === 'zh'), [locale]);
   return (
     <StablePanel
-      key={`${client}:${session ? 'on' : 'off'}`}
+      key={`${client}:${session ? 'on' : 'off'}:${target}`}
       t={t}
       sessionId={session ? 'preview-session' : undefined}
-      target={target}
+      target={target === DEFAULT_TARGET ? undefined : target}
     />
   );
 }

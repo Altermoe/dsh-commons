@@ -215,3 +215,9 @@ pnpm --filter @dsh-commons/dsh-plugin test:preview
 - 验证跳过与刷新、带 `target` 的入口、从「我的」重开、开站演示和外部就绪结果的手动比对。进度文件仅含版本、分支、检查点和跳过标记，两个 profile 独立。真实服务包与节点管理结果使用各自的 Host 回读。[进度回归](../../tests/e2e/first-run-onboarding.spec.ts) · [开站向导](../../plugins/dsh-plugin/src/client/onboarding/hosting.tsx) · [验收缺口](gaps.md)
 
 `pnpm fmt:check`、`pnpm lint`、`pnpm build`、严格文档检查、配置参考检查、6 条独立预览回归和 6 条引导产物回归通过。`pnpm test:coverage` 的 591 项测试全部通过，整仓行覆盖率为 90.62%。[CI 配置](../../.github/workflows/ci.yml) · [覆盖率配置](../../vitest.config.ts)
+
+## 15. 2026-11-27 · 预览与插件产物对照
+
+用 Chromium 在 390px 浅色英文和 220px 深色中文画幅，将同一份社区载荷送入独立预览和通过 DSH 模块加载协议注册的 `client.js`。对照聊天列表、操作面板、会话、编辑器、附件面板和个人页的相对位置、尺寸、颜色、字体及键盘焦点。常用预览场景也通过分页路由读取真实结构的历史和成员数据，可用本地文件走完分片上传和读回。 [产物对照用例](../../plugins/dsh-plugin/tests/browser/panel-parity.spec.mjs) · [预览契约用例](../../plugins/dsh-plugin/src/client/mock/im-preview.spec.ts)
+
+在 Windows 安装包附带的 DSH Web 0.2.2-rc.1 中，用隔离 profile 从右栏打开插件。575×922 CSS px 下，底栏浅色为 `#f5f6f7`，深色为 `#212123`，选中项在两种主题中均呈蓝色。邀请填写页的蓝色按钮与白色文字约为 5.39:1。两种主题下 Commons 状态路由均返回 200，浏览器无未捕获异常。图形 Desktop 与生产社区环境的联合复验仍待执行。 [主题映射](../../plugins/dsh-plugin/src/client/styles.ts) · [缺口清单](gaps.md)

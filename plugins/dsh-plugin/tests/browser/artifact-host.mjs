@@ -3,8 +3,6 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
-import { apply } from '../../lib/index.js';
-import { FakeDsh } from '../../src/testing/fake-dsh.ts';
 
 const require = createRequire(import.meta.url);
 const packageUrl = new URL('../../', import.meta.url);
@@ -13,10 +11,11 @@ const api = '/api/dsh-commons/';
 const browserHost = `
   const options = new URLSearchParams(location.search);
   const lang = options.get("lang") === "zh" ? "zh" : "en";
-  document.documentElement.lang = lang;
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
   document.documentElement.dataset.theme = options.get("theme") === "dark" ? "dark" : "light";
   const frame = document.getElementById("fixture");
-  frame.style.width = (options.get("width") === "220" ? 220 : 390) + "px";
+  frame.style.width = Number(options.get("width") ?? 390) + "px";
+  frame.style.height = Number(options.get("height") ?? 720) + "px";
   const jsx = (type, props, key) => React.createElement(type, key === undefined ? props : { ...props, key });
   let Panel;
   let dictionary = {};
@@ -45,13 +44,14 @@ const browserHost = `
       const target = options.get("target");
       ReactDOM.createRoot(frame).render(React.createElement(Panel, {
         t: ctx.locale.bind(),
+        sessionId: options.get("session") ?? undefined,
         useTabInfo: () => ({ tab: target ? { navigation: { params: { target } } } : {} }),
       }));
     },
   };
 `;
 
-export async function serveArtifact({ profileDir } = {}) {
+export async function serveArtifact({ profileDir, withHost = true } = {}) {
   const [client, react, reactDom, previewMarkup] = await Promise.all([
     readFile(new URL('client.js', packageUrl)),
     readFile(join(dirname(require.resolve('react/package.json')), 'umd/react.production.min.js')),
@@ -60,10 +60,15 @@ export async function serveArtifact({ profileDir } = {}) {
     ),
     readFile(new URL('preview/index.html', packageUrl), 'utf8'),
   ]);
-  const theme = previewMarkup.match(/<style>([\s\S]*?)<\/style>/u)[1];
+  const theme = previewMarkup.match(/<style id="dshc-preview-theme">([\s\S]*?)<\/style>/u)?.[1];
+  if (theme === undefined) throw new Error('Missing preview host theme tokens');
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
-    <link rel="icon" href="data:,"><style>${theme}</style></head>
-    <body><div id="fixture" style="height: 720px"></div>
+    <link rel="icon" href="data:,"><style>${theme}</style>
+    <style>
+      html { --dsw-alias-button-primary-fill: #0f1115; color-scheme: light; }
+      html[data-theme="dark"] { --dsw-alias-button-primary-fill: #f9fafb; color-scheme: dark; }
+    </style></head>
+    <body><div id="fixture"></div>
     <script src="/react.js"></script><script src="/react-dom.js"></script>
     <script>${browserHost}</script><script src="/client.js"></script></body></html>`;
   const scripts = new Map([
@@ -71,13 +76,24 @@ export async function serveArtifact({ profileDir } = {}) {
     ['/react-dom.js', reactDom],
     ['/client.js', client],
   ]);
-  const host = new FakeDsh({ profileDir });
-  await apply(host.ctx);
+  let host;
+  if (withHost) {
+    const [{ apply }, { FakeDsh }] = await Promise.all([
+      import('../../lib/index.js'),
+      import('../../src/testing/fake-dsh.ts'),
+    ]);
+    host = new FakeDsh({ profileDir });
+    await apply(host.ctx);
+  }
   const calls = [];
   const server = createServer(async (request, response) => {
     try {
       const url = request.url ?? '/';
       if (url.startsWith(api)) {
+        if (host === undefined) {
+          response.writeHead(404).end();
+          return;
+        }
         const rawBody =
           request.method === 'POST'
             ? Buffer.concat(await Array.fromAsync(request)).toString()
@@ -110,7 +126,7 @@ export async function serveArtifact({ profileDir } = {}) {
     calls,
     async close() {
       await new Promise((resolve) => server.close(resolve));
-      host.dispose();
+      host?.dispose();
     },
   };
 }

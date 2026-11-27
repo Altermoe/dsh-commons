@@ -1,7 +1,7 @@
 export const DISCOVERY_CSS = `
 .dshc-im-discovery-results{display:grid;gap:8px;padding:10px 12px}
 .dshc-im-discovery-card{
-  min-width:0;overflow:hidden;border-radius:14px;background:var(--dsw-alias-bg-layer-1);
+  min-width:0;overflow:hidden;border-radius:14px;background:var(--dshc-surface);
 }
 .dshc-im-discovery-attribution,.dshc-im-discovery-source-status{
   display:grid;gap:8px;margin:0;padding:0 14px 10px;list-style:none;

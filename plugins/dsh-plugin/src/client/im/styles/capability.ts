@@ -14,7 +14,7 @@ export const CAPABILITY_CSS = `
 }
 .dshc-im-post{
   display:flex;flex-direction:column;gap:8px;margin:10px 12px;padding:14px;border-radius:16px;
-  background:var(--dsw-alias-bg-layer-1);
+  background:var(--dshc-surface);
 }
 .dshc-im-post__author{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
 .dshc-im-post__name{color:var(--dshc-im-accent)}
@@ -53,7 +53,7 @@ export const CAPABILITY_CSS = `
 }
 .dshc-im-channelaction{
   display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;gap:4px;
-  padding:9px 4px;border:0;border-radius:12px;background:var(--dsw-alias-bg-layer-1);
+  padding:9px 4px;border:0;border-radius:12px;background:var(--dshc-surface);
   color:var(--dsw-alias-label-secondary);font:inherit;font-size:11px;cursor:pointer;
 }
 .dshc-im-channelaction:hover{background:var(--dsw-alias-interactive-bg-hover)}

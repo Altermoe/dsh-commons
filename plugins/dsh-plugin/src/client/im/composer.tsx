@@ -3,7 +3,8 @@
  * emoji picker and voice recorder.
  *
  * The draft stays in the reducer. Attachments for real rooms are uploaded in
- * bounded parts before a send. The preview uses its synthetic content picker.
+ * bounded parts before a send. The attachment sheet also displays sample
+ * content actions for older snapshots.
  * @module
  */
 
@@ -20,6 +21,7 @@ import { MEDIA_EMOJI, MEDIA_GRADIENTS } from './content.js';
 import { useImApp } from './context.js';
 import { Icon } from './icons.js';
 import { excerptOf, formatDuration, localId, memberDirectory, userName } from './model.js';
+import type { ImSheetItem } from './nav.js';
 import { IconButton } from './primitives.js';
 import type { ImContent, ImGif, ImPoll, ImStickerPack } from './types.js';
 
@@ -75,6 +77,7 @@ export function Composer({
   const live = state.features !== undefined;
   const room = state.chats.find((item) => item.id === chatId);
   const mediaEnabled = room?.mediaEnabled === true;
+  const pollEnabled = !live || room?.interactions === true;
   const voiceEnabled =
     !live ||
     (mediaEnabled &&
@@ -418,23 +421,37 @@ export function Composer({
     });
   };
 
-  const openAttachSheet = (): void => {
+  const chooseFiles = (accept: string): void => {
+    const input = fileInput.current;
+    if (!input) return;
+    input.accept = accept;
+    input.click();
+  };
+
+  const openAttachSheet = (trigger: HTMLButtonElement): void => {
     setPicker(null);
-    ui.sheet({
-      title: t('Attach'),
-      cancelLabel: t('Cancel'),
-      items: [
-        { id: 'photo', icon: 'image', label: t('Photo'), onSelect: sendPhoto },
-        { id: 'file', icon: 'file', label: t('File'), onSelect: sendFile },
+    const items: ImSheetItem[] = [];
+    if (!live || mediaEnabled) {
+      items.push(
         {
-          id: 'poll',
-          icon: 'poll',
-          label: t('Poll'),
-          onSelect: () => {
-            setPicker(null);
-            setPollOpen(true);
-          },
+          id: 'photo',
+          icon: 'image',
+          label: t('Photo'),
+          onSelect: live ? () => chooseFiles('image/*') : sendPhoto,
         },
+        {
+          id: 'file',
+          icon: 'file',
+          label: t('File'),
+          onSelect: live ? () => chooseFiles('') : sendFile,
+        },
+      );
+    }
+    if (pollEnabled) {
+      items.push({ id: 'poll', icon: 'poll', label: t('Poll'), onSelect: () => setPollOpen(true) });
+    }
+    if (!live) {
+      items.push(
         { id: 'location', icon: 'location', label: t('Location'), onSelect: sendLocation },
         { id: 'contact', icon: 'contact-card', label: t('Member'), onSelect: openContactPicker },
         {
@@ -455,8 +472,9 @@ export function Composer({
             setPicker('gifs');
           },
         },
-      ],
-    });
+      );
+    }
+    ui.sheet({ title: t('Attach'), items }, trigger);
   };
 
   const startRecording = async () => {
@@ -610,20 +628,13 @@ export function Composer({
       ) : null}
       {recording === null ? (
         <div className="dshc-im-composer__bar">
-          {room?.interactions && !editing ? (
-            <IconButton
-              icon="poll"
-              label={t('Create poll')}
-              disabled={busy || uploading || preparingVoice}
-              onClick={() => setPollOpen((current) => !current)}
-            />
-          ) : null}
-          {editing === undefined && (!live || mediaEnabled) ? (
+          {editing === undefined && (mediaEnabled || pollEnabled) ? (
             <IconButton
               icon="attach"
               label={t('Attach')}
+              hasPopup="dialog"
               disabled={busy || uploading || preparingVoice}
-              onClick={live ? () => fileInput.current?.click() : openAttachSheet}
+              onClick={(event) => openAttachSheet(event.currentTarget)}
             />
           ) : null}
           <div className="dshc-im-composer__field">
