@@ -36,6 +36,12 @@ export const PANEL_BREAKPOINTS = {
   expanded: 720,
 } as const;
 
+/** Above this panel width, the section navigation and detail sit side by side. */
+export const SPLIT_LAYOUT_BREAKPOINT = 500;
+
+/** Section navigation widths in CSS pixels, also capped at half the panel. */
+export const SECTION_NAV_WIDTH = { min: 144, initial: 220, max: 320 } as const;
+
 /** Bands from narrowest to widest. */
 export const PANEL_BANDS: readonly PanelBand[] = ['mini', 'compact', 'regular', 'wide', 'expanded'];
 

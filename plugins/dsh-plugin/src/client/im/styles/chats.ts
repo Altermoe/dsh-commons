@@ -14,8 +14,6 @@ export const CHATS_CSS = `
 /* -- Tab body ------------------------------------------------------------- */
 .dshc-im-chats{
   display:flex;flex:1;min-height:0;flex-direction:column;
-  /* Keep the last row reachable above the floating compose button. */
-  padding-bottom:86px;
 }
 .dshc-im-chats--archived{padding-bottom:8px}
 .dshc-im-chats>.dshc-im-empty{flex:1}
@@ -61,6 +59,9 @@ export const CHATS_CSS = `
 .dshc-im-chatrow:last-child::after{display:none}
 .dshc-im-chatrow:hover{background:var(--dsw-alias-interactive-bg-hover)}
 .dshc-im-chatrow:active{background:var(--dsw-alias-interactive-bg-active)}
+.dshc-im-section-nav .dshc-im-chatrow:has(>.dshc-im-chatrow__main[aria-current=page]){
+  background:var(--dsw-alias-interactive-bg-active);
+}
 .dshc-im-chatrow__main{
   display:flex;flex:1;min-width:0;align-items:center;gap:10px;
   padding:8px 4px 8px 14px;

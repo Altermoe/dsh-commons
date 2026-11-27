@@ -221,3 +221,11 @@ pnpm --filter @dsh-commons/dsh-plugin test:preview
 用 Chromium 在 390px 浅色英文和 220px 深色中文画幅，将同一份社区载荷送入独立预览和通过 DSH 模块加载协议注册的 `client.js`。对照聊天列表、操作面板、会话、编辑器、附件面板和个人页的相对位置、尺寸、颜色、字体及键盘焦点。常用预览场景也通过分页路由读取真实结构的历史和成员数据，可用本地文件走完分片上传和读回。 [产物对照用例](../../plugins/dsh-plugin/tests/browser/panel-parity.spec.mjs) · [预览契约用例](../../plugins/dsh-plugin/src/client/mock/im-preview.spec.ts)
 
 在 Windows 安装包附带的 DSH Web 0.2.2-rc.1 中，用隔离 profile 从右栏打开插件。575×922 CSS px 下，底栏浅色为 `#f5f6f7`，深色为 `#212123`，选中项在两种主题中均呈蓝色。邀请填写页的蓝色按钮与白色文字约为 5.39:1。两种主题下 Commons 状态路由均返回 200，浏览器无未捕获异常。图形 Desktop 与生产社区环境的联合复验仍待执行。 [主题映射](../../plugins/dsh-plugin/src/client/styles.ts) · [缺口清单](gaps.md)
+
+## 16. 2026-11-27 · 响应式导航和分栏
+
+Chromium 通过 DSH 模块加载协议挂载构建后的 `client.js`。500 CSS px 时，底栏悬浮在全高滚动区域上，最后一条设置仍可点击。500.5 CSS px 时，面板切为三栏，可在聊天和成员功能中保留左侧列表并打开右侧内容，也可在个人菜单中打开设置。跨过断点再返回后，原会话与输入草稿仍在。鼠标拖动、方向键及 Home / End 均可调整中栏宽度，覆盖 144 CSS px 下限、半宽上限和 320 CSS px 上限。 [产物回归](../../plugins/dsh-plugin/tests/browser/panel-responsive.spec.mjs) · [容器查询与分栏尺寸](../../plugins/dsh-plugin/src/client/responsive.ts)
+
+在 Windows 安装包附带的 DSH Web 0.2.2-rc.1 中，用隔离 profile 从「右侧栏 → 新建标签 → Commons」加载与仓库相同的构建产物。面板为 719×962 CSS px 时，拖动分隔条可将中栏加宽到 320 CSS px。拖动宿主右栏手柄缩到 459×962 CSS px，底栏悬浮，滚动区延伸至面板底部。从「我的」打开「关于」再拉宽，右侧保留「关于」，中栏恢复为个人菜单并保留宽度。真实 Commons 状态路由返回 200，浏览器无未捕获异常。 [宿主安装步骤](../guides/dsh-plugin.md#1-安装) · [缺口清单](gaps.md)
+
+构建、格式、Lint、文档和配置参考检查通过。Chromium 通过 11 项预览及 6 项引导测试。端到端测试以 `--maxWorkers=2` 重跑通过，同样并发下 `pnpm test:coverage` 的 594 项测试通过，行覆盖率为 90.62%。 [CI 配置](../../.github/workflows/ci.yml) · [覆盖率配置](../../vitest.config.ts)

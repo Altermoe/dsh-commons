@@ -1,7 +1,7 @@
 /**
  * Community-IM app shell.
  *
- * Owns the reducer, the navigation stack, the bottom tab bar and every overlay
+ * Owns the reducer, the navigation stack, the primary tab bar and every overlay
  * (action sheet, toast, media viewer). Screens read the
  * shell through `ImAppContext`; the Host capability data comes in as one
  * `CapabilityBridge` so capability channels, tools, invocation and admin stay
@@ -66,7 +66,8 @@ import {
   PackageAuditScreen,
   RoomOperationsScreen,
 } from './ops/screen.js';
-import { TextButton } from './primitives.js';
+import { SectionNavigation } from './pane-resize.js';
+import { EmptyState, TextButton } from './primitives.js';
 import { useImCommands } from './use-commands.js';
 import { useLocalPreferences } from './use-local-preferences.js';
 import type { ImBootstrap, ImState } from './types.js';
@@ -105,7 +106,18 @@ function tabRoute(tab: ImTab): ImRoute {
   return { name: 'tabs', tab };
 }
 
-/** Bottom navigation item. */
+const SECTIONS = {
+  members: { screen: MembersScreen, icon: 'contacts', label: 'Members', prompt: 'Select a member' },
+  chats: { screen: ChatsScreen, icon: 'chats', label: 'Chats', prompt: 'Select a chat' },
+  profile: {
+    screen: ProfileScreen,
+    icon: 'profile',
+    label: 'My profile',
+    prompt: 'Select a setting',
+  },
+} as const;
+
+/** Primary navigation item. */
 function TabItem({
   tab,
   label,
@@ -277,8 +289,9 @@ export function ImApp({
     reloadStatus,
     bootstrap,
   );
-  const [stack, setStack] = useState<ImRoute[]>([{ name: 'tabs', tab: 'chats' }]);
-  const [tab, setTab] = useState<ImTab>('chats');
+  const [stack, setStack] = useState<ImRoute[]>(() => [tabRoute('chats')]);
+  const root = stack[0];
+  const tab = root?.name === 'tabs' ? root.tab : 'chats';
   const [folderId, setFolderId] = useState('all');
   const [expandedCommunities, setExpandedCommunities] = useState<readonly string[]>([]);
   const [sheet, setSheet] = useState<ImSheetConfig | null>(null);
@@ -290,7 +303,12 @@ export function ImApp({
   }, [bootstrap?.me.id]);
   const toastId = useRef(0);
   const route = stack[stack.length - 1] ?? tabRoute(tab);
+  const atRoot = route.name === 'tabs';
+  const section = SECTIONS[tab];
+  const SectionScreen = section.screen;
   const contentRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const mainRef = useRef<HTMLDivElement>(null);
   const sheetOrigin = useRef<{ route: ImRoute; trigger: HTMLElement | null } | null>(null);
   // Keep the guide open while a real task it launched is on top of the stack.
   const guideEntry = stack.find((entry) => entry.name === 'onboarding');
@@ -311,16 +329,13 @@ export function ImApp({
     const leftGuideScreen = previous.route.name === 'onboarding' && route.name !== 'onboarding';
     const endedGuide = previous.guideEntry !== undefined && guideEntry === undefined;
     if (!leftGuideScreen && !endedGuide) return;
-    const panel = contentRef.current;
+    const panel = atRoot ? sectionRef.current : mainRef.current;
     const heading = panel?.querySelector<HTMLElement>('[role="heading"][tabindex="-1"]');
-    const entry =
-      route.name === 'tabs'
-        ? panel?.querySelector<HTMLElement>(
-            'button.dshc-im-guide-focus, .dshc-im-guide-focus button',
-          )
-        : undefined;
-    (entry ?? heading ?? panel)?.focus();
-  }, [guideEntry, route]);
+    const entry = atRoot
+      ? panel?.querySelector<HTMLElement>('button.dshc-im-guide-focus, .dshc-im-guide-focus button')
+      : undefined;
+    (entry ?? heading ?? contentRef.current)?.focus();
+  }, [atRoot, guideEntry, route]);
 
   const openSheet = useCallback(
     (config: ImSheetConfig, trigger?: HTMLElement) => {
@@ -351,18 +366,22 @@ export function ImApp({
       origin.trigger.focus({ preventScroll: true });
     }
     if (!content.contains(content.ownerDocument.activeElement)) {
-      const heading = content.querySelector<HTMLElement>('[role="heading"][tabindex="-1"]');
+      const panel = atRoot ? sectionRef.current : mainRef.current;
+      const heading = panel?.querySelector<HTMLElement>('[role="heading"][tabindex="-1"]');
       (heading ?? content).focus({ preventScroll: true });
     }
-  }, [route, sheet]);
+  }, [atRoot, route, sheet]);
 
   // A lookup can finish after the user has backed out of its screen.
   const push = useCallback(
-    (next: ImRoute) => {
-      setStack((current) => (current.at(-1) === route ? [...current, next] : current));
-      if (next.name === 'tabs') setTab(next.tab);
+    (next: ImRoute, fromSection = false) => {
+      setStack((current) => {
+        if (current.at(-1) !== route) return current;
+        if (next.name === 'tabs') return [next];
+        return fromSection ? [current[0] ?? tabRoute(tab), next] : [...current, next];
+      });
     },
-    [route],
+    [route, tab],
   );
   const back = useCallback(() => {
     setStack((current) => (current.length > 1 ? current.slice(0, -1) : current));
@@ -379,8 +398,7 @@ export function ImApp({
     [guideEntry, route],
   );
   const reset = useCallback((nextTab: ImTab) => {
-    setTab(nextTab);
-    setStack([{ name: 'tabs', tab: nextTab }]);
+    setStack([tabRoute(nextTab)]);
   }, []);
 
   const toast = useCallback((text: string, emoji?: string) => {
@@ -400,9 +418,9 @@ export function ImApp({
     );
   }, []);
 
-  const ui: ImUi = useMemo(
-    () => ({
-      push,
+  const makeUi = useCallback(
+    (open: ImUi['push']): ImUi => ({
+      push: open,
       replace: (next) =>
         setStack((current) =>
           current.at(-1) === route ? [...current.slice(0, -1), next] : current,
@@ -433,15 +451,17 @@ export function ImApp({
             id: kind,
             icon,
             label,
-            onSelect: () => push({ name: 'create', kind, communityId }),
+            onSelect: () => open({ name: 'create', kind, communityId }),
           })),
         });
       },
       setFolder: setFolderId,
       toggleCommunity,
     }),
-    [push, back, exitGuide, reset, route, state, t, toast, toggleCommunity, openSheet],
+    [back, exitGuide, reset, route, state, t, toast, toggleCommunity, openSheet],
   );
+  const ui = useMemo(() => makeUi(push), [makeUi, push]);
+  const sectionUi = useMemo(() => makeUi((next) => push(next, true)), [makeUi, push]);
 
   // Opening a conversation clears its unread counter (capability channels have
   // no local chat row and are skipped here).
@@ -574,9 +594,7 @@ export function ImApp({
     if (route.name === 'invoke') return <InvokeScreen />;
     if (route.name === 'admin') return <AdminScreen initialTab={route.tab} />;
     if (route.name === 'secrets') return <SecretsScreen />;
-    if (route.name === 'tabs' && route.tab === 'members') return <MembersScreen />;
-    if (route.name === 'tabs' && route.tab === 'profile') return <ProfileScreen />;
-    return <ChatsScreen />;
+    return <EmptyState icon={section.icon} title={t(section.prompt)} />;
   })();
 
   return (
@@ -588,55 +606,53 @@ export function ImApp({
         data-corners={state.settings.corners}
         style={{ ['--dshc-im-text-scale' as string]: `${state.settings.textSize / 100}` }}
       >
-        <div className="dshc-im-shell" ref={contentRef} tabIndex={-1}>
-          {needsReload || failure !== null ? (
-            <div className="dshc-im-command-feedback" role="alert">
-              <span>
-                {needsReload
-                  ? t('Change saved. Reload community data to see the result.')
-                  : t(
-                      discoveryError ?? failure?.message ?? 'Request failed',
-                      failure?.details as Record<string, string | number> | undefined,
-                    )}
-              </span>
-              {needsReload || checking ? (
-                <TextButton
-                  label={t(checking ? 'Check operation' : 'Reload community')}
-                  disabled={busy}
-                  onClick={() => void retry()}
-                />
-              ) : (
-                <TextButton label={t('Dismiss')} onClick={dismiss} />
-              )}
+        <div className="dshc-im-shell" data-section-root={atRoot} ref={contentRef} tabIndex={-1}>
+          <div className="dshc-im-stage">
+            {needsReload || failure !== null ? (
+              <div className="dshc-im-command-feedback" role="alert">
+                <span>
+                  {needsReload
+                    ? t('Change saved. Reload community data to see the result.')
+                    : t(
+                        discoveryError ?? failure?.message ?? 'Request failed',
+                        failure?.details as Record<string, string | number> | undefined,
+                      )}
+                </span>
+                {needsReload || checking ? (
+                  <TextButton
+                    label={t(checking ? 'Check operation' : 'Reload community')}
+                    disabled={busy}
+                    onClick={() => void retry()}
+                  />
+                ) : (
+                  <TextButton label={t('Dismiss')} onClick={dismiss} />
+                )}
+              </div>
+            ) : null}
+            <div className="dshc-im-workspace">
+              <SectionNavigation label={t('Resize section navigation')} paneRef={sectionRef}>
+                <ImAppContext.Provider value={{ ...contextValue, ui: sectionUi }}>
+                  <SectionScreen />
+                </ImAppContext.Provider>
+              </SectionNavigation>
+              <div className="dshc-im-main" ref={mainRef}>
+                {screen}
+              </div>
             </div>
-          ) : null}
-          {screen}
-          {route.name === 'tabs' ? (
-            <nav className="dshc-im-tabbar" aria-label={t('Main navigation')}>
+          </div>
+          <nav className="dshc-im-tabbar" aria-label={t('Main navigation')}>
+            {(['members', 'chats', 'profile'] as const).map((id) => (
               <TabItem
-                tab="members"
-                icon="contacts"
-                label={t('Members')}
-                active={tab === 'members'}
+                key={id}
+                tab={id}
+                icon={SECTIONS[id].icon}
+                label={t(SECTIONS[id].label)}
+                active={tab === id}
+                badge={id === 'chats' ? unread : undefined}
                 onSelect={reset}
               />
-              <TabItem
-                tab="chats"
-                icon="chats"
-                label={t('Chats')}
-                active={tab === 'chats'}
-                badge={unread}
-                onSelect={reset}
-              />
-              <TabItem
-                tab="profile"
-                icon="profile"
-                label={t('My profile')}
-                active={tab === 'profile'}
-                onSelect={reset}
-              />
-            </nav>
-          ) : null}
+            ))}
+          </nav>
         </div>
         {sheet === null ? null : <SheetHost config={sheet} t={t} onClose={() => setSheet(null)} />}
         <ToastHost toasts={toasts} />

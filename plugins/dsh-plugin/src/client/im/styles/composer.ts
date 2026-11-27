@@ -92,7 +92,9 @@ export const COMPOSER_CSS = `
   display:flex;flex-direction:column;gap:6px;margin-top:4px;padding:8px 2px 2px;
   border-top:1px solid var(--dshc-im-hairline);
 }
-.dshc-im-composer__panel-tabs{display:flex;flex:none;align-items:center;gap:4px;padding:0 2px}
+.dshc-im-composer__panel-tabs{
+  display:flex;flex:none;flex-wrap:wrap;align-items:center;gap:4px;padding:0 2px;
+}
 .dshc-im-composer__panel-tab{
   flex:none;padding:4px 12px;border:0;border-radius:14px;background:transparent;
   color:var(--dsw-alias-label-tertiary);font:inherit;font-size:12px;font-weight:600;cursor:pointer;
@@ -148,7 +150,7 @@ export const COMPOSER_CSS = `
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 .dshc-im-composer__poll-input{
-  width:100%;min-height:34px;padding:7px 10px;border:1px solid var(--dshc-im-hairline);
+  width:100%;min-width:0;min-height:34px;padding:7px 10px;border:1px solid var(--dshc-im-hairline);
   border-radius:9px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);
   font:inherit;font-size:13px;outline:none;
 }
@@ -166,7 +168,7 @@ export const COMPOSER_CSS = `
   display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dsw-alias-label-secondary);
 }
 .dshc-im-composer__poll-hint{margin:0;font-size:11px;line-height:1.4;color:var(--dsw-alias-label-tertiary)}
-.dshc-im-composer__poll-actions{display:flex;justify-content:flex-end;gap:4px}
+.dshc-im-composer__poll-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
 
 /* -- In-chat search screen ----------------------------------------------- */
 .dshc-im-chatsearch__head{

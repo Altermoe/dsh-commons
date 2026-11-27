@@ -17,7 +17,7 @@
  *     below 260px and the mini rule must win the cascade.
  * @module
  */
-import { PANEL_BREAKPOINTS } from './layout.js';
+import { PANEL_BREAKPOINTS, SECTION_NAV_WIDTH, SPLIT_LAYOUT_BREAKPOINT } from './layout.js';
 
 const { compact, regular, wide, expanded } = PANEL_BREAKPOINTS;
 
@@ -86,6 +86,7 @@ const MINI = `
   .dshc-root .dshc-u-channelcount,.dshc-root .dshc-u-warn{font-size:11px}
 
   .dshc-root .dshc-im-tabhead{padding:6px 8px 4px;gap:6px}
+  .dshc-root .dshc-im-section-nav{--dshc-im-nav-clearance:54px}
   .dshc-root .dshc-im-tabhead__title{font-size:18px}
   .dshc-root .dshc-im-tabbar{gap:1px;margin-inline:6px;margin-bottom:8px;padding:3px;border-radius:18px}
   .dshc-root .dshc-im-tabbar__icon{width:28px;height:23px}
@@ -257,11 +258,68 @@ const EXPANDED = `
 }
 `;
 
+const SPLIT = `
+@container ${CONTAINER} (width > ${SPLIT_LAYOUT_BREAKPOINT}px){
+  .dshc-root .dshc-im-shell,.dshc-root .dshc-im-workspace{flex-direction:row}
+  .dshc-root .dshc-im-shell{reading-flow:flex-visual}
+  .dshc-root .dshc-im-shell[data-section-root] .dshc-im-tabbar{
+    position:static;order:-1;display:flex;flex-direction:column;flex:0 0 60px;
+    width:60px;margin:0;padding:8px 4px;border-radius:0;overflow-y:auto;
+    border-right:1px solid var(--dshc-im-hairline);box-shadow:none;
+  }
+  .dshc-root .dshc-im-tabbar__item{flex:none;justify-content:center;min-height:44px;padding:4px 2px}
+  .dshc-root .dshc-im-shell[data-section-root] .dshc-im-section-nav{
+    flex:0 0 clamp(${SECTION_NAV_WIDTH.min}px,var(--dshc-im-section-width),min(50cqw,${SECTION_NAV_WIDTH.max}px));
+    display:flex;overflow:hidden;padding-right:var(--dshc-im-resize-width);border-right:1px solid var(--dshc-im-hairline);
+    container:dshc-im-section / inline-size;
+    --dshc-im-nav-clearance:8px;
+  }
+  .dshc-root .dshc-im-shell[data-section-root] .dshc-im-main{
+    display:flex;overflow:hidden;container:dshc-im-main / inline-size;
+  }
+  .dshc-root .dshc-im-section-resize{display:block}
+  .dshc-root .dshc-im-fab{right:12px;bottom:12px}
+  .dshc-root .dshc-im-toasts{bottom:20px}
+}
+
+@container dshc-im-section (inline-size < ${regular}px){
+  .dshc-root .dshc-im-section-nav .dshc-im-screen__scroll{padding-inline:4px}
+  .dshc-root .dshc-im-section-nav .dshc-im-tabhead,.dshc-root .dshc-im-section-nav .dshc-im-section{padding-inline:8px}
+  .dshc-root .dshc-im-section-nav .dshc-im-chatrow__main{padding-inline:8px 2px;gap:6px}
+  .dshc-root .dshc-im-section-nav .dshc-im-chatrow--sub .dshc-im-chatrow__main{padding-inline-start:14px;gap:6px}
+  .dshc-root .dshc-im-section-nav .dshc-im-chatrow .dshc-im-avatar,.dshc-root .dshc-im-section-nav .dshc-im-capavatar{width:32px;height:32px;font-size:12px}
+  .dshc-root .dshc-im-section-nav .dshc-im-chatrow__more,.dshc-root .dshc-im-section-nav .dshc-im-chatrow__chev{width:26px;margin-inline-end:2px}
+  .dshc-root .dshc-im-section-nav .dshc-im-chatrow__time{display:none}
+  .dshc-root .dshc-im-section-nav .dshc-im-chatrow::after{left:46px;right:8px}
+  .dshc-root .dshc-im-section-nav .dshc-im-chatrow--sub::after{left:52px}
+  .dshc-root .dshc-im-section-nav .dshc-im-row{padding-inline:8px;gap:6px}
+  .dshc-root .dshc-im-section-nav .dshc-im-row .dshc-im-avatar--lg,.dshc-root .dshc-im-section-nav .dshc-im-row__tile{width:28px;height:28px}
+  .dshc-root .dshc-im-section-nav .dshc-im-empty{padding-inline:8px}
+  .dshc-root .dshc-im-section-nav .dshc-im-profilecard{grid-template-columns:auto minmax(0,1fr);gap:6px;margin-inline:4px;padding:10px}
+  .dshc-root .dshc-im-section-nav .dshc-im-profilecard>.dshc-im-avatar{width:34px;height:34px;font-size:13px}
+  .dshc-root .dshc-im-section-nav .dshc-im-profilecard__identity{grid-column:1/-1;grid-row:2}
+  .dshc-root .dshc-im-section-nav .dshc-im-profilecard__name{font-size:15px}
+  .dshc-root .dshc-im-section-nav .dshc-im-profilecard>.dshc-im-button{grid-column:2;grid-row:1;justify-self:end;padding-inline:4px;white-space:normal;overflow-wrap:anywhere}
+}
+
+@container dshc-im-main (inline-size < ${regular}px){
+  .dshc-root .dshc-im-main .dshc-im-header,.dshc-root .dshc-im-main .dshc-im-chat__selbar,
+  .dshc-root .dshc-im-main .dshc-im-composer,.dshc-root .dshc-im-main .dshc-im-chat__scroll,
+  .dshc-root .dshc-im-main .dshc-im-chat__pinned,.dshc-root .dshc-im-main .dshc-im-screen__scroll{padding-inline:6px}
+  .dshc-root .dshc-im-main .dshc-im-header .dshc-im-iconbtn,.dshc-root .dshc-im-main .dshc-im-chat__selbar .dshc-im-iconbtn,
+  .dshc-root .dshc-im-main .dshc-im-composer__bar .dshc-im-iconbtn,.dshc-root .dshc-im-main .dshc-im-composer__send{width:32px;height:32px}
+  .dshc-root .dshc-im-main .dshc-im-composer__field{padding-inline:6px}
+  .dshc-root .dshc-im-main .dshc-im-chat__header .dshc-im-avatar--sm{width:28px;height:28px}
+  .dshc-root .dshc-im-main .dshc-im-chat__header .dshc-im-header__identity{gap:4px}
+  .dshc-root .dshc-im-main .dshc-im-header__title{font-size:14px}
+}
+`;
+
 /**
  * The responsive layer, ordered from base-side rules outward. `mini` follows
  * `compact` on purpose: both match under 260px and mini must refine it.
  */
-export const RESPONSIVE_CSS = `${COMPACT}\n${MINI}\n${WIDE}\n${EXPANDED}\n`;
+export const RESPONSIVE_CSS = `${COMPACT}\n${MINI}\n${WIDE}\n${EXPANDED}\n${SPLIT}\n`;
 
 /** Container name the panel root establishes and this layer queries. */
 export const PANEL_CONTAINER_NAME = CONTAINER;

@@ -22,7 +22,7 @@ import { useLongPress } from './use-long-press.js';
 /** One verified capability channel row. */
 function CapabilityRow({ entry }: { entry: CatalogEntry }): ReactNode {
   const app = useImApp();
-  const { t, ui } = app;
+  const { t, ui, route } = app;
   const manifest = entry.manifest;
   const chatId = capabilityChatId(entry);
   const title = String(manifest.title ?? manifest.id);
@@ -43,6 +43,7 @@ function CapabilityRow({ entry }: { entry: CatalogEntry }): ReactNode {
       <button
         type="button"
         className="dshc-im-chatrow__main"
+        aria-current={'chatId' in route && route.chatId === chatId ? 'page' : undefined}
         onClick={() => {
           if (consumeClick()) return;
           ui.push({ name: 'chat', chatId });

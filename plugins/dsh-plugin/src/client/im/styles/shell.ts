@@ -1,15 +1,41 @@
 /**
- * App-shell CSS: bottom navigation, action sheets, toasts and the overlay base.
+ * App-shell CSS: navigation, content panes, action sheets, toasts and overlays.
  * Scoped under `.dshc-im-app`, token-only colours.
  * @module
  */
 
 export const SHELL_CSS = `
-.dshc-im-shell{position:relative;display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
+.dshc-im-shell,.dshc-im-stage,.dshc-im-workspace,.dshc-im-section-nav,.dshc-im-main{
+  position:relative;display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;
+}
+.dshc-im-shell[data-section-root=false] .dshc-im-section-nav,
+.dshc-im-shell[data-section-root=false] .dshc-im-tabbar,
+.dshc-im-shell[data-section-root=true] .dshc-im-main,
+.dshc-im-section-resize{display:none}
+.dshc-im-section-nav{
+  --dshc-im-nav-clearance:74px;
+  --dshc-im-fab-clearance:60px;
+  --dshc-im-resize-width:8px;
+}
+.dshc-im-section-nav>.dshc-im-screen>.dshc-im-screen__scroll{
+  padding-bottom:var(--dshc-im-nav-clearance);
+  scroll-padding-bottom:var(--dshc-im-nav-clearance);
+}
+.dshc-im-section-nav:has(>.dshc-im-fab)>.dshc-im-screen>.dshc-im-screen__scroll{
+  padding-bottom:calc(var(--dshc-im-nav-clearance) + var(--dshc-im-fab-clearance));
+  scroll-padding-bottom:calc(var(--dshc-im-nav-clearance) + var(--dshc-im-fab-clearance));
+}
+.dshc-im-section-resize{
+  position:absolute;inset:0 0 0 auto;width:var(--dshc-im-resize-width);z-index:8;cursor:col-resize;touch-action:none;
+}
+.dshc-im-section-resize:hover,.dshc-im-section-resize:active,.dshc-im-section-resize:focus-visible{
+  background:var(--dshc-hover);
+}
 
 /* -- Bottom navigation: floating pill, three tabs ------------------------- */
 .dshc-im-tabbar{
-  display:flex;flex:none;align-items:stretch;gap:2px;margin:6px 12px 10px;
+  position:absolute;inset:auto 0 0;z-index:7;
+  display:flex;flex:none;align-items:stretch;gap:2px;margin:0 12px 10px;
   padding:4px;border-radius:24px;background:var(--dshc-surface);
   box-shadow:0 -1px 0 var(--dshc-im-hairline) inset;
 }

@@ -334,11 +334,37 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
 .dshc-im-skelrow .dshc-im-skel--body{display:flex;flex:1;flex-direction:column;gap:6px}
 
 
-.dshc-im-shell{position:relative;display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
+.dshc-im-shell,.dshc-im-stage,.dshc-im-workspace,.dshc-im-section-nav,.dshc-im-main{
+  position:relative;display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;
+}
+.dshc-im-shell[data-section-root=false] .dshc-im-section-nav,
+.dshc-im-shell[data-section-root=false] .dshc-im-tabbar,
+.dshc-im-shell[data-section-root=true] .dshc-im-main,
+.dshc-im-section-resize{display:none}
+.dshc-im-section-nav{
+  --dshc-im-nav-clearance:74px;
+  --dshc-im-fab-clearance:60px;
+  --dshc-im-resize-width:8px;
+}
+.dshc-im-section-nav>.dshc-im-screen>.dshc-im-screen__scroll{
+  padding-bottom:var(--dshc-im-nav-clearance);
+  scroll-padding-bottom:var(--dshc-im-nav-clearance);
+}
+.dshc-im-section-nav:has(>.dshc-im-fab)>.dshc-im-screen>.dshc-im-screen__scroll{
+  padding-bottom:calc(var(--dshc-im-nav-clearance) + var(--dshc-im-fab-clearance));
+  scroll-padding-bottom:calc(var(--dshc-im-nav-clearance) + var(--dshc-im-fab-clearance));
+}
+.dshc-im-section-resize{
+  position:absolute;inset:0 0 0 auto;width:var(--dshc-im-resize-width);z-index:8;cursor:col-resize;touch-action:none;
+}
+.dshc-im-section-resize:hover,.dshc-im-section-resize:active,.dshc-im-section-resize:focus-visible{
+  background:var(--dshc-hover);
+}
 
 /* -- Bottom navigation: floating pill, three tabs ------------------------- */
 .dshc-im-tabbar{
-  display:flex;flex:none;align-items:stretch;gap:2px;margin:6px 12px 10px;
+  position:absolute;inset:auto 0 0;z-index:7;
+  display:flex;flex:none;align-items:stretch;gap:2px;margin:0 12px 10px;
   padding:4px;border-radius:24px;background:var(--dshc-surface);
   box-shadow:0 -1px 0 var(--dshc-im-hairline) inset;
 }
@@ -470,8 +496,6 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
 /* -- Tab body ------------------------------------------------------------- */
 .dshc-im-chats{
   display:flex;flex:1;min-height:0;flex-direction:column;
-  /* Keep the last row reachable above the floating compose button. */
-  padding-bottom:86px;
 }
 .dshc-im-chats--archived{padding-bottom:8px}
 .dshc-im-chats>.dshc-im-empty{flex:1}
@@ -517,6 +541,9 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
 .dshc-im-chatrow:last-child::after{display:none}
 .dshc-im-chatrow:hover{background:var(--dsw-alias-interactive-bg-hover)}
 .dshc-im-chatrow:active{background:var(--dsw-alias-interactive-bg-active)}
+.dshc-im-section-nav .dshc-im-chatrow:has(>.dshc-im-chatrow__main[aria-current=page]){
+  background:var(--dsw-alias-interactive-bg-active);
+}
 .dshc-im-chatrow__main{
   display:flex;flex:1;min-width:0;align-items:center;gap:10px;
   padding:8px 4px 8px 14px;
@@ -903,7 +930,7 @@ p.dshc-im-discovery-error{margin:0;padding:10px 14px;font-size:13px}
 }
 
 /* -- Voice / audio -------------------------------------------------------- */
-.dshc-im-voice{display:flex;align-items:center;gap:9px;min-width:190px;max-width:300px}
+.dshc-im-voice{display:flex;align-items:center;gap:9px;min-width:min(190px,100%);max-width:300px}
 .dshc-im-voice__play,.dshc-im-audio__play{
   display:inline-flex;flex:none;align-items:center;justify-content:center;
   width:36px;height:36px;padding:0;border:0;border-radius:50%;
@@ -912,7 +939,9 @@ p.dshc-im-discovery-error{margin:0;padding:10px 14px;font-size:13px}
 .dshc-im-msg--own .dshc-im-voice__play,.dshc-im-msg--own .dshc-im-audio__play{
   background:var(--dsw-alias-bg-base);color:var(--dshc-im-accent);
 }
-.dshc-im-voice__wave{display:flex;flex:1;align-items:center;gap:2px;min-width:0;height:22px}
+.dshc-im-voice__wave{
+  display:flex;flex:1;align-items:center;gap:2px;min-width:0;height:22px;overflow:hidden;
+}
 .dshc-im-voice__bar{flex:none;width:2px;border-radius:1px;background:var(--dsw-alias-label-tertiary)}
 .dshc-im-voice__bar--played{background:var(--dshc-im-accent)}
 .dshc-im-msg--own .dshc-im-voice__bar{background:var(--dshc-accent-fg);opacity:.45}
@@ -921,7 +950,7 @@ p.dshc-im-discovery-error{margin:0;padding:10px 14px;font-size:13px}
   flex:none;color:var(--dsw-alias-label-tertiary);font-size:11px;font-variant-numeric:tabular-nums;
 }
 .dshc-im-msg--own .dshc-im-voice__time{color:inherit;opacity:.8}
-.dshc-im-audio{display:flex;align-items:center;gap:9px;min-width:200px;max-width:300px}
+.dshc-im-audio{display:flex;align-items:center;gap:9px;min-width:min(200px,100%);max-width:300px}
 .dshc-im-audio__body{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
 .dshc-im-audio__title{
   overflow:hidden;font-size:calc(13px * var(--dshc-im-text-scale,1));font-weight:600;
@@ -982,7 +1011,7 @@ a.dshc-im-file:hover .dshc-im-file__name{text-decoration:underline}
 }
 
 /* -- Poll ----------------------------------------------------------------- */
-.dshc-im-poll{display:flex;flex-direction:column;gap:6px;min-width:220px;max-width:320px}
+.dshc-im-poll{display:flex;flex-direction:column;gap:6px;min-width:min(220px,100%);max-width:320px}
 .dshc-im-poll__question{
   font-size:calc(14px * var(--dshc-im-text-scale,1));font-weight:600;line-height:1.35;
 }
@@ -1022,7 +1051,7 @@ a.dshc-im-file:hover .dshc-im-file__name{text-decoration:underline}
 
 /* -- Link card ------------------------------------------------------------ */
 .dshc-im-linkcard{
-  display:flex;flex-direction:column;gap:1px;min-width:200px;max-width:320px;
+  display:flex;flex-direction:column;gap:1px;min-width:min(200px,100%);max-width:320px;
   padding:7px 9px;border-left:2px solid var(--dshc-im-accent);border-radius:6px;
   background:var(--dshc-raised);color:inherit;text-decoration:none;overflow-wrap:anywhere;
 }
@@ -1067,7 +1096,7 @@ a.dshc-im-file:hover .dshc-im-file__name{text-decoration:underline}
 
 /* -- Contact card --------------------------------------------------------- */
 .dshc-im-contact{
-  display:flex;align-items:center;gap:9px;min-width:210px;max-width:300px;padding:0;
+  display:flex;align-items:center;gap:9px;min-width:min(210px,100%);max-width:300px;padding:0;
   border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;
 }
 .dshc-im-contact__body{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
@@ -1211,7 +1240,9 @@ a.dshc-im-file:hover .dshc-im-file__name{text-decoration:underline}
   display:flex;flex-direction:column;gap:6px;margin-top:4px;padding:8px 2px 2px;
   border-top:1px solid var(--dshc-im-hairline);
 }
-.dshc-im-composer__panel-tabs{display:flex;flex:none;align-items:center;gap:4px;padding:0 2px}
+.dshc-im-composer__panel-tabs{
+  display:flex;flex:none;flex-wrap:wrap;align-items:center;gap:4px;padding:0 2px;
+}
 .dshc-im-composer__panel-tab{
   flex:none;padding:4px 12px;border:0;border-radius:14px;background:transparent;
   color:var(--dsw-alias-label-tertiary);font:inherit;font-size:12px;font-weight:600;cursor:pointer;
@@ -1267,7 +1298,7 @@ a.dshc-im-file:hover .dshc-im-file__name{text-decoration:underline}
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 .dshc-im-composer__poll-input{
-  width:100%;min-height:34px;padding:7px 10px;border:1px solid var(--dshc-im-hairline);
+  width:100%;min-width:0;min-height:34px;padding:7px 10px;border:1px solid var(--dshc-im-hairline);
   border-radius:9px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);
   font:inherit;font-size:13px;outline:none;
 }
@@ -1285,7 +1316,7 @@ a.dshc-im-file:hover .dshc-im-file__name{text-decoration:underline}
   display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dsw-alias-label-secondary);
 }
 .dshc-im-composer__poll-hint{margin:0;font-size:11px;line-height:1.4;color:var(--dsw-alias-label-tertiary)}
-.dshc-im-composer__poll-actions{display:flex;justify-content:flex-end;gap:4px}
+.dshc-im-composer__poll-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
 
 /* -- In-chat search screen ----------------------------------------------- */
 .dshc-im-chatsearch__head{
@@ -1800,6 +1831,24 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
   border-color:var(--dshc-im-accent);background:var(--dsw-alias-interactive-bg-active);
 }
 `;
+		// src/client/layout.ts
+		/** Lower bounds of each non-mini band, in CSS pixels. */
+		const PANEL_BREAKPOINTS = {
+			/** Below this the panel is a floating pane or a split half. */
+			compact: 260,
+			/** The tracked column's drag floor is 300px; this band owns the floor. */
+			regular: 360,
+			/** Host default is about 45% of the frame, which lands here on laptops. */
+			wide: 480,
+			/** Above this the column is wide enough for multi-column content. */
+			expanded: 720
+		};
+		/** Section navigation widths in CSS pixels, also capped at half the panel. */
+		const SECTION_NAV_WIDTH = {
+			min: 144,
+			initial: 220,
+			max: 320
+		};
 		// src/client/responsive.ts
 		/**
 		* Responsive layer for the Commons panel.
@@ -1820,16 +1869,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		*     below 260px and the mini rule must win the cascade.
 		* @module
 		*/
-		const { compact, regular, wide, expanded } = {
-			/** Below this the panel is a floating pane or a split half. */
-			compact: 260,
-			/** The tracked column's drag floor is 300px; this band owns the floor. */
-			regular: 360,
-			/** Host default is about 45% of the frame, which lands here on laptops. */
-			wide: 480,
-			/** Above this the column is wide enough for multi-column content. */
-			expanded: 720
-		};
+		const { compact, regular, wide, expanded } = PANEL_BREAKPOINTS;
 		/** Named container the panel root establishes; every query below targets it. */
 		const CONTAINER = "dshc-panel";
 		/**
@@ -1894,6 +1934,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
   .dshc-root .dshc-u-channelcount,.dshc-root .dshc-u-warn{font-size:11px}
 
   .dshc-root .dshc-im-tabhead{padding:6px 8px 4px;gap:6px}
+  .dshc-root .dshc-im-section-nav{--dshc-im-nav-clearance:54px}
   .dshc-root .dshc-im-tabhead__title{font-size:18px}
   .dshc-root .dshc-im-tabbar{gap:1px;margin-inline:6px;margin-bottom:8px;padding:3px;border-radius:18px}
   .dshc-root .dshc-im-tabbar__icon{width:28px;height:23px}
@@ -2045,6 +2086,61 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
   .dshc-root .dshc-im-composer{padding-inline:max(20px,calc((100% - 860px)/2))}
   .dshc-root .dshc-im-fab{right:max(20px,calc((100% - 980px)/2))}
   .dshc-root .dshc-im-album{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+`}\n${`
+@container ${CONTAINER} (width > 500px){
+  .dshc-root .dshc-im-shell,.dshc-root .dshc-im-workspace{flex-direction:row}
+  .dshc-root .dshc-im-shell{reading-flow:flex-visual}
+  .dshc-root .dshc-im-shell[data-section-root] .dshc-im-tabbar{
+    position:static;order:-1;display:flex;flex-direction:column;flex:0 0 60px;
+    width:60px;margin:0;padding:8px 4px;border-radius:0;overflow-y:auto;
+    border-right:1px solid var(--dshc-im-hairline);box-shadow:none;
+  }
+  .dshc-root .dshc-im-tabbar__item{flex:none;justify-content:center;min-height:44px;padding:4px 2px}
+  .dshc-root .dshc-im-shell[data-section-root] .dshc-im-section-nav{
+    flex:0 0 clamp(${SECTION_NAV_WIDTH.min}px,var(--dshc-im-section-width),min(50cqw,${SECTION_NAV_WIDTH.max}px));
+    display:flex;overflow:hidden;padding-right:var(--dshc-im-resize-width);border-right:1px solid var(--dshc-im-hairline);
+    container:dshc-im-section / inline-size;
+    --dshc-im-nav-clearance:8px;
+  }
+  .dshc-root .dshc-im-shell[data-section-root] .dshc-im-main{
+    display:flex;overflow:hidden;container:dshc-im-main / inline-size;
+  }
+  .dshc-root .dshc-im-section-resize{display:block}
+  .dshc-root .dshc-im-fab{right:12px;bottom:12px}
+  .dshc-root .dshc-im-toasts{bottom:20px}
+}
+
+@container dshc-im-section (inline-size < ${regular}px){
+  .dshc-root .dshc-im-section-nav .dshc-im-screen__scroll{padding-inline:4px}
+  .dshc-root .dshc-im-section-nav .dshc-im-tabhead,.dshc-root .dshc-im-section-nav .dshc-im-section{padding-inline:8px}
+  .dshc-root .dshc-im-section-nav .dshc-im-chatrow__main{padding-inline:8px 2px;gap:6px}
+  .dshc-root .dshc-im-section-nav .dshc-im-chatrow--sub .dshc-im-chatrow__main{padding-inline-start:14px;gap:6px}
+  .dshc-root .dshc-im-section-nav .dshc-im-chatrow .dshc-im-avatar,.dshc-root .dshc-im-section-nav .dshc-im-capavatar{width:32px;height:32px;font-size:12px}
+  .dshc-root .dshc-im-section-nav .dshc-im-chatrow__more,.dshc-root .dshc-im-section-nav .dshc-im-chatrow__chev{width:26px;margin-inline-end:2px}
+  .dshc-root .dshc-im-section-nav .dshc-im-chatrow__time{display:none}
+  .dshc-root .dshc-im-section-nav .dshc-im-chatrow::after{left:46px;right:8px}
+  .dshc-root .dshc-im-section-nav .dshc-im-chatrow--sub::after{left:52px}
+  .dshc-root .dshc-im-section-nav .dshc-im-row{padding-inline:8px;gap:6px}
+  .dshc-root .dshc-im-section-nav .dshc-im-row .dshc-im-avatar--lg,.dshc-root .dshc-im-section-nav .dshc-im-row__tile{width:28px;height:28px}
+  .dshc-root .dshc-im-section-nav .dshc-im-empty{padding-inline:8px}
+  .dshc-root .dshc-im-section-nav .dshc-im-profilecard{grid-template-columns:auto minmax(0,1fr);gap:6px;margin-inline:4px;padding:10px}
+  .dshc-root .dshc-im-section-nav .dshc-im-profilecard>.dshc-im-avatar{width:34px;height:34px;font-size:13px}
+  .dshc-root .dshc-im-section-nav .dshc-im-profilecard__identity{grid-column:1/-1;grid-row:2}
+  .dshc-root .dshc-im-section-nav .dshc-im-profilecard__name{font-size:15px}
+  .dshc-root .dshc-im-section-nav .dshc-im-profilecard>.dshc-im-button{grid-column:2;grid-row:1;justify-self:end;padding-inline:4px;white-space:normal;overflow-wrap:anywhere}
+}
+
+@container dshc-im-main (inline-size < ${regular}px){
+  .dshc-root .dshc-im-main .dshc-im-header,.dshc-root .dshc-im-main .dshc-im-chat__selbar,
+  .dshc-root .dshc-im-main .dshc-im-composer,.dshc-root .dshc-im-main .dshc-im-chat__scroll,
+  .dshc-root .dshc-im-main .dshc-im-chat__pinned,.dshc-root .dshc-im-main .dshc-im-screen__scroll{padding-inline:6px}
+  .dshc-root .dshc-im-main .dshc-im-header .dshc-im-iconbtn,.dshc-root .dshc-im-main .dshc-im-chat__selbar .dshc-im-iconbtn,
+  .dshc-root .dshc-im-main .dshc-im-composer__bar .dshc-im-iconbtn,.dshc-root .dshc-im-main .dshc-im-composer__send{width:32px;height:32px}
+  .dshc-root .dshc-im-main .dshc-im-composer__field{padding-inline:6px}
+  .dshc-root .dshc-im-main .dshc-im-chat__header .dshc-im-avatar--sm{width:28px;height:28px}
+  .dshc-root .dshc-im-main .dshc-im-chat__header .dshc-im-header__identity{gap:4px}
+  .dshc-root .dshc-im-main .dshc-im-header__title{font-size:14px}
 }
 `}\n`;
 		/**
@@ -7715,7 +7811,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		/** One verified capability channel row. */
 		function CapabilityRow({ entry }) {
 			const app = useImApp();
-			const { t, ui } = app;
+			const { t, ui, route } = app;
 			const manifest = entry.manifest;
 			const chatId = capabilityChatId(entry);
 			const title = String(manifest.title ?? manifest.id);
@@ -7733,6 +7829,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
 					type: "button",
 					className: "dshc-im-chatrow__main",
+					"aria-current": "chatId" in route && route.chatId === chatId ? "page" : void 0,
 					onClick: () => {
 						if (consumeClick()) return;
 						ui.push({
@@ -7884,7 +7981,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		/** One conversation row. */
 		function ChatRow$1({ chat, variant = "list" }) {
 			const app = useImApp();
-			const { t, state } = app;
+			const { t, state, route } = app;
 			const title = chat.kind === "saved" ? t("Saved Messages") : chatTitle(chat);
 			const unread = variant === "archived" ? 0 : chatUnread(state, chat);
 			const muted = chat.muted === true;
@@ -7924,6 +8021,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
 					type: "button",
 					className: "dshc-im-chatrow__main",
+					"aria-current": "chatId" in route && route.chatId === chat.id ? "page" : void 0,
 					onClick: () => {
 						if (consumeClick()) return;
 						open();
@@ -16439,6 +16537,103 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				})
 			});
 		}
+		// src/client/im/pane-resize.tsx
+		function maximumWidth(panelWidth) {
+			return Math.max(SECTION_NAV_WIDTH.min, Math.min(panelWidth / 2, SECTION_NAV_WIDTH.max));
+		}
+		function SectionNavigation({ label, paneRef, children }) {
+			const paneId = (0, react.useId)();
+			const handle = (0, react.useRef)(null);
+			const drag = (0, react.useRef)(null);
+			const [width, setWidth] = (0, react.useState)(SECTION_NAV_WIDTH.initial);
+			const [maximum, setMaximum] = (0, react.useState)(SECTION_NAV_WIDTH.max);
+			const { min } = SECTION_NAV_WIDTH;
+			const visibleWidth = Math.min(width, maximum);
+			(0, react.useLayoutEffect)(() => {
+				const panel = handle.current?.closest(".dshc-root");
+				if (!panel) return;
+				setMaximum(maximumWidth(panel.getBoundingClientRect().width));
+				const observer = new ResizeObserver(([entry]) => {
+					if (entry) setMaximum(maximumWidth(entry.contentRect.width));
+				});
+				observer.observe(panel);
+				return () => observer.disconnect();
+			}, []);
+			function resize(nextWidth) {
+				setWidth(Math.max(min, Math.min(nextWidth, maximum)));
+			}
+			function beginDrag(event) {
+				if (!event.isPrimary || event.button !== 0 || drag.current !== null) return;
+				const target = event.currentTarget;
+				const pane = target.parentElement;
+				if (!pane) return;
+				event.preventDefault();
+				target.focus({ preventScroll: true });
+				try {
+					target.setPointerCapture(event.pointerId);
+				} catch {
+					return;
+				}
+				if (!target.hasPointerCapture(event.pointerId)) return;
+				drag.current = {
+					pointerId: event.pointerId,
+					x: event.clientX,
+					width: pane.getBoundingClientRect().width
+				};
+			}
+			function moveDrag(event) {
+				const start = drag.current;
+				if (start?.pointerId === event.pointerId) resize(start.width + event.clientX - start.x);
+			}
+			function endDrag(event) {
+				if (drag.current?.pointerId === event.pointerId) drag.current = null;
+			}
+			function resizeWithKeyboard(event) {
+				const step = event.shiftKey ? 32 : 8;
+				let nextWidth;
+				switch (event.key) {
+					case "ArrowLeft":
+						nextWidth = visibleWidth - step;
+						break;
+					case "ArrowRight":
+						nextWidth = visibleWidth + step;
+						break;
+					case "Home":
+						nextWidth = min;
+						break;
+					case "End":
+						nextWidth = maximum;
+						break;
+					default: return;
+				}
+				event.preventDefault();
+				resize(nextWidth);
+			}
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-section-nav",
+				id: paneId,
+				ref: paneRef,
+				style: { "--dshc-im-section-width": `${width}px` },
+				children: [children, /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					ref: handle,
+					className: "dshc-im-section-resize",
+					role: "separator",
+					tabIndex: 0,
+					"aria-label": label,
+					"aria-controls": paneId,
+					"aria-orientation": "vertical",
+					"aria-valuemin": min,
+					"aria-valuemax": maximum,
+					"aria-valuenow": visibleWidth,
+					onPointerDown: beginDrag,
+					onPointerMove: moveDrag,
+					onPointerUp: endDrag,
+					onPointerCancel: endDrag,
+					onLostPointerCapture: endDrag,
+					onKeyDown: resizeWithKeyboard
+				})]
+			});
+		}
 		// src/client/im/use-commands.ts
 		const versioned = /* @__PURE__ */ new Set([
 			"im.community.policy",
@@ -16615,7 +16810,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		/**
 		* Community-IM app shell.
 		*
-		* Owns the reducer, the navigation stack, the bottom tab bar and every overlay
+		* Owns the reducer, the navigation stack, the primary tab bar and every overlay
 		* (action sheet, toast, media viewer). Screens read the
 		* shell through `ImAppContext`; the Host capability data comes in as one
 		* `CapabilityBridge` so capability channels, tools, invocation and admin stay
@@ -16632,7 +16827,27 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				tab
 			};
 		}
-		/** Bottom navigation item. */
+		const SECTIONS = {
+			members: {
+				screen: MembersScreen,
+				icon: "contacts",
+				label: "Members",
+				prompt: "Select a member"
+			},
+			chats: {
+				screen: ChatsScreen,
+				icon: "chats",
+				label: "Chats",
+				prompt: "Select a chat"
+			},
+			profile: {
+				screen: ProfileScreen,
+				icon: "profile",
+				label: "My profile",
+				prompt: "Select a setting"
+			}
+		};
+		/** Primary navigation item. */
 		function TabItem({ tab, label, icon, active, badge, onSelect }) {
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
 				type: "button",
@@ -16770,11 +16985,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				});
 			}, [bootstrap, me]);
 			const { busy, submit, failure, needsReload, checking, retry, dismiss } = useImCommands(reloadStatus, bootstrap);
-			const [stack, setStack] = (0, react.useState)([{
-				name: "tabs",
-				tab: "chats"
-			}]);
-			const [tab, setTab] = (0, react.useState)("chats");
+			const [stack, setStack] = (0, react.useState)(() => [tabRoute("chats")]);
+			const root = stack[0];
+			const tab = root?.name === "tabs" ? root.tab : "chats";
 			const [folderId, setFolderId] = (0, react.useState)("all");
 			const [expandedCommunities, setExpandedCommunities] = (0, react.useState)([]);
 			const [sheet, setSheet] = (0, react.useState)(null);
@@ -16786,7 +16999,12 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			}, [bootstrap?.me.id]);
 			const toastId = (0, react.useRef)(0);
 			const route = stack[stack.length - 1] ?? tabRoute(tab);
+			const atRoot = route.name === "tabs";
+			const section = SECTIONS[tab];
+			const SectionScreen = section.screen;
 			const contentRef = (0, react.useRef)(null);
+			const sectionRef = (0, react.useRef)(null);
+			const mainRef = (0, react.useRef)(null);
 			const sheetOrigin = (0, react.useRef)(null);
 			const guideEntry = stack.find((entry) => entry.name === "onboarding");
 			const guideMode = guideEntry && (guideEntry.replay ? "replay" : "initial");
@@ -16811,10 +17029,14 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				const leftGuideScreen = previous.route.name === "onboarding" && route.name !== "onboarding";
 				const endedGuide = previous.guideEntry !== void 0 && guideEntry === void 0;
 				if (!leftGuideScreen && !endedGuide) return;
-				const panel = contentRef.current;
+				const panel = atRoot ? sectionRef.current : mainRef.current;
 				const heading = panel?.querySelector("[role=\"heading\"][tabindex=\"-1\"]");
-				((route.name === "tabs" ? panel?.querySelector("button.dshc-im-guide-focus, .dshc-im-guide-focus button") : void 0) ?? heading ?? panel)?.focus();
-			}, [guideEntry, route]);
+				((atRoot ? panel?.querySelector("button.dshc-im-guide-focus, .dshc-im-guide-focus button") : void 0) ?? heading ?? contentRef.current)?.focus();
+			}, [
+				atRoot,
+				guideEntry,
+				route
+			]);
 			const openSheet = (0, react.useCallback)((config, trigger) => {
 				const content = contentRef.current;
 				const active = trigger ?? content?.ownerDocument.activeElement;
@@ -16838,12 +17060,19 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				const { activeElement, body } = content.ownerDocument;
 				if (activeElement !== body && !content.parentElement?.contains(activeElement)) return;
 				if (origin.route === route && origin.trigger && content.contains(origin.trigger)) origin.trigger.focus({ preventScroll: true });
-				if (!content.contains(content.ownerDocument.activeElement)) (content.querySelector("[role=\"heading\"][tabindex=\"-1\"]") ?? content).focus({ preventScroll: true });
-			}, [route, sheet]);
-			const push = (0, react.useCallback)((next) => {
-				setStack((current) => current.at(-1) === route ? [...current, next] : current);
-				if (next.name === "tabs") setTab(next.tab);
-			}, [route]);
+				if (!content.contains(content.ownerDocument.activeElement)) ((atRoot ? sectionRef.current : mainRef.current)?.querySelector("[role=\"heading\"][tabindex=\"-1\"]") ?? content).focus({ preventScroll: true });
+			}, [
+				atRoot,
+				route,
+				sheet
+			]);
+			const push = (0, react.useCallback)((next, fromSection = false) => {
+				setStack((current) => {
+					if (current.at(-1) !== route) return current;
+					if (next.name === "tabs") return [next];
+					return fromSection ? [current[0] ?? tabRoute(tab), next] : [...current, next];
+				});
+			}, [route, tab]);
 			const back = (0, react.useCallback)(() => {
 				setStack((current) => current.length > 1 ? current.slice(0, -1) : current);
 			}, []);
@@ -16856,11 +17085,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				});
 			}, [guideEntry, route]);
 			const reset = (0, react.useCallback)((nextTab) => {
-				setTab(nextTab);
-				setStack([{
-					name: "tabs",
-					tab: nextTab
-				}]);
+				setStack([tabRoute(nextTab)]);
 			}, []);
 			const toast = (0, react.useCallback)((text, emoji) => {
 				toastId.current += 1;
@@ -16877,8 +17102,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const toggleCommunity = (0, react.useCallback)((communityId) => {
 				setExpandedCommunities((current) => current.includes(communityId) ? current.filter((id) => id !== communityId) : [...current, communityId]);
 			}, []);
-			const ui = (0, react.useMemo)(() => ({
-				push,
+			const makeUi = (0, react.useCallback)((open) => ({
+				push: open,
 				replace: (next) => setStack((current) => current.at(-1) === route ? [...current.slice(0, -1), next] : current),
 				back,
 				exitGuide,
@@ -16912,7 +17137,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							id: kind,
 							icon,
 							label,
-							onSelect: () => push({
+							onSelect: () => open({
 								name: "create",
 								kind,
 								communityId
@@ -16923,7 +17148,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				setFolder: setFolderId,
 				toggleCommunity
 			}), [
-				push,
 				back,
 				exitGuide,
 				reset,
@@ -16934,6 +17158,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				toggleCommunity,
 				openSheet
 			]);
+			const ui = (0, react.useMemo)(() => makeUi(push), [makeUi, push]);
+			const sectionUi = (0, react.useMemo)(() => makeUi((next) => push(next, true)), [makeUi, push]);
 			(0, react.useEffect)(() => {
 				if (route.name !== "chat") return;
 				if (route.chatId.startsWith("cap:")) return;
@@ -17056,9 +17282,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				if (route.name === "invoke") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InvokeScreen, {});
 				if (route.name === "admin") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminScreen, { initialTab: route.tab });
 				if (route.name === "secrets") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SecretsScreen, {});
-				if (route.name === "tabs" && route.tab === "members") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MembersScreen, {});
-				if (route.name === "tabs" && route.tab === "profile") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ProfileScreen, {});
-				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatsScreen, {});
+				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					icon: section.icon,
+					title: t(section.prompt)
+				});
 			})();
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ImAppContext.Provider, {
 				value: contextValue,
@@ -17071,10 +17298,12 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					children: [
 						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 							className: "dshc-im-shell",
+							"data-section-root": atRoot,
 							ref: contentRef,
 							tabIndex: -1,
-							children: [
-								needsReload || failure !== null ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "dshc-im-stage",
+								children: [needsReload || failure !== null ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 									className: "dshc-im-command-feedback",
 									role: "alert",
 									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: needsReload ? t("Change saved. Reload community data to see the result.") : t(discoveryError ?? failure?.message ?? "Request failed", failure?.details) }), needsReload || checking ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
@@ -17085,37 +17314,40 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 										label: t("Dismiss"),
 										onClick: dismiss
 									})]
-								}) : null,
-								screen,
-								route.name === "tabs" ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("nav", {
-									className: "dshc-im-tabbar",
-									"aria-label": t("Main navigation"),
-									children: [
-										/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabItem, {
-											tab: "members",
-											icon: "contacts",
-											label: t("Members"),
-											active: tab === "members",
-											onSelect: reset
-										}),
-										/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabItem, {
-											tab: "chats",
-											icon: "chats",
-											label: t("Chats"),
-											active: tab === "chats",
-											badge: unread,
-											onSelect: reset
-										}),
-										/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabItem, {
-											tab: "profile",
-											icon: "profile",
-											label: t("My profile"),
-											active: tab === "profile",
-											onSelect: reset
+								}) : null, /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+									className: "dshc-im-workspace",
+									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SectionNavigation, {
+										label: t("Resize section navigation"),
+										paneRef: sectionRef,
+										children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ImAppContext.Provider, {
+											value: {
+												...contextValue,
+												ui: sectionUi
+											},
+											children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SectionScreen, {})
 										})
-									]
-								}) : null
-							]
+									}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+										className: "dshc-im-main",
+										ref: mainRef,
+										children: screen
+									})]
+								})]
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("nav", {
+								className: "dshc-im-tabbar",
+								"aria-label": t("Main navigation"),
+								children: [
+									"members",
+									"chats",
+									"profile"
+								].map((id) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabItem, {
+									tab: id,
+									icon: SECTIONS[id].icon,
+									label: t(SECTIONS[id].label),
+									active: tab === id,
+									badge: id === "chats" ? unread : void 0,
+									onSelect: reset
+								}, id))
+							})]
 						}),
 						sheet === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SheetHost, {
 							config: sheet,
@@ -18164,6 +18396,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"My profile": "我的",
 			Help: "帮助",
 			"Main navigation": "主导航",
+			"Resize section navigation": "调整功能内导航宽度",
+			"Select a chat": "选择一个聊天",
+			"Select a member": "选择一位成员",
+			"Select a setting": "选择一项设置",
 			Search: "搜索",
 			"Clear search": "清除搜索",
 			"Loading…": "正在加载…",

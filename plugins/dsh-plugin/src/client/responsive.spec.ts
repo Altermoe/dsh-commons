@@ -7,7 +7,7 @@
  * host page, so every selector of every band block is checked.
  */
 import { describe, expect, it } from 'vitest';
-import { PANEL_BREAKPOINTS } from './layout.js';
+import { PANEL_BREAKPOINTS, SPLIT_LAYOUT_BREAKPOINT } from './layout.js';
 import { PANEL_CONTAINER_NAME, RESPONSIVE_CSS } from './responsive.js';
 import { PANEL_CSS } from './styles.js';
 import { UNO_CSS } from './uno.generated.js';
@@ -75,6 +75,11 @@ const EXPECTED_HEADERS = [
   `@container ${PANEL_CONTAINER_NAME} (min-width:${PANEL_BREAKPOINTS.wide}px){`,
   `@container ${PANEL_CONTAINER_NAME} (min-width:${PANEL_BREAKPOINTS.expanded}px){`,
 ] as const;
+const SPLIT_HEADERS = [
+  `@container ${PANEL_CONTAINER_NAME} (width > ${SPLIT_LAYOUT_BREAKPOINT}px){`,
+  `@container dshc-im-section (inline-size < ${PANEL_BREAKPOINTS.regular}px){`,
+  `@container dshc-im-main (inline-size < ${PANEL_BREAKPOINTS.regular}px){`,
+] as const;
 
 /**
  * The layer as parsed: comments carry no selector, so they are removed before
@@ -83,7 +88,7 @@ const EXPECTED_HEADERS = [
 const PARSED_CSS = RESPONSIVE_CSS.replace(/\/\*[\s\S]*?\*\//g, '');
 
 describe('RESPONSIVE_CSS', () => {
-  it('declares the four band queries against the named panel container', () => {
+  it('declares the density bands and strictly switches to split layout above 500px', () => {
     expect(PANEL_CONTAINER_NAME).toBe('dshc-panel');
     // Exact literals, so a breakpoint drift shows up here as well as in layout.spec.ts.
     for (const query of [
@@ -91,11 +96,12 @@ describe('RESPONSIVE_CSS', () => {
       '@container dshc-panel (max-width:359px)',
       '@container dshc-panel (min-width:480px)',
       '@container dshc-panel (min-width:720px)',
+      '@container dshc-panel (width > 500px)',
     ]) {
       expect(RESPONSIVE_CSS).toContain(query);
     }
     const blocks = containerBlocks(PARSED_CSS);
-    expect(blocks.map((block) => block.header)).toEqual([...EXPECTED_HEADERS]);
+    expect(blocks.map((block) => block.header)).toEqual([...EXPECTED_HEADERS, ...SPLIT_HEADERS]);
   });
 
   it('orders compact before mini so the narrower band wins the cascade', () => {
@@ -112,8 +118,10 @@ describe('RESPONSIVE_CSS', () => {
 
   it('scopes every selector to the panel root', () => {
     const blocks = containerBlocks(PARSED_CSS);
-    expect(blocks).toHaveLength(4);
-    expect(blocks.map((block) => block.selectors.length).every((count) => count > 10)).toBe(true);
+    expect(blocks).toHaveLength(EXPECTED_HEADERS.length + SPLIT_HEADERS.length);
+    for (const block of blocks.slice(0, EXPECTED_HEADERS.length)) {
+      expect(block.selectors.length).toBeGreaterThan(10);
+    }
     for (const block of blocks) {
       for (const selector of block.selectors) {
         // A bare selector would restyle the host page; the extra root class also

@@ -228,6 +228,8 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 
 面板是宿主右栏里的访客：`.dshc-root` 声明命名容器 `container: dshc-panel / inline-size`，宽度跟随可拖拽的右栏（浮动分栏最窄 220px，右侧栏拖拽底线 300px、默认约 45% 视口、最大 70%），按容器宽度切 mini / compact / regular / wide / expanded 五档密度，不使用视口媒体查询。
 
+面板宽度超过 500 CSS px 时，主导航固定在左侧，聊天列表、成员列表或个人菜单显示在中间，选中的内容在右侧打开。可拖动中间栏右缘，也可聚焦分隔条，用方向键调整，或用 Home / End 跳到最窄 / 最宽。中间栏的上限为面板宽度的一半，且最多 320 CSS px。宽度为 500 CSS px 或以下时，功能首页的导航悬浮在底部，详情以单页打开；调整宽度会保留当前页面。 [布局实现](../../plugins/dsh-plugin/src/client/responsive.ts) · [产物回归](../../plugins/dsh-plugin/tests/browser/panel-responsive.spec.mjs)
+
 面板按会话工作：
 
 | 区域 | 内容 |

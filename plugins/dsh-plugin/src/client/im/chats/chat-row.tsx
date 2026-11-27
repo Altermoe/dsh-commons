@@ -61,7 +61,7 @@ function deliveryMark(
 /** One conversation row. */
 export function ChatRow({ chat, variant = 'list' }: ChatRowProps): ReactNode {
   const app = useImApp();
-  const { t, state } = app;
+  const { t, state, route } = app;
   const title = chat.kind === 'saved' ? t('Saved Messages') : chatTitle(chat);
   const unread = variant === 'archived' ? 0 : chatUnread(state, chat);
   const muted = chat.muted === true;
@@ -100,6 +100,7 @@ export function ChatRow({ chat, variant = 'list' }: ChatRowProps): ReactNode {
       <button
         type="button"
         className="dshc-im-chatrow__main"
+        aria-current={'chatId' in route && route.chatId === chat.id ? 'page' : undefined}
         onClick={() => {
           if (consumeClick()) return;
           open();

@@ -191,8 +191,7 @@ function closingBrace(css: string, openIndex: number): number {
  * selector and must not be read as one. The artifact keeps the CSS as
  * interpolated template literals, so breakpoint numbers are not literals there;
  * the source-level values are pinned by `responsive.spec.ts`. Here the shape
- * matters: four band queries, each scoped to the panel root, and no unscoped
- * selector.
+ * matters: density and split queries, each scoped to the panel root.
  */
 function containerBlocks(css: string): ContainerBlock[] {
   const blocks: ContainerBlock[] = [];
@@ -200,7 +199,9 @@ function containerBlocks(css: string): ContainerBlock[] {
     const start = match.index ?? 0;
     const openIndex = blockOpen(css, start);
     const header = css.slice(start, openIndex + 1).trim();
-    const body = css.slice(openIndex + 1, closingBrace(css, openIndex));
+    const body = css
+      .slice(openIndex + 1, closingBrace(css, openIndex))
+      .replace(/\$\{[^{}]+\}/g, 'value');
     const selectors: string[] = [];
     for (const rule of body.matchAll(/[^{}]+\{[^{}]*\}/g)) {
       const braceIndex = rule[0].indexOf('{');
@@ -579,19 +580,35 @@ describe('DSH Commons client stylesheet contract', () => {
     // The stylesheet is assembled from template literals at runtime, so the
     // artifact carries the container name as a string constant plus the
     // declarations rather than one flattened query line. Both halves are
-    // asserted: the root establishes `dshc-panel` and four band queries target it.
+    // asserted: the root establishes `dshc-panel` and the panel queries target it.
     expect(source).toMatch(/["']dshc-panel["']/);
     // Interpolation braces are part of the template literal in the artifact, so
     // the value between `:` and `/` is deliberately not constrained.
     expect(source).toMatch(/container\s*:[^;]{1,160}?\/\s*inline-size/);
     const css = source.replace(/\/\*[\s\S]*?\*\//g, '');
     const blocks = containerBlocks(css);
-    expect(blocks).toHaveLength(4);
-    expect(blocks.filter((block) => block.header.includes('(max-width:'))).toHaveLength(2);
-    expect(blocks.filter((block) => block.header.includes('(min-width:'))).toHaveLength(2);
+    expect(blocks).toHaveLength(7);
+    const maxBands = blocks.filter((block) => block.header.includes('(max-width:'));
+    const minBands = blocks.filter((block) => block.header.includes('(min-width:'));
+    expect(maxBands).toHaveLength(2);
+    expect(minBands).toHaveLength(2);
+    const split = blocks.find((block) => block.header.includes('(width > '));
+    expect(split?.selectors).toEqual(
+      expect.arrayContaining([
+        '.dshc-root .dshc-im-workspace',
+        '.dshc-root .dshc-im-shell[data-section-root] .dshc-im-tabbar',
+        '.dshc-root .dshc-im-shell[data-section-root] .dshc-im-section-nav',
+        '.dshc-root .dshc-im-shell[data-section-root] .dshc-im-main',
+      ]),
+    );
+    for (const pane of ['dshc-im-section', 'dshc-im-main']) {
+      const query = blocks.find((block) => block.header.startsWith(`@container ${pane} `));
+      expect(query?.selectors.length).toBeGreaterThan(0);
+    }
     const selectors = blocks.flatMap((block) => block.selectors);
     expect(selectors.length).toBeGreaterThan(40);
-    for (const block of blocks) expect(block.selectors.length).toBeGreaterThan(10);
+    for (const block of [...maxBands, ...minBands])
+      expect(block.selectors.length).toBeGreaterThan(10);
     for (const selector of selectors) {
       // An unscoped selector in any band would restyle the host page.
       expect(selector.startsWith('.dshc-root ')).toBe(true);

@@ -1,7 +1,7 @@
 /**
  * Navigation and injection contracts for the community-IM surface.
  *
- * The app is a small stack navigator: the three bottom tabs are roots, and every
+ * The app is a small stack navigator: the three primary tabs are roots, and every
  * drill-in screen (conversation, info, profile, community, settings, search…)
  * is a route pushed on top. The shell also owns sheets and media overlays.
  *
