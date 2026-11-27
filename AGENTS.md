@@ -31,7 +31,9 @@
 
 ## 验证与提交
 
+- 完成改动后，按插件包脚本重建 `client.js`，将产物变更与对应改动一并提交。 [插件 package.json](plugins/dsh-plugin/package.json)
 - 提交前按 CI 配置运行格式检查、Lint、构建和相关测试。新增行为须有离线可重复的测试。禁止放宽断言、跳过用例或 mock 掉被测边界。 [CI 配置](.github/workflows/ci.yml)
 - 覆盖率范围和门槛以 Vitest 配置为准。浏览器客户端通过产物契约测试和 DSH 实机验证。未执行的检查须如实报告，环境造成的缺口登记到缺口清单。 [Vitest 配置](vitest.config.ts) · [缺口清单](docs/evidence/gaps.md)
 - 新增错误路径须使用稳定的 `ErrorCode`，补测试并登记到兼容性错误码表。 [错误码表](docs/reference/compatibility.md#2-错误码表)
+- 完成本节要求的验证后，自动提交本次任务的改动。
 - 一个提交只做一类改动。提交信息用简体中文祈使句说明改动和原因。禁止提交 `.data/`、`dist/`、`coverage/` 和真实密钥。
