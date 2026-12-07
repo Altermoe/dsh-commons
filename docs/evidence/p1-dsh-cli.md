@@ -4,7 +4,7 @@ type: evidence
 status: current
 audience: [contributor, operator, agent]
 owner: cyrene
-verified: 2026-11-24
+verified: 2026-12-07
 applies_to: DSH 0.2.2-rc.5，Windows PowerShell 的 web 与 headless profile
 ---
 
@@ -82,3 +82,17 @@ Host 端到端回归另验名录按房间成员资格去重、离开后停止返
 ## 2026-11-25 帮助入口复验
 
 用 DSH Desktop 0.2.2-rc.1 随附的 CLI 启动隔离的 `web` profile，通过 `link:` 加载本次构建的插件。在 Chromium 中打开实际右栏，从「我的 → 帮助 → 新手引导」用键盘进入练习，输入索引地址后退出。焦点回到入口，再次进入时地址框为空。浏览器产物回归另验练习回复前退出、开站表单清理和取消待完成的状态查询。[插件安装](../guides/dsh-plugin.md#1-安装) · [浏览器产物回归](../../plugins/dsh-plugin/tests/browser/onboarding.spec.mjs)
+
+## 2026-12-07 真实 DSH Web 切换到本机 Docker 社区栈
+
+运行中的 DSH Web（源码 checkout `~/codes/deepseek-harness`，profile `web`，`127.0.0.1:3080`）原先指向旧双节点 A/B（18181/18182），两个节点均已离线，管理令牌也未配置。本次把插件切换到 2026-12-07 部署的 WSL 原生 Docker 社区栈，节点与社区同源于 `http://localhost:18090`。[部署验证](p1-community-backend.md#2026-12-07) · [部署指南](../guides/community-docker.md)
+
+| 检查 | 实际结果 | 方式 |
+| --- | --- | --- |
+| 节点身份 | `nodeId=dsh:VEtSwp-i0Hed160QU9cDofB-eHPfaPLRRUNwQy02HfQ`，`online=true` | 从 `node-data` 卷导出 JWK 到 `~/.dsh/dsh-commons-node-key.json`（0600），经 settings 路由提交 `node.endpoint=http://127.0.0.1:18090` 并清空旧 peer |
+| 管理令牌 | `admin.tokenConfigured=true` | 经 secrets 路由写入 DSH 凭证库，令牌未写入项目文件 |
+| 社区站点 | `http://localhost:18090` 已登录，账号 `2df58a39-...`，显示名 Cyrene | 插件真实设备授权流程；本机无头环境使用 0600 的持久化虚拟通行密钥完成 WebAuthn 证明 |
+| 社区内容 | 社区「DSH Commons 社区」，公告频道与闲聊群均可读；一条经插件 Host 发出的消息在站点和面板快照读回 | `community` 快照中的 `communities`、`chats`、`messages` |
+| 插件配置 | `peers=[]`，社区允许两个 loopback origin | `cordis.patch.yml` 由设置接口原子更新，旧注释同步更新 |
+
+运营 step-up 未完成：虚拟通行密钥只用于本机无头授权，不能代替用户在浏览器里登记真实通行密钥或确认运营凭证。真实账号的浏览器通行密钥与运营验证仍在缺口清单。[缺口清单](gaps.md) · [统一 AI 控制句柄计划](../plans/ai-control-handle.md)
