@@ -4,7 +4,7 @@ type: guide
 status: current
 audience: [operator, contributor]
 owner: cyrene
-verified: 2026-11-23
+verified: 2026-12-07
 applies_to: P1 社区节点与媒体存储
 ---
 
@@ -14,7 +14,7 @@ applies_to: P1 社区节点与媒体存储
 
 ## 本机启动
 
-在仓库根目录用 Node.js 和 Docker Compose 运行，可在 PowerShell、WSL 或 macOS/Linux 的终端执行。
+在仓库根目录用 Node.js 和 Docker Compose 运行，可在 PowerShell、WSL 或 macOS/Linux 的终端执行。在 WSL 中执行时使用 WSL 内的 Docker Engine（`docker context` 指向 `unix:///var/run/docker.sock`），不要切到 Windows 侧的 Docker Desktop；部署脚本和 `docker compose` 都要在 WSL 终端运行。
 
 ```sh
 node deploy/community.mjs init

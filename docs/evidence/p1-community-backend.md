@@ -4,7 +4,7 @@ type: evidence
 status: current
 audience: [operator, contributor, agent]
 owner: cyrene
-verified: 2026-11-23
+verified: 2026-12-07
 applies_to: P1 社区后端、Synapse 和 S3 部署
 ---
 
@@ -56,3 +56,19 @@ Docker Desktop 4.89.0、Engine 29.7.2、Compose 5.5.0，Linux amd64 容器。节
 通过 Host 的 `peers.list` 验证空信任列表。继续检查缺少、错误、过期 IAM 令牌和移除凭证后的错误响应。[IAM 管理回归](../../tests/e2e/node-iam-rollover.spec.ts)
 
 WSL 内用临时设置运行 `init` 和 `config --services`，Compose 列出节点、迁移、PostgreSQL、Synapse 与 RustFS。独立项目的 `up` 在拉取固定摘要的镜像时失败，daemon 配置的本机代理拒绝连接。复跑需要 Docker daemon 能访问镜像仓库，并使用独立设置与项目名执行部署走查。[部署走查脚本](../../tests/support/community-docker-smoke.ts) · [缺口清单](gaps.md)
+
+## 2026-12-07
+
+### WSL 原生 Docker 部署样板服务包
+
+在 WSL2（内核 6.18.58.1-microsoft-standard-WSL2）的 Ubuntu 26.04 内使用原生 Docker Engine 29.7.2、Compose 5.5.0、Node 26.13.1 与 pnpm 10.34.9 部署。`docker context` 为 `default`，socket 为 `unix:///var/run/docker.sock`；本轮未使用 Windows 侧 Docker Desktop，也未改动 daemon 配置。`node deploy/community.mjs init` 生成独立设置，`up` 构建 `dsh-commons-community:local` 并拉取固定摘要的 PostgreSQL 18.4、Synapse 1.165.0 与 RustFS 1.0.6。
+
+| 检查 | 实际结果 |
+| --- | --- |
+| 容器状态 | node、postgres、synapse、rustfs 均 healthy；migrate 与 media-init 一次性任务退出码 0 |
+| 就绪探针 | `/health` 返回 ok；`/ready` 为 `{"status":"ready","database":"ok"}`；`/v1/community/ready` 为 `{"status":"ready","database":"ok","matrix":"ok","media":"ok"}` |
+| 节点身份与名片 | `/.well-known/dsh-commons` 返回 `nodeId` 与 Ed25519 公钥；重启后节点身份不变 |
+| 节点管理读取 | 带 `DSH_ADMIN_TOKEN` 的 `GET /v1/peers` 返回 200 与空列表；缺少令牌返回 401 `UNAUTHENTICATED` |
+| Docker 冒烟 | `node tests/support/community-docker-smoke.ts .data/community/compose.env --restart` 通过：开包重试返回同一 `packageId`、并发兑换邀请只放行一名成员、Synapse 频道公告与成员身份、WebAuthn 设备撤销、私有 S3 媒体上传/下载/Range 请求，以及重启后节点身份、会话、Matrix 映射、审计和媒体保留 |
+
+复跑顺序为 `node deploy/community.mjs up`、确认三项就绪、再执行上述冒烟脚本；部署设置保存在 `.data/community/compose.env`，不提交。此前记录的 Docker 实操缺口（三项就绪、开包、节点管理读取）由本轮覆盖；面板端按开站向导实际执行与 Host 回读仍由其他缺口跟踪。 [部署指南](../guides/community-docker.md) · [冒烟脚本](../../tests/support/community-docker-smoke.ts) · [部署清单](../../deploy/community.compose.yml)

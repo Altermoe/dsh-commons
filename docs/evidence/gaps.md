@@ -31,7 +31,6 @@ R4 的落点：文档里每条"已实现"都要有证据指针；拿不出证据
 | DSH Desktop 社区面板与 Synapse 联合首发验收 | 打包 CLI 的独立 Web profile 已走真实社区 Host，后端使用本地 HTTP 测试端。Desktop 图形客户端与生产 Synapse、PostgreSQL 的同一套联测待跑 | [Web 面板复验](p1-dsh-cli.md#2026-11-24-插件-mvp-面板复验) · [服务包验收](../plans/p1-service-package.md) |
 | 云厂商 S3 与托管 Matrix 验收 | 本地验收使用 Synapse 和独立 S3 兼容端点，云账号环境待补 | [S3 和 Matrix 外接方式](../guides/community-docker.md) |
 | 首次安装引导的真实宿主与新手走查 | DSH Web 已走通练习并核对进度路由和帮助入口重跑。两端的真实社区加入与开站、图形 Desktop 引导、宿主主题、读屏和非开发者试用待补 | [Web Host 复验](p1-dsh-cli.md#2026-11-24-首次安装引导-host-复验) · [帮助入口复验](p1-dsh-cli.md#2026-11-25-帮助入口复验) · [计划验收](../plans/first-run-onboarding.md#排期与验收) |
-| 首次开站向导的 Docker 实操 | 隔离项目的 Compose 清单校验通过。Docker daemon 的镜像代理拒绝连接，三项就绪、开包和节点管理的同机联测待补 | [部署验证记录](p1-community-backend.md#首次开站向导回归) · [部署走查脚本](../../tests/support/community-docker-smoke.ts) |
 
 ## 2. 待定与待实施的功能范围
 
