@@ -32,6 +32,7 @@
 
 ## 验证与提交
 
+- 每次改动服务端设计或代码（`apps/node-server`、`packages/protocol`、`packages/im-adapter`、`packages/sdk` 或 `deploy/`）后，必须用部署脚本重建镜像、重新部署，确认 `/v1/community/ready` 的 database、matrix、media 均为 `ok`，再跑 Docker 冒烟脚本（含重启回归）。本机验证使用 WSL Ubuntu 内的 Docker Engine，不要切到 Windows 侧 Docker Desktop；未通过本地验证不得宣称服务端改动完成。 [部署指南](docs/guides/community-docker.md) · [冒烟脚本](tests/support/community-docker-smoke.ts)
 - 完成改动后，按插件包脚本重建 `client.js`，将产物变更与对应改动一并提交。 [插件 package.json](plugins/dsh-plugin/package.json)
 - 提交前按 CI 配置运行格式检查、Lint、构建和相关测试。新增行为须有离线可重复的测试。禁止放宽断言、跳过用例或 mock 掉被测边界。 [CI 配置](.github/workflows/ci.yml)
 - 覆盖率范围和门槛以 Vitest 配置为准。浏览器客户端通过产物契约测试和 DSH 实机验证。未执行的检查须如实报告，环境造成的缺口登记到缺口清单。 [Vitest 配置](vitest.config.ts) · [缺口清单](docs/evidence/gaps.md)
