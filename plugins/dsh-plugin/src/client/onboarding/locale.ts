@@ -201,8 +201,8 @@ export const GUIDE_ZH: Record<string, string> = {
   'If the node uses IAM': '使用 IAM 的站点',
   'Select IAM for admin authentication and save the settings. In the same token form, save a short-lived token issued by your administrator with dsh.admin permission.':
     '管理身份验证方式选 IAM 并保存设置。用同一个只写表单保存管理员签发的、具有 dsh.admin 权限的短期令牌。',
-  'After Token configured appears, go to My profile → Commons → Manage node → Trusted nodes. The Host must successfully read the list, even if the list is empty.':
-    '看到「令牌已设置」后，打开「我的 → Commons → 节点管理 → 信任节点」。Host 成功读到列表即通过，空列表也算成功。',
+  'After Token configured appears, go to My profile → Commons → Manage node → Local node → Trusted nodes. The Host must successfully read the list, even if the list is empty.':
+    '看到「令牌已设置」后，打开「我的 → Commons → 节点管理 → 本机节点 → 信任节点」。Host 成功读到列表即通过，空列表也算成功。',
   'The configured local node differs from the guide’s site address. Check the address before reading Trusted nodes.':
     '已配置的本机节点地址与向导中的站点地址不同。请先核对地址，再读取信任节点。',
   'Refresh node and credential status': '刷新节点与凭证状态',

@@ -4,7 +4,7 @@ type: guide
 status: current
 audience: [user, operator, agent]
 owner: cyrene
-verified: 2026-11-27
+verified: 2026-12-08
 applies_to: DSH 0.2.2-rc.5 CLI、DSH Desktop 0.2.2-rc.3 随附的 Web 宿主
 ---
 
@@ -150,7 +150,9 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 
 「成员」按站点浏览已加入房间里的成员，打开资料可进入共同群组或频道。「搜索会话和近期消息」查面板摘要，进入房间后可按正文或附件名搜索获权历史。房间信息页可播放音频或下载附件，收藏中的附件仍受原房间可见性约束。可上传媒体、且宿主授予麦克风权限时，群组可录制语音。服务包所属人可从「我的 → 账号 → 服务包 → 运营审计」回查已删除房间的记录。 [Host 回归](../../tests/e2e/community-host.spec.ts) · [面板录音](../../plugins/dsh-plugin/src/client/im/composer/recording.ts) · [包审计入口](../../plugins/dsh-plugin/src/client/im/community-accounts.tsx)
 
-使用 IAM 管理能力节点时，设置 `admin.auth: iam`，把持 `dsh.admin` 的短期 access token 存入 `admin.tokenKey` 对应凭证。 [节点配置](../reference/configuration.md)
+在「高级设置」启用节点管理后，打开「我的 → 节点管理 → 添加节点」，填写名称、节点地址和该节点签发的管理凭证。使用 IAM 的节点选择 IAM 访问令牌，令牌须具备 `dsh.admin` 权限。宿主向该节点读取一次信任列表，验证通过后将连接保存在当前 DSH profile，令牌单独存入凭证服务。添加远端节点无需配置本机签名身份。[管理路由](../../plugins/dsh-plugin/src/routes.ts) · [双节点鉴权回归](../../tests/e2e/managed-nodes.spec.ts)
+
+从列表选择节点，即可管理该节点的访问授权、信任节点、调用记录和发布。返回列表可切换节点。需要改名、更新凭证或地址时，进入对应节点并点「编辑节点」。仅改名可留空令牌；变更地址或认证方式时，需输入目标节点的凭证。列表中的「本机节点」沿用插件设置中的地址与管理凭证。[管理面板](../../plugins/dsh-plugin/src/client/im/admin-screen.tsx) · [面板回归](../../plugins/dsh-plugin/tests/browser/managed-nodes.spec.mjs)
 
 批量部署也可在 profile 的 `cordis.patch.yml` 覆盖该行。
 
@@ -241,7 +243,7 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 | 频道 | 搜索所选节点的已验证目录；点行进入该频道的 IM 会话，从会话顶部进入频道详情，其中「功能」tab 展示 manifest（provider、scopes、输入 schema、生成的工具名）与本会话的启用/停用 |
 | 调用 peer 能力 | 选 peer 与能力，编辑 JSON 输入，可选幂等键，查看 status/code、requestId、尝试次数、耗时与输出 |
 | 本会话已启用的工具 | 只读目录工具与所有已启用的能力工具，均可停用 |
-| 管理（可选） | grants / peers / audit / 能力发布与下架 / IM 发布，走 owner-only 管理路由 |
+| 节点管理 | 添加或编辑节点连接，选择目标后管理授权、信任节点、调用记录与发布。 |
 | 管理 token | 已配置/缺失状态 + 只写表单，token 值永不读回或显示 |
 
 通知面板列出受影响的节点或站点及可执行的解决措施。展开「技术详情」可查看宿主返回的错误码、原始信息和诊断数据。签名或 manifest 校验失败时，通知面板会显示受影响的目录条目数。 [通知面板](../../plugins/dsh-plugin/src/client/im/host-notifications.tsx) · [产物回归](../../plugins/dsh-plugin/tests/browser/host-notifications.spec.mjs)
@@ -260,7 +262,9 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 | `POST /api/dsh-commons/catalog` | `{action:'local'\|'peer'\|'manifest', node?, capabilityId?, version?}` | 已验证目录 / 单个 manifest |
 | `POST /api/dsh-commons/tools` | `{action:'list'\|'enable'\|'disable', sessionId, node?, capabilityId?, version?, toolName?}` | 会话级能力工具 |
 | `POST /api/dsh-commons/invoke` | `{node, capabilityId, version, input, idempotencyKey?}` | 签名调用；本地节点别名会被拒绝 |
-| `POST /api/dsh-commons/admin` | `{action:'grants.list'\|'grants.create'\|'grants.revoke'\|'peers.list'\|'peers.upsert'\|'peers.revoke'\|'audit.list'\|'catalog.publish'\|'catalog.retire'\|'im.publish', ...}` | 仅在 `admin.enabled` 时注册 |
+| `GET /api/dsh-commons/admin/nodes` | — | 受管节点连接及列表可写状态 |
+| `POST /api/dsh-commons/admin/nodes` | `{id?, revision?, name, endpoint, auth, token?}` | 校验管理权限并保存，编辑已有连接时须带原修订号。响应仅含连接元数据 |
+| `POST /api/dsh-commons/admin` | `{action:'grants.list'\|'grants.create'\|'grants.revoke'\|'peers.list'\|'peers.upsert'\|'peers.revoke'\|'audit.list'\|'catalog.publish'\|'catalog.retire'\|'im.publish', ...}` | 远端操作带 `target: {id, revision}`，本机操作带 `target: {localEndpoint}` 核对地址。旧客户端可省略目标以管理本机。管理路由均须启用 `admin.enabled` |
 | `GET\|POST /api/dsh-commons/secrets` | — / `{key,value}` | 管理 token 状态 / 写入或清除 |
 
 首屏请求 `status?imVersion=1&health=cached`。宿主先返回可用的社区快照与已有健康信息，首轮探测未完成时以 `healthPending` 提示面板稍后刷新。直接读取 `status` 仍会等待本轮节点探测。[状态路由](../../plugins/dsh-plugin/src/routes.ts) · [慢节点回归](../../tests/e2e/dsh-plugin.spec.ts)

@@ -103,14 +103,57 @@ export const IM_SHELL_ZH: Record<string, string> = {
   'Connect this Commons installation to another node before running a capability.':
     '连接到其他 Commons 节点后，即可运行对方提供的能力。',
   'Manage node': '节点管理',
-  'Manage access, trusted nodes and published capabilities': '管理授权、信任节点和能力发布',
+  'Choose a node to manage access, trust and publishing':
+    '选择节点，管理访问授权、信任节点和能力发布',
+  'Select a node': '选择节点',
+  'Add node': '添加节点',
+  'Edit node': '编辑节点',
+  'Save node': '保存节点',
+  'Node name': '节点名称',
+  'Authentication method': '认证方式',
+  'IAM access token': 'IAM 访问令牌',
+  'No nodes have been added yet.': '尚未添加节点。',
+  'This node list is read-only. Ask the DSH administrator to enable storage for node connections and credentials.':
+    '节点列表只读。要添加或编辑节点，请联系 DSH 管理员，为当前配置启用节点和凭证存储。',
+  'Leave the token blank to keep the saved credential.': '留空可继续使用此节点已保存的令牌。',
+  'Enter an IAM access token with dsh.admin permission for this node.':
+    '填写此节点签发、具有 dsh.admin 权限的 IAM 访问令牌。',
+  'Enter the token issued by the administrator of this node.': '填写此节点的管理员提供的管理令牌。',
+  'No local node is configured': '尚未配置本机节点',
+  'Open plugin settings and enter the local node address.': '打开插件设置，填写本机节点地址。',
+  'Node saved.': '节点已保存。',
+  'Saving…': '正在保存…',
+  'The host returned an incomplete node list. Reload the list.':
+    'DSH 宿主返回的节点列表不完整，请重试。',
+  'The host did not confirm the save. Return to the node list and check the connection before trying again.':
+    'DSH 宿主尚未确认保存结果。请返回列表核对节点资料，再决定是否重试。',
+  'The node rejected the credential. Ask its administrator to check the token and authentication method. IAM tokens need dsh.admin permission.':
+    '节点拒绝了当前凭证。请联系该节点的管理员核对令牌和认证方式。使用 IAM 时，令牌须具有 dsh.admin 权限。',
+  'This credential lacks node management permission. Ask the node administrator for an admin token or an IAM token with dsh.admin permission.':
+    '当前凭证没有节点管理权限。请向该节点的管理员索取有效的管理令牌，或具有 dsh.admin 权限的 IAM 访问令牌。',
+  'This node connection changed. Return to the node list and select it again.':
+    '节点资料已更新。请返回列表，重新选择该节点。',
+  'This node connection is no longer available. Return to the node list and select another node.':
+    '节点已从列表中移除。请返回列表，重新选择节点。',
+  'The node list is unavailable. Ask the DSH profile administrator to check the profile directory and its permissions.':
+    '无法读取节点列表。请联系 DSH 管理员检查当前配置目录及其读写权限。',
+  'The node credential is unavailable. Ask the DSH profile administrator to check credential storage, then enter the credential again.':
+    '无法读取或保存节点凭证。请联系 DSH 管理员检查凭证存储，再重新填写令牌。',
+  'Could not reach this node. Check its address and ask the node administrator to verify connectivity from DSH.':
+    '无法连接此节点。请核对地址，并请该节点的管理员检查 DSH 宿主到节点的网络连接。',
+  'This address is already saved. Edit the existing node.':
+    '此地址已添加。请返回列表，选择已有节点进行编辑。',
+  'Enter a credential issued for this node and authentication method.':
+    '请填写与此节点和认证方式对应的令牌。',
+  'Some node details are invalid. Check the name, HTTP or HTTPS address, authentication method and token before saving again.':
+    '节点资料无效。请核对名称、HTTP 或 HTTPS 地址、认证方式和令牌，再次保存。',
   'Node management is turned off': '节点管理尚未开启',
   'Ask the node administrator to enable management for this DSH profile.':
     '请联系节点管理员，为当前 DSH 配置启用节点管理。',
   'An admin token is required': '节点管理需要令牌',
   'Ask the node administrator for the token.': '请向节点管理员获取令牌。',
   'Set admin token': '设置管理令牌',
-  'Set the token required to manage this node': '设置管理当前节点所需的令牌',
+  'Set the token for the local node': '设置本机节点的管理令牌',
   Retry: '重试',
   'Request failed: {message}': '请求失败：{message}',
   Refresh: '刷新',

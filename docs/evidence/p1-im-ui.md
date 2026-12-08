@@ -241,3 +241,7 @@ Chromium 产物回归在 220 和 760 CSS px 下测量顶部提示与面板的边
 在真实 DSH Web 的隔离 profile 中，从右侧栏打开 Commons → 我的 → 节点管理。将面板调到 1040 CSS px、中栏调到 320 CSS px 后，宿主标签栏底部与面板内容之间相距 8 CSS px，面板底部仍与宿主对齐。「我的」按钮的图标和文字共享选中背景，「节点管理」的标题、说明和箭头所在的整行也同时高亮。 [主导航样式](../../plugins/dsh-plugin/src/client/im/styles/shell.ts) · [个人菜单样式](../../plugins/dsh-plugin/src/client/im/styles/settings.ts)
 
 Chromium 产物回归覆盖 390 与 760 CSS px 宽的主导航，还验证了宽布局中从「聊天文件夹」进入「新建文件夹」后保留高亮、逐级返回首页后清除高亮。 [导航回归](../../plugins/dsh-plugin/tests/browser/panel-responsive.spec.mjs)
+
+## 19. 2026-12-08 · 多节点管理
+
+在 DSH Web 0.2.3-alpha.4 的隔离 profile 中启用节点管理，保留空的本机签名身份和本机凭证。从「我的 → 节点管理」添加两台使用不同管理令牌的 PGlite 节点。无效凭证返回 401，表单保留在当前页。选中 Beta 创建一条授权，改名为「Beta 运维」后切回 Alpha，Alpha 仍只显示原有授权。直接读取两台节点确认新增授权只存在于 Beta。使用同一临时 profile 启动新的 DSH Web 宿主进程后，两条连接的名称和地址仍在，Beta 可用已保存的凭证读取该授权。[面板回归](../../plugins/dsh-plugin/tests/browser/managed-nodes.spec.mjs) · [令牌与 IAM 双节点回归](../../tests/e2e/managed-nodes.spec.ts) · [安装与配置](../guides/dsh-plugin.md)

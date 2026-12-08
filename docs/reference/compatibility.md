@@ -4,7 +4,7 @@ type: reference
 status: current
 audience: [contributor, agent, operator]
 owner: cyrene
-verified: 2026-11-24
+verified: 2026-12-08
 applies_to: 当前 main
 ---
 
@@ -84,17 +84,19 @@ applies_to: 当前 main
 | 错误码 | HTTP | 触发条件 | 建议 |
 | --- | --- | --- | --- |
 | `COMMONS_PLUGIN_CONFIG_INVALID` | 500 | 插件配置未通过 schema 校验 | 按 `details.issues` 修正配置 |
-| `COMMONS_PLUGIN_SETTINGS_CONFLICT` | 409 | 表单打开后配置已被其他写入更新 | 重新读取设置并核对改动 |
-| `COMMONS_PLUGIN_SETTINGS_UNAVAILABLE` | 503 | profile 缺少配置编辑器、条目只读或 DSH 未能应用写入 | 检查 profile 写权限和高优先级配置覆盖 |
+| `COMMONS_PLUGIN_SETTINGS_CONFLICT` | 409 | 设置或所选的受管节点在表单打开后被更新 | 重新读取设置，或回到节点列表重新选择 |
+| `COMMONS_PLUGIN_SETTINGS_UNAVAILABLE` | 503 | profile 缺少配置编辑器、条目只读、节点连接清单读写失败或 DSH 未能应用写入 | 检查 profile 写权限和高优先级配置覆盖 |
 | `COMMONS_PLUGIN_NOT_CONFIGURED` | 503 | 缺少签名身份时调用能力路由 | 在插件设置中选择节点密钥文件 |
 | `COMMONS_PLUGIN_KEY_UNAVAILABLE` | 500 | 密钥源不可读、密钥格式错误或 nodeId 不一致 | 在插件设置修正密钥文件路径，或检查可选的环境配置 |
 | `COMMONS_PLUGIN_ADMIN_DISABLED` | 403 | 未启用管理或未配置 token | 设置 `admin.enabled` 与凭证 |
-| `COMMONS_PLUGIN_CREDENTIALS_UNAVAILABLE` | 503 | 宿主没有 credentials 服务 | 用环境变量提供 token |
-| `COMMONS_PLUGIN_UNKNOWN_NODE` | 404 | 请求的节点 alias 不在配置中 | 检查 `node` / `peers` |
+| `COMMONS_PLUGIN_CREDENTIALS_UNAVAILABLE` | 503 | 宿主凭证服务不可用，或所选节点缺少已保存的凭证 | 请 DSH 管理者检查凭证存储，再编辑节点并输入凭证。本机也可用环境变量提供 token |
+| `COMMONS_PLUGIN_UNKNOWN_NODE` | 404 | 请求的节点 alias 不在配置中，或所选连接已不存在 | 检查 `node` / `peers`，或回到管理列表重新选择节点 |
 | `COMMONS_PLUGIN_LOCAL_NOT_INVOCABLE` | 400 | 试图调用本地节点自己的能力 | 目标是 peer，不是本节点 |
 | `COMMONS_PLUGIN_SESSION_NOT_LIVE` | 409 | 启用工具时该会话没有 live agent | 打开该会话后重试 |
 | `COMMONS_PLUGIN_TOOL_UNKNOWN` | 404 | 关闭一个未启用的工具 | 刷新启用列表 |
 | `COMMONS_PLUGIN_PANEL_UNAVAILABLE` | 503 | 宿主没有 `connection` 服务（非 Web profile） | 只用工具，或改用 Web profile |
+
+添加或编辑节点时，地址重复、缺少所需的新凭证或字段无效会返回 `BAD_REQUEST`。请核对地址与认证方式，重复的地址可在原记录中编辑。目标节点会用 `UNAUTHENTICATED` 或 `FORBIDDEN` 拒绝无效或权限不足的凭证，可向该节点管理员确认令牌或 IAM 权限后再保存。[注册表测试](../../plugins/dsh-plugin/src/managed-nodes.spec.ts) · [双节点鉴权回归](../../tests/e2e/managed-nodes.spec.ts)
 
 `POST /api/dsh-commons/onboarding` 沿用协议错误码。动作或检查点无效时返回 `BAD_REQUEST`（400）。Host 无 profile 存储时返回 `IM_FEATURE_UNAVAILABLE`（409）。进度文件读取或写入失败时返回 `IM_BACKEND_UNAVAILABLE`（503）。面板会保留本次进度，并提示下次打开可能需要重新开始。[Host 路由回归](../../tests/e2e/first-run-onboarding.spec.ts) · [浏览器回归](../../plugins/dsh-plugin/tests/browser/onboarding.spec.mjs)
 

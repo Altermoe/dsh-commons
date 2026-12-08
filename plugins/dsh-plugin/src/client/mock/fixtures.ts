@@ -16,6 +16,7 @@ import type {
   CatalogEntry,
   DroppedEntry,
   GrantRecord,
+  ManagedNode,
   Manifest,
   NodeHealth,
   PeerRecord,
@@ -228,6 +229,8 @@ export interface MockState {
   grants: GrantRecord[];
   peers: PeerRecord[];
   audits: AuditRecord[];
+  managedNodes: Map<string, ManagedNode[]>;
+  managedData: Map<string, Pick<MockState, 'grants' | 'peers' | 'audits'>>;
   secretConfigured: boolean;
   invokes: number;
 }
@@ -317,6 +320,8 @@ export function initialState(clock: () => number = Date.now): MockState {
         createdAt: ago(74),
       },
     ],
+    managedNodes: new Map(),
+    managedData: new Map(),
     secretConfigured: true,
     invokes: 0,
   };
@@ -666,32 +671,87 @@ export function createMockTransport(
           writable: true,
         });
       }
+      case 'admin/nodes': {
+        if (scenario === 'unconfigured')
+          return fail('NOT_FOUND', 'Administration is disabled.', 404);
+        const nodes = state.managedNodes.get(clientId) ?? [];
+        if (init?.method !== 'POST') return reply({ nodes, writable: true });
+        const previous = nodes.find((node) => node.id === body.id);
+        if (body.id && (!previous || previous.revision !== body.revision)) {
+          return fail(
+            'COMMONS_PLUGIN_SETTINGS_CONFLICT',
+            'Reload the node list and try again.',
+            409,
+          );
+        }
+        const endpoint = field(body, 'endpoint').replace(/\/+$/, '');
+        const auth = body.auth === 'iam' ? 'iam' : 'token';
+        if (
+          (!previous || previous.endpoint !== endpoint || previous.auth !== auth) &&
+          !body.token
+        ) {
+          return fail('BAD_REQUEST', 'Enter the credential for this node.');
+        }
+        if (nodes.some((node) => node.id !== previous?.id && node.endpoint === endpoint)) {
+          return fail('BAD_REQUEST', 'This address is already in the list. Edit the saved node.');
+        }
+        const node: ManagedNode = {
+          id: previous?.id ?? crypto.randomUUID(),
+          revision: crypto.randomUUID(),
+          name: field(body, 'name'),
+          endpoint,
+          auth,
+        };
+        state.managedNodes.set(
+          clientId,
+          previous ? nodes.map((entry) => (entry.id === node.id ? node : entry)) : [...nodes, node],
+        );
+        if (!state.managedData.has(endpoint))
+          state.managedData.set(endpoint, { grants: [], peers: [], audits: [] });
+        return reply(node);
+      }
       case 'admin': {
+        let data: Pick<MockState, 'grants' | 'peers' | 'audits'> = state;
+        const target = body.target as
+          | Pick<ManagedNode, 'id' | 'revision'>
+          | { localEndpoint: string }
+          | undefined;
+        if (target && 'localEndpoint' in target && target.localEndpoint !== NODES[0]?.endpoint) {
+          return fail('COMMONS_PLUGIN_SETTINGS_CONFLICT', 'Select the local node again.', 409);
+        }
+        if (target && 'id' in target) {
+          const node = state.managedNodes.get(clientId)?.find((entry) => entry.id === target.id);
+          if (!node || node.revision !== target.revision)
+            return fail('COMMONS_PLUGIN_SETTINGS_CONFLICT', 'Select the node again.', 409);
+          const saved = state.managedData.get(node.endpoint);
+          if (!saved) return fail('COMMONS_PLUGIN_UNKNOWN_NODE', 'Select a saved node.', 404);
+          data = saved;
+        }
         const action = field(body, 'action');
-        if (action === 'grants.list') return reply({ grants: state.grants } satisfies AdminPayload);
-        if (action === 'peers.list') return reply({ peers: state.peers } satisfies AdminPayload);
+        if (action === 'grants.list') return reply({ grants: data.grants } satisfies AdminPayload);
+        if (action === 'peers.list') return reply({ peers: data.peers } satisfies AdminPayload);
         if (action === 'audit.list') {
-          return reply({ invocations: state.audits } satisfies AdminPayload);
+          return reply({ invocations: data.audits } satisfies AdminPayload);
         }
         if (action === 'grants.create') {
           const grant: GrantRecord = {
-            grantId: `grant-preview-${state.grants.length + 1}`,
+            grantId: `grant-preview-${data.grants.length + 1}`,
             subject: field(body, 'subject'),
             capabilityId: field(body, 'capabilityId'),
             scopes: Array.isArray(body.scopes) ? body.scopes.map(String) : [],
             issuedAt: new Date().toISOString(),
           };
-          state.grants = [grant, ...state.grants];
+          data.grants = [grant, ...data.grants];
           return reply({ grant } satisfies AdminPayload);
         }
         if (action === 'grants.revoke') {
           const id = field(body, 'grantId');
-          const grant = state.grants.find((item) => item.grantId === id);
+          const grant = data.grants.find((item) => item.grantId === id);
           if (grant === undefined) return fail('GRANT_NOT_FOUND', 'Unknown grant', 404);
-          state.grants = state.grants.map((item) =>
+          data.grants = data.grants.map((item) =>
             item.grantId === id ? { ...item, revokedAt: new Date().toISOString() } : item,
           );
-          return reply({ grant: state.grants.find((item) => item.grantId === id) });
+          return reply({ grant: data.grants.find((item) => item.grantId === id) });
         }
         return fail('BAD_REQUEST', `Unknown admin action: ${action}`);
       }

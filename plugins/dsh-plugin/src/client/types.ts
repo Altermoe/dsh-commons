@@ -63,6 +63,14 @@ export interface NodeHealth {
   local?: boolean;
 }
 
+export interface ManagedNode {
+  id: string;
+  revision: string;
+  name: string;
+  endpoint: string;
+  auth: 'token' | 'iam';
+}
+
 /** Admin surface state: whether the route exists and whether a token is set. */
 export interface AdminStatus {
   enabled?: boolean;

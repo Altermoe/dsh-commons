@@ -13,7 +13,7 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { ManifestInfo } from '../components/catalog.js';
-import { AdminSection, SecretsSection } from '../components/admin.js';
+import { SecretsSection } from '../components/admin.js';
 import { InvokeSection } from '../components/invoke.js';
 import { ErrorBlock, Loading } from '../components/primitives.js';
 import { ToolsSection } from '../components/tools.js';
@@ -49,45 +49,52 @@ export function capabilityEntry(entries: CatalogEntry[], chatId: string): Catalo
 /** Capability links shown on a profile/settings surface. */
 export function CapabilityLinks({ current }: { current?: ImRoute['name'] }): ReactNode {
   const { t, ui, capability } = useImApp();
-  if (capability.status.data?.configured !== true) return null;
+  const configured = capability.status.data?.configured === true;
+  if (!configured && capability.admin?.enabled !== true) return null;
   return (
     <Section title={t('Commons')}>
-      <ListRow
-        icon="sparkle"
-        tone="accent"
-        title={t('Session tools')}
-        subtitle={t('Choose what the assistant can use in this chat')}
-        current={current === 'tools'}
-        chevron
-        onClick={() => ui.push({ name: 'tools' })}
-      />
-      <ListRow
-        icon="send"
-        tone="success"
-        title={t('Run a capability')}
-        subtitle={t('Send a request to another node and see the result')}
-        current={current === 'invoke'}
-        chevron
-        onClick={() => ui.push({ name: 'invoke' })}
-      />
+      {configured && (
+        <>
+          <ListRow
+            icon="sparkle"
+            tone="accent"
+            title={t('Session tools')}
+            subtitle={t('Choose what the assistant can use in this chat')}
+            current={current === 'tools'}
+            chevron
+            onClick={() => ui.push({ name: 'tools' })}
+          />
+          <ListRow
+            icon="send"
+            tone="success"
+            title={t('Run a capability')}
+            subtitle={t('Send a request to another node and see the result')}
+            current={current === 'invoke'}
+            chevron
+            onClick={() => ui.push({ name: 'invoke' })}
+          />
+        </>
+      )}
       <ListRow
         icon="shield"
         tone="idle"
         title={t('Manage node')}
-        subtitle={t('Manage access, trusted nodes and published capabilities')}
+        subtitle={t('Choose a node to manage access, trust and publishing')}
         current={current === 'admin'}
         chevron
         onClick={() => ui.push({ name: 'admin' })}
       />
-      <ListRow
-        icon="key"
-        tone="warn"
-        title={t('Admin token')}
-        subtitle={t('Set the token required to manage this node')}
-        current={current === 'secrets'}
-        chevron
-        onClick={() => ui.push({ name: 'secrets' })}
-      />
+      {configured && (
+        <ListRow
+          icon="key"
+          tone="warn"
+          title={t('Admin token')}
+          subtitle={t('Set the token for the local node')}
+          current={current === 'secrets'}
+          chevron
+          onClick={() => ui.push({ name: 'secrets' })}
+        />
+      )}
     </Section>
   );
 }
@@ -405,46 +412,6 @@ export function InvokeScreen(): ReactNode {
       ) : (
         <div className="dshc-im-pane dshc-im-pad--legacy">
           <InvokeSection t={t} peers={peers} />
-        </div>
-      )}
-    </Screen>
-  );
-}
-
-/** Node management, with a direct route to token setup when needed. */
-export function AdminScreen({ initialTab }: { initialTab?: 'peers' } = {}): ReactNode {
-  const { t, ui, capability } = useImApp();
-  const admin = capability.admin;
-  const node = capability.status.data?.node;
-  return (
-    <Screen header={<ScreenHeader title={t('Manage node')} onBack={() => ui.back()} />}>
-      {admin?.enabled !== true ? (
-        <EmptyState
-          icon="shield"
-          title={t('Node management is turned off')}
-          text={t('Ask the node administrator to enable management for this DSH profile.')}
-        />
-      ) : admin.tokenConfigured !== true ? (
-        <EmptyState
-          icon="key"
-          title={t('An admin token is required')}
-          text={t('Ask the node administrator for the token.')}
-          action={
-            <PrimaryButton
-              label={t('Set admin token')}
-              onClick={() => ui.push({ name: 'secrets' })}
-            />
-          }
-        />
-      ) : (
-        <div className="dshc-im-pane dshc-im-pad--legacy">
-          <AdminSection
-            key={JSON.stringify([node?.endpoint, node?.nodeId])}
-            t={t}
-            initialTab={initialTab}
-            openToken={() => ui.push({ name: 'secrets' })}
-            finishGuide={initialTab === 'peers' ? () => ui.exitGuide() : undefined}
-          />
         </div>
       )}
     </Screen>

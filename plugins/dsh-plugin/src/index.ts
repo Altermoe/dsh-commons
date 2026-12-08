@@ -9,11 +9,13 @@
  * gateway and the session-scoped enablement state.
  */
 import { readFileSync } from 'node:fs';
+import { DshError } from '@dsh-commons/protocol';
 import {
   CATALOG_TOOL_NAME,
   capabilityToolName,
   CommonsGateway,
   CommonsPluginError,
+  createAdminGateway,
   createCapabilityTool,
   createCatalogTool,
   dshCommonsConfigSchema,
@@ -24,6 +26,7 @@ import {
   parseDshCommonsConfig,
   redactedConfigSummary,
 } from '@dsh-commons/dsh-adapter';
+import { ManagedNodes, type ManagedNodeWrite } from './managed-nodes.js';
 import { CommunityBridge } from './community/bridge.js';
 import { OnboardingStorage } from './onboarding-storage.js';
 import { PluginSettings } from './settings.js';
@@ -154,6 +157,7 @@ class CommonsPluginHost implements RouteHost {
   community?: CommunityBridge;
   readonly settings: PluginSettings;
   readonly onboarding: OnboardingStorage;
+  readonly managedNodes: ManagedNodes;
   private communityError?: CommonsPluginError;
   private readonly adminConfig?: DshCommonsConfig['admin'];
   private toolContext?: PluginContextLike;
@@ -174,6 +178,7 @@ class CommonsPluginHost implements RouteHost {
     this.settings = new PluginSettings(ctx, rawConfig, () => this.startCapabilities());
     const profile = ctx.get('profileContext');
     this.onboarding = new OnboardingStorage(profile);
+    this.managedNodes = new ManagedNodes(profile, () => this.credentials());
     const admin = dshCommonsConfigSchema.shape.admin;
     this.adminConfig = admin.safeParse(isRecord(rawConfig) ? rawConfig.admin : undefined).data;
     ctx.effect(
@@ -323,7 +328,11 @@ class CommonsPluginHost implements RouteHost {
     const runtime = this.runtime;
     const base = { version: this.version, ...this.diagnostics() };
     if (runtime === undefined) {
-      return { ...base, configured: false };
+      return {
+        ...base,
+        configured: false,
+        ...(this.adminEnabled() ? { admin: { enabled: true } } : {}),
+      };
     }
 
     this.probing ??= Promise.all([
@@ -447,12 +456,50 @@ class CommonsPluginHost implements RouteHost {
     return { result };
   }
 
-  async admin(input: AdminRequest): Promise<unknown> {
+  async saveManagedNode(input: ManagedNodeWrite) {
+    return this.managedNodes.save(input, async (connection) => {
+      const admin = createAdminGateway({
+        ...connection,
+        timeoutMs: this.runtime?.config.limits.timeoutMs,
+      });
+      try {
+        await admin.listPeers();
+      } catch (error) {
+        // Only the outcome of the probe belongs in the form, never an arbitrary
+        // upstream body returned in response to the newly supplied credential.
+        const code = error instanceof DshError ? error.code : 'INTERNAL_ERROR';
+        const message =
+          code === 'UNAUTHENTICATED' || code === 'FORBIDDEN'
+            ? 'The node denied administration. Ask its administrator to check the credential and its permissions, then enter it again.'
+            : 'Could not verify administration. Check the node address and ask its administrator whether the management API is available.';
+        throw new DshError(code, message);
+      }
+    });
+  }
+
+  private async adminFor(input: AdminRequest): Promise<AdminGateway> {
+    if (input.target && 'id' in input.target) {
+      const connection = await this.managedNodes.connection(input.target.id, input.target.revision);
+      return createAdminGateway({
+        ...connection,
+        timeoutMs: this.runtime?.config.limits.timeoutMs,
+      });
+    }
     const runtime = this.requireRuntime();
+    if (input.target && input.target.localEndpoint !== runtime.config.node?.endpoint) {
+      throw new CommonsPluginError(
+        'COMMONS_PLUGIN_SETTINGS_CONFLICT',
+        'The local node address changed. Return to the node list and select it again.',
+      );
+    }
     await this.refreshAdminToken(runtime);
     const admin = runtime.gateway.admin;
     if (admin === undefined) throw this.adminUnavailableError(runtime, input.action);
+    return admin;
+  }
 
+  async admin(input: AdminRequest): Promise<unknown> {
+    const admin = await this.adminFor(input);
     switch (input.action) {
       case 'grants.list':
         return ensureEnvelope('grants', await admin.listGrants(input.limit));

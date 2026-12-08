@@ -18,6 +18,7 @@ import type { CatalogSnapshot } from './render.js';
 /** Header carrying the node operator token on admin requests. */
 const ADMIN_TOKEN_HEADER = 'x-dsh-admin-token';
 const MAX_STATUS_ERROR_CHARS = 240;
+const DEFAULT_TIMEOUT_MS = 15_000;
 
 /** One target the plugin can reach. */
 export interface GatewayNode {
@@ -65,7 +66,7 @@ export interface GatewayInvokeInput {
   readonly idempotencyKey?: string;
 }
 
-/** Administrative operations against the configured local node. */
+/** Administrative operations against one configured node. */
 export interface AdminGateway {
   listGrants(limit?: number): Promise<unknown[]>;
   createGrant(input: {
@@ -133,6 +134,141 @@ function recordField(body: unknown, field: string): unknown {
   throw new DshError('INTERNAL_ERROR', `node response has no "${field}" object`);
 }
 
+/** One JSON request against a node; protocol error codes survive unchanged. */
+async function fetchNodeJson(
+  node: Pick<GatewayNode, 'alias' | 'endpoint'>,
+  transport: Pick<GatewayOptions, 'fetchImpl' | 'timeoutMs'>,
+  method: string,
+  path: string,
+  init: { headers?: Record<string, string>; body?: string } = {},
+): Promise<unknown> {
+  const url = `${node.endpoint}${path}`;
+  let response: Response;
+  try {
+    const fetchImpl = transport.fetchImpl ?? fetch;
+    response = await fetchImpl(url, {
+      method,
+      redirect: 'error',
+      ...(init.body === undefined ? {} : { body: init.body }),
+      headers: { accept: 'application/json', ...init.headers },
+      signal: AbortSignal.timeout(transport.timeoutMs ?? DEFAULT_TIMEOUT_MS),
+    });
+  } catch {
+    throw new DshError('PEER_UNREACHABLE', `could not reach node "${node.alias}" at ${url}`);
+  }
+
+  let text: string;
+  try {
+    text = await response.text();
+  } catch {
+    throw new DshError('PEER_UNREACHABLE', `node "${node.alias}" did not return a body`);
+  }
+  let body: unknown;
+  if (text.length > 0) {
+    try {
+      body = JSON.parse(text) as unknown;
+    } catch {
+      if (response.ok) {
+        throw new DshError('PEER_UNREACHABLE', `node "${node.alias}" returned invalid JSON`);
+      }
+    }
+  }
+
+  if (!response.ok) throw httpFailure(node.alias, response.status, body);
+  return body;
+}
+
+function httpFailure(alias: string, status: number, body: unknown): DshError {
+  const errorRecord = isRecord(body) && isRecord(body['error']) ? body['error'] : undefined;
+  const code = errorRecord?.['code'];
+  const message =
+    typeof errorRecord?.['message'] === 'string'
+      ? bounded(errorRecord['message'], 500)
+      : `node "${alias}" responded with HTTP ${status}`;
+  if (isErrorCode(code)) {
+    const details = asJsonValue(errorRecord?.['details']);
+    return new DshError(code, message, details);
+  }
+  return new DshError(status >= 500 ? 'INTERNAL_ERROR' : 'BAD_REQUEST', message, { status });
+}
+
+/** Create an admin client scoped to a single endpoint and its own credential. */
+export function createAdminGateway(options: {
+  readonly name: string;
+  readonly endpoint: string;
+  readonly auth: 'token' | 'iam';
+  readonly token: string;
+  readonly timeoutMs?: number;
+  readonly fetchImpl?: typeof fetch;
+}): AdminGateway {
+  const target = { alias: options.name, endpoint: normalizeEndpoint(options.endpoint) };
+  const request = async (method: string, path: string, body?: unknown): Promise<unknown> => {
+    if (!options.token) {
+      throw new CommonsPluginError(
+        'COMMONS_PLUGIN_ADMIN_DISABLED',
+        'Configure an admin credential for this node before managing it.',
+      );
+    }
+    const headers: Record<string, string> =
+      options.auth === 'iam'
+        ? { authorization: `Bearer ${options.token}` }
+        : { [ADMIN_TOKEN_HEADER]: options.token };
+    if (body !== undefined) headers['content-type'] = 'application/json';
+    return fetchNodeJson(target, options, method, path, {
+      headers,
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+  };
+  return {
+    listGrants: async (limit) =>
+      arrayField(await request('GET', `/v1/grants?limit=${clampLimit(limit)}`), 'grants'),
+    createGrant: async (input) =>
+      recordField(
+        await request('POST', '/v1/grants', {
+          subject: input.subject,
+          capabilityId: input.capabilityId,
+          scopes: [...input.scopes],
+          ...(input.expiresAt === undefined ? {} : { expiresAt: input.expiresAt }),
+        }),
+        'grant',
+      ),
+    revokeGrant: async (grantId) =>
+      recordField(await request('DELETE', `/v1/grants/${encodeURIComponent(grantId)}`), 'grant'),
+    listPeers: async (includeRevoked = false) =>
+      arrayField(await request('GET', `/v1/peers?includeRevoked=${includeRevoked}`), 'peers'),
+    upsertPeer: async (input) =>
+      recordField(
+        await request('POST', '/v1/peers', {
+          nodeId: input.nodeId,
+          name: input.name,
+          endpoint: input.endpoint,
+          publicKeyJwk: input.publicKeyJwk,
+          trustLevel: input.trustLevel,
+        }),
+        'peer',
+      ),
+    revokePeer: async (nodeId) =>
+      recordField(await request('DELETE', `/v1/peers/${encodeURIComponent(nodeId)}`), 'peer'),
+    listAudit: async (limit) =>
+      arrayField(
+        await request('GET', `/v1/audit/invocations?limit=${clampLimit(limit)}`),
+        'invocations',
+      ),
+    publish: async (manifest) =>
+      recordField(await request('POST', '/v1/catalog/capabilities', manifest), 'capability'),
+    retire: async (capabilityId, version) =>
+      recordField(
+        await request(
+          'DELETE',
+          `/v1/catalog/capabilities/${encodeURIComponent(capabilityId)}/${encodeURIComponent(version)}`,
+        ),
+        'capability',
+      ),
+    publishIm: async (channelId, peerNodeId) =>
+      request('POST', `/v1/im/channels/${encodeURIComponent(channelId)}/publish`, { peerNodeId }),
+  };
+}
+
 /**
  * Outbound gateway over real node HTTP and the signed invocation SDK.
  * Peer catalogs are verified against the pinned node key before any entry is
@@ -146,9 +282,6 @@ export class CommonsGateway {
   private readonly envelopeTtlSeconds: number | undefined;
   private readonly now: (() => Date) | undefined;
   private readonly nodesValue: readonly GatewayNode[];
-  private readonly localNode: { readonly alias: string; readonly endpoint: string } | undefined;
-  private readonly adminToken: string | undefined;
-  private readonly adminAuth: 'token' | 'iam' | undefined;
   private readonly clients = new Map<string, DshClient>();
   private readonly adminGateway: AdminGateway | undefined;
 
@@ -156,12 +289,9 @@ export class CommonsGateway {
     this.identityValue = options.identity;
     this.subjectValue = subjectFor({ subject: options.subject }, options.identity);
     this.fetchImpl = options.fetchImpl ?? fetch;
-    this.timeoutMs = options.timeoutMs ?? 15_000;
+    this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.envelopeTtlSeconds = options.envelopeTtlSeconds;
     this.now = options.now;
-    this.localNode = options.node;
-    this.adminToken = options.admin?.token;
-    this.adminAuth = options.admin?.auth;
 
     const nodes: GatewayNode[] = [];
     if (options.node !== undefined) {
@@ -194,75 +324,16 @@ export class CommonsGateway {
     this.nodesValue = nodes;
 
     this.adminGateway =
-      options.node === undefined || this.adminToken === undefined
-        ? undefined
-        : {
-            listGrants: async (limit) =>
-              arrayField(
-                await this.adminRequest('GET', `/v1/grants?limit=${clampLimit(limit)}`),
-                'grants',
-              ),
-            createGrant: async (input) =>
-              recordField(
-                await this.adminRequest('POST', '/v1/grants', {
-                  subject: input.subject,
-                  capabilityId: input.capabilityId,
-                  scopes: [...input.scopes],
-                  ...(input.expiresAt === undefined ? {} : { expiresAt: input.expiresAt }),
-                }),
-                'grant',
-              ),
-            revokeGrant: async (grantId) =>
-              recordField(
-                await this.adminRequest('DELETE', `/v1/grants/${encodeURIComponent(grantId)}`),
-                'grant',
-              ),
-            listPeers: async (includeRevoked = false) =>
-              arrayField(
-                await this.adminRequest('GET', `/v1/peers?includeRevoked=${includeRevoked}`),
-                'peers',
-              ),
-            upsertPeer: async (input) =>
-              recordField(
-                await this.adminRequest('POST', '/v1/peers', {
-                  nodeId: input.nodeId,
-                  name: input.name,
-                  endpoint: input.endpoint,
-                  publicKeyJwk: input.publicKeyJwk,
-                  trustLevel: input.trustLevel,
-                }),
-                'peer',
-              ),
-            revokePeer: async (nodeId) =>
-              recordField(
-                await this.adminRequest('DELETE', `/v1/peers/${encodeURIComponent(nodeId)}`),
-                'peer',
-              ),
-            listAudit: async (limit) =>
-              arrayField(
-                await this.adminRequest('GET', `/v1/audit/invocations?limit=${clampLimit(limit)}`),
-                'invocations',
-              ),
-            publish: async (manifest) =>
-              recordField(
-                await this.adminRequest('POST', '/v1/catalog/capabilities', manifest),
-                'capability',
-              ),
-            retire: async (capabilityId, version) =>
-              recordField(
-                await this.adminRequest(
-                  'DELETE',
-                  `/v1/catalog/capabilities/${encodeURIComponent(capabilityId)}/${encodeURIComponent(version)}`,
-                ),
-                'capability',
-              ),
-            publishIm: async (channelId, peerNodeId) =>
-              this.adminRequest(
-                'POST',
-                `/v1/im/channels/${encodeURIComponent(channelId)}/publish`,
-                { peerNodeId },
-              ),
-          };
+      options.node && options.admin
+        ? createAdminGateway({
+            name: options.node.alias,
+            endpoint: options.node.endpoint,
+            auth: options.admin.auth ?? 'token',
+            token: options.admin.token,
+            timeoutMs: this.timeoutMs,
+            fetchImpl: this.fetchImpl,
+          })
+        : undefined;
   }
 
   get identity(): NodeIdentity {
@@ -364,8 +435,9 @@ export class CommonsGateway {
     version: string,
   ): Promise<CapabilityManifest> {
     const node = this.requireNode(alias);
-    const body = await this.fetchJson(
+    const body = await fetchNodeJson(
       node,
+      { fetchImpl: this.fetchImpl, timeoutMs: this.timeoutMs },
       'GET',
       `/v1/catalog/capabilities/${encodeURIComponent(capabilityId)}/${encodeURIComponent(version)}`,
     );
@@ -459,88 +531,6 @@ export class CommonsGateway {
     }
     const message = error instanceof Error ? error.message : 'unexpected plugin failure';
     return `INTERNAL_ERROR: ${bounded(message, MAX_STATUS_ERROR_CHARS)}`;
-  }
-
-  private async adminRequest(method: string, path: string, body?: unknown): Promise<unknown> {
-    const node = this.localNode;
-    const token = this.adminToken;
-    if (node === undefined || token === undefined) {
-      throw new CommonsPluginError(
-        'COMMONS_PLUGIN_ADMIN_DISABLED',
-        'admin operations require a local node and an admin token',
-      );
-    }
-    const target: GatewayNode = {
-      alias: node.alias,
-      kind: 'local',
-      endpoint: normalizeEndpoint(node.endpoint),
-      nodeId: this.identityValue.nodeId,
-    };
-    const headers: Record<string, string> =
-      this.adminAuth === 'iam'
-        ? { authorization: `Bearer ${token}` }
-        : { [ADMIN_TOKEN_HEADER]: token };
-    if (body !== undefined) headers['content-type'] = 'application/json';
-    return this.fetchJson(target, method, path, {
-      headers,
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    });
-  }
-
-  /** One JSON request against a node; protocol error codes survive unchanged. */
-  private async fetchJson(
-    node: GatewayNode,
-    method: string,
-    path: string,
-    init: { headers?: Record<string, string>; body?: string } = {},
-  ): Promise<unknown> {
-    const url = `${node.endpoint}${path}`;
-    let response: Response;
-    try {
-      response = await this.fetchImpl(url, {
-        method,
-        redirect: 'error',
-        ...(init.body === undefined ? {} : { body: init.body }),
-        headers: { accept: 'application/json', ...init.headers },
-        signal: AbortSignal.timeout(this.timeoutMs),
-      });
-    } catch {
-      throw new DshError('PEER_UNREACHABLE', `could not reach node "${node.alias}" at ${url}`);
-    }
-
-    let text: string;
-    try {
-      text = await response.text();
-    } catch {
-      throw new DshError('PEER_UNREACHABLE', `node "${node.alias}" did not return a body`);
-    }
-    let body: unknown;
-    if (text.length > 0) {
-      try {
-        body = JSON.parse(text) as unknown;
-      } catch {
-        if (response.ok) {
-          throw new DshError('PEER_UNREACHABLE', `node "${node.alias}" returned invalid JSON`);
-        }
-      }
-    }
-
-    if (!response.ok) throw this.httpFailure(node, response.status, body);
-    return body;
-  }
-
-  private httpFailure(node: GatewayNode, status: number, body: unknown): DshError {
-    const errorRecord = isRecord(body) && isRecord(body['error']) ? body['error'] : undefined;
-    const code = errorRecord?.['code'];
-    const message =
-      typeof errorRecord?.['message'] === 'string'
-        ? bounded(errorRecord['message'], 500)
-        : `node "${node.alias}" responded with HTTP ${status}`;
-    if (isErrorCode(code)) {
-      const details = asJsonValue(errorRecord?.['details']);
-      return new DshError(code, message, details);
-    }
-    return new DshError(status >= 500 ? 'INTERNAL_ERROR' : 'BAD_REQUEST', message, { status });
   }
 }
 

@@ -62,6 +62,7 @@ import { ImAppContext } from './context.js';
 import { ProfileScreen, UserProfileScreen } from './profile-screen.js';
 import { SearchScreen } from './search-screen.js';
 import { SettingsPageScreen } from './settings-screen.js';
+import { AdminScreen } from './admin-screen.js';
 import { canCreateRoom, communityById, totalUnread } from './model.js';
 import {
   CommunityOperationsScreen,
@@ -74,7 +75,6 @@ import { useImCommands } from './use-commands.js';
 import { useLocalPreferences } from './use-local-preferences.js';
 import type { ImBootstrap, ImState } from './types.js';
 import {
-  AdminScreen,
   CapabilityChatScreen,
   CapabilityInfoScreen,
   InvokeScreen,
@@ -616,7 +616,7 @@ export function ImApp({
     if (route.name === 'operations') return <RoomOperationsScreen chatId={route.chatId} />;
     if (route.name === 'tools') return <ToolsScreen />;
     if (route.name === 'invoke') return <InvokeScreen />;
-    if (route.name === 'admin') return <AdminScreen initialTab={route.tab} />;
+    if (route.name === 'admin') return <AdminScreen route={route} />;
     if (route.name === 'secrets') return <SecretsScreen />;
     return <EmptyState icon={section.icon} title={t(section.prompt)} />;
   })();

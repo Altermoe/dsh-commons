@@ -353,6 +353,7 @@ describe('configured startup', () => {
     expect(mainHost.routes.get(TOOLS_PATH)?.route.methods).toEqual(['POST']);
     expect(mainHost.routes.get(INVOKE_PATH)?.route.methods).toEqual(['POST']);
     expect(mainHost.routes.get(ADMIN_PATH)?.route.methods).toEqual(['POST']);
+    expect(mainHost.routes.get(ADMIN_PATH + '/nodes')?.route.methods).toEqual(['GET', 'POST']);
     expect(mainHost.routes.get(SECRETS_PATH)?.route.methods).toEqual(['GET', 'POST']);
   });
 
@@ -715,6 +716,7 @@ describe('admin routes', () => {
     const host = await applyPlugin({ config: pluginConfig() });
     try {
       expect(host.hasRoute(ADMIN_PATH)).toBe(false);
+      expect(host.hasRoute(ADMIN_PATH + '/nodes')).toBe(false);
       const response = await host.callJson<ErrorBody>(ADMIN_PATH, {
         method: 'POST',
         body: { action: 'grants.list' },
@@ -798,6 +800,19 @@ describe('admin routes', () => {
     expect(revoked.status).toBe(200);
     expect(revoked.body.grant.grantId).toBe(grantId);
     expect(typeof revoked.body.grant.revokedAt).toBe('string');
+  });
+
+  it('only applies local management actions to the address shown in the panel', async () => {
+    const list = (localEndpoint: string) =>
+      mainHost.callJson(ADMIN_PATH, {
+        method: 'POST',
+        body: { action: 'grants.list', target: { localEndpoint } },
+      });
+    expect((await list(nodeA.baseUrl)).status).toBe(200);
+    expect(await list(nodeB.baseUrl)).toMatchObject({
+      status: 409,
+      body: { error: { code: 'COMMONS_PLUGIN_SETTINGS_CONFLICT' } },
+    });
   });
 
   it('rejects malformed admin actions', async () => {
@@ -1092,6 +1107,7 @@ describe('tolerant startup', () => {
       expect(host.hasRoute(INVOKE_PATH)).toBe(true);
       expect(host.hasRoute(SECRETS_PATH)).toBe(true);
       expect(host.hasRoute(ADMIN_PATH)).toBe(false);
+      expect(host.hasRoute(ADMIN_PATH + '/nodes')).toBe(false);
 
       const requests: [string, Record<string, unknown>][] = [
         [CATALOG_PATH, { action: 'local' }],

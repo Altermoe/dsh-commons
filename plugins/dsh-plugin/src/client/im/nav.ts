@@ -23,6 +23,7 @@ import type {
   DroppedEntry,
   Failure,
   Manifest,
+  ManagedNode,
   NodeHealth,
   RequestState,
   StatusPayload,
@@ -90,7 +91,13 @@ export type ImRoute =
   | { name: 'operations'; chatId: string }
   | { name: 'tools' }
   | { name: 'invoke' }
-  | { name: 'admin'; tab?: 'peers' }
+  | {
+      name: 'admin';
+      tab?: 'peers';
+      selected?: 'local' | ManagedNode;
+      writable?: boolean;
+      edit?: true;
+    }
   | { name: 'secrets' };
 
 /** One selectable row of a bottom action sheet. */

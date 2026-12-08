@@ -7,12 +7,14 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { failureOf, getJson, invalidJson, postJson, useRequest } from '../api.js';
+import { managedNodeFailure } from '../managed-nodes.js';
 import { SETTINGS_CHANGED } from '../constants.js';
 import { ChipTabs } from '../im/primitives.js';
 import type {
   AdminFormState,
   AdminPayload,
   Failure,
+  ManagedNode,
   RequestState,
   SecretsPayload,
   Translate,
@@ -329,7 +331,7 @@ function AdminList<T>({
   if (state.phase === 'loading' || state.phase === 'idle') return <Loading t={t} />;
   if (state.phase === 'error') {
     return state.error === null ? null : (
-      <ErrorBlock t={t} failure={state.error} onRetry={reload} />
+      <ErrorBlock t={t} failure={managedNodeFailure(t, state.error)} onRetry={reload} />
     );
   }
   return rows.length === 0 ? <Empty text={emptyText} /> : <div className="dshc-u-list">{rows}</div>;
@@ -342,11 +344,13 @@ function AdminList<T>({
 export function AdminSection({
   t,
   initialTab = 'grants',
+  target,
   openToken,
   finishGuide,
 }: {
   t: Translate;
   initialTab?: AdminTab;
+  target: Pick<ManagedNode, 'id' | 'revision'> | { localEndpoint: string };
   openToken?: () => void;
   finishGuide?: () => void;
 }): ReactNode {
@@ -357,17 +361,29 @@ export function AdminSection({
   const [grants, runGrants] = useRequest<AdminPayload>();
   const [peers, runPeers] = useRequest<AdminPayload>();
   const [audit, runAudit] = useRequest<AdminPayload>();
+  const localEndpoint = 'localEndpoint' in target ? target.localEndpoint : undefined;
+  const id = 'id' in target ? target.id : undefined;
+  const revision = 'revision' in target ? target.revision : undefined;
+  const requestAdmin = useCallback(
+    (action: string, body: object = {}) =>
+      postJson<AdminPayload>('admin', {
+        action,
+        ...body,
+        target: localEndpoint === undefined ? { id, revision } : { localEndpoint },
+      }),
+    [id, revision, localEndpoint],
+  );
   const reloadGrants = useCallback(
-    () => runGrants(() => postJson<AdminPayload>('admin', { action: 'grants.list' })),
-    [runGrants],
+    () => runGrants(() => requestAdmin('grants.list')),
+    [requestAdmin, runGrants],
   );
   const reloadPeers = useCallback(
-    () => runPeers(() => postJson<AdminPayload>('admin', { action: 'peers.list' })),
-    [runPeers],
+    () => runPeers(() => requestAdmin('peers.list')),
+    [requestAdmin, runPeers],
   );
   const reloadAudit = useCallback(
-    () => runAudit(() => postJson<AdminPayload>('admin', { action: 'audit.list' })),
-    [runAudit],
+    () => runAudit(() => requestAdmin('audit.list')),
+    [requestAdmin, runAudit],
   );
   useLayoutEffect(() => {
     if (tab === 'grants') void reloadGrants();
@@ -396,7 +412,7 @@ export function AdminSection({
     setBusy(true);
     setFailure(null);
     try {
-      const data = await postJson<AdminPayload>('admin', { action, ...(body as object) });
+      const data = await requestAdmin(action, body as object);
       setResponse(data);
       const reload = ADMIN_RELOAD[action];
       if (reload === 'grants') await reloadGrants();
@@ -621,7 +637,7 @@ export function AdminSection({
       </div>
       <p className="dshc-im-commons-copy">{t(descriptions[tab])}</p>
       {busy ? <Loading t={t} /> : null}
-      {failure === null ? null : <ErrorBlock t={t} failure={failure} />}
+      {failure === null ? null : <ErrorBlock t={t} failure={managedNodeFailure(t, failure)} />}
       {body}
       {responseLine}
     </div>

@@ -1,3 +1,5 @@
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import {
   keyPairFromSeed,
   PROTOCOL_VERSION,
@@ -8,7 +10,7 @@ import {
 } from '@dsh-commons/protocol';
 import { describe, expect, it } from 'vitest';
 import { CommonsPluginError, isCommonsPluginError } from './errors.js';
-import { CommonsGateway, type GatewayOptions } from './gateway.js';
+import { CommonsGateway, createAdminGateway, type GatewayOptions } from './gateway.js';
 
 const identity = await keyPairFromSeed(new Uint8Array(32).fill(9));
 const peerKey = await keyPairFromSeed(new Uint8Array(32).fill(10));
@@ -736,12 +738,63 @@ describe('CommonsGateway admin', () => {
   it('never exposes admin operations without a token', async () => {
     const { gateway } = newGateway(() => errorJson('INTERNAL_ERROR', 500));
     expect(gateway.admin).toBeUndefined();
-    const adminRequest = (
-      gateway as unknown as { adminRequest(method: string, path: string): Promise<unknown> }
-    ).adminRequest.bind(gateway);
-    await expect(adminRequest('GET', '/v1/grants')).rejects.toMatchObject({
+    const admin = createAdminGateway({
+      name: 'remote',
+      endpoint: 'http://remote.test',
+      token: '',
+      auth: 'token',
+    });
+    await expect(admin.listGrants()).rejects.toMatchObject({
       code: 'COMMONS_PLUGIN_ADMIN_DISABLED',
     });
+  });
+});
+
+describe('createAdminGateway', () => {
+  it('sends each credential only to its own target and rejects redirects', async () => {
+    const received: { url?: string; token?: string | string[]; bearer?: string }[] = [];
+    const server = createServer((req, res) => {
+      received.push({
+        url: req.url,
+        token: req.headers['x-dsh-admin-token'],
+        bearer: req.headers.authorization,
+      });
+      if (req.url?.startsWith('/east/v1/peers')) {
+        res.writeHead(307, { location: '/west/v1/peers' }).end();
+      } else {
+        res
+          .writeHead(200, { 'content-type': 'application/json' })
+          .end(JSON.stringify({ grants: [] }));
+      }
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    try {
+      const east = createAdminGateway({
+        name: 'east',
+        endpoint: `${base}/east/`,
+        auth: 'token',
+        token: 'east-only',
+      });
+      const west = createAdminGateway({
+        name: 'west',
+        endpoint: `${base}/west`,
+        auth: 'iam',
+        token: 'west-only',
+      });
+      await east.listGrants();
+      await west.listGrants();
+      await expect(east.listPeers()).rejects.toMatchObject({ code: 'PEER_UNREACHABLE' });
+      expect(received).toEqual([
+        { url: '/east/v1/grants?limit=50', token: 'east-only', bearer: undefined },
+        { url: '/west/v1/grants?limit=50', token: undefined, bearer: 'Bearer west-only' },
+        { url: '/east/v1/peers?includeRevoked=false', token: 'east-only', bearer: undefined },
+      ]);
+    } finally {
+      await new Promise<void>((resolve, reject) =>
+        server.close((error) => (error ? reject(error) : resolve())),
+      );
+    }
   });
 });
 

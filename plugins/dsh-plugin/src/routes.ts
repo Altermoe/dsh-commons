@@ -11,6 +11,11 @@ import { errorResponse, normalizePluginError } from '@dsh-commons/dsh-adapter';
 import type { ConnectionLike, PluginContextLike } from '@dsh-commons/dsh-adapter';
 import { z, ZodError } from 'zod';
 import type { CommunityBridge } from './community/bridge.js';
+import {
+  managedNodeWriteSchema,
+  type ManagedNodeWrite,
+  type ManagedNodes,
+} from './managed-nodes.js';
 import type { OnboardingStorage } from './onboarding-storage.js';
 import type { PluginSettings } from './settings.js';
 
@@ -38,6 +43,8 @@ export interface RouteHost {
   readonly version: string;
   readonly community?: CommunityBridge;
   readonly settings: PluginSettings;
+  readonly managedNodes: ManagedNodes;
+  saveManagedNode(input: ManagedNodeWrite): Promise<unknown>;
   readonly onboarding: OnboardingStorage;
   onboardingEligible(): Promise<boolean>;
   diagnostics(): object;
@@ -174,46 +181,48 @@ export const invokeBodySchema = z
   .strict();
 export type InvokeRequest = z.output<typeof invokeBodySchema>;
 
+// Older clients omit target. New clients identify the connection shown in the form.
+const adminCommand = z.strictObject({
+  target: z
+    .union([
+      z.strictObject({ id: z.uuid(), revision: z.uuid() }),
+      z.strictObject({ localEndpoint: endpointSchema }),
+    ])
+    .optional(),
+});
+
 export const adminBodySchema = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('grants.list'), limit: limitSchema }).strict(),
-  z
-    .object({
-      action: z.literal('grants.create'),
-      subject: subjectSchema,
-      capabilityId: capabilityIdSchema,
-      scopes: z.array(scopeSchema).min(1).max(32),
-      expiresAt: z.iso.datetime().optional(),
-    })
-    .strict(),
-  z.object({ action: z.literal('grants.revoke'), grantId: grantIdSchema }).strict(),
-  z.object({ action: z.literal('peers.list'), includeRevoked: z.boolean().optional() }).strict(),
-  z
-    .object({
-      action: z.literal('peers.upsert'),
-      nodeId: nodeIdSchema,
-      name: z.string().min(1).max(120),
-      endpoint: endpointSchema,
-      publicKeyJwk: publicKeyJwkSchema,
-      trustLevel: trustLevelSchema,
-    })
-    .strict(),
-  z.object({ action: z.literal('peers.revoke'), nodeId: nodeIdSchema }).strict(),
-  z.object({ action: z.literal('audit.list'), limit: limitSchema }).strict(),
-  z.object({ action: z.literal('catalog.publish'), manifest: manifestSchema }).strict(),
-  z
-    .object({
-      action: z.literal('catalog.retire'),
-      capabilityId: capabilityIdSchema,
-      version: capabilityVersionSchema,
-    })
-    .strict(),
-  z
-    .object({
-      action: z.literal('im.publish'),
-      channelId: z.string().min(1).max(255),
-      peerNodeId: nodeIdSchema,
-    })
-    .strict(),
+  adminCommand.extend({ action: z.literal('grants.list'), limit: limitSchema }),
+  adminCommand.extend({
+    action: z.literal('grants.create'),
+    subject: subjectSchema,
+    capabilityId: capabilityIdSchema,
+    scopes: z.array(scopeSchema).min(1).max(32),
+    expiresAt: z.iso.datetime().optional(),
+  }),
+  adminCommand.extend({ action: z.literal('grants.revoke'), grantId: grantIdSchema }),
+  adminCommand.extend({ action: z.literal('peers.list'), includeRevoked: z.boolean().optional() }),
+  adminCommand.extend({
+    action: z.literal('peers.upsert'),
+    nodeId: nodeIdSchema,
+    name: z.string().min(1).max(120),
+    endpoint: endpointSchema,
+    publicKeyJwk: publicKeyJwkSchema,
+    trustLevel: trustLevelSchema,
+  }),
+  adminCommand.extend({ action: z.literal('peers.revoke'), nodeId: nodeIdSchema }),
+  adminCommand.extend({ action: z.literal('audit.list'), limit: limitSchema }),
+  adminCommand.extend({ action: z.literal('catalog.publish'), manifest: manifestSchema }),
+  adminCommand.extend({
+    action: z.literal('catalog.retire'),
+    capabilityId: capabilityIdSchema,
+    version: capabilityVersionSchema,
+  }),
+  adminCommand.extend({
+    action: z.literal('im.publish'),
+    channelId: z.string().min(1).max(255),
+    peerNodeId: nodeIdSchema,
+  }),
 ]);
 export type AdminRequest = z.output<typeof adminBodySchema>;
 
@@ -417,13 +426,27 @@ function routeSpecs(host: RouteHost): RouteSpec[] {
   // The admin surface is registered only when the operator opted in; without a
   // token the route still exists and explains how to configure one.
   if (host.adminEnabled()) {
-    specs.push({
-      path: ADMIN_PATH,
-      methods: ['POST'],
-      fetch: guard(async (request) =>
-        jsonResponse(200, await host.admin(adminBodySchema.parse(await readJson(request)))),
-      ),
-    });
+    specs.push(
+      {
+        path: `${ADMIN_PATH}/nodes`,
+        methods: ['GET', 'POST'],
+        fetch: guard(async (request) =>
+          jsonResponse(
+            200,
+            request.method === 'GET'
+              ? await host.managedNodes.list()
+              : await host.saveManagedNode(managedNodeWriteSchema.parse(await readJson(request))),
+          ),
+        ),
+      },
+      {
+        path: ADMIN_PATH,
+        methods: ['POST'],
+        fetch: guard(async (request) =>
+          jsonResponse(200, await host.admin(adminBodySchema.parse(await readJson(request)))),
+        ),
+      },
+    );
   }
   return specs;
 }

@@ -601,7 +601,7 @@ function AdminSetup({
       />
       <p>
         {t(
-          'After Token configured appears, go to My profile → Commons → Manage node → Trusted nodes. The Host must successfully read the list, even if the list is empty.',
+          'After Token configured appears, go to My profile → Commons → Manage node → Local node → Trusted nodes. The Host must successfully read the list, even if the list is empty.',
         )}
       </p>
       {capability.status.data?.node && site !== endpoint ? (

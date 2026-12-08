@@ -51,7 +51,7 @@ const browserHost = `
   };
 `;
 
-export async function serveArtifact({ profileDir, withHost = true } = {}) {
+export async function serveArtifact({ profileDir, config, withHost = true } = {}) {
   const [client, react, reactDom, previewMarkup] = await Promise.all([
     readFile(new URL('client.js', packageUrl)),
     readFile(join(dirname(require.resolve('react/package.json')), 'umd/react.production.min.js')),
@@ -83,7 +83,7 @@ export async function serveArtifact({ profileDir, withHost = true } = {}) {
       import('../../src/testing/fake-dsh.ts'),
     ]);
     host = new FakeDsh({ profileDir });
-    await apply(host.ctx);
+    await apply(host.ctx, config);
   }
   const calls = [];
   const server = createServer(async (request, response) => {
