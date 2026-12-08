@@ -59,6 +59,65 @@ async function dragSeparator(page, separator, targetX) {
   await page.mouse.up();
 }
 
+async function expectSelectedButton(button, other) {
+  await expect(button).toHaveAttribute('aria-current', 'page');
+  await expect(other).not.toHaveAttribute('aria-current', 'page');
+  const surface = await button.evaluate(
+    (element) => getComputedStyle(element.parentElement).backgroundColor,
+  );
+  await expect(button).not.toHaveCSS('background-color', surface);
+  await expect(button).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(other).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+}
+
+test('the host slot keeps a top inset and the full navigation button shows the current page', async ({
+  page,
+}) => {
+  const panel = await openPanel(page, 390);
+  const nav = panel.getByRole('navigation', { name: 'Main navigation' });
+  const chats = nav.getByRole('button', { name: 'Chats', exact: true });
+  const profile = nav.getByRole('button', { name: 'My profile' });
+  for (const width of [390, 760]) {
+    await setWidth(page, width);
+    const slot = await page.locator('#fixture').boundingBox();
+    const app = await panel.locator('.dshc-im-app').boundingBox();
+    expect(app.y - slot.y).toBeCloseTo(8);
+    expect(app.y + app.height).toBeCloseTo(slot.y + slot.height);
+    await chats.press('Enter');
+    await expectSelectedButton(chats, profile);
+    await profile.press('Enter');
+    await expectSelectedButton(profile, chats);
+  }
+});
+
+test('the wide profile menu highlights the detail on screen and clears the highlight on back', async ({
+  page,
+}) => {
+  const panel = await openPanel(page, 760);
+  const list = panel.locator('.dshc-im-section-nav');
+  const main = panel.locator('.dshc-im-main');
+  await panel.getByRole('button', { name: 'My profile' }).press('Enter');
+  const manage = list.getByRole('button', { name: 'Manage node' });
+  const folders = list.getByRole('button', { name: 'Chat folders' });
+  await expect(list.locator('[aria-current]')).toHaveCount(0);
+  await manage.press('Enter');
+  await expect(main.getByRole('heading', { name: 'Manage node' })).toBeVisible();
+  await expectSelectedButton(manage, folders);
+  await panel.getByRole('button', { name: /View solutions/u }).press('Enter');
+  await expect(list.locator('[aria-current]')).toHaveCount(0);
+  await main.getByRole('button', { name: 'Back', exact: true }).press('Enter');
+  await expectSelectedButton(manage, folders);
+  await folders.press('Enter');
+  await main.getByRole('button', { name: 'Add folder' }).press('Enter');
+  await expect(main.getByRole('banner').getByRole('heading', { name: 'New folder' })).toBeVisible();
+  await expectSelectedButton(folders, manage);
+  await main.getByRole('button', { name: 'Back', exact: true }).press('Enter');
+  await expect(main.getByRole('heading', { name: 'Chat folders' })).toBeVisible();
+  await expectSelectedButton(folders, manage);
+  await main.getByRole('button', { name: 'Back', exact: true }).press('Enter');
+  await expect(list.locator('[aria-current]')).toHaveCount(0);
+});
+
 test('the shipped panel switches above 500 CSS pixels and preserves the open chat', async ({
   page,
 }) => {

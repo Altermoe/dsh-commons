@@ -12,7 +12,7 @@ import { useImApp } from './context.js';
 import { addressHost } from './discovery.js';
 import type { IconName } from './icons.js';
 import { mutualChats, presenceText, userById, visibleChats } from './model.js';
-import type { ImSettingsPage } from './nav.js';
+import type { ImRoute, ImSettingsPage } from './nav.js';
 import {
   Avatar,
   EmptyState,
@@ -41,11 +41,22 @@ interface SettingsEntry {
   page: ImSettingsPage;
 }
 
+function hasProfileEntry(route: ImRoute): boolean {
+  if (route.name === 'settings') return route.page !== 'avatar' && route.page !== 'passkeys';
+  if (route.name === 'onboarding') return route.replay === true;
+  return ['tools', 'invoke', 'admin', 'secrets'].includes(route.name);
+}
+
 /** Profile tab root. */
-export function ProfileScreen(): ReactNode {
+export function ProfileScreen({ routes }: { routes: readonly ImRoute[] }): ReactNode {
   const { t, state, ui, bootstrap, guide } = useImApp();
   const me = state.me;
   const live = !!state.features;
+  // Global notifications temporarily take over the detail pane from any profile entry.
+  const entry = routes.findLast(
+    (route) => route.name === 'notifications' || hasProfileEntry(route),
+  );
+  const currentPage = entry?.name === 'settings' ? entry.page : undefined;
 
   const entries: readonly SettingsEntry[] = [
     {
@@ -144,18 +155,20 @@ export function ProfileScreen(): ReactNode {
           {bootstrap && (!live || state.discovery?.accounts?.some(({ signedIn }) => signedIn)) ? (
             <TextButton
               label={t('Edit profile')}
+              current={currentPage === 'edit-profile'}
               onClick={() => ui.push({ name: 'settings', page: 'edit-profile' })}
             />
           ) : null}
           {me.bio === '' ? null : <p className="dshc-im-profilecard__bio">{me.bio}</p>}
         </div>
-        <CapabilityLinks />
+        <CapabilityLinks current={entry?.name} />
         {guide && (
           <Section title={t('Help')}>
             <ListRow
               className="dshc-im-guide-focus"
               icon="info"
               title={t('Beginner guide')}
+              current={entry?.name === 'onboarding'}
               chevron
               onClick={() => ui.push({ name: 'onboarding', page: 'start', replay: true })}
             />
@@ -165,6 +178,7 @@ export function ProfileScreen(): ReactNode {
           <ListRow
             icon="settings"
             title={t('Plugin settings')}
+            current={currentPage === 'plugin'}
             chevron
             onClick={() => ui.push({ name: 'settings', page: 'plugin' })}
           />
@@ -181,6 +195,7 @@ export function ProfileScreen(): ReactNode {
                 tone={entry.tone}
                 title={entry.title}
                 subtitle={entry.subtitle}
+                current={currentPage === entry.page}
                 chevron
                 onClick={() => ui.push({ name: 'settings', page: entry.page })}
               />

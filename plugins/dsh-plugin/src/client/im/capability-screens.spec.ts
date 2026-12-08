@@ -105,7 +105,7 @@ describe('verified capability channels without community data', () => {
       React.createElement(
         ImAppContext.Provider,
         { value: app },
-        React.createElement(ProfileScreen),
+        React.createElement(ProfileScreen, { routes: [app.route] }),
       ),
     );
     expect(html).toContain('Session tools');

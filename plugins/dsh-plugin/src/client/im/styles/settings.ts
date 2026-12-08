@@ -70,6 +70,10 @@ export const SETTINGS_CSS = `
 }
 
 /* -- Profile card and settings -------------------------------------------- */
+.dshc-im-profile-pane button[aria-current=page]{
+  background:var(--dshc-active);color:var(--dshc-im-accent);
+}
+.dshc-im-profile-pane .dshc-im-row[aria-current=page] .dshc-im-row__title{font-weight:600}
 .dshc-im-profile-pane .dshc-im-row__title,.dshc-im-profile-pane .dshc-im-row__subtitle{
   white-space:normal;overflow-wrap:anywhere;
 }

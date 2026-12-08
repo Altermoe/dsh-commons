@@ -13,7 +13,7 @@ export const BASE_CSS = `
 .dshc-im-avatar__image{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .dshc-im-app{
   position:relative;
-  display:flex;flex-direction:column;box-sizing:border-box;height:100%;min-height:0;
+  display:flex;flex:1;flex-direction:column;box-sizing:border-box;min-height:0;margin-block-start:8px;
   color:var(--dshc-text);background:var(--dshc-base);
   font-family:var(--dsw-font-family);font-size:14px;line-height:1.35;
   --dshc-im-avatar-color:var(--dshc-raised);

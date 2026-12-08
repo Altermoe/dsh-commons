@@ -27,7 +27,7 @@ window.__ModuleLoader__.load({
 .dshc-im-avatar__image{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .dshc-im-app{
   position:relative;
-  display:flex;flex-direction:column;box-sizing:border-box;height:100%;min-height:0;
+  display:flex;flex:1;flex-direction:column;box-sizing:border-box;min-height:0;margin-block-start:8px;
   color:var(--dshc-text);background:var(--dshc-base);
   font-family:var(--dsw-font-family);font-size:14px;line-height:1.35;
   --dshc-im-avatar-color:var(--dshc-raised);
@@ -373,13 +373,14 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
   padding:5px 2px 3px;border:0;border-radius:18px;background:transparent;color:var(--dsw-alias-label-tertiary);
   font:inherit;font-size:10px;font-weight:500;cursor:pointer;
 }
-.dshc-im-tabbar__item:hover{background:var(--dsw-alias-interactive-bg-hover)}
-.dshc-im-tabbar__item--active{color:var(--dshc-im-accent);font-weight:600}
+.dshc-im-tabbar__item:not([aria-current]):hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-tabbar__item--active{
+  background:var(--dsw-alias-interactive-bg-active);color:var(--dshc-im-accent);font-weight:600;
+}
 .dshc-im-tabbar__icon{
   position:relative;display:inline-flex;align-items:center;justify-content:center;
-  width:34px;height:26px;border-radius:13px;
+  width:34px;height:26px;
 }
-.dshc-im-tabbar__item--active .dshc-im-tabbar__icon{background:var(--dsw-alias-bg-base)}
 .dshc-im-tabbar__label{line-height:1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dshc-im-tabbar__badge{
   position:absolute;top:-3px;right:-6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;
@@ -1700,6 +1701,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 }
 
 /* -- Profile card and settings -------------------------------------------- */
+.dshc-im-profile-pane button[aria-current=page]{
+  background:var(--dshc-active);color:var(--dshc-im-accent);
+}
+.dshc-im-profile-pane .dshc-im-row[aria-current=page] .dshc-im-row__title{font-weight:600}
 .dshc-im-profile-pane .dshc-im-row__title,.dshc-im-profile-pane .dshc-im-row__subtitle{
   white-space:normal;overflow-wrap:anywhere;
 }
@@ -2945,7 +2950,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 		}
 		/** One settings/contact row; renders a button only when it is actionable. */
-		function ListRow({ title, subtitle, icon, emoji, tone = "accent", right, onClick, chevron = false, danger = false, className, disabled = false }) {
+		function ListRow({ title, subtitle, icon, emoji, tone = "accent", right, onClick, chevron = false, current, danger = false, className, disabled = false }) {
 			const classes = ["dshc-im-row"];
 			if (danger) classes.push("dshc-im-row--danger");
 			if (className !== void 0) classes.push(className);
@@ -2991,6 +2996,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				onClick,
 				disabled,
 				"aria-label": typeof title === "string" ? title : void 0,
+				"aria-current": current ? "page" : void 0,
 				children: content
 			});
 		}
@@ -3227,12 +3233,13 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 		}
 		/** Borderless text button. */
-		function TextButton({ label, onClick, disabled = false, tone = "accent" }) {
+		function TextButton({ label, onClick, disabled = false, current, tone = "accent" }) {
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
 				type: "button",
 				className: tone === "danger" ? "dshc-im-button dshc-im-button--text dshc-im-button--danger" : "dshc-im-button dshc-im-button--text",
 				onClick,
 				disabled,
+				"aria-current": current ? "page" : void 0,
 				children: label
 			});
 		}
@@ -7118,7 +7125,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return entries.find((entry) => capabilityChatId(entry) === chatId);
 		}
 		/** Capability links shown on a profile/settings surface. */
-		function CapabilityLinks() {
+		function CapabilityLinks({ current }) {
 			const { t, ui, capability } = useImApp();
 			if (capability.status.data?.configured !== true) return null;
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
@@ -7129,6 +7136,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						tone: "accent",
 						title: t("Session tools"),
 						subtitle: t("Choose what the assistant can use in this chat"),
+						current: current === "tools",
 						chevron: true,
 						onClick: () => ui.push({ name: "tools" })
 					}),
@@ -7137,6 +7145,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						tone: "success",
 						title: t("Run a capability"),
 						subtitle: t("Send a request to another node and see the result"),
+						current: current === "invoke",
 						chevron: true,
 						onClick: () => ui.push({ name: "invoke" })
 					}),
@@ -7145,6 +7154,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						tone: "idle",
 						title: t("Manage node"),
 						subtitle: t("Manage access, trusted nodes and published capabilities"),
+						current: current === "admin",
 						chevron: true,
 						onClick: () => ui.push({ name: "admin" })
 					}),
@@ -7153,6 +7163,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						tone: "warn",
 						title: t("Admin token"),
 						subtitle: t("Set the token required to manage this node"),
+						current: current === "secrets",
 						chevron: true,
 						onClick: () => ui.push({ name: "secrets" })
 					})
@@ -14312,11 +14323,23 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 		}
 		// src/client/im/profile-screen.tsx
+		function hasProfileEntry(route) {
+			if (route.name === "settings") return route.page !== "avatar" && route.page !== "passkeys";
+			if (route.name === "onboarding") return route.replay === true;
+			return [
+				"tools",
+				"invoke",
+				"admin",
+				"secrets"
+			].includes(route.name);
+		}
 		/** Profile tab root. */
-		function ProfileScreen() {
+		function ProfileScreen({ routes }) {
 			const { t, state, ui, bootstrap, guide } = useImApp();
 			const me = state.me;
 			const live = !!state.features;
+			const entry = routes.findLast((route) => route.name === "notifications" || hasProfileEntry(route));
+			const currentPage = entry?.name === "settings" ? entry.page : void 0;
 			const entries = [
 				{
 					id: "account",
@@ -14425,6 +14448,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 								}),
 								bootstrap && (!live || state.discovery?.accounts?.some(({ signedIn }) => signedIn)) ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
 									label: t("Edit profile"),
+									current: currentPage === "edit-profile",
 									onClick: () => ui.push({
 										name: "settings",
 										page: "edit-profile"
@@ -14436,13 +14460,14 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 								})
 							]
 						}),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilityLinks, {}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilityLinks, { current: entry?.name }),
 						guide && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
 							title: t("Help"),
 							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
 								className: "dshc-im-guide-focus",
 								icon: "info",
 								title: t("Beginner guide"),
+								current: entry?.name === "onboarding",
 								chevron: true,
 								onClick: () => ui.push({
 									name: "onboarding",
@@ -14456,6 +14481,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
 								icon: "settings",
 								title: t("Plugin settings"),
+								current: currentPage === "plugin",
 								chevron: true,
 								onClick: () => ui.push({
 									name: "settings",
@@ -14470,6 +14496,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 								tone: entry.tone,
 								title: entry.title,
 								subtitle: entry.subtitle,
+								current: currentPage === entry.page,
 								chevron: true,
 								onClick: () => ui.push({
 									name: "settings",
@@ -17556,7 +17583,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 													...contextValue,
 													ui: sectionUi
 												},
-												children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SectionScreen, {})
+												children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SectionScreen, { routes: stack })
 											})
 										}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 											className: "dshc-im-main",

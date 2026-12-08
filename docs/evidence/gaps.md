@@ -4,7 +4,7 @@ type: evidence
 status: current
 audience: [contributor, agent, operator]
 owner: cyrene
-verified: 2026-11-24
+verified: 2026-12-08
 applies_to: 当前 main
 ---
 
@@ -25,7 +25,7 @@ R4 的落点：文档里每条"已实现"都要有证据指针；拿不出证据
 | 其他非 DeepSeek 模型协议的会话内工具变更 | 本轮已验证本机 OpenAI Chat Completions | [P1 DSH CLI 验收](p1-dsh-cli.md) |
 | DSH Desktop 中按 `params.target` 打开 peer 目标面板 | 桌面内置入口只开本机目录；该入口需页面内调用右栏导航 API，本轮未在 Desktop 重驱 | CLI 已验该 API 行为。[P1 DSH CLI 验收](p1-dsh-cli.md) · [P1 DSH Desktop 验收](p1-dsh-desktop.md) |
 | 图形 DSH Desktop profile 的零配置首屏、设置页与重启加载 | 新版表单已在 Desktop 安装包随附的 Web 宿主验收，既有桌面 profile 的窗口内复验待补 | [Web 首屏与设置实测](p1-dsh-cli.md#2026-11-24-零配置首屏与运行时设置) · [历史 Desktop 验收](p1-dsh-desktop.md) |
-| 图形 DSH Desktop 中的响应式分栏、浮动底栏与 Host 通知 | 已用 DSH Web 验证右栏尺寸切换和 Host 故障通知，原生窗口复验待补 | [响应式分栏实测](p1-im-ui.md#16-2026-11-27--响应式导航和分栏) · [Host 通知实测](p1-im-ui.md#17-2026-11-27--host-通知与社区空态) |
+| 图形 DSH Desktop 中的响应式分栏、浮动底栏、导航选中态与 Host 通知 | 已用 DSH Web 验证右栏尺寸切换、面板顶距、导航选中态和 Host 故障通知，原生窗口复验待补 | [响应式分栏实测](p1-im-ui.md#16-2026-11-27--响应式导航和分栏) · [Host 通知实测](p1-im-ui.md#17-2026-11-27--host-通知与社区空态) · [导航选中态实测](p1-im-ui.md#18-2026-12-08--面板顶距与导航选中态) |
 | DSH Web / Desktop 的面板对比度、强制颜色与读屏任务走查 | 独立预览已覆盖明暗配色、键盘和模拟强制颜色。DSH Web 实测明暗主题的底栏及邀请页按钮。图形 Desktop、宿主可写设置、讲述人或 NVDA 的复验待执行 | [P0 复验](p1-im-ui.md#13-面板-p0-交互复验) · [预览与插件产物对照](p1-im-ui.md#15-2026-11-27--预览与插件产物对照) · [实施与验收](../plans/panel-ux-accessibility.md) |
 | 预览页点击后在真实编辑器窗口打开并定位光标（WSL → Windows IDE） | 无头环境无法观察 GUI；只验证到 `launch-ide` 的 spawn 参数与 `CODE_EDITOR` 解析 | [p0-verification.md](p0-verification.md) §10 |
 | DSH Desktop 社区面板与 Synapse 联合首发验收 | 运行中的 DSH Web 已接本机 Docker Synapse/PostgreSQL 社区栈并可读写（2026-12-07）。Desktop 图形客户端与生产环境的同一套联测待跑 | [真实 DSH Web 切换](p1-dsh-cli.md#2026-12-07-真实-dsh-web-切换到本机-docker-社区栈) · [服务包验收](../plans/p1-service-package.md) |

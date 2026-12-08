@@ -195,6 +195,7 @@ export interface ListRowProps {
   right?: ReactNode;
   onClick?: () => void;
   chevron?: boolean;
+  current?: boolean;
   danger?: boolean;
   /** Extra class for layout overrides. */
   className?: string;
@@ -211,6 +212,7 @@ export function ListRow({
   right,
   onClick,
   chevron = false,
+  current,
   danger = false,
   className,
   disabled = false,
@@ -247,6 +249,7 @@ export function ListRow({
       onClick={onClick}
       disabled={disabled}
       aria-label={typeof title === 'string' ? title : undefined}
+      aria-current={current ? 'page' : undefined}
     >
       {content}
     </button>
@@ -582,6 +585,7 @@ export interface TextButtonProps {
   label: string;
   onClick?: () => void;
   disabled?: boolean;
+  current?: boolean;
   tone?: 'accent' | 'danger';
 }
 
@@ -590,6 +594,7 @@ export function TextButton({
   label,
   onClick,
   disabled = false,
+  current,
   tone = 'accent',
 }: TextButtonProps): ReactNode {
   return (
@@ -602,6 +607,7 @@ export function TextButton({
       }
       onClick={onClick}
       disabled={disabled}
+      aria-current={current ? 'page' : undefined}
     >
       {label}
     </button>

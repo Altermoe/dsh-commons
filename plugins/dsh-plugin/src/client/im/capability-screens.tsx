@@ -20,7 +20,7 @@ import { ToolsSection } from '../components/tools.js';
 import { useImApp } from './context.js';
 import { Icon } from './icons.js';
 import { initials } from './model.js';
-import type { ImInfoTab } from './nav.js';
+import type { ImInfoTab, ImRoute } from './nav.js';
 import type { CatalogEntry } from '../types.js';
 import {
   ChipTabs,
@@ -47,7 +47,7 @@ export function capabilityEntry(entries: CatalogEntry[], chatId: string): Catalo
 }
 
 /** Capability links shown on a profile/settings surface. */
-export function CapabilityLinks(): ReactNode {
+export function CapabilityLinks({ current }: { current?: ImRoute['name'] }): ReactNode {
   const { t, ui, capability } = useImApp();
   if (capability.status.data?.configured !== true) return null;
   return (
@@ -57,6 +57,7 @@ export function CapabilityLinks(): ReactNode {
         tone="accent"
         title={t('Session tools')}
         subtitle={t('Choose what the assistant can use in this chat')}
+        current={current === 'tools'}
         chevron
         onClick={() => ui.push({ name: 'tools' })}
       />
@@ -65,6 +66,7 @@ export function CapabilityLinks(): ReactNode {
         tone="success"
         title={t('Run a capability')}
         subtitle={t('Send a request to another node and see the result')}
+        current={current === 'invoke'}
         chevron
         onClick={() => ui.push({ name: 'invoke' })}
       />
@@ -73,6 +75,7 @@ export function CapabilityLinks(): ReactNode {
         tone="idle"
         title={t('Manage node')}
         subtitle={t('Manage access, trusted nodes and published capabilities')}
+        current={current === 'admin'}
         chevron
         onClick={() => ui.push({ name: 'admin' })}
       />
@@ -81,6 +84,7 @@ export function CapabilityLinks(): ReactNode {
         tone="warn"
         title={t('Admin token')}
         subtitle={t('Set the token required to manage this node')}
+        current={current === 'secrets'}
         chevron
         onClick={() => ui.push({ name: 'secrets' })}
       />

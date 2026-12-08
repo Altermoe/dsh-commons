@@ -667,7 +667,7 @@ export function ImApp({
               <div className="dshc-im-workspace">
                 <SectionNavigation label={t('Resize section navigation')} paneRef={sectionRef}>
                   <ImAppContext.Provider value={{ ...contextValue, ui: sectionUi }}>
-                    <SectionScreen />
+                    <SectionScreen routes={stack} />
                   </ImAppContext.Provider>
                 </SectionNavigation>
                 <div className="dshc-im-main" ref={mainRef}>

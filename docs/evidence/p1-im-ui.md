@@ -4,7 +4,7 @@ type: evidence
 status: current
 audience: [contributor, agent]
 owner: cyrene
-verified: 2026-11-27
+verified: 2026-12-08
 applies_to: 当前 main
 ---
 
@@ -235,3 +235,9 @@ Chromium 通过 DSH 模块加载协议挂载构建后的 `client.js`。500 CSS p
 在 DSH Web 独立 profile 中加载构建后的插件，关闭社区服务，将本机节点指向未监听的回环地址。575 CSS px 面板顶部出现一条同宽提示。点开可分别查看社区服务缺失与目录连接失败的处理步骤，展开技术详情可见 `PEER_UNREACHABLE`。重试后宿主再次请求目录，插件设置可从通知直接打开。关闭顶部提示后，「聊天 → 更多 → 通知面板」仍能查看这两项故障。聊天列表的「去发现」可打开发现页。 [宿主安装步骤](../guides/dsh-plugin.md#1-安装) · [通知面板实现](../../plugins/dsh-plugin/src/client/im/host-notifications.tsx)
 
 Chromium 产物回归在 220 和 760 CSS px 下测量顶部提示与面板的边界。用例还验证故障恢复后通知消失、同一故障再次发生时重新提示。列表回归覆盖一个站点离线而另一个站点有群组、文件夹筛选后无匹配项及只有收藏夹的情况。 [产物回归](../../plugins/dsh-plugin/tests/browser/host-notifications.spec.mjs) · [聊天列表测试](../../plugins/dsh-plugin/src/client/im/capability-screens.spec.ts) · [通知聚合测试](../../plugins/dsh-plugin/src/client/im/host-notices.spec.ts)
+
+## 18. 2026-12-08 · 面板顶距与导航选中态
+
+在真实 DSH Web 的隔离 profile 中，从右侧栏打开 Commons → 我的 → 节点管理。将面板调到 1040 CSS px、中栏调到 320 CSS px 后，宿主标签栏底部与面板内容之间相距 8 CSS px，面板底部仍与宿主对齐。「我的」按钮的图标和文字共享选中背景，「节点管理」的标题、说明和箭头所在的整行也同时高亮。 [主导航样式](../../plugins/dsh-plugin/src/client/im/styles/shell.ts) · [个人菜单样式](../../plugins/dsh-plugin/src/client/im/styles/settings.ts)
+
+Chromium 产物回归覆盖 390 与 760 CSS px 宽的主导航，还验证了宽布局中从「聊天文件夹」进入「新建文件夹」后保留高亮、逐级返回首页后清除高亮。 [导航回归](../../plugins/dsh-plugin/tests/browser/panel-responsive.spec.mjs)

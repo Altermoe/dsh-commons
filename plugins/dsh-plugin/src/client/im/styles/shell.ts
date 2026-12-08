@@ -44,13 +44,14 @@ export const SHELL_CSS = `
   padding:5px 2px 3px;border:0;border-radius:18px;background:transparent;color:var(--dsw-alias-label-tertiary);
   font:inherit;font-size:10px;font-weight:500;cursor:pointer;
 }
-.dshc-im-tabbar__item:hover{background:var(--dsw-alias-interactive-bg-hover)}
-.dshc-im-tabbar__item--active{color:var(--dshc-im-accent);font-weight:600}
+.dshc-im-tabbar__item:not([aria-current]):hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-tabbar__item--active{
+  background:var(--dsw-alias-interactive-bg-active);color:var(--dshc-im-accent);font-weight:600;
+}
 .dshc-im-tabbar__icon{
   position:relative;display:inline-flex;align-items:center;justify-content:center;
-  width:34px;height:26px;border-radius:13px;
+  width:34px;height:26px;
 }
-.dshc-im-tabbar__item--active .dshc-im-tabbar__icon{background:var(--dsw-alias-bg-base)}
 .dshc-im-tabbar__label{line-height:1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dshc-im-tabbar__badge{
   position:absolute;top:-3px;right:-6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;

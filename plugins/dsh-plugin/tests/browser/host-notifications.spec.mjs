@@ -47,7 +47,7 @@ test('Host alerts span the panel, stay accessible after dismissal and clear on r
       const panelBox = await panel.boundingBox();
       const bannerBox = await banner.boundingBox();
       expect(bannerBox.x).toBeCloseTo(panelBox.x);
-      expect(bannerBox.y).toBeCloseTo(panelBox.y);
+      expect(bannerBox.y).toBeCloseTo(panelBox.y + 8);
       expect(bannerBox.width).toBeCloseTo(panelBox.width);
       await expect(close).toBeInViewport();
     }
