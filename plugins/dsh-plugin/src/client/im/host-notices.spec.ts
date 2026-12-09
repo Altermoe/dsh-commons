@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { StatusPayload } from '../types.js';
-import { hasCommunityRooms, hostNotices } from './host-notices.js';
+import { hasJoinedCommunity, hostNotices } from './host-notices.js';
 import { createImState } from './reducer.js';
 
 const ready = { phase: 'ready', data: null, error: null } as const;
@@ -51,7 +51,9 @@ describe('Host notifications', () => {
   it('reports each failing community site while keeping rooms from other sites available', () => {
     const community = {
       ...healthy,
-      chats: [{ id: 'room', kind: 'group' as const, color: '', site: 'https://one.test' }],
+      chats: [
+        { id: 'room', kind: 'group', color: '', site: 'https://one.test', myRole: 'member' },
+      ] satisfies typeof healthy.chats,
       discovery: {
         sources: [],
         recommendedSources: [],
@@ -70,12 +72,20 @@ describe('Host notifications', () => {
     expect(hostNotices(bridge({ community }))).toMatchObject([
       { kind: 'site', source: 'https://two.test', code: 'IM_COMMUNITY_OFFLINE' },
     ]);
-    expect(hasCommunityRooms(community)).toBe(true);
-    expect(hasCommunityRooms({ chats: [{ id: 'saved', kind: 'saved', color: '' }] })).toBe(false);
+    expect(hasJoinedCommunity(community)).toBe(true);
     expect(
-      hasCommunityRooms({ chats: [{ id: 'channel', kind: 'channel', color: '', archived: true }] }),
+      hasJoinedCommunity({
+        communities: [],
+        chats: [{ id: 'saved', kind: 'saved', color: '', myRole: 'owner' }],
+      }),
+    ).toBe(false);
+    expect(
+      hasJoinedCommunity({
+        communities: [],
+        chats: [{ id: 'channel', kind: 'channel', color: '', archived: true, myRole: 'member' }],
+      }),
     ).toBe(true);
-    expect(hasCommunityRooms(null)).toBe(false);
+    expect(hasJoinedCommunity(healthy)).toBe(false);
   });
 
   it('keeps one stable notification for the same node failure as the catalog refreshes', () => {

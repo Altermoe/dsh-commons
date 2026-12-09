@@ -255,3 +255,7 @@ Chromium 产物回归覆盖 390 与 760 CSS px 宽的主导航，还验证了宽
 在 DSH Web 0.2.3-alpha.4 的隔离 profile 中安装重建的插件，通过虚拟通行密钥登录两个独立的回环 PGlite 社区站点。在 625 CSS px 宽的面板中，从会话头打开 Commons → 我的 → 编辑资料。主要资料显示来源站点。切换站点后，原站点的显示名草稿仍可恢复。保存第二个站点的显示名、裁剪并上传头像后，刷新浏览器仍能读回，来源站点的名称和头像保持原样。 [宿主安装步骤](../guides/dsh-plugin.md#1-安装) · [资料编辑](../../plugins/dsh-plugin/src/client/im/settings/edit-profile.tsx)
 
 Chromium 产物回归覆盖已登录站点筛选、按站点保存、账号页直达资料页，以及 220 CSS px 宽面板中的滚动、搜索、键盘选择和关闭后的焦点恢复。 [产物回归](../../plugins/dsh-plugin/tests/browser/profile-editing.spec.mjs)
+
+## 22. 2026-12-09 · 聊天发现入口
+
+在 DSH Web 0.2.3-alpha.4 的隔离 profile 中链接重建后的插件，从右侧栏打开 Commons。新 profile 的真实状态请求返回 200，聊天列表在剩余空间内水平和垂直居中显示「发现与加入」。该按钮与「更多」菜单中的同名入口均能打开发现页。用已加入社区的测试数据复验时，列表保留社区行并隐藏独立按钮，菜单仍可打开发现页。 [宿主安装步骤](../guides/dsh-plugin.md#1-安装) · [浏览器回归](../../plugins/dsh-plugin/tests/browser/panel-accessibility.spec.mjs) · [成员状态回归](../../plugins/dsh-plugin/src/client/im/capability-screens.spec.ts)

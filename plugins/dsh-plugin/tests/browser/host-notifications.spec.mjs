@@ -38,8 +38,9 @@ test('Host alerts span the panel, stay accessible after dismissal and clear on r
     const open = banner.getByRole('button', { name: /查看解决办法/u });
     const close = banner.getByRole('button', { name: '关闭顶部提示' });
     const back = panel.getByRole('button', { name: '返回', exact: true });
+    const discover = sidebar.getByRole('button', { name: '发现与加入', exact: true });
     await expect(open).toContainText('2 条通知');
-    await expect(sidebar.getByText('没有可用社区', { exact: true })).toBeVisible();
+    await expect(discover).toBeVisible();
     await expect(sidebar.getByText(/PEER_UNREACHABLE|127\.0\.0\.1|Host 未提供/u)).toHaveCount(0);
     for (const width of [760, 220]) {
       await page.locator('#fixture').evaluate((fixture, pixels) => {
@@ -82,11 +83,11 @@ test('Host alerts span the panel, stay accessible after dismissal and clear on r
     await expect(panel.getByText('暂无通知', { exact: true })).toBeVisible();
     await back.click();
     await expect(sidebar.getByRole('button', { name: /^独立开发者社区/u })).toBeVisible();
-    await expect(sidebar.getByText('没有可用社区', { exact: true })).toHaveCount(0);
+    await expect(discover).toHaveCount(0);
     communityEnabled = false;
     await page.clock.fastForward(20_100);
     await expect(open).toContainText('当前 Host 未提供社区聊天');
-    await sidebar.getByRole('button', { name: '去发现' }).click();
+    await discover.click();
     await expect(panel.getByRole('heading', { name: '发现与加入' })).toBeVisible();
     await expect(panel.getByText(/请检查与 Host 的连接/u)).toBeVisible();
     await expect(panel.getByRole('button', { name: '插件设置' })).toBeVisible();

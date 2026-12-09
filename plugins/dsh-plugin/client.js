@@ -586,6 +586,7 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
 }
 .dshc-im-chats--archived{padding-bottom:8px}
 .dshc-im-chats>.dshc-im-empty{flex:1}
+.dshc-im-chats__discovery{display:grid;flex:1 0 auto;place-items:center;padding:12px}
 
 /* -- Search entry (a button that looks like the search field) ------------- */
 .dshc-im-chats__search{
@@ -5878,7 +5879,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 		}
 		// src/client/onboarding/screen.tsx
-		function GuideChoices({ guide, card = false }) {
+		function GuideChoices({ guide }) {
 			const { t, ui } = useImApp();
 			const { branch, practice } = guide.progress;
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
@@ -5908,14 +5909,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						name: "onboarding",
 						page: branch
 					})
-				}) : null,
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-					label: t("Discover & join"),
-					onClick: () => ui.push(card ? { name: "discovery" } : {
-						name: "onboarding",
-						page: "real"
-					})
-				})
+				}) : null
 			] });
 		}
 		function FirstRunCard({ guide }) {
@@ -5933,10 +5927,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Send a first message in a sample community, or learn to run your own site.") }),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 						className: "dshc-im-guide-card__actions",
-						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(GuideChoices, {
-							guide,
-							card: true
-						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(GuideChoices, { guide }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
 							label: t("Skip for now"),
 							onClick: () => {
 								card.current?.closest(".dshc-im-screen")?.querySelector(".dshc-im-chats__search")?.focus();
@@ -6001,13 +5992,23 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				heading: t("Beginner guide"),
 				stepKey: "start",
 				onBack: ui.back,
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(GuideChoices, { guide }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-					label: t("Passkeys and one-time recovery codes"),
-					onClick: () => ui.push({
-						name: "onboarding",
-						page: "passkeys"
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(GuideChoices, { guide }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						label: t("Discover & join"),
+						onClick: () => ui.push({
+							name: "onboarding",
+							page: "real"
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						label: t("Passkeys and one-time recovery codes"),
+						onClick: () => ui.push({
+							name: "onboarding",
+							page: "passkeys"
+						})
 					})
-				})]
+				]
 			});
 		}
 		const initialHostingAttempt = { address: "http://localhost:18090" };
@@ -8640,9 +8641,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 		}
 		// src/client/im/host-notices.ts
-		/** The Host snapshot aggregates rooms from every connected community site. */
-		function hasCommunityRooms(bootstrap) {
-			return bootstrap?.chats.some(({ kind }) => kind === "group" || kind === "channel") === true;
+		/** A member can belong to a community with no chats or join a standalone room. */
+		function hasJoinedCommunity({ communities, chats }) {
+			return communities.some(({ isMember }) => isMember) || chats.some(({ kind, myRole }) => kind !== "saved" && myRole !== void 0);
 		}
 		function hostNotices(capability) {
 			const notices = [];
@@ -8727,7 +8728,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const archived = archivedChats(state);
 			const unread = totalUnread(state);
 			const showCapability = showsCapabilityChannels(folder);
-			const hasRooms = hasCommunityRooms(state);
 			const loadingCommunity = isInitialRequest(capability.status);
 			const listEmpty = rows.length === 0 && (!showCapability || capability.entries.length === 0 && !isInitialRequest(capability.catalog));
 			const canCreate = canCreateRoom(state);
@@ -8765,6 +8765,12 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							icon: "bell",
 							label: t("Notification center"),
 							onSelect: () => ui.push({ name: "notifications" })
+						},
+						{
+							id: "discovery",
+							icon: "search",
+							label: t("Discover & join"),
+							onSelect: openDiscovery
 						},
 						...canCreate ? [{
 							id: "create",
@@ -8815,12 +8821,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					children: [
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(FolderBar, {}),
 						guide?.showCard && folderId === "all" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(FirstRunCard, { guide }) : null,
-						hasRooms && state.discovery !== void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-							icon: "search",
-							title: t("Discover & join"),
-							chevron: true,
-							onClick: openDiscovery
-						}) }) : null,
 						rows.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 							className: "dshc-im-chatlist",
 							children: rows.map((row) => {
@@ -8839,11 +8839,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							})
 						}),
 						showCapability && !loadingCommunity ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilitySection, {}) : null,
-						loadingCommunity ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, { t }) : !hasRooms ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
-							icon: "community",
-							title: t("No available communities"),
-							action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
-								label: t("Discover communities"),
+						loadingCommunity ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, { t }) : !hasJoinedCommunity(state) ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-im-chats__discovery",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+								label: t("Discover & join"),
 								onClick: openDiscovery
 							})
 						}) : listEmpty && folder !== void 0 && folder.id !== "all" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
@@ -20735,8 +20734,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Verified capability channel": "已认证能力频道",
 			"View channel details": "查看频道详情",
 			"Open channel": "打开频道",
-			"No available communities": "没有可用社区",
-			"Discover communities": "去发现",
 			"No chats yet": "还没有聊天",
 			"No chats in this folder": "此文件夹中没有聊天",
 			"Pick another folder or create a new one.": "换个文件夹，或新建一个。",

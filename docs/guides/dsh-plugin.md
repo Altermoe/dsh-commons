@@ -79,7 +79,7 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 
 预览把当前身份可见的数据放在 `GET api/dsh-commons/status` 的 `community` 字段中，消息历史、成员和资料按需读取。共享写入、审计和个人会话操作保留在同一份内存状态中，切换场景或使用「重置 mock 数据」可重新加载种子。 [预览 transport 测试](../../plugins/dsh-plugin/src/client/mock/im-transport.spec.ts)
 
-打开 `?scene=discovery`，从聊天页点「去发现」。左侧可复制站点地址、一次性邀请和索引地址。用邀请创建站内账号并确认加入，再从左侧切换「公司 DSH」，按域名浏览并登录已有账号，点「查看我加入的社区」回到聊天页。在「社区来源」预览并订阅两份索引，切换左侧的校友会索引响应后刷新该来源，即可查看缓存提示或空清单撤回。 [发现与加入验证](../evidence/p1-im-ui.md)
+打开 `?scene=discovery`，从聊天页点「发现与加入」。左侧可复制站点地址、一次性邀请和索引地址。用邀请创建站内账号并确认加入，再从左侧切换「公司 DSH」，按域名浏览并登录已有账号，点「查看我加入的社区」回到聊天页。在「社区来源」预览并订阅两份索引，切换左侧的校友会索引响应后刷新该来源，即可查看缓存提示或空清单撤回。 [发现与加入验证](../evidence/p1-im-ui.md)
 
 - 预览控制台的 `target` 选择面板展示的节点目录（`local` / `peer-b` / `archive`）。产品入口由 DSH 右栏导航将目标别名传给 `CommonsPanel`，缺省时使用本机目录。 [右栏接线](../../plugins/dsh-plugin/src/client/index.tsx)
 - `session` 开关控制是否传入 `sessionId`，用于验证会话级操作被禁用的形态。
@@ -146,7 +146,7 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 
 「保存设置」通过 DSH 配置编辑器写入当前 profile 并立即重载插件。换用密钥文件前会验证新文件，同时打开的旧表单需重新读取最新设置。配置编辑器不可用的 profile 会显示只读状态，可使用下文的 Loader 配置。[Host 设置实现](../../plugins/dsh-plugin/src/settings.ts) · [Host 回归](../../tests/e2e/dsh-plugin.spec.ts)
 
-从「聊天 → 发现与加入」打开社区域名或邀请。选好已有账号或开户后，在所属站验证页输入面板短码。开包后，所属人可从「我的 → 账号」再次验证 Passkey、委派运营，以及管理设备、通行密钥和恢复码。会话凭证保存到宿主的凭证服务，站点地址清单用于换机导入。常规站点和索引使用 HTTPS。在隔离的本机验收中可把规范回环 origin 加到 `community.allowPrivateOrigins`。 [真实 Host 验收](../evidence/p1-dsh-cli.md#2026-11-24-社区运行时复验) · [开包与部署](community-docker.md#开包并验证)
+从「聊天 → 更多 → 发现与加入」打开社区域名或邀请。尚未加入任何社区时，也可点击聊天列表中央的「发现与加入」。选好已有账号或开户后，在所属站验证页输入面板短码。开包后，所属人可从「我的 → 账号」再次验证 Passkey、委派运营，以及管理设备、通行密钥和恢复码。会话凭证保存到宿主的凭证服务，站点地址清单用于换机导入。常规站点和索引使用 HTTPS。在隔离的本机验收中可把规范回环 origin 加到 `community.allowPrivateOrigins`。 [聊天列表](../../plugins/dsh-plugin/src/client/im/chats-screen.tsx) · [真实 Host 验收](../evidence/p1-dsh-cli.md#2026-11-24-社区运行时复验) · [开包与部署](community-docker.md#开包并验证)
 
 「成员」按站点浏览已加入房间里的成员，打开资料可进入共同群组或频道。「搜索会话和近期消息」查面板摘要，进入房间后可按正文或附件名搜索获权历史。房间信息页可播放音频或下载附件，收藏中的附件仍受原房间可见性约束。可上传媒体、且宿主授予麦克风权限时，群组可录制语音。服务包所属人可从「我的 → 账号 → 服务包 → 运营审计」回查已删除房间的记录。 [Host 回归](../../tests/e2e/community-host.spec.ts) · [面板录音](../../plugins/dsh-plugin/src/client/im/composer/recording.ts) · [包审计入口](../../plugins/dsh-plugin/src/client/im/community-accounts.tsx)
 
@@ -238,7 +238,7 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 
 | 区域 | 内容 |
 | --- | --- |
-| 聊天首页 | 显示已加入的社区。所有站点都没有可用群组或频道时，点「去发现」打开社区发现页。 |
+| 聊天首页 | 显示已加入的社区。「更多」菜单提供「发现与加入」。尚未加入任何社区时，聊天列表中央也显示该按钮。 |
 | 通知面板 | 点顶部全宽提示查看故障和解决办法。关闭提示后，可从「聊天 → 更多 → 通知面板」查看仍需处理的问题。 |
 | 插件设置 | 查看当前 profile 的配置、签名身份诊断和管理凭证状态，保存后立即生效。 |
 | 目标 | 本地节点与每个已配置 peer 及其在线状态 |

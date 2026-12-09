@@ -34,9 +34,15 @@ type NoticeInputs = Pick<
   | 'sessionId'
 >;
 
-/** The Host snapshot aggregates rooms from every connected community site. */
-export function hasCommunityRooms(bootstrap?: Pick<ImBootstrap, 'chats'> | null): boolean {
-  return bootstrap?.chats.some(({ kind }) => kind === 'group' || kind === 'channel') === true;
+/** A member can belong to a community with no chats or join a standalone room. */
+export function hasJoinedCommunity({
+  communities,
+  chats,
+}: Pick<ImBootstrap, 'communities' | 'chats'>): boolean {
+  return (
+    communities.some(({ isMember }) => isMember) ||
+    chats.some(({ kind, myRole }) => kind !== 'saved' && myRole !== undefined)
+  );
 }
 
 export function hostNotices(capability: NoticeInputs): HostNotice[] {

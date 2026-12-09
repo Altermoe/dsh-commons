@@ -122,7 +122,7 @@ describe('verified capability channels without community data', () => {
     expect(first).toContain('aria-label="Favorites"');
     expect(first).toContain('aria-label="My profile"');
     expect(first).toContain('Loading…');
-    expect(first).not.toContain('No available communities');
+    expect(first).not.toContain('Discover &amp; join');
     const empty = renderChats({
       ...app,
       capability: {
@@ -131,8 +131,7 @@ describe('verified capability channels without community data', () => {
         status: { ...ready, data: { configured: false } },
       },
     });
-    expect(empty).toContain('No available communities');
-    expect(empty).toContain('Discover communities');
+    expect(empty).toContain('Discover &amp; join');
     expect(empty).not.toContain('This Host does not provide');
     expect(empty).not.toContain('Plugin settings');
     expect(empty).not.toContain('cordis.patch.yml');
@@ -140,7 +139,7 @@ describe('verified capability channels without community data', () => {
 
   it('shows discovery and verified tools when saved messages are the only conversation', () => {
     const savedOnly = createImState();
-    savedOnly.chats.push({ id: 'saved', kind: 'saved', color: '' });
+    savedOnly.chats.push({ id: 'saved', kind: 'saved', color: '', myRole: 'owner' });
     const html = renderChats({
       ...app,
       state: savedOnly,
@@ -152,7 +151,7 @@ describe('verified capability channels without community data', () => {
     });
     expect(html).not.toContain('Saved Messages');
     expect(html).toContain('echo.echo');
-    expect(html).toContain('Discover communities');
+    expect(html).toContain('Discover &amp; join');
     expect(html).not.toContain('entries dropped');
   });
 
@@ -161,12 +160,18 @@ describe('verified capability channels without community data', () => {
     const failed = { phase: 'error', data: null, error: failure } as const;
     const capability = { ...app.capability, status: failed, catalog: failed, entries: [] };
     const empty = renderChats({ ...app, capability });
-    expect(empty).toContain('Discover communities');
+    expect(empty).toContain('Discover &amp; join');
     expect(empty).not.toContain(failure.code);
     expect(empty).not.toContain(failure.message);
     expect(empty).not.toContain('Capability channels');
     const state = createImState();
-    state.chats.push({ id: 'site-b-room', title: 'Group on site B', kind: 'group', color: '' });
+    state.chats.push({
+      id: 'site-b-room',
+      title: 'Group on site B',
+      kind: 'group',
+      color: '',
+      myRole: 'member',
+    });
     state.discovery = {
       accounts: [
         { origin: 'https://a.test', signedIn: false, operator: false, issue: failure.code },
@@ -186,11 +191,39 @@ describe('verified capability channels without community data', () => {
     };
     const all = renderChats(partial);
     expect(all).toContain('Group on site B');
-    expect(all).not.toContain('No available communities');
+    expect(all).not.toContain('Discover &amp; join');
     expect(all).not.toContain(failure.message);
     const filtered = renderChats({ ...partial, folderId: 'channels' });
     expect(filtered).toContain('No chats in this folder');
-    expect(filtered).not.toContain('No available communities');
+    expect(filtered).not.toContain('Discover &amp; join');
+  });
+
+  it('offers discovery for public previews but hides the button after joining an empty community', () => {
+    const state = createImState();
+    state.chats.push({
+      id: 'preview-room',
+      kind: 'group',
+      color: '',
+      isPublic: true,
+      canJoin: true,
+    });
+    expect(renderChats({ ...app, state })).toContain('Discover &amp; join');
+
+    state.communities.push({
+      id: 'empty-community',
+      packageId: 'club',
+      title: 'Quiet club',
+      description: '',
+      color: '',
+      memberCount: 1,
+      ownerId: 'owner',
+      chatIds: [],
+      isMember: true,
+      canAddChats: false,
+    });
+    const joined = renderChats({ ...app, state });
+    expect(joined).toContain('Quiet club');
+    expect(joined).not.toContain('Discover &amp; join');
   });
 
   it('exposes native playback and authenticated downloads for real attachments', () => {

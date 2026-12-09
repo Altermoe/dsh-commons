@@ -122,10 +122,9 @@ test('skips the card across refresh and opens the guide from Help with or withou
   server,
 }) => {
   await page.goto(server.origin + '/?target=archive');
-  await expect(page.getByText('No available communities', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Discover communities' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Discover & join', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Practice joining a community' })).toHaveCount(0);
-  await keyboard(page, 'Discover communities');
+  await keyboard(page, 'Discover & join');
   await expect(page.getByRole('button', { name: /Paste an invitation link/ })).toBeVisible();
   await keyboard(page, 'Back');
   await keyboard(page, 'My profile');
@@ -141,7 +140,7 @@ test('skips the card across refresh and opens the guide from Help with or withou
   ).toBeFocused();
   await expect.poll(async () => (await progress(server)).skipped).toBe(true);
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Discover communities' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Discover & join', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Practice joining a community' })).toHaveCount(0);
   await keyboard(page, 'My profile');
   await guideEntry(page).press('Enter');

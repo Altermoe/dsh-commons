@@ -17,6 +17,7 @@ export const CHATS_CSS = `
 }
 .dshc-im-chats--archived{padding-bottom:8px}
 .dshc-im-chats>.dshc-im-empty{flex:1}
+.dshc-im-chats__discovery{display:grid;flex:1 0 auto;place-items:center;padding:12px}
 
 /* -- Search entry (a button that looks like the search field) ------------- */
 .dshc-im-chats__search{

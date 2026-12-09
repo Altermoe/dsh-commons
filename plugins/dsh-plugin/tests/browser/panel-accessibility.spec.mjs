@@ -2,9 +2,12 @@ import { expect, test } from '@playwright/test';
 
 test.use({ offline: true });
 
-async function openPreview(page, { theme = 'light', lang = 'en', frame = 390 } = {}) {
+async function openPreview(
+  page,
+  { theme = 'light', lang = 'en', frame = 390, scene = 'ready' } = {},
+) {
   const url = new URL('../../preview/index.html', import.meta.url);
-  url.search = new URLSearchParams({ scene: 'ready', theme, lang, frame, height: 844 }).toString();
+  url.search = new URLSearchParams({ scene, theme, lang, frame, height: 844 }).toString();
   await page.goto(url.href);
   return page.locator('.dshc-root');
 }
@@ -244,6 +247,7 @@ test('More loops through enabled actions and returns focus on close', async ({ p
   };
   await expect(panel.getByRole('button', { name: 'Favorites', exact: true })).toBeVisible();
   await expect(panel.getByRole('button', { name: /^独立开发者社区/u })).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Discover & join', exact: true })).toHaveCount(0);
   expect(await navigationIsExposed()).toBe(true);
   await more.press('Enter');
   await expect(archived).toBeFocused();
@@ -268,9 +272,38 @@ test('More loops through enabled actions and returns focus on close', async ({ p
   await expect(panel.getByRole('heading', { name: 'Archived chats' })).toBeFocused();
 });
 
+test('opening discovery from More works after joining a community', async ({ page }) => {
+  const panel = await openPreview(page);
+  await expect(panel.getByRole('button', { name: /^独立开发者社区/u })).toBeVisible();
+  await panel.getByRole('button', { name: 'More', exact: true }).press('Enter');
+  await panel
+    .getByRole('dialog', { name: 'Commons' })
+    .getByRole('button', { name: 'Discover & join', exact: true })
+    .press('Enter');
+  await expect(panel.getByRole('heading', { name: 'Discover & join', exact: true })).toBeFocused();
+});
+
+test('the discovery button is centered in the empty chat list', async ({ page }) => {
+  const panel = await openPreview(page, { scene: 'empty', frame: 220, lang: 'zh' });
+  const discover = panel.getByRole('button', { name: '发现与加入', exact: true });
+  await expect(discover).toBeVisible();
+  await expect(panel.getByRole('region', { name: '能力频道' })).toHaveCount(0);
+  const list = await panel.locator('.dshc-im-chats').boundingBox();
+  const folders = await panel.locator('.dshc-im-folderbar').boundingBox();
+  const button = await discover.boundingBox();
+  const emptyTop = folders.y + folders.height;
+  const emptyBottom = list.y + list.height;
+  expect(Math.abs(button.x + button.width / 2 - (list.x + list.width / 2))).toBeLessThan(4);
+  expect(Math.abs(button.y + button.height / 2 - (emptyTop + emptyBottom) / 2)).toBeLessThan(4);
+
+  await discover.press('Enter');
+  await expect(panel.getByRole('heading', { name: '发现与加入', exact: true })).toBeVisible();
+});
+
 test('Escape and radio selection are isolated between two mounted panels', async ({ page }) => {
   await page.setViewportSize({ width: 2200, height: 980 });
   const panels = await openPreview(page);
+  await expect(panels.getByRole('button', { name: /^独立开发者社区/u })).toBeVisible();
   await page.evaluate(() => {
     const root = document.getElementById('root');
     const sibling = document.createElement('div');
@@ -283,6 +316,7 @@ test('Escape and radio selection are isolated between two mounted panels', async
   await expect(panels).toHaveCount(2);
   const first = panels.nth(0);
   const second = panels.nth(1);
+  await expect(second.getByRole('button', { name: /^独立开发者社区/u })).toBeVisible();
   const firstAll = first.getByRole('radio', { name: /^All chats/ });
   const secondAll = second.getByRole('radio', { name: /^All chats/ });
   await expect(secondAll).toBeChecked();
@@ -308,6 +342,7 @@ test('Escape and radio selection are isolated between two mounted panels', async
 test('selected shape and keyboard focus survive forced colors', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
   const panel = await openPreview(page);
+  await expect(panel.getByRole('button', { name: /^独立开发者社区/u })).toBeVisible();
   const all = panel.getByRole('radio', { name: /^All chats/ });
   const chip = all.locator('xpath=..');
   await all.focus();

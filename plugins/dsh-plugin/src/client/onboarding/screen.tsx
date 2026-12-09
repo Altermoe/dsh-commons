@@ -17,7 +17,7 @@ export type GuidePage =
   | 'hosting-live'
   | 'passkeys';
 
-function GuideChoices({ guide, card = false }: { guide: GuideSession; card?: boolean }): ReactNode {
+function GuideChoices({ guide }: { guide: GuideSession }): ReactNode {
   const { t, ui } = useImApp();
   const { branch, practice } = guide.progress;
   const resumePractice =
@@ -47,10 +47,6 @@ function GuideChoices({ guide, card = false }: { guide: GuideSession; card?: boo
           onClick={() => ui.push({ name: 'onboarding', page: branch })}
         />
       ) : null}
-      <TextButton
-        label={t('Discover & join')}
-        onClick={() => ui.push(card ? { name: 'discovery' } : { name: 'onboarding', page: 'real' })}
-      />
     </>
   );
 }
@@ -67,7 +63,7 @@ export function FirstRunCard({ guide }: { guide: GuideSession }): ReactNode {
       <h2 className="dshc-im-guide__heading">{t('Beginner guide')}</h2>
       <p>{t('Send a first message in a sample community, or learn to run your own site.')}</p>
       <div className="dshc-im-guide-card__actions">
-        <GuideChoices guide={guide} card />
+        <GuideChoices guide={guide} />
         <TextButton
           label={t('Skip for now')}
           onClick={() => {
@@ -183,6 +179,10 @@ export function OnboardingScreen({
       onBack={ui.back}
     >
       <GuideChoices guide={guide} />
+      <TextButton
+        label={t('Discover & join')}
+        onClick={() => ui.push({ name: 'onboarding', page: 'real' })}
+      />
       <TextButton
         label={t('Passkeys and one-time recovery codes')}
         onClick={() => ui.push({ name: 'onboarding', page: 'passkeys' })}

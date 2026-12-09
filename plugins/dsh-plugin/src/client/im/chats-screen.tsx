@@ -22,17 +22,15 @@ import { CommunityRow } from './chats/community-row.js';
 import { FolderBar } from './chats/folder-bar.js';
 import { archivedChats, folderById, listRows } from './chats/rows.js';
 import { useImApp } from './context.js';
-import { hasCommunityRooms } from './host-notices.js';
+import { hasJoinedCommunity } from './host-notices.js';
 import { Icon } from './icons.js';
 import { canCreateRoom, chatUnread, totalUnread, visibleChats } from './model.js';
 import {
   EmptyState,
   IconButton,
-  ListRow,
   PrimaryButton,
   Screen,
   ScreenHeader,
-  Section,
   TextButton,
 } from './primitives.js';
 import type { ImFolder } from './types.js';
@@ -53,7 +51,6 @@ export function ChatsScreen(): ReactNode {
   const unread = totalUnread(state);
 
   const showCapability = showsCapabilityChannels(folder);
-  const hasRooms = hasCommunityRooms(state);
   const loadingCommunity = isInitialRequest(capability.status);
   const listEmpty =
     rows.length === 0 &&
@@ -96,6 +93,12 @@ export function ChatsScreen(): ReactNode {
             icon: 'bell',
             label: t('Notification center'),
             onSelect: () => ui.push({ name: 'notifications' }),
+          },
+          {
+            id: 'discovery',
+            icon: 'search',
+            label: t('Discover & join'),
+            onSelect: openDiscovery,
           },
           ...(canCreate
             ? [
@@ -150,11 +153,6 @@ export function ChatsScreen(): ReactNode {
         <div className="dshc-im-chats">
           <FolderBar />
           {guide?.showCard && folderId === 'all' ? <FirstRunCard guide={guide} /> : null}
-          {hasRooms && state.discovery !== undefined ? (
-            <Section>
-              <ListRow icon="search" title={t('Discover & join')} chevron onClick={openDiscovery} />
-            </Section>
-          ) : null}
           {rows.length === 0 ? null : (
             <div className="dshc-im-chatlist">
               {rows.map((row) => {
@@ -182,12 +180,10 @@ export function ChatsScreen(): ReactNode {
           {showCapability && !loadingCommunity ? <CapabilitySection /> : null}
           {loadingCommunity ? (
             <SkeletonFeed t={t} />
-          ) : !hasRooms ? (
-            <EmptyState
-              icon="community"
-              title={t('No available communities')}
-              action={<PrimaryButton label={t('Discover communities')} onClick={openDiscovery} />}
-            />
+          ) : !hasJoinedCommunity(state) ? (
+            <div className="dshc-im-chats__discovery">
+              <PrimaryButton label={t('Discover & join')} onClick={openDiscovery} />
+            </div>
           ) : listEmpty && folder !== undefined && folder.id !== 'all' ? (
             <EmptyState
               icon="folder"
