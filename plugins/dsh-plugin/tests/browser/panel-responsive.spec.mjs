@@ -225,13 +225,13 @@ test('the shipped panel switches above 500 CSS pixels and preserves the open cha
   await setWidth(page, 500);
   await expect(nav).toBeHidden();
   await expect(list).toBeHidden();
-  await expect(composer).toHaveValue('Keep this draft when the panel resizes');
+  await expect(composer).toHaveText('Keep this draft when the panel resizes');
   await expect(main).toHaveCSS('width', '500px');
 
   await setWidth(page, 760);
   await expect(nav).toBeVisible();
   await expect(saved).toBeVisible();
-  await expect(composer).toHaveValue('Keep this draft when the panel resizes');
+  await expect(composer).toHaveText('Keep this draft when the panel resizes');
   expect((await nav.boundingBox()).width).toBeCloseTo(railBox.width);
 
   await nav.getByRole('button', { name: 'Members' }).click();

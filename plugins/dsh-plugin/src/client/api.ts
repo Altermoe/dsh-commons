@@ -295,17 +295,25 @@ export async function readImPage<V extends ImResourcePage['view']>(
   return community.page as Extract<ImResourcePage, { view: V }>;
 }
 
-export async function uploadImMedia(chatId: string, file: File): Promise<string> {
+export async function uploadImMedia(
+  chatId: string,
+  file: File,
+  {
+    uploadId = crypto.randomUUID(),
+    isCurrent,
+  }: { uploadId?: string; isCurrent?: () => boolean } = {},
+): Promise<string> {
   const uploadTransport = transport;
   const uploadIsCurrent = transportIsCurrent();
   const checkTransport = () => {
-    if (!uploadIsCurrent()) throw new DOMException('Media upload was interrupted', 'AbortError');
+    if (!uploadIsCurrent() || isCurrent?.() === false)
+      throw new DOMException('Media upload was interrupted', 'AbortError');
   };
-  const uploadId = crypto.randomUUID();
   const prefix = `im/media?chat=${encodeURIComponent(chatId)}`;
   const partPath = `${prefix}&upload=${uploadId}`;
   const type = file.type.split('/')[0];
   const kind = type === 'image' || type === 'video' || type === 'audio' ? type : 'file';
+  checkTransport();
   const { partSize, partCount, ready } = await postJson<{
     partSize: number;
     partCount: number;

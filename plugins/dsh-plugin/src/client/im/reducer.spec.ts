@@ -1,5 +1,6 @@
 /** Projection and local view transitions of the community surface. */
 import { describe, expect, it } from 'vitest';
+import { textDraft } from './composer/draft.js';
 import type { ImBootstrap, ImPoll, ImMessage } from './types.js';
 import { applyVote, createImState, imReducer } from './reducer.js';
 import {
@@ -115,7 +116,8 @@ function withMessage(payload: ImBootstrap, message: ImMessage) {
 
 describe('messages', () => {
   it('applies a sent snapshot and clears only the draft that was sent', () => {
-    const withDraft = imReducer(state(), { type: 'set-draft', chatId: 'room', text: 'hey' });
+    const draft = textDraft('hey');
+    const withDraft = imReducer(state(), { type: 'set-draft', chatId: 'room', draft });
     const message = newMessage({
       chatId: 'room',
       senderId: 'me',
@@ -128,12 +130,50 @@ describe('messages', () => {
     payload.chats[0]!.unreadCount = 0;
     const refreshed = imReducer(withDraft, { type: 'snapshot', bootstrap: payload });
     expect(refreshed.messages.room?.at(-1)?.id).toBe('local-1');
-    expect(refreshed.drafts.room).toBe('hey');
-    const after = imReducer(refreshed, { type: 'message-sent', chatId: 'room', draft: 'hey' });
-    expect(after.drafts.room).toBe('');
+    expect(refreshed.drafts.room).toBe(draft);
+    const after = imReducer(refreshed, { type: 'message-sent', chatId: 'room', draft });
+    expect(after.drafts.room).toEqual([]);
     expect(chatById(after, 'room')?.unreadCount).toBe(0);
-    const newer = imReducer(after, { type: 'set-draft', chatId: 'room', text: 'next draft' });
-    expect(imReducer(newer, { type: 'message-sent', chatId: 'room', draft: 'hey' })).toBe(newer);
+    const newer = imReducer(after, {
+      type: 'set-draft',
+      chatId: 'room',
+      draft: textDraft('next draft'),
+    });
+    expect(imReducer(newer, { type: 'message-sent', chatId: 'room', draft })).toBe(newer);
+  });
+
+  it('restores persisted text and keeps unsent files scoped to their room and account', () => {
+    const snapshot = bootstrap();
+    const initial = createImState({
+      ...snapshot,
+      local: {
+        drafts: { room: 'saved text' },
+        recentSearches: [],
+        folders: [],
+        settings: state().settings,
+        blockedUsers: [],
+      },
+    });
+    expect(initial.drafts.room).toEqual(textDraft('saved text'));
+    const draft = [
+      ...textDraft('before'),
+      { type: 'media' as const, id: 'local-id', file: new File(['test'], 'notes.txt') },
+      ...textDraft('after'),
+    ];
+    const composed = imReducer(initial, { type: 'set-draft', chatId: 'room', draft });
+    const refreshed = imReducer(composed, { type: 'snapshot', bootstrap: snapshot });
+    expect(refreshed.drafts.room).toBe(draft);
+    const newer = imReducer(refreshed, {
+      type: 'set-draft',
+      chatId: 'room',
+      draft: [...draft, ...textDraft('!')],
+    });
+    expect(imReducer(newer, { type: 'message-sent', chatId: 'room', draft })).toBe(newer);
+    const switched = imReducer(refreshed, {
+      type: 'snapshot',
+      bootstrap: { ...snapshot, me: { ...snapshot.me, id: 'other-account' } },
+    });
+    expect(switched.drafts).toEqual({});
   });
 
   it('keeps new messages unread until the receipt for the current snapshot arrives', () => {
@@ -391,7 +431,7 @@ describe('folders, settings and search history', () => {
   });
 
   it('keeps personal state while applying new polls and members from the snapshot', () => {
-    let s = imReducer(state(), { type: 'set-draft', chatId: 'room', text: 'draft' });
+    let s = imReducer(state(), { type: 'set-draft', chatId: 'room', draft: textDraft('draft') });
     s = imReducer(s, { type: 'create-folder', folder: { id: 'mine', name: 'Mine' } });
     s = imReducer(s, { type: 'set-setting', key: 'textSize', value: 115 });
     const payload = bootstrap();
@@ -408,7 +448,7 @@ describe('folders, settings and search history', () => {
     s = imReducer(s, { type: 'snapshot', bootstrap: payload });
     expect(s.polls['poll-new']?.question).toBe('New');
     expect(s.users).toHaveLength(2);
-    expect(s.drafts.room).toBe('draft');
+    expect(s.drafts.room).toEqual(textDraft('draft'));
     expect(s.folders.find(({ id }) => id === 'mine')?.name).toBe('Mine');
     expect(s.settings.textSize).toBe(115);
   });

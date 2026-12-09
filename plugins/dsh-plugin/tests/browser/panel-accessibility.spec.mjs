@@ -145,8 +145,9 @@ for (const theme of ['light', 'dark']) {
     await panel.getByRole('button', { name: /^Saved Messages/ }).click();
     const editor = panel.getByRole('textbox', { name: 'Write a message' });
     await editor.focus();
-    const editorPlaceholder = await textContrast(editor, '::placeholder');
-    const editorFocus = await focusContrast(editor.locator('xpath=..'));
+    await expect(editor).toHaveCSS('content', '"Write a message"', { pseudo: 'before' });
+    const editorPlaceholder = await textContrast(editor, '::before');
+    const editorFocus = await focusContrast(panel.locator('.dshc-im-composer__bar'));
     await editor.press('Escape');
 
     await panel.getByRole('button', { name: 'My profile', exact: true }).click();

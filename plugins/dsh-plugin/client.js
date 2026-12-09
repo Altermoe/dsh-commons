@@ -1264,12 +1264,11 @@ a.dshc-im-file:hover .dshc-im-file__name{text-decoration:underline}
 
 /* -- Composer shell ------------------------------------------------------- */
 .dshc-im-composer{
-  display:flex;flex:none;flex-direction:column;position:relative;
-  padding:6px 8px 8px;background:var(--dsw-alias-bg-base);
-  border-top:1px solid var(--dshc-im-hairline);
+  position:relative;display:flex;flex:none;flex-direction:column;gap:6px;min-width:0;max-height:72%;
+  padding:4px 12px max(12px,env(safe-area-inset-bottom));
 }
 .dshc-im-composer__context{
-  display:flex;align-items:center;gap:10px;padding:6px 8px;margin-bottom:5px;
+  display:flex;align-items:center;gap:10px;padding:6px 8px;
   border-radius:12px;background:var(--dshc-surface);
   border-left:3px solid var(--dshc-im-accent);
 }
@@ -1286,29 +1285,69 @@ a.dshc-im-file:hover .dshc-im-file__name{text-decoration:underline}
   font-size:12px;color:var(--dsw-alias-label-tertiary);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
-.dshc-im-composer__bar{display:flex;align-items:flex-end;gap:2px}
+.dshc-im-composer__bar{
+  display:flex;flex:none;align-items:flex-end;gap:3px;min-width:0;padding:4px;
+  border:1px solid var(--dshc-im-hairline);border-radius:19px;background:var(--dshc-surface);
+  box-shadow:0 2px 6px color-mix(in srgb,var(--dshc-text) 7%,transparent);
+}
 .dshc-im-composer__field{
-  display:flex;flex:1;min-width:0;align-items:flex-end;gap:6px;
-  padding:5px 10px;border-radius:20px;background:var(--dshc-surface);
+  display:flex;flex:1;align-self:center;min-width:0;padding:0 4px;
 }
+.dshc-im-composer__editor{position:relative;flex:1;min-width:0}
 .dshc-im-composer__input{
-  flex:1;min-width:0;min-height:20px;max-height:calc(4 * 1.35em + 10px);
-  padding:0;border:0;outline:none;background:transparent;
-  color:var(--dsw-alias-label-primary);font:inherit;font-size:14px;line-height:1.35;
-  resize:none;overflow-y:auto;
+  position:relative;min-width:0;min-height:34px;max-height:calc(5 * 1.45em + 14px);
+  padding:7px 0;border:0;outline:none;background:transparent;
+  color:var(--dshc-text);font:inherit;font-size:14px;line-height:1.45;
+  white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;overscroll-behavior:contain;
 }
-.dshc-im-composer__input::placeholder{color:var(--dshc-secondary);opacity:1}
-.dshc-im-composer__field:has(.dshc-im-composer__input:focus-visible){
+.dshc-im-composer__input[data-empty="true"]::before{
+  content:attr(data-placeholder);position:absolute;inset-inline:0;pointer-events:none;
+  color:var(--dshc-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.dshc-im-composer__bar:has(.dshc-im-composer__input:focus-visible){
   outline:2px solid var(--dshc-focus);outline-offset:-2px;
 }
-.dshc-im-app .dshc-im-composer__field .dshc-im-composer__input:focus-visible{outline:none}
-.dshc-im-composer__send{
+.dshc-im-app .dshc-im-composer__input:focus-visible{outline:none}
+.dshc-im-composer__more,.dshc-im-composer__send{
   display:inline-flex;flex:none;align-items:center;justify-content:center;
-  width:38px;height:38px;margin-left:2px;padding:0;border:0;border-radius:50%;
-  background:var(--dshc-accent-fill);color:var(--dshc-accent-fg);cursor:pointer;
+  width:40px;height:40px;padding:0;border:0;border-radius:15px;cursor:pointer;
 }
-.dshc-im-composer__send:hover{filter:brightness(1.06)}
-.dshc-im-composer__send--danger{background:var(--dshc-im-danger);color:var(--dshc-accent-fg)}
+.dshc-im-composer__more{background:transparent;color:var(--dshc-secondary)}
+.dshc-im-composer__more:enabled:hover{background:var(--dshc-hover)}
+.dshc-im-composer__more[aria-expanded="true"]{background:var(--dshc-active);color:var(--dshc-text)}
+.dshc-im-composer__more svg{transition:transform .16s ease}
+.dshc-im-composer__more[aria-expanded="true"] svg{transform:rotate(45deg)}
+.dshc-im-composer__send{background:var(--dshc-accent-fill);color:var(--dshc-accent-fg)}
+.dshc-im-composer__send:enabled:hover{filter:brightness(1.06)}
+.dshc-im-composer__send:disabled,.dshc-im-composer__more:disabled{
+  background:transparent;color:var(--dshc-secondary);opacity:.55;cursor:default;
+}
+
+/* -- Atomic attachments within the editable text ------------------------- */
+.dshc-im-composer__media{
+  display:inline-flex;align-items:center;vertical-align:middle;gap:5px;max-width:min(100%,200px);
+  padding:2px 7px 2px 2px;border:1px solid var(--dshc-im-hairline);border-radius:8px;
+  background:var(--dshc-base);color:var(--dshc-text);font-size:12px;cursor:pointer;
+}
+.dshc-im-composer__media[aria-pressed="true"]{border-color:var(--dshc-selected);background:var(--dshc-active)}
+.dshc-im-composer__thumb,.dshc-im-composer__file-ext{flex:none;width:28px;height:28px;border-radius:5px}
+.dshc-im-composer__thumb{object-fit:cover}
+.dshc-im-composer__file-ext{
+  display:inline-flex;align-items:center;justify-content:center;background:var(--dshc-surface);
+  overflow:hidden;color:var(--dshc-secondary);font-size:9px;font-weight:650;line-height:1;text-transform:uppercase;
+}
+.dshc-im-composer__filename{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dshc-im-composer__media-actions{
+  position:absolute;inset-inline-start:0;bottom:calc(100% + 6px);z-index:3;
+  display:flex;flex-wrap:wrap;max-width:100%;width:max-content;gap:2px;padding:3px;
+  border:1px solid var(--dshc-im-hairline);border-radius:10px;background:var(--dshc-base);
+  box-shadow:0 2px 8px color-mix(in srgb,var(--dshc-text) 12%,transparent);
+}
+.dshc-im-composer__media-actions button{
+  flex:auto;padding:5px 8px;border:0;border-radius:7px;background:transparent;color:var(--dshc-text);
+  font:inherit;font-size:12px;cursor:pointer;
+}
+.dshc-im-composer__media-actions button:hover{background:var(--dshc-hover)}
 
 /* -- Read-only channel composer ------------------------------------------ */
 .dshc-im-composer--readonly{padding-top:8px}
@@ -1319,7 +1358,7 @@ a.dshc-im-file:hover .dshc-im-file__name{text-decoration:underline}
 }
 .dshc-im-composer__readonly-glyph{display:inline-flex;flex:none}
 
-/* -- Voice recording simulation ------------------------------------------ */
+/* -- Voice recording ------------------------------------------------------ */
 .dshc-im-composer__recording{
   display:flex;align-items:center;gap:8px;min-height:44px;padding:2px 2px 2px 12px;
   border-radius:22px;background:var(--dshc-surface);
@@ -1339,10 +1378,32 @@ a.dshc-im-file:hover .dshc-im-file__name{text-decoration:underline}
 }
 .dshc-im-composer__recactions{display:flex;flex:none;align-items:center;gap:2px}
 
+/* -- Expandable tools beneath the input row ------------------------------ */
+.dshc-im-composer__drawer{
+  min-width:0;min-height:0;max-height:272px;overflow:auto;overscroll-behavior:contain;
+  padding:8px;border:1px solid var(--dshc-im-hairline);border-radius:16px;background:var(--dshc-base);
+  animation:dshc-im-drawer-rise .2s ease-out;
+}
+@keyframes dshc-im-drawer-rise{
+  from{max-height:0;transform:translateY(8px);opacity:0}
+  to{max-height:272px;transform:translateY(0);opacity:1}
+}
+.dshc-im-composer__tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(60px,100%),1fr));gap:4px}
+.dshc-im-composer__tool{
+  display:flex;align-items:center;justify-content:flex-start;flex-direction:column;gap:5px;
+  min-width:0;padding:6px 3px;border:0;border-radius:10px;background:transparent;
+  color:var(--dshc-secondary);font:inherit;font-size:12px;line-height:1.25;text-align:center;
+  overflow-wrap:anywhere;cursor:pointer;
+}
+.dshc-im-composer__tool svg{
+  width:36px;height:36px;padding:8px;border-radius:11px;background:var(--dshc-surface);color:var(--dshc-text);
+}
+.dshc-im-composer__tool:enabled:hover{background:var(--dshc-hover)}
+.dshc-im-composer__tool:disabled{opacity:.5;cursor:default}
+
 /* -- Emoji / sticker / GIF panel ----------------------------------------- */
 .dshc-im-composer__panel{
-  display:flex;flex-direction:column;gap:6px;margin-top:4px;padding:8px 2px 2px;
-  border-top:1px solid var(--dshc-im-hairline);
+  display:flex;flex-direction:column;gap:6px;
 }
 .dshc-im-composer__panel-tabs{
   display:flex;flex:none;flex-wrap:wrap;align-items:center;gap:4px;padding:0 2px;
@@ -1354,10 +1415,7 @@ a.dshc-im-file:hover .dshc-im-file__name{text-decoration:underline}
 .dshc-im-composer__panel-tab:hover{background:var(--dsw-alias-interactive-bg-hover)}
 .dshc-im-composer__panel-tab--on{color:var(--dshc-im-accent);background:var(--dsw-alias-interactive-bg-active)}
 .dshc-im-composer__panel-close{margin-left:auto}
-.dshc-im-composer__panel-body{
-  display:flex;flex-direction:column;gap:8px;min-height:0;max-height:232px;overflow-y:auto;
-  overscroll-behavior:contain;
-}
+.dshc-im-composer__panel-body{display:flex;flex-direction:column;gap:8px}
 .dshc-im-composer__emoji-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:2px}
 .dshc-im-composer__emoji{
   height:36px;padding:0;border:0;border-radius:8px;background:transparent;
@@ -1393,8 +1451,7 @@ a.dshc-im-file:hover .dshc-im-file__name{text-decoration:underline}
 
 /* -- Inline poll creation card ------------------------------------------- */
 .dshc-im-composer__poll{
-  display:flex;flex-direction:column;gap:8px;padding:10px;margin-bottom:5px;
-  border-radius:14px;background:var(--dshc-surface);
+  display:flex;flex-direction:column;gap:8px;padding:4px;
 }
 .dshc-im-composer__poll-head{display:flex;align-items:center;gap:6px}
 .dshc-im-composer__poll-title{
@@ -2088,10 +2145,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
   .dshc-root .dshc-im-guide__diagram svg{display:none}
   .dshc-root .dshc-im-chat__scroll{padding-inline:6px}
   .dshc-root .dshc-im-chat__pinned{padding-inline:8px}
-  .dshc-root .dshc-im-composer{padding-inline:6px;gap:4px}
-  .dshc-root .dshc-im-composer__field{padding-inline:9px;gap:4px}
-  .dshc-root .dshc-im-composer__tools{display:none}
-  .dshc-root .dshc-im-composer__action{width:32px;height:32px}
+  .dshc-root .dshc-im-composer{padding-inline:6px}
+  .dshc-root .dshc-im-composer__field{padding-inline:2px}
+  .dshc-root .dshc-im-composer__more,.dshc-root .dshc-im-composer__send{width:34px;height:34px}
   .dshc-root .dshc-im-msg__bubble{max-width:100%}
   .dshc-root .dshc-im-media-grid{max-width:100%}
   .dshc-root .dshc-im-profilecard{grid-template-columns:auto minmax(0,1fr);gap:6px;padding:10px}
@@ -2268,9 +2324,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
   .dshc-root .dshc-im-main .dshc-im-header,.dshc-root .dshc-im-main .dshc-im-chat__selbar,
   .dshc-root .dshc-im-main .dshc-im-composer,.dshc-root .dshc-im-main .dshc-im-chat__scroll,
   .dshc-root .dshc-im-main .dshc-im-chat__pinned,.dshc-root .dshc-im-main .dshc-im-screen__scroll{padding-inline:6px}
-  .dshc-root .dshc-im-main .dshc-im-header .dshc-im-iconbtn,.dshc-root .dshc-im-main .dshc-im-chat__selbar .dshc-im-iconbtn,
-  .dshc-root .dshc-im-main .dshc-im-composer__bar .dshc-im-iconbtn,.dshc-root .dshc-im-main .dshc-im-composer__send{width:32px;height:32px}
-  .dshc-root .dshc-im-main .dshc-im-composer__field{padding-inline:6px}
+  .dshc-root .dshc-im-main .dshc-im-header .dshc-im-iconbtn,.dshc-root .dshc-im-main .dshc-im-chat__selbar .dshc-im-iconbtn{width:32px;height:32px}
+  .dshc-root .dshc-im-main .dshc-im-composer__more,.dshc-root .dshc-im-main .dshc-im-composer__send{width:34px;height:34px}
+  .dshc-root .dshc-im-main .dshc-im-composer__field{padding-inline:2px}
   .dshc-root .dshc-im-main .dshc-im-chat__header .dshc-im-avatar--sm{width:28px;height:28px}
   .dshc-root .dshc-im-main .dshc-im-chat__header .dshc-im-header__identity{gap:4px}
   .dshc-root .dshc-im-main .dshc-im-header__title{font-size:14px}
@@ -2634,16 +2690,16 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			if (community.page.view !== view || community.page.ref !== ref) throw new Error("Invalid community page");
 			return community.page;
 		}
-		async function uploadImMedia(chatId, file) {
+		async function uploadImMedia(chatId, file, { uploadId = crypto.randomUUID(), isCurrent } = {}) {
 			const uploadIsCurrent = transportIsCurrent();
 			const checkTransport = () => {
-				if (!uploadIsCurrent()) throw new DOMException("Media upload was interrupted", "AbortError");
+				if (!uploadIsCurrent() || isCurrent?.() === false) throw new DOMException("Media upload was interrupted", "AbortError");
 			};
-			const uploadId = crypto.randomUUID();
 			const prefix = `im/media?chat=${encodeURIComponent(chatId)}`;
 			const partPath = `${prefix}&upload=${uploadId}`;
 			const type = file.type.split("/")[0];
 			const kind = type === "image" || type === "video" || type === "audio" ? type : "file";
+			checkTransport();
 			const { partSize, partCount, ready } = await postJson(prefix, {
 				uploadId,
 				name: file.name,
@@ -3987,19 +4043,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"#ee7aae",
 			"#6ec9cb",
 			"#faa774"
-		];
-		/** Glyphs for the media placeholders in the composer. */
-		const MEDIA_EMOJI = [
-			"🌅",
-			"🏞️",
-			"🌊",
-			"🎆",
-			"🪴",
-			"🍰",
-			"🚲",
-			"🎸",
-			"🐬",
-			"🛰️"
 		];
 		/** Resolve a gradient pair into a CSS background value. */
 		function gradientCss(gradient, angle = 145) {
@@ -8397,7 +8440,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const title = chat.kind === "saved" ? t("Saved Messages") : chatTitle(chat);
 			const unread = variant === "archived" ? 0 : chatUnread(state, chat);
 			const muted = chat.muted === true;
-			const draft = (state.drafts[chat.id] ?? "").trim();
+			const draft = state.drafts[chat.id]?.map((part) => part.type === "text" ? part.text : `[${part.file.name}]`).join("").trim() ?? "";
 			const last = lastMessage(state, chat.id);
 			const delivery = last !== void 0 && isMine(state, last) ? deliveryMark(last, t) : void 0;
 			const time = formatListTime(chatLastAt(state, chat), t);
@@ -10158,6 +10201,526 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				]
 			});
 		}
+		// src/client/im/composer/draft.ts
+		const MAX_DRAFT_TEXT = 8e3;
+		function draftText(parts) {
+			return parts.map((part) => part.type === "text" ? part.text : "").join("");
+		}
+		function textDraft(text) {
+			return text ? [{
+				type: "text",
+				text
+			}] : [];
+		}
+		// src/client/im/composer/draft-clipboard.ts
+		const SELECTION_FORMAT = "application/x-dsh-commons-draft";
+		let lastCopy;
+		const plainText = (parts) => parts.map((part) => part.type === "text" ? part.text : part.file.name).join("");
+		function asDataUrl(file) {
+			return new Promise((resolve, reject) => {
+				const reader = new FileReader();
+				reader.onload = () => {
+					if (typeof reader.result === "string") resolve(reader.result);
+					else reject(/* @__PURE__ */ new Error("Expected a data URL"));
+				};
+				reader.onerror = () => reject(reader.error);
+				reader.readAsDataURL(file);
+			});
+		}
+		/** Portable HTML keeps the original file bytes, names and order across chat sessions. */
+		async function clipboardHtml(parts) {
+			const root = document.createElement("div");
+			root.dataset.dshcDraft = "1";
+			for (const part of parts) {
+				if (part.type === "text") {
+					root.append(part.text);
+					continue;
+				}
+				const link = document.createElement("a");
+				link.download = part.file.name;
+				link.href = await asDataUrl(part.file);
+				link.textContent = part.file.name;
+				root.append(link);
+			}
+			return new Blob([root.outerHTML], { type: "text/html" });
+		}
+		/** Use an already decoded preview for applications that accept images only as PNG. */
+		function asPng(image) {
+			if (!image.complete || !image.naturalWidth) return;
+			const canvas = document.createElement("canvas");
+			canvas.width = image.naturalWidth;
+			canvas.height = image.naturalHeight;
+			const context = canvas.getContext("2d");
+			if (!context) return;
+			context.drawImage(image, 0, 0);
+			return new Promise((resolve, reject) => {
+				canvas.toBlob((blob) => blob ? resolve(blob) : reject(/* @__PURE__ */ new Error("Image encoding failed")), "image/png");
+			});
+		}
+		async function writeDraftClipboard(parts, image) {
+			const portable = {
+				"text/plain": new Blob([plainText(parts)], { type: "text/plain" }),
+				"text/html": clipboardHtml(parts)
+			};
+			const formats = { ...portable };
+			const single = parts.length === 1 ? parts[0] : void 0;
+			if (single?.type === "media") {
+				const { file } = single;
+				if (file.type === "image/png" || !formats[file.type] && ClipboardItem.supports?.(file.type)) formats[file.type] = file;
+				else if (image && ["image/webp", "image/jpeg"].includes(file.type)) {
+					const png = asPng(image);
+					if (png) formats["image/png"] = png;
+				}
+			}
+			try {
+				await navigator.clipboard.write([new ClipboardItem(formats)]);
+			} catch (error) {
+				if (Object.keys(formats).length === 2 || error instanceof DOMException && error.name === "NotAllowedError") throw error;
+				await navigator.clipboard.write([new ClipboardItem(portable)]);
+			}
+		}
+		function canWriteDraftClipboard() {
+			return typeof ClipboardItem === "function" && typeof navigator.clipboard?.write === "function";
+		}
+		/** Synchronous copy events can carry a session reference even in older hosts. */
+		function setDraftTransfer(data, parts) {
+			const token = crypto.randomUUID();
+			data.setData("text/plain", plainText(parts));
+			data.setData(SELECTION_FORMAT, token);
+			lastCopy = {
+				token,
+				parts
+			};
+		}
+		function readDraftHtml(html) {
+			if (!html.includes("data-dshc-draft")) return;
+			const template = document.createElement("template");
+			template.innerHTML = html;
+			const root = template.content.querySelector("[data-dshc-draft=\"1\"]");
+			if (!root || root.querySelectorAll("a").length > 4) return;
+			const parts = [];
+			for (const node of root.childNodes) {
+				if (node.nodeType === Node.TEXT_NODE) {
+					parts.push(...textDraft(node.textContent ?? ""));
+					continue;
+				}
+				if (!(node instanceof HTMLAnchorElement)) return;
+				const url = node.getAttribute("href") ?? "";
+				const comma = url.indexOf(",");
+				const mime = /^data:([^,]*);base64$/i.exec(url.slice(0, comma));
+				if (!mime || comma < 0) return;
+				try {
+					const bytes = Uint8Array.from(atob(url.slice(comma + 1)), (char) => char.charCodeAt(0));
+					const file = new File([bytes], node.download || node.textContent || "file", { type: mime[1] });
+					parts.push({
+						type: "media",
+						file,
+						id: crypto.randomUUID()
+					});
+				} catch {
+					return;
+				}
+			}
+			return parts;
+		}
+		function readDraftTransfer(data) {
+			if (lastCopy && data.getData(SELECTION_FORMAT) === lastCopy.token) return lastCopy.parts.map((part) => part.type === "media" ? {
+				...part,
+				id: crypto.randomUUID()
+			} : part);
+			const portable = readDraftHtml(data.getData("text/html"));
+			if (portable) return portable;
+			if (data.files.length) return Array.from(data.files, (file) => ({
+				type: "media",
+				file,
+				id: crypto.randomUUID()
+			}));
+			return textDraft(data.getData("text/plain").replace(/\r\n?/g, "\n"));
+		}
+		// src/client/im/composer/draft-editor.tsx
+		const chipFiles = /* @__PURE__ */ new WeakMap();
+		const TOO_LONG = "The message is too long. Shorten the text and try again.";
+		const CLIPBOARD_ERROR = "Clipboard access failed. Allow clipboard access or use the keyboard shortcut to copy the attachment.";
+		function mediaPart(chip, media) {
+			const id = chip.dataset.mediaId;
+			if (!id) return;
+			const active = media.get(id);
+			if (active) return active.part;
+			const restored = chipFiles.get(chip);
+			if (restored) {
+				const image = chip.querySelector("img");
+				const url = image ? URL.createObjectURL(restored.file) : void 0;
+				if (image && url) image.src = url;
+				media.set(id, {
+					part: restored,
+					url
+				});
+			}
+			return restored;
+		}
+		function editorParts(root, media) {
+			const parts = [];
+			function append(text) {
+				if (!text) return;
+				const last = parts.at(-1);
+				if (last?.type === "text") last.text += text;
+				else parts.push({
+					type: "text",
+					text
+				});
+			}
+			function visit(node) {
+				if (node.nodeType === Node.TEXT_NODE) append(node.textContent ?? "");
+				else if (node instanceof HTMLElement) {
+					const attachment = mediaPart(node, media);
+					if (attachment) parts.push(attachment);
+					else if (node.tagName === "BR") {
+						if (node.nextSibling) append("\n");
+					} else {
+						if (node.previousSibling && (node.tagName === "DIV" || node.tagName === "P")) append("\n");
+						node.childNodes.forEach(visit);
+					}
+				}
+			}
+			root.childNodes.forEach(visit);
+			return parts;
+		}
+		function editorNode(part, media) {
+			if (part.type === "text") return document.createTextNode(part.text);
+			const { file, id } = part;
+			const chip = document.createElement("span");
+			chip.className = "dshc-im-composer__media";
+			chip.dataset.mediaId = id;
+			chip.contentEditable = "false";
+			chip.tabIndex = 0;
+			chip.setAttribute("role", "button");
+			chip.setAttribute("aria-label", file.name);
+			chip.setAttribute("aria-pressed", "false");
+			chip.title = file.name;
+			const url = file.type.startsWith("image/") ? media.get(id)?.url ?? URL.createObjectURL(file) : void 0;
+			media.set(id, {
+				part,
+				url
+			});
+			chipFiles.set(chip, part);
+			if (url) {
+				const image = document.createElement("img");
+				image.className = "dshc-im-composer__thumb";
+				image.alt = "";
+				image.draggable = false;
+				image.src = url;
+				chip.append(image);
+			} else {
+				const ext = document.createElement("span");
+				ext.className = "dshc-im-composer__file-ext";
+				ext.textContent = (/\.([a-z\d]{1,5})$/i.exec(file.name)?.[1] || (file.type.startsWith("audio/") ? "audio" : "") || "file").toUpperCase();
+				ext.setAttribute("aria-hidden", "true");
+				chip.append(ext);
+			}
+			const name = document.createElement("span");
+			name.className = "dshc-im-composer__filename";
+			name.textContent = file.name;
+			chip.append(name);
+			return chip;
+		}
+		function ensureTrailingCaret(root) {
+			if (root.lastChild?.nodeName !== "BR" && root.textContent?.endsWith("\n")) root.append(document.createElement("br"));
+		}
+		function releaseUnused(media, parts) {
+			const ids = new Set(parts.flatMap((part) => part.type === "media" ? [part.id] : []));
+			for (const [id, entry] of media) {
+				if (ids.has(id)) continue;
+				if (entry.url) URL.revokeObjectURL(entry.url);
+				media.delete(id);
+			}
+		}
+		function sameDraft(left, right) {
+			return left.length === right.length && left.every((a, index) => {
+				const b = right[index];
+				return a.type === "text" ? b?.type === "text" && a.text === b.text : b?.type === "media" && a.id === b.id && a.file === b.file;
+			});
+		}
+		function currentRange(root) {
+			const selection = root.ownerDocument.getSelection();
+			const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+			return range && root.contains(range.commonAncestorContainer) ? range : null;
+		}
+		/** The browser owns text nodes during editing and IME composition, React owns the draft. */
+		const DraftEditor = (0, react.forwardRef)(function DraftEditor({ value, onChange, onError, onSubmit, mediaEnabled, disabled, maxLength, t }, ref) {
+			const editor = (0, react.useRef)(null);
+			const media = (0, react.useRef)(/* @__PURE__ */ new Map());
+			const saved = (0, react.useRef)(null);
+			const composing = (0, react.useRef)(false);
+			const [selected, setSelected] = (0, react.useState)(null);
+			function rememberRange() {
+				const root = editor.current;
+				if (!root) return;
+				const range = currentRange(root);
+				if (range) saved.current = range.cloneRange();
+			}
+			function editingRange(root) {
+				const range = currentRange(root) ?? saved.current;
+				if (range && root.contains(range.commonAncestorContainer)) return range.cloneRange();
+				const end = document.createRange();
+				end.selectNodeContents(root);
+				end.collapse(false);
+				return end;
+			}
+			function selectRange(range) {
+				editor.current?.focus();
+				const selection = document.getSelection();
+				selection?.removeAllRanges();
+				selection?.addRange(range);
+				saved.current = range.cloneRange();
+			}
+			function publish() {
+				const root = editor.current;
+				if (!root || composing.current) return;
+				const parts = editorParts(root, media.current);
+				if (maxLength !== void 0 && draftText(parts).length > maxLength) {
+					root.replaceChildren(...value.map((part) => editorNode(part, media.current)));
+					ensureTrailingCaret(root);
+					const end = document.createRange();
+					end.selectNodeContents(root);
+					end.collapse(false);
+					selectRange(end);
+					onError(TOO_LONG);
+					return;
+				}
+				releaseUnused(media.current, parts);
+				onChange(parts);
+				rememberRange();
+			}
+			function insert(parts, target) {
+				const root = editor.current;
+				if (!root || disabled || composing.current) return;
+				const range = target ?? editingRange(root);
+				const existing = editorParts(root, media.current);
+				const replaced = editorParts(range.cloneContents(), media.current);
+				const fileCount = (draft) => draft.filter((part) => part.type === "media").length;
+				const files = fileCount(parts);
+				if (files > 0 && !mediaEnabled) {
+					onError("This conversation cannot attach files. Paste text instead.");
+					return;
+				}
+				if (fileCount(existing) - fileCount(replaced) + files > 4) {
+					onError("Choose up to four attachments.");
+					return;
+				}
+				if (maxLength !== void 0 && draftText(existing).length - draftText(replaced).length + draftText(parts).length > maxLength) {
+					onError(TOO_LONG);
+					return;
+				}
+				const fragment = document.createDocumentFragment();
+				fragment.append(...parts.map((part) => editorNode(part, media.current)));
+				const last = fragment.lastChild;
+				range.deleteContents();
+				if (last) {
+					range.insertNode(fragment);
+					if (last instanceof Text) range.setStart(last, last.length);
+					else range.setStartAfter(last);
+					ensureTrailingCaret(root);
+				}
+				range.collapse(true);
+				selectRange(range);
+				setSelected(null);
+				publish();
+			}
+			(0, react.useImperativeHandle)(ref, () => ({
+				focus: () => editor.current?.focus(),
+				insertText: (text) => insert(textDraft(text)),
+				insertFiles: (files) => {
+					if (files.length) insert(files.map((file) => ({
+						type: "media",
+						id: crypto.randomUUID(),
+						file
+					})));
+				}
+			}));
+			(0, react.useLayoutEffect)(() => {
+				const root = editor.current;
+				if (!root || composing.current || sameDraft(editorParts(root, media.current), value)) return;
+				root.replaceChildren(...value.map((part) => editorNode(part, media.current)));
+				ensureTrailingCaret(root);
+				releaseUnused(media.current, value);
+				saved.current = null;
+				setSelected(null);
+			}, [value]);
+			(0, react.useEffect)(() => {
+				const entries = media.current;
+				return () => releaseUnused(entries, []);
+			}, []);
+			function selectChip(chip) {
+				if (disabled) return;
+				const range = document.createRange();
+				range.selectNode(chip);
+				selectRange(range);
+				setSelected(chip.dataset.mediaId ?? null);
+			}
+			function selectedChip() {
+				return Array.from(editor.current?.querySelectorAll("[data-media-id]") ?? []).find((chip) => chip.dataset.mediaId === selected);
+			}
+			(0, react.useLayoutEffect)(() => {
+				const root = editor.current;
+				for (const chip of root?.querySelectorAll("[data-media-id]") ?? []) chip.setAttribute("aria-pressed", String(chip.dataset.mediaId === selected));
+			}, [selected]);
+			function handleKey(event) {
+				if (disabled || composing.current || event.nativeEvent.isComposing || event.keyCode === 229) return;
+				const chip = event.target instanceof HTMLElement ? event.target.closest("[data-media-id]") : null;
+				if (chip && (event.key === "Enter" || event.key === " ")) {
+					event.preventDefault();
+					selectChip(chip);
+				} else if (chip && (event.key === "Delete" || event.key === "Backspace")) {
+					event.preventDefault();
+					const range = document.createRange();
+					range.selectNode(chip);
+					insert([], range);
+				} else if (event.key === "Enter") {
+					event.preventDefault();
+					if (event.shiftKey) insert(textDraft("\n"));
+					else onSubmit();
+				} else if (event.key === "Escape" && selected) {
+					event.stopPropagation();
+					const range = editingRange(event.currentTarget);
+					range.collapse(false);
+					selectRange(range);
+					setSelected(null);
+				} else if (event.key !== "Tab" && !event.metaKey && !event.ctrlKey) setSelected(null);
+			}
+			function handleCopy(event, cut) {
+				const range = currentRange(event.currentTarget);
+				if (!range || range.collapsed) return;
+				const parts = editorParts(range.cloneContents(), media.current);
+				if (!parts.some((part) => part.type === "media")) return;
+				event.preventDefault();
+				setDraftTransfer(event.clipboardData, parts);
+				if (canWriteDraftClipboard()) {
+					const part = parts.length === 1 ? parts[0] : void 0;
+					writeDraftClipboard(parts, part?.type === "media" ? event.currentTarget.querySelector(`[data-media-id="${part.id}"] img`) : null).catch(() => {});
+				}
+				if (cut && !disabled) insert([], range);
+			}
+			async function mediaAction(action) {
+				const chip = selectedChip();
+				const part = selected ? media.current.get(selected)?.part : void 0;
+				if (!chip || !part || disabled) return;
+				if (action !== "Delete") try {
+					if (canWriteDraftClipboard()) await writeDraftClipboard([part], chip.querySelector("img"));
+					else {
+						selectChip(chip);
+						if (!document.execCommand("copy")) throw new Error();
+					}
+				} catch {
+					onError(CLIPBOARD_ERROR);
+					return;
+				}
+				if (action !== "Copy" && editor.current?.contains(chip) && editor.current.isContentEditable) {
+					const range = document.createRange();
+					range.selectNode(chip);
+					insert([], range);
+				}
+			}
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-composer__editor",
+				onBlur: (event) => {
+					if (!event.currentTarget.contains(event.relatedTarget)) setSelected(null);
+				},
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					ref: editor,
+					className: "dshc-im-composer__input",
+					role: "textbox",
+					"aria-label": t("Write a message"),
+					"aria-multiline": "true",
+					"aria-disabled": disabled,
+					"data-placeholder": t("Write a message"),
+					"data-empty": value.length === 0,
+					contentEditable: !disabled,
+					suppressContentEditableWarning: true,
+					spellCheck: false,
+					onFocus: rememberRange,
+					onBlur: rememberRange,
+					onKeyUp: rememberRange,
+					onPointerUp: rememberRange,
+					onInput: () => {
+						setSelected(null);
+						publish();
+					},
+					onCompositionStart: () => {
+						composing.current = true;
+					},
+					onCompositionEnd: () => {
+						composing.current = false;
+						publish();
+					},
+					onKeyDown: handleKey,
+					onClick: (event) => {
+						const chip = event.target instanceof Element ? event.target.closest("[data-media-id]") : null;
+						if (chip) selectChip(chip);
+						else setSelected(null);
+					},
+					onPaste: (event) => {
+						event.preventDefault();
+						const parts = readDraftTransfer(event.clipboardData);
+						if (parts.length) insert(parts);
+					},
+					onDrop: (event) => {
+						event.preventDefault();
+						const parts = readDraftTransfer(event.dataTransfer);
+						if (parts.length) insert(parts);
+					},
+					onCopy: (event) => handleCopy(event, false),
+					onCut: (event) => handleCopy(event, true)
+				}), selected && !disabled ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					role: "group",
+					"aria-label": t("Attachment actions"),
+					className: "dshc-im-composer__media-actions",
+					children: [
+						"Copy",
+						"Cut",
+						"Delete"
+					].map((action) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+						type: "button",
+						onMouseDown: (event) => event.preventDefault(),
+						onClick: () => void mediaAction(action),
+						children: t(action)
+					}, action))
+				}) : null]
+			});
+		});
+		// src/client/im/composer/send-draft.ts
+		/** Upload this snapshot's files, then publish the text and attachments as one message. */
+		async function sendDraft({ chatId, parts, replyToId, isCurrent }, submit) {
+			const sameTransport = transportIsCurrent();
+			const current = () => sameTransport() && isCurrent?.() !== false;
+			const media = parts.filter((part) => part.type === "media");
+			const text = draftText(parts).trim();
+			if (!current() || !text && media.length === 0) return null;
+			if (media.length > 4 || text.length > 8e3) throw Object.assign(/* @__PURE__ */ new Error("Message exceeds the draft limits"), { code: "IM_INVALID_INPUT" });
+			const mediaIds = [];
+			try {
+				for (const { id, file } of media) {
+					if (!current()) return null;
+					mediaIds.push(await uploadImMedia(chatId, file, {
+						uploadId: id,
+						isCurrent: current
+					}));
+				}
+			} catch (error) {
+				if (!current()) return null;
+				throw error;
+			}
+			if (!current()) return null;
+			return submit({
+				action: "im.messages.send",
+				chatId,
+				content: {
+					type: "text",
+					text
+				},
+				...replyToId && { replyToId },
+				...mediaIds.length > 0 && { mediaIds }
+			});
+		}
 		// src/client/im/composer/picker-panel.tsx
 		/** Grid of every emoji in the product palette. */
 		function EmojiGrid({ t, onEmoji }) {
@@ -10213,7 +10776,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}, gif.id))
 			});
 		}
-		/** Tabbed emoji, sticker and GIF picker pinned above the composer input. */
+		/** Tabbed emoji, sticker and GIF picker in the tools drawer. */
 		function ComposerPicker({ tab, emojiOnly, onTabChange, onClose, packs, gifs, onEmoji, onSticker, onGif, t }) {
 			const tabs = [{
 				value: "emoji",
@@ -10524,23 +11087,20 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		* Conversation composer: reply/edit context, text draft, attachments, polls,
 		* emoji picker and voice recorder.
 		*
-		* The draft stays in the reducer. Attachments for real rooms are uploaded in
-		* bounded parts before a send. The attachment sheet also displays sample
-		* content actions for older snapshots.
+		* Each room keeps an ordered draft. Local files enter the media upload route
+		* only when the user submits it.
 		* @module
 		*/
 		/** Recording cap, in seconds. */
 		const MAX_VOICE_SECONDS = 60;
+		const EMPTY_DRAFT = [];
+		const RECORDING_ERROR = "Could not record audio. Check microphone access and try again.";
 		/** Number of waveform bars carried by a voice message. */
 		const VOICE_BARS = 24;
 		/** A gradient pair from the product content palette, cycling deterministically. */
 		function paletteGradient(index) {
 			const gradient = MEDIA_GRADIENTS[index % MEDIA_GRADIENTS.length];
 			return gradient === void 0 ? ["#a1c4fd", "#c2e9fb"] : [gradient[0], gradient[1]];
-		}
-		/** An emoji from the product content palette, cycling deterministically. */
-		function paletteEmoji(index) {
-			return MEDIA_EMOJI[index % MEDIA_EMOJI.length] ?? "🌅";
 		}
 		/**
 		* Deterministic waveform of one voice message: `VOICE_BARS` values in 20–100,
@@ -10560,78 +11120,52 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const room = state.chats.find((item) => item.id === chatId);
 			const mediaEnabled = room?.mediaEnabled === true;
 			const pollEnabled = !live || room?.interactions === true;
-			const voiceEnabled = !live || mediaEnabled && typeof MediaRecorder === "function" && typeof AudioContext === "function" && typeof navigator.mediaDevices?.getUserMedia === "function";
+			const voiceEnabled = mediaEnabled && typeof MediaRecorder === "function" && typeof AudioContext === "function" && typeof navigator.mediaDevices?.getUserMedia === "function";
 			const fileInput = (0, react.useRef)(null);
-			const [uploading, setUploading] = (0, react.useState)(false);
-			const [uploadError, setUploadError] = (0, react.useState)("");
-			const draft = state.drafts[chatId] ?? "";
-			const [picker, setPicker] = (0, react.useState)(null);
-			const [pollOpen, setPollOpen] = (0, react.useState)(false);
+			const editor = (0, react.useRef)(null);
+			const more = (0, react.useRef)(null);
+			const drawer = (0, react.useRef)(null);
+			const drawerId = (0, react.useId)();
+			const [panel, setPanel] = (0, react.useState)(null);
+			const [submitting, setSubmitting] = (0, react.useState)(false);
+			const sending = (0, react.useRef)(false);
+			const mounted = (0, react.useRef)(false);
+			const [error, setError] = (0, react.useState)("");
+			const [editDraft, setEditDraft] = (0, react.useState)(() => textDraft(editing?.content.type === "text" ? editing.content.text : ""));
+			const draft = editing ? editDraft : state.drafts[chatId] ?? EMPTY_DRAFT;
+			const updateDraft = (parts) => {
+				setError("");
+				if (editing) setEditDraft(parts);
+				else dispatch({
+					type: "set-draft",
+					chatId,
+					draft: parts
+				});
+			};
 			const [recording, setRecording] = (0, react.useState)(null);
 			const [preparingVoice, setPreparingVoice] = (0, react.useState)(false);
+			const [recordedFile, setRecordedFile] = (0, react.useState)();
 			const [elapsed, setElapsed] = (0, react.useState)(0);
-			const textareaRef = (0, react.useRef)(null);
-			const caretRef = (0, react.useRef)(null);
 			const paletteIndex = (0, react.useRef)(0);
 			const recordingRef = (0, react.useRef)(null);
 			const voiceRequest = (0, react.useRef)();
-			const finishVoiceRef = (0, react.useRef)(() => {});
-			/** Write the controlled draft through the reducer. */
-			const updateDraft = (0, react.useCallback)((text) => {
-				dispatch({
-					type: "set-draft",
-					chatId,
-					text
-				});
-			}, [chatId, dispatch]);
-			(0, react.useEffect)(() => {
-				const node = textareaRef.current;
-				if (node === null) return;
-				node.style.height = "0px";
-				node.style.height = `${node.scrollHeight}px`;
-			}, [chatId, draft]);
-			(0, react.useEffect)(() => {
-				const caret = caretRef.current;
-				if (caret === null) return;
-				caretRef.current = null;
-				const node = textareaRef.current;
-				if (node === null) return;
-				node.focus();
-				node.setSelectionRange(caret, caret);
-				node.scrollTop = node.scrollHeight;
-			}, [draft]);
-			(0, react.useEffect)(() => {
-				setPicker(null);
-				setPollOpen(false);
-				setRecording(null);
-				setPreparingVoice(false);
-				recordingRef.current = null;
-				setElapsed(0);
-				if (!disabled) textareaRef.current?.focus();
+			(0, react.useLayoutEffect)(() => {
+				mounted.current = !disabled;
+				if (!disabled) editor.current?.focus();
 				return () => {
+					mounted.current = false;
 					voiceRequest.current?.abort();
-					voiceRequest.current = void 0;
 				};
-			}, [chatId, disabled]);
-			const prefilledFor = (0, react.useRef)(null);
-			(0, react.useEffect)(() => {
-				if (editing === void 0) {
-					prefilledFor.current = null;
-					return;
-				}
-				if (prefilledFor.current === editing.id) return;
-				prefilledFor.current = editing.id;
-				if (editing.content.type === "text") dispatch({
-					type: "set-draft",
-					chatId,
-					text: editing.content.text
-				});
-			}, [
-				chatId,
-				dispatch,
-				editing
-			]);
-			/** Attachments leave the text draft in the composer. */
+			}, [disabled]);
+			(0, react.useLayoutEffect)(() => {
+				if (panel === "poll") drawer.current?.querySelector("input")?.focus();
+				else if (panel) drawer.current?.querySelector("input:not([type=hidden]), button:not(:disabled)")?.focus();
+			}, [panel]);
+			function closePanel() {
+				setPanel(null);
+				more.current?.focus();
+			}
+			/** Legacy content actions leave the local text and media draft in place. */
 			const sendContent = (0, react.useCallback)((content, poll) => {
 				if (disabled || busy) return;
 				sendCommand({
@@ -10641,11 +11175,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					poll,
 					replyToId: replyTo?.id
 				}).then((result) => {
-					if (result === null) return;
+					if (result === null || !mounted.current) return;
 					onClearContext();
 					onSent?.();
-					setPicker(null);
-					setPollOpen(false);
+					setPanel(null);
 				});
 			}, [
 				busy,
@@ -10656,174 +11189,89 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				replyTo?.id,
 				sendCommand
 			]);
-			const sendFiles = (0, react.useCallback)(async (files) => {
-				if (files.length === 0 || busy || uploading || disabled) return;
-				if (files.length > 4) {
-					setUploadError("Choose up to four attachments.");
-					return;
-				}
-				setUploading(true);
-				setUploadError("");
+			const hasMedia = draft.some((part) => part.type === "media");
+			const canSend = !disabled && !busy && !submitting && !preparingVoice && !recording && (hasMedia ? mediaEnabled : draftText(draft).trim() !== "");
+			async function submit() {
+				if (!canSend || sending.current) return;
+				sending.current = true;
+				setPanel(null);
+				setSubmitting(true);
+				setError("");
 				try {
-					const mediaIds = [];
-					for (const file of files) mediaIds.push(await uploadImMedia(chatId, file));
-					if (await sendCommand({
-						action: "im.messages.send",
+					if (!(editing ? await sendCommand({
+						action: "im.messages.edit",
 						chatId,
-						mediaIds,
-						content: {
-							type: "text",
-							text: draft.trim()
-						},
-						replyToId: replyTo?.id
-					})) {
-						dispatch({
-							type: "message-sent",
-							chatId,
-							draft
-						});
-						onClearContext();
-						onSent?.();
-					}
-				} catch (error) {
-					setUploadError(failureOf(error).code);
-				} finally {
-					setUploading(false);
-				}
-			}, [
-				busy,
-				chatId,
-				disabled,
-				dispatch,
-				draft,
-				onClearContext,
-				onSent,
-				replyTo?.id,
-				sendCommand,
-				uploading
-			]);
-			const submit = (0, react.useCallback)(() => {
-				const text = draft.trim();
-				if (disabled || busy || uploading || text === "") return;
-				sendCommand(editing === void 0 ? {
-					action: "im.messages.send",
-					chatId,
-					content: {
-						type: "text",
-						text
-					},
-					replyToId: replyTo?.id
-				} : {
-					action: "im.messages.edit",
-					chatId,
-					messageId: editing.id,
-					text
-				}).then((result) => {
-					if (result === null) return;
-					dispatch({
+						messageId: editing.id,
+						text: draftText(draft).trim()
+					}) : await sendDraft({
+						chatId,
+						parts: draft,
+						replyToId: replyTo?.id,
+						isCurrent: () => mounted.current
+					}, sendCommand))) return;
+					if (!editing) dispatch({
 						type: "message-sent",
 						chatId,
 						draft
 					});
+					if (!mounted.current) return;
 					onClearContext();
-					if (editing === void 0) onSent?.();
-					setPicker(null);
-					setPollOpen(false);
-					textareaRef.current?.focus();
-				});
-			}, [
-				busy,
-				chatId,
-				disabled,
-				dispatch,
-				draft,
-				editing,
-				onClearContext,
-				onSent,
-				replyTo?.id,
-				sendCommand,
-				uploading
-			]);
-			const finishVoice = (0, react.useCallback)((send) => {
+					if (!editing) onSent?.();
+					setPanel(null);
+				} catch (cause) {
+					if (mounted.current) {
+						const code = failureOf(cause).code;
+						setError(code === "IM_MEDIA_TOO_LARGE" ? "Attachment too large. Remove it and choose a smaller file." : "Upload failed. Check the connection or replace the attachment, then send again.");
+					}
+				} finally {
+					sending.current = false;
+					if (mounted.current) {
+						setSubmitting(false);
+						requestAnimationFrame(() => editor.current?.focus());
+					}
+				}
+			}
+			(0, react.useLayoutEffect)(() => {
+				if (!recordedFile || panel === "voice") return;
+				editor.current?.insertFiles([recordedFile]);
+				setRecordedFile(void 0);
+			}, [panel, recordedFile]);
+			const addRecording = (0, react.useCallback)(async () => {
 				const active = recordingRef.current;
-				if (active === null) return;
+				if (!active) return;
 				recordingRef.current = null;
 				setRecording(null);
-				setElapsed(0);
-				if (active.capture && active.controller) {
-					const { controller } = active;
-					setPreparingVoice(send);
-					active.capture.finish(send).then((file) => {
-						if (file && !controller.signal.aborted) return sendFiles([file]);
-					}).catch(() => {
-						if (!controller.signal.aborted) setUploadError("Could not record audio.");
-					}).finally(() => {
-						if (voiceRequest.current === controller) {
-							voiceRequest.current = void 0;
-							setPreparingVoice(false);
-						}
-					});
-					return;
+				setPreparingVoice(true);
+				let file;
+				try {
+					file = await active.capture.finish(true);
+				} catch {
+					if (!active.controller.signal.aborted) setError(RECORDING_ERROR);
+				} finally {
+					if (voiceRequest.current === active.controller && mounted.current) {
+						voiceRequest.current = void 0;
+						setPreparingVoice(false);
+						setPanel(null);
+						if (file && !active.controller.signal.aborted) setRecordedFile(file);
+					}
 				}
-				if (!send) return;
-				const durationSec = Math.max(1, Math.min(MAX_VOICE_SECONDS, Math.round((Date.now() - active.startedAt) / 1e3)));
-				sendContent({
-					type: "voice",
-					durationSec,
-					waveform: voiceWaveform(durationSec)
-				});
-			}, [sendContent, sendFiles]);
-			(0, react.useEffect)(() => {
-				finishVoiceRef.current = finishVoice;
-			}, [finishVoice]);
+			}, []);
 			(0, react.useEffect)(() => {
 				if (recording === null) return void 0;
 				const tick = () => {
 					const seconds = Math.floor((Date.now() - recording.startedAt) / 1e3);
 					setElapsed(seconds);
-					if (seconds >= MAX_VOICE_SECONDS) finishVoiceRef.current(true);
+					if (seconds >= MAX_VOICE_SECONDS) addRecording();
 				};
 				tick();
 				const timer = window.setInterval(tick, 250);
 				return () => window.clearInterval(timer);
-			}, [recording]);
-			/** Append an emoji at the current selection of the input. */
-			const insertEmoji = (emoji) => {
-				const node = textareaRef.current;
-				if (node === null) {
-					updateDraft(`${draft}${emoji}`);
-					return;
-				}
-				const start = node.selectionStart ?? draft.length;
-				const end = node.selectionEnd ?? draft.length;
-				caretRef.current = start + emoji.length;
-				updateDraft(`${draft.slice(0, start)}${emoji}${draft.slice(end)}`);
-			};
+			}, [addRecording, recording]);
 			/** Advance the content palette so consecutive attachments differ. */
 			const nextPaletteIndex = () => {
 				const index = paletteIndex.current;
 				paletteIndex.current += 1;
 				return index;
-			};
-			const sendPhoto = () => {
-				const index = nextPaletteIndex();
-				sendContent({
-					type: "photo",
-					media: [{
-						id: localId("media"),
-						kind: "photo",
-						gradient: paletteGradient(index),
-						emoji: paletteEmoji(index)
-					}]
-				});
-			};
-			const sendFile = () => {
-				sendContent({
-					type: "file",
-					name: "meeting-notes.pdf",
-					sizeBytes: 348160,
-					ext: "pdf"
-				});
 			};
 			const sendLocation = () => {
 				sendContent({
@@ -10861,9 +11309,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							anonymous
 						}
 					}).then((receipt) => {
-						if (receipt) {
+						if (receipt && mounted.current) {
 							onClearContext();
-							setPollOpen(false);
+							setPanel(null);
 							onSent?.();
 						}
 					});
@@ -10912,125 +11360,75 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const chooseFiles = (accept) => {
 				const input = fileInput.current;
 				if (!input) return;
+				closePanel();
 				input.accept = accept;
 				input.click();
 			};
-			const openAttachSheet = (trigger) => {
-				setPicker(null);
-				const items = [];
-				if (!live || mediaEnabled) items.push({
-					id: "photo",
-					icon: "image",
-					label: t("Photo"),
-					onSelect: live ? () => chooseFiles("image/*") : sendPhoto
-				}, {
-					id: "file",
-					icon: "file",
-					label: t("File"),
-					onSelect: live ? () => chooseFiles("") : sendFile
-				});
-				if (pollEnabled) items.push({
-					id: "poll",
-					icon: "poll",
-					label: t("Poll"),
-					onSelect: () => setPollOpen(true)
-				});
-				if (!live) items.push({
-					id: "location",
-					icon: "location",
-					label: t("Location"),
-					onSelect: sendLocation
-				}, {
-					id: "contact",
-					icon: "contact-card",
-					label: t("Member"),
-					onSelect: openContactPicker
-				}, {
-					id: "sticker",
-					icon: "sticker",
-					label: t("Sticker"),
-					onSelect: () => {
-						setPollOpen(false);
-						setPicker("stickers");
-					}
-				}, {
-					id: "gif",
-					emoji: "🎞️",
-					label: t("GIF"),
-					onSelect: () => {
-						setPollOpen(false);
-						setPicker("gifs");
-					}
-				});
-				ui.sheet({
-					title: t("Attach"),
-					items
-				}, trigger);
-			};
 			const startRecording = async () => {
-				if (recordingRef.current || voiceRequest.current) return;
-				setPicker(null);
-				setPollOpen(false);
-				setUploadError("");
-				const active = { startedAt: Date.now() };
-				if (live) {
-					const controller = new AbortController();
-					voiceRequest.current = controller;
-					setPreparingVoice(true);
-					try {
-						const capture = await startVoiceRecording(controller.signal);
-						if (!capture || controller.signal.aborted) return;
-						Object.assign(active, {
-							capture,
-							controller,
-							startedAt: Date.now()
-						});
-					} catch {
-						if (!controller.signal.aborted) setUploadError("Could not record audio.");
-						return;
-					} finally {
-						if (voiceRequest.current === controller) {
-							if (!active.capture) voiceRequest.current = void 0;
-							setPreparingVoice(false);
-						}
+				if (recordingRef.current || voiceRequest.current || !voiceEnabled) return;
+				if (draft.filter((part) => part.type === "media").length >= 4) {
+					setError("Remove an attachment before recording. Each message can include up to four.");
+					return;
+				}
+				setError("");
+				setElapsed(0);
+				setPanel("voice");
+				const controller = new AbortController();
+				voiceRequest.current = controller;
+				setPreparingVoice(true);
+				try {
+					const capture = await startVoiceRecording(controller.signal);
+					if (!capture || controller.signal.aborted) return;
+					const active = {
+						startedAt: Date.now(),
+						capture,
+						controller
+					};
+					recordingRef.current = active;
+					setRecording(active);
+					setElapsed(0);
+				} catch {
+					if (!controller.signal.aborted) {
+						setError(RECORDING_ERROR);
+						closePanel();
+					}
+				} finally {
+					if (voiceRequest.current === controller) {
+						if (!recordingRef.current) voiceRequest.current = void 0;
+						if (mounted.current) setPreparingVoice(false);
 					}
 				}
-				recordingRef.current = active;
-				setRecording(active);
-				setElapsed(0);
 			};
-			const togglePicker = () => {
-				setPollOpen(false);
-				setPicker((current) => current === null ? "emoji" : null);
-			};
-			const handleTextareaKeyDown = (event) => {
-				if (event.key !== "Enter" || event.shiftKey) return;
-				if (event.nativeEvent.isComposing) return;
-				event.preventDefault();
-				submit();
-			};
+			function dismissPanel() {
+				if (panel === "voice") {
+					voiceRequest.current?.abort();
+					voiceRequest.current = void 0;
+					recordingRef.current = null;
+					setRecording(null);
+					setPreparingVoice(false);
+				}
+				closePanel();
+			}
 			const handleKeyDown = (event) => {
 				if (event.key !== "Escape") return;
-				if (picker !== null) {
+				if (panel) {
 					event.stopPropagation();
-					setPicker(null);
-					return;
-				}
-				if (pollOpen) {
-					event.stopPropagation();
-					setPollOpen(false);
-					return;
-				}
-				if (recording !== null) {
-					event.stopPropagation();
-					finishVoice(false);
-					return;
-				}
-				if (replyTo !== void 0 || editing !== void 0) {
+					dismissPanel();
+				} else if (replyTo || editing) {
 					event.stopPropagation();
 					onClearContext();
 				}
 			};
+			const tool = (icon, label, action, name) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+				className: "dshc-im-composer__tool",
+				type: "button",
+				"aria-label": name && t(name),
+				onClick: action,
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+					name: icon,
+					size: 21
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t(label) })]
+			});
 			const context = editing !== void 0 ? {
 				kind: "edit",
 				title: t("Editing message"),
@@ -11088,23 +11486,17 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							})
 						]
 					}),
-					pollOpen ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PollEditor, {
-						t,
-						live,
-						onCreate: createPoll,
-						onCancel: () => setPollOpen(false)
-					}) : null,
-					uploadError ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+					error || hasMedia && !mediaEnabled ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
 						className: "dshc-im-discovery-error",
 						role: "alert",
-						children: t(uploadError)
+						children: t(error || "Attachments are unavailable in this room. Remove them to send the text.")
 					}) : null,
-					uploading ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+					submitting && hasMedia ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
 						className: "dshc-im-note",
 						role: "status",
-						children: t("Uploading attachments")
+						children: t("Sending attachments…")
 					}) : null,
-					mediaEnabled ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+					mediaEnabled && !editing ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
 						type: "file",
 						ref: fileInput,
 						hidden: true,
@@ -11112,113 +11504,134 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						onChange: (event) => {
 							const files = Array.from(event.currentTarget.files ?? []);
 							event.currentTarget.value = "";
-							sendFiles(files);
+							if (files.length) editor.current?.insertFiles(files);
 						}
 					}) : null,
-					recording === null ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 						className: "dshc-im-composer__bar",
 						children: [
-							editing === void 0 && (mediaEnabled || pollEnabled) ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
-								icon: "attach",
-								label: t("Attach"),
-								hasPopup: "dialog",
-								disabled: busy || uploading || preparingVoice,
-								onClick: (event) => openAttachSheet(event.currentTarget)
-							}) : null,
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-								className: "dshc-im-composer__field",
-								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("textarea", {
-									ref: textareaRef,
-									className: "dshc-im-composer__input",
-									rows: 1,
-									value: draft,
-									placeholder: t("Write a message"),
-									"aria-label": t("Write a message"),
-									spellCheck: false,
-									maxLength: live ? 8e3 : void 0,
-									disabled: preparingVoice,
-									onChange: (event) => updateDraft(event.target.value),
-									onKeyDown: handleTextareaKeyDown
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+								type: "button",
+								ref: more,
+								className: "dshc-im-composer__more",
+								"aria-label": t("Message tools"),
+								title: t("Message tools"),
+								"aria-expanded": panel !== null,
+								"aria-controls": panel ? drawerId : void 0,
+								disabled: submitting,
+								onClick: () => panel ? dismissPanel() : setPanel("tools"),
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+									name: "add",
+									size: 23
 								})
 							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
-								icon: "emoji",
-								label: t(live ? "Emoji" : "Emoji and stickers"),
-								active: picker !== null,
-								disabled: preparingVoice,
-								onClick: togglePicker
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+								className: "dshc-im-composer__field",
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DraftEditor, {
+									ref: editor,
+									value: draft,
+									onChange: updateDraft,
+									onSubmit: () => void submit(),
+									onError: setError,
+									mediaEnabled: mediaEnabled && !editing,
+									disabled: submitting || panel === "voice",
+									maxLength: MAX_DRAFT_TEXT,
+									t
+								})
 							}),
-							draft.trim() === "" ? voiceEnabled && !editing ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
-								icon: "mic",
-								label: t("Record voice message"),
-								disabled: busy || uploading || preparingVoice,
-								onClick: () => void startRecording()
-							}) : null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
 								type: "button",
 								className: "dshc-im-composer__send",
 								"aria-label": t("Send"),
 								title: t("Send"),
-								disabled: busy || uploading || preparingVoice,
-								onClick: submit,
+								disabled: !canSend,
+								onClick: () => void submit(),
 								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
 									name: "send",
-									size: 20
+									size: 19
 								})
 							})
 						]
-					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: "dshc-im-composer__recording",
-						role: "status",
-						"aria-live": "polite",
-						"aria-label": t("Recording voice message"),
-						children: [
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-im-composer__dot",
-								"aria-hidden": "true"
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-im-composer__timer",
-								children: formatDuration(elapsed)
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-								className: "dshc-im-composer__recwave",
-								"aria-hidden": "true",
-								children: waveform.map((value, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-									className: "dshc-im-composer__recbar",
-									style: { height: `${value}%` }
-								}, index))
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-								className: "dshc-im-composer__recactions",
-								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
-									icon: "close",
-									label: t("Cancel recording"),
-									onClick: () => finishVoice(false)
-								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
-									type: "button",
-									className: "dshc-im-composer__send",
-									"aria-label": t("Send voice message"),
-									title: t("Send voice message"),
-									onClick: () => finishVoice(true),
-									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
-										name: "send",
-										size: 20
-									})
-								})]
-							})
-						]
 					}),
-					picker === null || recording !== null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ComposerPicker, {
-						tab: picker,
-						emojiOnly: live,
-						onTabChange: setPicker,
-						onClose: () => setPicker(null),
-						packs: state.stickerPacks,
-						gifs: state.gifs,
-						onEmoji: insertEmoji,
-						onSticker: sendSticker,
-						onGif: sendGif,
-						t
+					panel && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						id: drawerId,
+						ref: drawer,
+						className: "dshc-im-composer__drawer",
+						role: "region",
+						"aria-label": t("Message tools"),
+						children: panel === "tools" ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-composer__tools",
+							children: [
+								tool("emoji", "Emoji", () => setPanel("emoji")),
+								!editing && mediaEnabled && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [tool("image", "Photo", () => chooseFiles("image/*")), tool("file", "File", () => chooseFiles(""))] }),
+								!editing && voiceEnabled && tool("mic", "Voice", () => void startRecording(), "Record voice message"),
+								!editing && pollEnabled && tool("poll", "Poll", () => setPanel("poll")),
+								!editing && !live && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+									tool("location", "Location", sendLocation),
+									tool("contact-card", "Member", openContactPicker),
+									tool("sticker", "Sticker", () => setPanel("stickers")),
+									tool("video", "GIF", () => setPanel("gifs"))
+								] })
+							]
+						}) : panel === "poll" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PollEditor, {
+							t,
+							live,
+							onCreate: createPoll,
+							onCancel: closePanel
+						}) : panel === "voice" ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-composer__recording",
+							role: "status",
+							"aria-live": "polite",
+							"aria-label": t("Recording voice message"),
+							children: [
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-composer__dot",
+									"aria-hidden": "true"
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-im-composer__timer",
+									children: formatDuration(elapsed)
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+									className: "dshc-im-composer__recwave",
+									"aria-hidden": "true",
+									children: waveform.map((value, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-composer__recbar",
+										style: { height: `${value}%` }
+									}, index))
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+									className: "dshc-im-composer__recactions",
+									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+										icon: "close",
+										label: t("Cancel recording"),
+										onClick: dismissPanel
+									}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+										type: "button",
+										className: "dshc-im-composer__send",
+										"aria-label": t("Add recording to draft"),
+										title: t("Add recording to draft"),
+										disabled: !recording || preparingVoice,
+										onClick: () => void addRecording(),
+										children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+											name: "check",
+											size: 20
+										})
+									})]
+								})
+							]
+						}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ComposerPicker, {
+							tab: panel,
+							emojiOnly: live || !!editing,
+							onTabChange: setPanel,
+							onClose: closePanel,
+							packs: state.stickerPacks,
+							gifs: state.gifs,
+							onEmoji: (emoji) => editor.current?.insertText(emoji),
+							onSticker: sendSticker,
+							onGif: sendGif,
+							t
+						})
 					})
 				]
 			});
@@ -11612,6 +12025,25 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				setAtBottom(true);
 				setMissed(0);
 			}, []);
+			const visibleChatId = chat?.id;
+			(0, react.useLayoutEffect)(() => {
+				const log = scrollRef.current;
+				if (!log || focusedHistory) return;
+				let previousHeight = log.clientHeight;
+				const observer = new ResizeObserver(() => {
+					const height = log.clientHeight;
+					if (height === previousHeight) return;
+					const previousBottom = Math.max(0, log.scrollHeight - previousHeight);
+					previousHeight = height;
+					if (Math.abs(previousBottom - log.scrollTop) <= 1) scrollToBottom();
+				});
+				observer.observe(log);
+				return () => observer.disconnect();
+			}, [
+				focusedHistory,
+				scrollToBottom,
+				visibleChatId
+			]);
 			const jumpToMessage = (0, react.useCallback)((messageId) => {
 				const container = scrollRef.current;
 				if (container === null) return false;
@@ -11901,7 +12333,11 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				onSent: focusedHistory ? showLatest : void 0,
 				disabled: !writable,
 				disabledHint: composerHint
-			})] });
+			}, JSON.stringify([
+				state.me.id,
+				editing?.id,
+				writable
+			]))] });
 			const renderLogItem = (item) => {
 				if (item.kind === "day") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 					className: "dshc-im-chat__day",
@@ -13663,7 +14099,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				discovery: bootstrap?.discovery,
 				features: bootstrap?.features,
 				favorites: bootstrap?.favorites,
-				drafts: Object.fromEntries(Object.entries(bootstrap?.local?.drafts ?? {}).filter(([id]) => roomsById.has(id))),
+				drafts: Object.fromEntries(Object.entries(bootstrap?.local?.drafts ?? {}).filter(([id]) => roomsById.has(id)).map(([id, text]) => [id, textDraft(text)])),
 				settings: {
 					...DEFAULT_SETTINGS,
 					...bootstrap?.local?.settings
@@ -13796,7 +14232,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						...state,
 						drafts: {
 							...state.drafts,
-							[action.chatId]: ""
+							[action.chatId]: []
 						}
 					};
 				case "react": {
@@ -13836,7 +14272,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					...state,
 					drafts: {
 						...state.drafts,
-						[action.chatId]: action.text
+						[action.chatId]: action.draft
 					}
 				};
 				case "read":
@@ -19831,7 +20267,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			(0, react.useEffect)(() => {
 				if (!current) return;
 				const preferences = {
-					drafts: Object.fromEntries(Object.entries(drafts).filter(([, text]) => text !== "").slice(-24).map(([key, text]) => [key, text.slice(0, 8e3)])),
+					drafts: Object.fromEntries(Object.entries(drafts).map(([id, parts]) => [id, draftText(parts)]).filter(([, text]) => text !== "").slice(-24).map(([key, text]) => [key, text.slice(0, 8e3)])),
 					folders: folders.filter((item) => !item.builtin).slice(-32),
 					recentSearches: recentSearches.slice(0, 30),
 					settings,
@@ -20932,7 +21368,17 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		*/
 		const IM_COMPOSER_ZH = {
 			"Write a message": "写消息",
-			Attach: "附件",
+			"Message tools": "消息工具",
+			"Attachment actions": "附件操作",
+			Cut: "剪切",
+			"Clipboard access failed. Allow clipboard access or use the keyboard shortcut to copy the attachment.": "无法访问剪贴板。请允许剪贴板访问，或使用复制快捷键复制附件。",
+			"This conversation cannot attach files. Paste text instead.": "本会话无法添加附件，请粘贴文字。",
+			"The message is too long. Shorten the text and try again.": "消息过长，请缩短文字后重试。",
+			"Attachments are unavailable in this room. Remove them to send the text.": "此会话当前无法发送附件，请移除附件后发送文字。",
+			"Attachment too large. Remove it and choose a smaller file.": "附件过大，请移除后选择较小的文件。",
+			"Upload failed. Check the connection or replace the attachment, then send again.": "上传失败。请检查网络连接或更换附件，然后重新发送。",
+			"Remove an attachment before recording. Each message can include up to four.": "每条消息最多包含四个附件，请先移除一个附件再录音。",
+			"Sending attachments…": "正在发送附件…",
 			Photo: "图片",
 			File: "文件",
 			Poll: "投票",
@@ -20959,10 +21405,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Cancel reply": "取消回复",
 			Channel: "频道",
 			"Record voice message": "录制语音消息",
-			"Could not record audio.": "无法录制语音。",
+			"Could not record audio. Check microphone access and try again.": "无法录制语音，请检查麦克风权限后重试。",
 			"Recording voice message": "正在录制语音消息",
 			"Cancel recording": "取消录制",
-			"Send voice message": "发送语音消息",
+			"Add recording to draft": "将录音加入草稿",
 			"Create poll": "创建投票",
 			"Ask a question": "提出问题",
 			"Poll question": "投票问题",

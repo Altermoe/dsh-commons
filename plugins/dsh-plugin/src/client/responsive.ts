@@ -108,10 +108,9 @@ const MINI = `
   .dshc-root .dshc-im-guide__diagram svg{display:none}
   .dshc-root .dshc-im-chat__scroll{padding-inline:6px}
   .dshc-root .dshc-im-chat__pinned{padding-inline:8px}
-  .dshc-root .dshc-im-composer{padding-inline:6px;gap:4px}
-  .dshc-root .dshc-im-composer__field{padding-inline:9px;gap:4px}
-  .dshc-root .dshc-im-composer__tools{display:none}
-  .dshc-root .dshc-im-composer__action{width:32px;height:32px}
+  .dshc-root .dshc-im-composer{padding-inline:6px}
+  .dshc-root .dshc-im-composer__field{padding-inline:2px}
+  .dshc-root .dshc-im-composer__more,.dshc-root .dshc-im-composer__send{width:34px;height:34px}
   .dshc-root .dshc-im-msg__bubble{max-width:100%}
   .dshc-root .dshc-im-media-grid{max-width:100%}
   .dshc-root .dshc-im-profilecard{grid-template-columns:auto minmax(0,1fr);gap:6px;padding:10px}
@@ -307,9 +306,9 @@ const SPLIT = `
   .dshc-root .dshc-im-main .dshc-im-header,.dshc-root .dshc-im-main .dshc-im-chat__selbar,
   .dshc-root .dshc-im-main .dshc-im-composer,.dshc-root .dshc-im-main .dshc-im-chat__scroll,
   .dshc-root .dshc-im-main .dshc-im-chat__pinned,.dshc-root .dshc-im-main .dshc-im-screen__scroll{padding-inline:6px}
-  .dshc-root .dshc-im-main .dshc-im-header .dshc-im-iconbtn,.dshc-root .dshc-im-main .dshc-im-chat__selbar .dshc-im-iconbtn,
-  .dshc-root .dshc-im-main .dshc-im-composer__bar .dshc-im-iconbtn,.dshc-root .dshc-im-main .dshc-im-composer__send{width:32px;height:32px}
-  .dshc-root .dshc-im-main .dshc-im-composer__field{padding-inline:6px}
+  .dshc-root .dshc-im-main .dshc-im-header .dshc-im-iconbtn,.dshc-root .dshc-im-main .dshc-im-chat__selbar .dshc-im-iconbtn{width:32px;height:32px}
+  .dshc-root .dshc-im-main .dshc-im-composer__more,.dshc-root .dshc-im-main .dshc-im-composer__send{width:34px;height:34px}
+  .dshc-root .dshc-im-main .dshc-im-composer__field{padding-inline:2px}
   .dshc-root .dshc-im-main .dshc-im-chat__header .dshc-im-avatar--sm{width:28px;height:28px}
   .dshc-root .dshc-im-main .dshc-im-chat__header .dshc-im-header__identity{gap:4px}
   .dshc-root .dshc-im-main .dshc-im-header__title{font-size:14px}

@@ -2,32 +2,42 @@
  * Conversation composer: reply/edit context, text draft, attachments, polls,
  * emoji picker and voice recorder.
  *
- * The draft stays in the reducer. Attachments for real rooms are uploaded in
- * bounded parts before a send. The attachment sheet also displays sample
- * content actions for older snapshots.
+ * Each room keeps an ordered draft. Local files enter the media upload route
+ * only when the user submits it.
  * @module
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
-import { failureOf, uploadImMedia } from '../api.js';
+import { failureOf } from '../api.js';
+import { DraftEditor, type DraftEditorHandle } from './composer/draft-editor.js';
+import {
+  draftText,
+  MAX_DRAFT_MEDIA,
+  MAX_DRAFT_TEXT,
+  textDraft,
+  type DraftPart,
+} from './composer/draft.js';
+import { sendDraft } from './composer/send-draft.js';
 import { ComposerPicker } from './composer/picker-panel.js';
 import type { ComposerPickerTab } from './composer/picker-panel.js';
 import { PollEditor } from './composer/poll-editor.js';
 import type { ComposerPollDraft } from './composer/poll-editor.js';
 import { startVoiceRecording, type VoiceRecording } from './composer/recording.js';
 import type { ComposerProps } from './contracts.js';
-import { MEDIA_EMOJI, MEDIA_GRADIENTS } from './content.js';
+import { MEDIA_GRADIENTS } from './content.js';
 import { useImApp } from './context.js';
-import { Icon } from './icons.js';
+import { Icon, type IconName } from './icons.js';
 import { excerptOf, formatDuration, localId, memberDirectory, userName } from './model.js';
-import type { ImSheetItem } from './nav.js';
 import { IconButton } from './primitives.js';
 import type { ImContent, ImGif, ImPoll, ImStickerPack } from './types.js';
 
 /** Recording cap, in seconds. */
 const MAX_VOICE_SECONDS = 60;
-type Recording = { startedAt: number; capture?: VoiceRecording; controller?: AbortController };
+type Recording = { startedAt: number; capture: VoiceRecording; controller: AbortController };
+type Panel = 'tools' | 'poll' | 'voice' | ComposerPickerTab;
+const EMPTY_DRAFT: DraftPart[] = [];
+const RECORDING_ERROR = 'Could not record audio. Check microphone access and try again.';
 
 /** Number of waveform bars carried by a voice message. */
 const VOICE_BARS = 24;
@@ -36,11 +46,6 @@ const VOICE_BARS = 24;
 function paletteGradient(index: number): [string, string] {
   const gradient = MEDIA_GRADIENTS[index % MEDIA_GRADIENTS.length];
   return gradient === undefined ? ['#a1c4fd', '#c2e9fb'] : [gradient[0], gradient[1]];
-}
-
-/** An emoji from the product content palette, cycling deterministically. */
-function paletteEmoji(index: number): string {
-  return MEDIA_EMOJI[index % MEDIA_EMOJI.length] ?? '🌅';
 }
 
 /**
@@ -79,88 +84,58 @@ export function Composer({
   const mediaEnabled = room?.mediaEnabled === true;
   const pollEnabled = !live || room?.interactions === true;
   const voiceEnabled =
-    !live ||
-    (mediaEnabled &&
-      typeof MediaRecorder === 'function' &&
-      typeof AudioContext === 'function' &&
-      typeof navigator.mediaDevices?.getUserMedia === 'function');
-  const fileInput = useRef<HTMLInputElement | null>(null);
-  const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState('');
-  const draft = state.drafts[chatId] ?? '';
-  const [picker, setPicker] = useState<ComposerPickerTab | null>(null);
-  const [pollOpen, setPollOpen] = useState(false);
+    mediaEnabled &&
+    typeof MediaRecorder === 'function' &&
+    typeof AudioContext === 'function' &&
+    typeof navigator.mediaDevices?.getUserMedia === 'function';
+  const fileInput = useRef<HTMLInputElement>(null);
+  const editor = useRef<DraftEditorHandle>(null);
+  const more = useRef<HTMLButtonElement>(null);
+  const drawer = useRef<HTMLDivElement>(null);
+  const drawerId = useId();
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const sending = useRef(false);
+  const mounted = useRef(false);
+  const [error, setError] = useState('');
+  const [editDraft, setEditDraft] = useState(() =>
+    textDraft(editing?.content.type === 'text' ? editing.content.text : ''),
+  );
+  const draft = editing ? editDraft : (state.drafts[chatId] ?? EMPTY_DRAFT);
+  const updateDraft = (parts: DraftPart[]) => {
+    setError('');
+    if (editing) setEditDraft(parts);
+    else dispatch({ type: 'set-draft', chatId, draft: parts });
+  };
   const [recording, setRecording] = useState<Recording | null>(null);
   const [preparingVoice, setPreparingVoice] = useState(false);
+  const [recordedFile, setRecordedFile] = useState<File>();
   const [elapsed, setElapsed] = useState(0);
-
-  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-  const caretRef = useRef<number | null>(null);
   const paletteIndex = useRef(0);
   const recordingRef = useRef<Recording | null>(null);
   const voiceRequest = useRef<AbortController>();
-  const finishVoiceRef = useRef<(send: boolean) => void>(() => {});
-
-  /** Write the controlled draft through the reducer. */
-  const updateDraft = useCallback(
-    (text: string): void => {
-      dispatch({ type: 'set-draft', chatId, text });
-    },
-    [chatId, dispatch],
-  );
-
-  // Grow the textarea with its content; the CSS max-height clamps it to 4 lines
-  // and turns the overflow into a scroll area.
-  useEffect(() => {
-    const node = textareaRef.current;
-    if (node === null) return;
-    node.style.height = '0px';
-    node.style.height = `${node.scrollHeight}px`;
-  }, [chatId, draft]);
-
-  // Restore the caret after an emoji was appended at the previous selection.
-  useEffect(() => {
-    const caret = caretRef.current;
-    if (caret === null) return;
-    caretRef.current = null;
-    const node = textareaRef.current;
-    if (node === null) return;
-    node.focus();
-    node.setSelectionRange(caret, caret);
-    node.scrollTop = node.scrollHeight;
-  }, [draft]);
-
-  // Switching conversation drops transient panels, timers and the recorder.
-  useEffect(() => {
-    setPicker(null);
-    setPollOpen(false);
-    setRecording(null);
-    setPreparingVoice(false);
-    recordingRef.current = null;
-    setElapsed(0);
-    if (!disabled) textareaRef.current?.focus();
+  useLayoutEffect(() => {
+    mounted.current = !disabled;
+    if (!disabled) editor.current?.focus();
     return () => {
+      mounted.current = false;
       voiceRequest.current?.abort();
-      voiceRequest.current = undefined;
     };
-  }, [chatId, disabled]);
+  }, [disabled]);
+  useLayoutEffect(() => {
+    if (panel === 'poll') drawer.current?.querySelector<HTMLInputElement>('input')?.focus();
+    else if (panel)
+      drawer.current
+        ?.querySelector<HTMLElement>('input:not([type=hidden]), button:not(:disabled)')
+        ?.focus();
+  }, [panel]);
 
-  // Entering edit mode replaces the draft with the message text once per target
-  // message; the ref keeps a cleared draft from being refilled on every render.
-  const prefilledFor = useRef<string | null>(null);
-  useEffect(() => {
-    if (editing === undefined) {
-      prefilledFor.current = null;
-      return;
-    }
-    if (prefilledFor.current === editing.id) return;
-    prefilledFor.current = editing.id;
-    if (editing.content.type === 'text') {
-      dispatch({ type: 'set-draft', chatId, text: editing.content.text });
-    }
-  }, [chatId, dispatch, editing]);
+  function closePanel() {
+    setPanel(null);
+    more.current?.focus();
+  }
 
-  /** Attachments leave the text draft in the composer. */
+  /** Legacy content actions leave the local text and media draft in place. */
   const sendContent = useCallback(
     (content: ImContent, poll?: ImPoll): void => {
       if (disabled || busy) return;
@@ -171,184 +146,112 @@ export function Composer({
         poll,
         replyToId: replyTo?.id,
       }).then((result) => {
-        if (result === null) return;
+        if (result === null || !mounted.current) return;
         onClearContext();
         onSent?.();
-        setPicker(null);
-        setPollOpen(false);
+        setPanel(null);
       });
     },
     [busy, chatId, disabled, onClearContext, onSent, replyTo?.id, sendCommand],
   );
 
-  const sendFiles = useCallback(
-    async (files: File[]) => {
-      if (files.length === 0 || busy || uploading || disabled) return;
-      if (files.length > 4) {
-        setUploadError('Choose up to four attachments.');
-        return;
-      }
-      setUploading(true);
-      setUploadError('');
-      try {
-        const mediaIds = [];
-        for (const file of files) mediaIds.push(await uploadImMedia(chatId, file));
-        const receipt = await sendCommand({
-          action: 'im.messages.send',
-          chatId,
-          mediaIds,
-          content: { type: 'text', text: draft.trim() },
-          replyToId: replyTo?.id,
-        });
-        if (receipt) {
-          dispatch({ type: 'message-sent', chatId, draft });
-          onClearContext();
-          onSent?.();
-        }
-      } catch (error) {
-        setUploadError(failureOf(error).code);
-      } finally {
-        setUploading(false);
-      }
-    },
-    [
-      busy,
-      chatId,
-      disabled,
-      dispatch,
-      draft,
-      onClearContext,
-      onSent,
-      replyTo?.id,
-      sendCommand,
-      uploading,
-    ],
-  );
+  const hasMedia = draft.some((part) => part.type === 'media');
+  const canSend =
+    !disabled &&
+    !busy &&
+    !submitting &&
+    !preparingVoice &&
+    !recording &&
+    (hasMedia ? mediaEnabled : draftText(draft).trim() !== '');
 
-  const submit = useCallback((): void => {
-    const text = draft.trim();
-    if (disabled || busy || uploading || text === '') return;
-    void sendCommand(
-      editing === undefined
-        ? {
-            action: 'im.messages.send',
+  async function submit() {
+    if (!canSend || sending.current) return;
+    sending.current = true;
+    setPanel(null);
+    setSubmitting(true);
+    setError('');
+    try {
+      const receipt = editing
+        ? await sendCommand({
+            action: 'im.messages.edit',
             chatId,
-            content: { type: 'text', text },
-            replyToId: replyTo?.id,
-          }
-        : { action: 'im.messages.edit', chatId, messageId: editing.id, text },
-    ).then((result) => {
-      if (result === null) return;
-      dispatch({ type: 'message-sent', chatId, draft });
+            messageId: editing.id,
+            text: draftText(draft).trim(),
+          })
+        : await sendDraft(
+            { chatId, parts: draft, replyToId: replyTo?.id, isCurrent: () => mounted.current },
+            sendCommand,
+          );
+      if (!receipt) return;
+      if (!editing) dispatch({ type: 'message-sent', chatId, draft });
+      if (!mounted.current) return;
       onClearContext();
-      if (editing === undefined) onSent?.();
-      setPicker(null);
-      setPollOpen(false);
-      textareaRef.current?.focus();
-    });
-  }, [
-    busy,
-    chatId,
-    disabled,
-    dispatch,
-    draft,
-    editing,
-    onClearContext,
-    onSent,
-    replyTo?.id,
-    sendCommand,
-    uploading,
-  ]);
-
-  const finishVoice = useCallback(
-    (send: boolean): void => {
-      const active = recordingRef.current;
-      if (active === null) return;
-      recordingRef.current = null;
-      setRecording(null);
-      setElapsed(0);
-      if (active.capture && active.controller) {
-        const { controller } = active;
-        setPreparingVoice(send);
-        void active.capture
-          .finish(send)
-          .then((file) => {
-            if (file && !controller.signal.aborted) return sendFiles([file]);
-          })
-          .catch(() => {
-            if (!controller.signal.aborted) setUploadError('Could not record audio.');
-          })
-          .finally(() => {
-            if (voiceRequest.current === controller) {
-              voiceRequest.current = undefined;
-              setPreparingVoice(false);
-            }
-          });
-        return;
+      if (!editing) onSent?.();
+      setPanel(null);
+    } catch (cause) {
+      if (mounted.current) {
+        const code = failureOf(cause).code;
+        setError(
+          code === 'IM_MEDIA_TOO_LARGE'
+            ? 'Attachment too large. Remove it and choose a smaller file.'
+            : 'Upload failed. Check the connection or replace the attachment, then send again.',
+        );
       }
-      if (!send) return;
-      const durationSec = Math.max(
-        1,
-        Math.min(MAX_VOICE_SECONDS, Math.round((Date.now() - active.startedAt) / 1000)),
-      );
-      sendContent({ type: 'voice', durationSec, waveform: voiceWaveform(durationSec) });
-    },
-    [sendContent, sendFiles],
-  );
-  useEffect(() => {
-    finishVoiceRef.current = finishVoice;
-  }, [finishVoice]);
+    } finally {
+      sending.current = false;
+      if (mounted.current) {
+        setSubmitting(false);
+        requestAnimationFrame(() => editor.current?.focus());
+      }
+    }
+  }
 
-  // Advance the recording timer; at the 60s cap the message sends itself.
+  // Restore the editable field before inserting the finished recording at its saved caret.
+  useLayoutEffect(() => {
+    if (!recordedFile || panel === 'voice') return;
+    editor.current?.insertFiles([recordedFile]);
+    setRecordedFile(undefined);
+  }, [panel, recordedFile]);
+
+  const addRecording = useCallback(async (): Promise<void> => {
+    const active = recordingRef.current;
+    if (!active) return;
+    recordingRef.current = null;
+    setRecording(null);
+    setPreparingVoice(true);
+    let file: File | undefined;
+    try {
+      file = await active.capture.finish(true);
+    } catch {
+      if (!active.controller.signal.aborted) setError(RECORDING_ERROR);
+    } finally {
+      if (voiceRequest.current === active.controller && mounted.current) {
+        voiceRequest.current = undefined;
+        setPreparingVoice(false);
+        setPanel(null);
+        if (file && !active.controller.signal.aborted) setRecordedFile(file);
+      }
+    }
+  }, []);
+
+  // Advance the recording timer; at the cap the recording is added to the draft.
   useEffect(() => {
     if (recording === null) return undefined;
     const tick = (): void => {
       const seconds = Math.floor((Date.now() - recording.startedAt) / 1000);
       setElapsed(seconds);
-      if (seconds >= MAX_VOICE_SECONDS) finishVoiceRef.current(true);
+      if (seconds >= MAX_VOICE_SECONDS) void addRecording();
     };
     tick();
     const timer = window.setInterval(tick, 250);
     return () => window.clearInterval(timer);
-  }, [recording]);
-
-  /** Append an emoji at the current selection of the input. */
-  const insertEmoji = (emoji: string): void => {
-    const node = textareaRef.current;
-    if (node === null) {
-      updateDraft(`${draft}${emoji}`);
-      return;
-    }
-    const start = node.selectionStart ?? draft.length;
-    const end = node.selectionEnd ?? draft.length;
-    caretRef.current = start + emoji.length;
-    updateDraft(`${draft.slice(0, start)}${emoji}${draft.slice(end)}`);
-  };
+  }, [addRecording, recording]);
 
   /** Advance the content palette so consecutive attachments differ. */
   const nextPaletteIndex = (): number => {
     const index = paletteIndex.current;
     paletteIndex.current += 1;
     return index;
-  };
-
-  const sendPhoto = (): void => {
-    const index = nextPaletteIndex();
-    sendContent({
-      type: 'photo',
-      media: [
-        {
-          id: localId('media'),
-          kind: 'photo',
-          gradient: paletteGradient(index),
-          emoji: paletteEmoji(index),
-        },
-      ],
-    });
-  };
-
-  const sendFile = (): void => {
-    sendContent({ type: 'file', name: 'meeting-notes.pdf', sizeBytes: 348_160, ext: 'pdf' });
   };
 
   const sendLocation = (): void => {
@@ -377,9 +280,9 @@ export function Composer({
         chatId,
         poll: { question, options, multiple, anonymous },
       }).then((receipt) => {
-        if (receipt) {
+        if (receipt && mounted.current) {
           onClearContext();
-          setPollOpen(false);
+          setPanel(null);
           onSent?.();
         }
       });
@@ -424,126 +327,76 @@ export function Composer({
   const chooseFiles = (accept: string): void => {
     const input = fileInput.current;
     if (!input) return;
+    closePanel();
     input.accept = accept;
     input.click();
   };
 
-  const openAttachSheet = (trigger: HTMLButtonElement): void => {
-    setPicker(null);
-    const items: ImSheetItem[] = [];
-    if (!live || mediaEnabled) {
-      items.push(
-        {
-          id: 'photo',
-          icon: 'image',
-          label: t('Photo'),
-          onSelect: live ? () => chooseFiles('image/*') : sendPhoto,
-        },
-        {
-          id: 'file',
-          icon: 'file',
-          label: t('File'),
-          onSelect: live ? () => chooseFiles('') : sendFile,
-        },
-      );
-    }
-    if (pollEnabled) {
-      items.push({ id: 'poll', icon: 'poll', label: t('Poll'), onSelect: () => setPollOpen(true) });
-    }
-    if (!live) {
-      items.push(
-        { id: 'location', icon: 'location', label: t('Location'), onSelect: sendLocation },
-        { id: 'contact', icon: 'contact-card', label: t('Member'), onSelect: openContactPicker },
-        {
-          id: 'sticker',
-          icon: 'sticker',
-          label: t('Sticker'),
-          onSelect: () => {
-            setPollOpen(false);
-            setPicker('stickers');
-          },
-        },
-        {
-          id: 'gif',
-          emoji: '🎞️',
-          label: t('GIF'),
-          onSelect: () => {
-            setPollOpen(false);
-            setPicker('gifs');
-          },
-        },
-      );
-    }
-    ui.sheet({ title: t('Attach'), items }, trigger);
-  };
-
   const startRecording = async () => {
-    if (recordingRef.current || voiceRequest.current) return;
-    setPicker(null);
-    setPollOpen(false);
-    setUploadError('');
-    const active: Recording = { startedAt: Date.now() };
-    if (live) {
-      const controller = new AbortController();
-      voiceRequest.current = controller;
-      setPreparingVoice(true);
-      try {
-        const capture = await startVoiceRecording(controller.signal);
-        if (!capture || controller.signal.aborted) return;
-        Object.assign(active, { capture, controller, startedAt: Date.now() });
-      } catch {
-        if (!controller.signal.aborted) setUploadError('Could not record audio.');
-        return;
-      } finally {
-        if (voiceRequest.current === controller) {
-          if (!active.capture) voiceRequest.current = undefined;
-          setPreparingVoice(false);
-        }
+    if (recordingRef.current || voiceRequest.current || !voiceEnabled) return;
+    if (draft.filter((part) => part.type === 'media').length >= MAX_DRAFT_MEDIA) {
+      setError('Remove an attachment before recording. Each message can include up to four.');
+      return;
+    }
+    setError('');
+    setElapsed(0);
+    setPanel('voice');
+    const controller = new AbortController();
+    voiceRequest.current = controller;
+    setPreparingVoice(true);
+    try {
+      const capture = await startVoiceRecording(controller.signal);
+      if (!capture || controller.signal.aborted) return;
+      const active = { startedAt: Date.now(), capture, controller };
+      recordingRef.current = active;
+      setRecording(active);
+      setElapsed(0);
+    } catch {
+      if (!controller.signal.aborted) {
+        setError(RECORDING_ERROR);
+        closePanel();
+      }
+    } finally {
+      if (voiceRequest.current === controller) {
+        if (!recordingRef.current) voiceRequest.current = undefined;
+        if (mounted.current) setPreparingVoice(false);
       }
     }
-    recordingRef.current = active;
-    setRecording(active);
-    setElapsed(0);
   };
 
-  const togglePicker = (): void => {
-    setPollOpen(false);
-    setPicker((current) => (current === null ? 'emoji' : null));
-  };
+  function dismissPanel() {
+    if (panel === 'voice') {
+      voiceRequest.current?.abort();
+      voiceRequest.current = undefined;
+      recordingRef.current = null;
+      setRecording(null);
+      setPreparingVoice(false);
+    }
+    closePanel();
+  }
 
-  const handleTextareaKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>): void => {
-    if (event.key !== 'Enter' || event.shiftKey) return;
-    // Never send while an IME composition is open (CJK input).
-    if (event.nativeEvent.isComposing) return;
-    event.preventDefault();
-    submit();
-  };
-
-  // Escape closes the innermost composer layer first and only then unwinds the
-  // navigation stack (the shell's own Escape listener), so panels behave like
-  // popovers instead of leaving the conversation.
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     if (event.key !== 'Escape') return;
-    if (picker !== null) {
+    if (panel) {
       event.stopPropagation();
-      setPicker(null);
-      return;
-    }
-    if (pollOpen) {
-      event.stopPropagation();
-      setPollOpen(false);
-      return;
-    }
-    if (recording !== null) {
-      event.stopPropagation();
-      finishVoice(false);
-      return;
-    }
-    if (replyTo !== undefined || editing !== undefined) {
+      dismissPanel();
+    } else if (replyTo || editing) {
       event.stopPropagation();
       onClearContext();
     }
   };
+
+  const tool = (icon: IconName, label: string, action: () => void, name?: string) => (
+    <button
+      className="dshc-im-composer__tool"
+      type="button"
+      aria-label={name && t(name)}
+      onClick={action}
+    >
+      <Icon name={icon} size={21} />
+      <span>{t(label)}</span>
+    </button>
+  );
 
   const context: ComposerContext | null =
     editing !== undefined
@@ -600,20 +453,17 @@ export function Composer({
           />
         </div>
       )}
-      {pollOpen ? (
-        <PollEditor t={t} live={live} onCreate={createPoll} onCancel={() => setPollOpen(false)} />
-      ) : null}
-      {uploadError ? (
+      {error || (hasMedia && !mediaEnabled) ? (
         <p className="dshc-im-discovery-error" role="alert">
-          {t(uploadError)}
+          {t(error || 'Attachments are unavailable in this room. Remove them to send the text.')}
         </p>
       ) : null}
-      {uploading ? (
+      {submitting && hasMedia ? (
         <p className="dshc-im-note" role="status">
-          {t('Uploading attachments')}
+          {t('Sending attachments…')}
         </p>
       ) : null}
-      {mediaEnabled ? (
+      {mediaEnabled && !editing ? (
         <input
           type="file"
           ref={fileInput}
@@ -622,114 +472,127 @@ export function Composer({
           onChange={(event) => {
             const files = Array.from(event.currentTarget.files ?? []);
             event.currentTarget.value = '';
-            void sendFiles(files);
+            if (files.length) editor.current?.insertFiles(files);
           }}
         />
       ) : null}
-      {recording === null ? (
-        <div className="dshc-im-composer__bar">
-          {editing === undefined && (mediaEnabled || pollEnabled) ? (
-            <IconButton
-              icon="attach"
-              label={t('Attach')}
-              hasPopup="dialog"
-              disabled={busy || uploading || preparingVoice}
-              onClick={(event) => openAttachSheet(event.currentTarget)}
-            />
-          ) : null}
-          <div className="dshc-im-composer__field">
-            <textarea
-              ref={textareaRef}
-              className="dshc-im-composer__input"
-              rows={1}
-              value={draft}
-              placeholder={t('Write a message')}
-              aria-label={t('Write a message')}
-              spellCheck={false}
-              maxLength={live ? 8000 : undefined}
-              disabled={preparingVoice}
-              onChange={(event) => updateDraft(event.target.value)}
-              onKeyDown={handleTextareaKeyDown}
-            />
-          </div>
-          <IconButton
-            icon="emoji"
-            label={t(live ? 'Emoji' : 'Emoji and stickers')}
-            active={picker !== null}
-            disabled={preparingVoice}
-            onClick={togglePicker}
+      <div className="dshc-im-composer__bar">
+        <button
+          type="button"
+          ref={more}
+          className="dshc-im-composer__more"
+          aria-label={t('Message tools')}
+          title={t('Message tools')}
+          aria-expanded={panel !== null}
+          aria-controls={panel ? drawerId : undefined}
+          disabled={submitting}
+          onClick={() => (panel ? dismissPanel() : setPanel('tools'))}
+        >
+          <Icon name="add" size={23} />
+        </button>
+        <div className="dshc-im-composer__field">
+          <DraftEditor
+            ref={editor}
+            value={draft}
+            onChange={updateDraft}
+            onSubmit={() => void submit()}
+            onError={setError}
+            mediaEnabled={mediaEnabled && !editing}
+            disabled={submitting || panel === 'voice'}
+            maxLength={MAX_DRAFT_TEXT}
+            t={t}
           />
-          {draft.trim() === '' ? (
-            voiceEnabled && !editing ? (
-              <IconButton
-                icon="mic"
-                label={t('Record voice message')}
-                disabled={busy || uploading || preparingVoice}
-                onClick={() => void startRecording()}
-              />
-            ) : null
-          ) : (
-            <button
-              type="button"
-              className="dshc-im-composer__send"
-              aria-label={t('Send')}
-              title={t('Send')}
-              disabled={busy || uploading || preparingVoice}
-              onClick={submit}
+        </div>
+        <button
+          type="button"
+          className="dshc-im-composer__send"
+          aria-label={t('Send')}
+          title={t('Send')}
+          disabled={!canSend}
+          onClick={() => void submit()}
+        >
+          <Icon name="send" size={19} />
+        </button>
+      </div>
+      {panel && (
+        <div
+          id={drawerId}
+          ref={drawer}
+          className="dshc-im-composer__drawer"
+          role="region"
+          aria-label={t('Message tools')}
+        >
+          {panel === 'tools' ? (
+            <div className="dshc-im-composer__tools">
+              {tool('emoji', 'Emoji', () => setPanel('emoji'))}
+              {!editing && mediaEnabled && (
+                <>
+                  {tool('image', 'Photo', () => chooseFiles('image/*'))}
+                  {tool('file', 'File', () => chooseFiles(''))}
+                </>
+              )}
+              {!editing &&
+                voiceEnabled &&
+                tool('mic', 'Voice', () => void startRecording(), 'Record voice message')}
+              {!editing && pollEnabled && tool('poll', 'Poll', () => setPanel('poll'))}
+              {!editing && !live && (
+                <>
+                  {tool('location', 'Location', sendLocation)}
+                  {tool('contact-card', 'Member', openContactPicker)}
+                  {tool('sticker', 'Sticker', () => setPanel('stickers'))}
+                  {tool('video', 'GIF', () => setPanel('gifs'))}
+                </>
+              )}
+            </div>
+          ) : panel === 'poll' ? (
+            <PollEditor t={t} live={live} onCreate={createPoll} onCancel={closePanel} />
+          ) : panel === 'voice' ? (
+            <div
+              className="dshc-im-composer__recording"
+              role="status"
+              aria-live="polite"
+              aria-label={t('Recording voice message')}
             >
-              <Icon name="send" size={20} />
-            </button>
+              <span className="dshc-im-composer__dot" aria-hidden="true" />
+              <span className="dshc-im-composer__timer">{formatDuration(elapsed)}</span>
+              <div className="dshc-im-composer__recwave" aria-hidden="true">
+                {waveform.map((value, index) => (
+                  <span
+                    key={index}
+                    className="dshc-im-composer__recbar"
+                    style={{ height: `${value}%` }}
+                  />
+                ))}
+              </div>
+              <div className="dshc-im-composer__recactions">
+                <IconButton icon="close" label={t('Cancel recording')} onClick={dismissPanel} />
+                <button
+                  type="button"
+                  className="dshc-im-composer__send"
+                  aria-label={t('Add recording to draft')}
+                  title={t('Add recording to draft')}
+                  disabled={!recording || preparingVoice}
+                  onClick={() => void addRecording()}
+                >
+                  <Icon name="check" size={20} />
+                </button>
+              </div>
+            </div>
+          ) : (
+            <ComposerPicker
+              tab={panel}
+              emojiOnly={live || !!editing}
+              onTabChange={setPanel}
+              onClose={closePanel}
+              packs={state.stickerPacks}
+              gifs={state.gifs}
+              onEmoji={(emoji) => editor.current?.insertText(emoji)}
+              onSticker={sendSticker}
+              onGif={sendGif}
+              t={t}
+            />
           )}
         </div>
-      ) : (
-        <div
-          className="dshc-im-composer__recording"
-          role="status"
-          aria-live="polite"
-          aria-label={t('Recording voice message')}
-        >
-          <span className="dshc-im-composer__dot" aria-hidden="true" />
-          <span className="dshc-im-composer__timer">{formatDuration(elapsed)}</span>
-          <div className="dshc-im-composer__recwave" aria-hidden="true">
-            {waveform.map((value, index) => (
-              <span
-                key={index}
-                className="dshc-im-composer__recbar"
-                style={{ height: `${value}%` }}
-              />
-            ))}
-          </div>
-          <div className="dshc-im-composer__recactions">
-            <IconButton
-              icon="close"
-              label={t('Cancel recording')}
-              onClick={() => finishVoice(false)}
-            />
-            <button
-              type="button"
-              className="dshc-im-composer__send"
-              aria-label={t('Send voice message')}
-              title={t('Send voice message')}
-              onClick={() => finishVoice(true)}
-            >
-              <Icon name="send" size={20} />
-            </button>
-          </div>
-        </div>
-      )}
-      {picker === null || recording !== null ? null : (
-        <ComposerPicker
-          tab={picker}
-          emojiOnly={live}
-          onTabChange={setPicker}
-          onClose={() => setPicker(null)}
-          packs={state.stickerPacks}
-          gifs={state.gifs}
-          onEmoji={insertEmoji}
-          onSticker={sendSticker}
-          onGif={sendGif}
-          t={t}
-        />
       )}
     </div>
   );

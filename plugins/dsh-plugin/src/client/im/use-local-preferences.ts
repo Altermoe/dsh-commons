@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { postJson } from '../api.js';
+import { draftText } from './composer/draft.js';
 import type { ImBootstrap, ImState } from './types.js';
 
 export function useLocalPreferences(
@@ -16,6 +17,7 @@ export function useLocalPreferences(
     const preferences = {
       drafts: Object.fromEntries(
         Object.entries(drafts)
+          .map(([id, parts]) => [id, draftText(parts)] as const)
           .filter(([, text]) => text !== '')
           .slice(-24)
           .map(([key, text]) => [key, text.slice(0, 8_000)]),

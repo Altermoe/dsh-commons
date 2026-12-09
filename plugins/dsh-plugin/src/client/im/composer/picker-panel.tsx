@@ -1,7 +1,7 @@
 /**
  * Emoji / sticker / GIF picker panel of the conversation composer.
  *
- * The panel is a plain region above the input row (not an overlay): it pushes
+ * The panel is a plain region below the input row. It pushes
  * the message column up, the way a mobile messenger keyboard panel does. All
  * content comes from the product palettes (`EMOJI_GRID`) or the bootstrap
  * payload (`stickerPacks`, `gifs`), never from mock fixtures.
@@ -110,7 +110,7 @@ function GifGrid({
   );
 }
 
-/** Tabbed emoji, sticker and GIF picker pinned above the composer input. */
+/** Tabbed emoji, sticker and GIF picker in the tools drawer. */
 export function ComposerPicker({
   tab,
   emojiOnly,

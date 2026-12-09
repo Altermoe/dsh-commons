@@ -65,7 +65,11 @@ export function ChatRow({ chat, variant = 'list' }: ChatRowProps): ReactNode {
   const title = chat.kind === 'saved' ? t('Saved Messages') : chatTitle(chat);
   const unread = variant === 'archived' ? 0 : chatUnread(state, chat);
   const muted = chat.muted === true;
-  const draft = (state.drafts[chat.id] ?? '').trim();
+  const draft =
+    state.drafts[chat.id]
+      ?.map((part) => (part.type === 'text' ? part.text : `[${part.file.name}]`))
+      .join('')
+      .trim() ?? '';
   const last = lastMessage(state, chat.id);
   const delivery = last !== undefined && isMine(state, last) ? deliveryMark(last, t) : undefined;
   const time = formatListTime(chatLastAt(state, chat), t);

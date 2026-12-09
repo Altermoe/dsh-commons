@@ -1,9 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { createMockTransport, initialState, PEER_ALIAS } from '../../src/client/mock/fixtures.ts';
 import { serveArtifact } from './artifact-host.mjs';
-
-const API = '/api/dsh-commons/';
-const CLOCK = new Date('2026-11-18T10:30:00+08:00');
+import { CLOCK, expandIndieCommunity, interceptHost } from './community-panel.mjs';
 const STYLE_PROPERTIES = [
   'backgroundColor',
   'borderRadius',
@@ -59,36 +57,6 @@ async function comparePanels(preview, artifact, selectors) {
   }).toPass({ timeout: 5_000 });
 }
 
-async function interceptHost(
-  page,
-  origin,
-  responseFor,
-  state = initialState(() => CLOCK.valueOf()),
-) {
-  const requests = [];
-  const transport = createMockTransport(state, {
-    scenario: 'ready',
-    contract: 'v1',
-    clientId: 'pv-client-home',
-    delayMs: 0,
-  });
-  await page.route('**/*', async (route) => {
-    const request = route.request();
-    const url = new URL(request.url());
-    if (url.origin !== origin) return route.abort();
-    if (!url.pathname.startsWith(API)) return route.continue();
-    const path = url.pathname.slice(API.length);
-    const method = request.method();
-    const body = request.postData() ?? undefined;
-    requests.push({ path, method, view: url.searchParams.get('view') });
-    const override = await responseFor?.(url);
-    if (override) return route.fulfill(override);
-    const response = await transport(path + url.search, { method, body });
-    await route.fulfill({ status: response.status, json: await response.json() });
-  });
-  return requests;
-}
-
 function pauseResponse() {
   return { started: Promise.withResolvers(), response: Promise.withResolvers() };
 }
@@ -96,13 +64,6 @@ function pauseResponse() {
 function isGeneralHistory(url) {
   const params = new URL(url).searchParams;
   return params.get('view') === 'messages' && params.get('ref') === 'chat-general';
-}
-
-async function expandIndieCommunity(panel) {
-  const community = panel
-    .locator('.dshc-im-chatrow--community')
-    .filter({ hasText: '独立开发者社区' });
-  await community.getByRole('button', { name: 'Expand community', exact: true }).click();
 }
 
 // Sample the first paint opportunity after navigation, before allowing the
@@ -419,8 +380,9 @@ const CASES = [
     searchEntry: 'Search chats and recent messages',
     expand: 'Expand community',
     write: 'Write a message',
-    attach: 'Attach',
-    actions: ['Photo', 'File', 'Poll'],
+    tools: 'Message tools',
+    send: 'Send',
+    actions: ['Photo', 'File', 'Poll', 'Emoji'],
   },
   {
     theme: 'dark',
@@ -435,8 +397,9 @@ const CASES = [
     searchEntry: '搜索会话和近期消息',
     expand: '展开社区',
     write: '写消息',
-    attach: '附件',
-    actions: ['图片', '文件', '投票'],
+    tools: '消息工具',
+    send: '发送',
+    actions: ['图片', '文件', '投票', '表情'],
   },
 ];
 
@@ -459,7 +422,8 @@ for (const scenario of CASES) {
       searchEntry,
       expand,
       write,
-      attach,
+      tools,
+      send,
       actions,
     } = scenario;
     const height = 844;
@@ -566,39 +530,67 @@ for (const scenario of CASES) {
       ]);
 
       for (const panel of [preview, artifact]) {
-        await panel.getByRole('button', { name: attach, exact: true }).press('Enter');
-        const attachments = panel.getByRole('dialog', { name: attach });
+        const bar = panel.locator('.dshc-im-composer__bar');
+        const trigger = bar.getByRole('button', { name: tools, exact: true });
+        await expect(bar.getByRole('button')).toHaveCount(2);
+        await expect(bar.getByRole('button', { name: send, exact: true })).toBeDisabled();
+        await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        const before = await bar.boundingBox();
+        const chat = await panel.locator('.dshc-im-chat').boundingBox();
+        const log = panel.getByRole('log');
+        const bottomGap = () =>
+          log.evaluate((el) => Math.abs(el.scrollHeight - el.scrollTop - el.clientHeight));
+        await expect.poll(bottomGap).toBeLessThanOrEqual(1);
+        expect(before.x).toBeGreaterThan(chat.x);
+        expect(before.x + before.width).toBeLessThan(chat.x + chat.width);
+        expect(before.y + before.height).toBeLessThan(chat.y + chat.height);
+
+        await trigger.press('Enter');
+        await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+        const drawer = panel.getByRole('region', { name: tools, exact: true });
         for (const action of actions) {
-          await expect(
-            attachments.getByRole('button', { name: action, exact: true }),
-          ).toBeEnabled();
+          await expect(drawer.getByRole('button', { name: action, exact: true })).toBeEnabled();
         }
+        await drawer.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+        const [after, opened] = await Promise.all([bar.boundingBox(), drawer.boundingBox()]);
+        expect(after.y).toBeLessThan(before.y);
+        expect(after.y + after.height).toBeLessThanOrEqual(opened.y);
+        expect(opened.y + opened.height).toBeLessThan(chat.y + chat.height);
+        await expect.poll(bottomGap).toBeLessThanOrEqual(1);
       }
       await comparePanels(preview, artifact, [
-        '.dshc-im-backdrop',
-        '.dshc-im-sheet',
-        '.dshc-im-sheet__item',
-        '.dshc-im-sheet__cancel',
+        '.dshc-im-composer__bar',
+        '.dshc-im-composer__drawer',
+        '.dshc-im-composer__tools',
+        '.dshc-im-composer__tool',
       ]);
 
       for (const [panel, page] of [
         [preview, previewPage],
         [artifact, artifactPage],
       ]) {
-        await panel.getByRole('dialog').press('Escape');
-        const attachButton = panel.getByRole('button', { name: attach, exact: true });
-        await expect(attachButton).toBeFocused();
-        await attachButton.press('Enter');
-        const file = panel
-          .getByRole('dialog')
-          .getByRole('button', { name: actions[1], exact: true });
+        const drawer = panel.getByRole('region', { name: tools, exact: true });
+        await drawer.getByRole('button', { name: actions[0], exact: true }).press('Escape');
+        const trigger = panel.getByRole('button', { name: tools, exact: true });
+        await expect(trigger).toBeFocused();
+        await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        const log = panel.getByRole('log');
+        const scrollRange = await log.evaluate((el) => {
+          el.scrollTop = 0;
+          return el.scrollHeight - el.clientHeight;
+        });
+        expect(scrollRange).toBeGreaterThan(0);
+        await trigger.press('Enter');
+        const file = drawer.getByRole('button', { name: actions[1], exact: true });
+        await expect(file).toBeInViewport();
+        expect(await log.evaluate((el) => el.scrollTop)).toBe(0);
         const [chooser] = await Promise.all([
           page.waitForEvent('filechooser', { timeout: 5_000 }),
           file.press('Enter'),
         ]);
         await chooser.setFiles([]);
-        await expect(panel.getByRole('dialog', { name: attach })).toHaveCount(0);
-        await expect(attachButton).toBeFocused();
+        await expect(drawer).toHaveCount(0);
+        await expect(trigger).toBeFocused();
         await panel.getByRole('button', { name: back, exact: true }).click();
         await panel.getByRole('button', { name: profile, exact: true }).press('Enter');
         await expect(panel.getByRole('heading', { name: profile, exact: true })).toBeVisible();

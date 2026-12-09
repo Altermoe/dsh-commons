@@ -209,6 +209,24 @@ function ChatHistory({
     setMissed(0);
   }, []);
 
+  // Opening the tools or growing the draft shortens the viewport under the
+  // reader. Keep its last line visible if it was pinned before the resize.
+  const visibleChatId = chat?.id;
+  useLayoutEffect(() => {
+    const log = scrollRef.current;
+    if (!log || focusedHistory) return;
+    let previousHeight = log.clientHeight;
+    const observer = new ResizeObserver(() => {
+      const height = log.clientHeight;
+      if (height === previousHeight) return;
+      const previousBottom = Math.max(0, log.scrollHeight - previousHeight);
+      previousHeight = height;
+      if (Math.abs(previousBottom - log.scrollTop) <= 1) scrollToBottom();
+    });
+    observer.observe(log);
+    return () => observer.disconnect();
+  }, [focusedHistory, scrollToBottom, visibleChatId]);
+
   const jumpToMessage = useCallback((messageId: string) => {
     const container = scrollRef.current;
     if (container === null) return false;
@@ -512,6 +530,7 @@ function ChatHistory({
         </p>
       ) : null}
       <Composer
+        key={JSON.stringify([state.me.id, editing?.id, writable])}
         chatId={chatId}
         replyTo={replyTo}
         editing={editing}

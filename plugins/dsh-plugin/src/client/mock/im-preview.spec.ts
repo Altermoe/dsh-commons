@@ -6,6 +6,8 @@ import {
   submitImCommand,
   uploadImMedia,
 } from '../api.ts';
+import type { DraftPart } from '../im/composer/draft.ts';
+import { sendDraft } from '../im/composer/send-draft.ts';
 import { createMockTransport, initialState } from './fixtures.ts';
 
 function preview() {
@@ -61,6 +63,89 @@ describe('versioned community preview', () => {
     const download = await fetch(attachment!.url);
     expect(await download.text()).toBe(text);
     URL.revokeObjectURL(attachment!.url);
+  });
+
+  it('retries a mixed draft as one reply and reuses completed uploads', async () => {
+    const room = 'chat-general';
+    const first = {
+      type: 'media',
+      id: crypto.randomUUID(),
+      file: new File(['one'], 'one.txt'),
+    } as const;
+    const second = {
+      type: 'media',
+      id: crypto.randomUUID(),
+      file: new File(['two'], 'two.txt'),
+    } as const;
+    const parts: DraftPart[] = [
+      { type: 'text', text: 'before ' },
+      first,
+      { type: 'text', text: 'between ' },
+      second,
+      { type: 'text', text: 'after' },
+    ];
+    const host = createMockTransport(initialState(), { contract: 'v1', delayMs: 0 });
+    const writes: string[] = [];
+    let commands = 0;
+    let interrupt = true;
+    setTransport((path, init) => {
+      if (path === 'im/command') commands++;
+      if (init?.method === 'PUT') {
+        const query = new URL(path, 'https://preview.test/').searchParams;
+        const id = query.get('upload')!;
+        writes.push(id);
+        if (id === second.id && interrupt) {
+          interrupt = false;
+          throw new Error('interrupted part');
+        }
+      }
+      return host(path, init);
+    });
+    const { community } = await readPanelStatus();
+    const replyToId = community!.messages[room]![0]!.id;
+    const draft = { chatId: room, parts, replyToId };
+    await expect(sendDraft(draft, submitImCommand)).rejects.toThrow('interrupted part');
+    expect(commands).toBe(0);
+    expect(writes).toEqual([first.id, second.id]);
+    const receipt = await sendDraft(draft, submitImCommand);
+    expect(writes).toEqual([first.id, second.id, second.id]);
+    expect(commands).toBe(1);
+    const history = await readImPage('messages', room);
+    const message = history.items.find(({ id }) => id === receipt?.id);
+    expect(message).toMatchObject({
+      replyToId,
+      content: { type: 'text', text: 'before between after' },
+      attachments: [
+        { id: first.id, name: 'one.txt' },
+        { id: second.id, name: 'two.txt' },
+      ],
+    });
+    for (const file of message!.attachments!) URL.revokeObjectURL(file.url);
+  });
+
+  it('stops publishing the draft when the conversation changes during an upload', async () => {
+    const host = createMockTransport(initialState(), { contract: 'v1', delayMs: 0 });
+    const requests: string[] = [];
+    let current = true;
+    setTransport(async (path, init) => {
+      requests.push(path);
+      const result = await host(path, init);
+      if (init?.method === 'PUT') current = false;
+      return result;
+    });
+    const file = new File(['one'], 'one.txt');
+    const parts: DraftPart[] = [file, file].map((file) => ({
+      type: 'media',
+      id: crypto.randomUUID(),
+      file,
+    }));
+    const receipt = await sendDraft(
+      { chatId: 'chat-general', parts, isCurrent: () => current },
+      submitImCommand,
+    );
+    expect(receipt).toBeNull();
+    expect(requests).toHaveLength(2);
+    expect(requests[1]).toContain('&part=0');
   });
 
   it('does not send remaining upload requests to a replacement scene', async () => {

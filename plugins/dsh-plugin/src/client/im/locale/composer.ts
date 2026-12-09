@@ -7,7 +7,22 @@
 export const IM_COMPOSER_ZH: Record<string, string> = {
   // Composer chrome
   'Write a message': '写消息',
-  Attach: '附件',
+  'Message tools': '消息工具',
+  'Attachment actions': '附件操作',
+  Cut: '剪切',
+  'Clipboard access failed. Allow clipboard access or use the keyboard shortcut to copy the attachment.':
+    '无法访问剪贴板。请允许剪贴板访问，或使用复制快捷键复制附件。',
+  'This conversation cannot attach files. Paste text instead.': '本会话无法添加附件，请粘贴文字。',
+  'The message is too long. Shorten the text and try again.': '消息过长，请缩短文字后重试。',
+  'Attachments are unavailable in this room. Remove them to send the text.':
+    '此会话当前无法发送附件，请移除附件后发送文字。',
+  'Attachment too large. Remove it and choose a smaller file.':
+    '附件过大，请移除后选择较小的文件。',
+  'Upload failed. Check the connection or replace the attachment, then send again.':
+    '上传失败。请检查网络连接或更换附件，然后重新发送。',
+  'Remove an attachment before recording. Each message can include up to four.':
+    '每条消息最多包含四个附件，请先移除一个附件再录音。',
+  'Sending attachments…': '正在发送附件…',
   Photo: '图片',
   File: '文件',
   Poll: '投票',
@@ -36,10 +51,11 @@ export const IM_COMPOSER_ZH: Record<string, string> = {
   Channel: '频道',
   // Voice recording
   'Record voice message': '录制语音消息',
-  'Could not record audio.': '无法录制语音。',
+  'Could not record audio. Check microphone access and try again.':
+    '无法录制语音，请检查麦克风权限后重试。',
   'Recording voice message': '正在录制语音消息',
   'Cancel recording': '取消录制',
-  'Send voice message': '发送语音消息',
+  'Add recording to draft': '将录音加入草稿',
   // Inline poll builder
   'Create poll': '创建投票',
   'Ask a question': '提出问题',

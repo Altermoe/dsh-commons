@@ -271,3 +271,9 @@ Chromium 产物回归覆盖已登录站点筛选、按站点保存、账号页�
 在 DSH Web 0.2.3-alpha.4 的隔离 profile 中，用两个各有 8 条消息的群组测试往返。宿主列表快照中每群各有 1 条摘要。从另一群返回时，暂缓历史分页响应，连续 8 个绘制帧中，列表都包含原有 8 条气泡，首条气泡透明度为 1，首帧已对齐底部。放行分页响应后第 9 条消息追加到末尾，原有消息顺序保持。[宿主安装步骤](../guides/dsh-plugin.md#1-安装) · [消息分页缓存](../../plugins/dsh-plugin/src/client/im/recent-history.ts)
 
 Chromium 产物回归在历史响应暂停时采样进群首帧，覆盖冷读、预取完成后首次打开及切群重进。缓存落后于列表摘要时，收到新消息后才提交对应的已读回执。宿主返回 403 后再进群，已失效的气泡不会重新出现。[浏览器回归](../../plugins/dsh-plugin/tests/browser/panel-parity.spec.mjs) · [缓存竞态测试](../../plugins/dsh-plugin/src/client/im/recent-history.spec.ts)
+
+## 25. 2026-12-09 · 浮动输入栏与媒体草稿
+
+在隔离的 DSH Web profile 中打开本机 PGlite 社区群组。点击「＋」后输入栏上移，工具区出现在下方。把文件插入两段文字之间，剪切后用 Ctrl+V 粘回，系统剪贴板可读到文件名与携带原件的 HTML。此时没有媒体上传请求。点击发送后观察到初始化、分片 PUT 和完成请求，群内收到一条带正文和附件的消息，下载的 34 字节与原件一致。Chromium 虚拟麦克风录制的 WAV 同样先进入草稿，发送后宿主读回音频并显示播放器。换房后草稿恢复、失败重试及窄屏布局另有离线 Chromium 回归。[输入面板与发送](../../plugins/dsh-plugin/src/client/im/composer.tsx) · [布局回归](../../plugins/dsh-plugin/tests/browser/panel-parity.spec.mjs) · [桌面验证缺口](gaps.md)
+
+在 Chromium 中复制 PNG、JPEG 和 WebP 时，图片应用可读取 PNG，草稿可从剪贴板取回原文件。拒绝剪贴板权限时，剪切会保留原件。键盘删除后撤销可恢复可解码的图片与相邻文字。[输入、剪贴板与录音回归](../../plugins/dsh-plugin/tests/browser/composer.spec.mjs)

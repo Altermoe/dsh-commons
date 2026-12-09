@@ -1,5 +1,6 @@
 /** Project a shared snapshot and apply panel-local actions. */
 import { DEFAULT_SETTINGS } from '../../community/preferences.js';
+import { textDraft } from './composer/draft.js';
 import type { ImAction } from './actions.js';
 import type { ImBootstrap, ImChat, ImFolder, ImMessage, ImPoll, ImState } from './types.js';
 
@@ -103,7 +104,9 @@ export function createImState(
     features: bootstrap?.features,
     favorites: bootstrap?.favorites,
     drafts: Object.fromEntries(
-      Object.entries(bootstrap?.local?.drafts ?? {}).filter(([id]) => roomsById.has(id)),
+      Object.entries(bootstrap?.local?.drafts ?? {})
+        .filter(([id]) => roomsById.has(id))
+        .map(([id, text]) => [id, textDraft(text)]),
     ),
     settings: { ...DEFAULT_SETTINGS, ...bootstrap?.local?.settings },
     blockedUsers: bootstrap?.local?.blockedUsers ?? [],
@@ -227,7 +230,7 @@ export function imReducer(state: ImState, action: ImAction): ImState {
       return applySnapshot(state, action.bootstrap, action.me);
     case 'message-sent': {
       if (state.drafts[action.chatId] !== action.draft) return state;
-      return { ...state, drafts: { ...state.drafts, [action.chatId]: '' } };
+      return { ...state, drafts: { ...state.drafts, [action.chatId]: [] } };
     }
     case 'react': {
       const messages = state.messages[action.chatId] ?? [];
@@ -254,7 +257,7 @@ export function imReducer(state: ImState, action: ImAction): ImState {
       };
     }
     case 'set-draft':
-      return { ...state, drafts: { ...state.drafts, [action.chatId]: action.text } };
+      return { ...state, drafts: { ...state.drafts, [action.chatId]: action.draft } };
     case 'read':
     case 'mark-unread': {
       if (!state.chats.some(({ id }) => id === action.chatId)) return state;

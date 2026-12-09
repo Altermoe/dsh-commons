@@ -14,6 +14,7 @@
  * @module
  */
 
+import type { DraftPart } from './composer/draft.js';
 import type { ImDiscovery } from './discovery.js';
 
 /** ISO-8601 instant as delivered by the Host/mock. */
@@ -396,8 +397,8 @@ export interface ImState extends Omit<ImBootstrap, 'permissions' | 'personal' | 
   readOverrides: Record<string, { lastId: string | undefined; manuallyUnread: boolean }>;
   reactionOverrides: Record<string, ImReaction[]>;
   pollOverrides: Record<string, ImPoll>;
-  /** Per-chat unsent composer text. */
-  drafts: Record<string, string>;
+  /** Ordered, in-memory composer drafts. Only text is persisted in Host preferences. */
+  drafts: Record<string, DraftPart[]>;
   settings: ImSettings;
   blockedUsers: string[];
 }
