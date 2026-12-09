@@ -70,10 +70,11 @@ async function expectSelectedButton(button, other) {
   await expect(other).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 }
 
-test('the host slot keeps a top inset and the full navigation button shows the current page', async ({
+test('the host slot keeps a top inset above the divider and highlights the current page', async ({
   page,
 }) => {
   const panel = await openPanel(page, 390);
+  const app = panel.locator('.dshc-im-app');
   const nav = panel.getByRole('navigation', { name: 'Main navigation' });
   const chats = nav.getByRole('button', { name: 'Chats', exact: true });
   const favorites = nav.getByRole('button', { name: 'Favorites' });
@@ -84,10 +85,14 @@ test('the host slot keeps a top inset and the full navigation button shows the c
     await expect(nav.getByRole('button').nth(1)).toHaveAccessibleName('Members');
     await expect(nav.getByRole('button').nth(2)).toHaveAccessibleName('Favorites');
     await expect(nav.getByRole('button').nth(3)).toHaveAccessibleName('My profile');
+    await expect(app).toHaveCSS('border-top-width', '1px');
+    await expect(app).toHaveCSS('border-top-style', 'solid');
     const slot = await page.locator('#fixture').boundingBox();
-    const app = await panel.locator('.dshc-im-app').boundingBox();
-    expect(app.y - slot.y).toBeCloseTo(8);
-    expect(app.y + app.height).toBeCloseTo(slot.y + slot.height);
+    const bounds = await app.boundingBox();
+    expect(bounds.y - slot.y).toBeCloseTo(8);
+    expect(bounds.x).toBeCloseTo(slot.x);
+    expect(bounds.width).toBeCloseTo(slot.width);
+    expect(bounds.y + bounds.height).toBeCloseTo(slot.y + slot.height);
     await chats.press('Enter');
     await expectSelectedButton(chats, profile);
     await favorites.press('Enter');

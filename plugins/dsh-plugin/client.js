@@ -50,6 +50,7 @@ window.__ModuleLoader__.load({
 .dshc-im-app{
   position:relative;
   display:flex;flex:1;flex-direction:column;box-sizing:border-box;min-height:0;margin-block-start:8px;
+  border-block-start:1px solid var(--dshc-im-hairline);
   color:var(--dshc-text);background:var(--dshc-base);
   font-family:var(--dsw-font-family);font-size:14px;line-height:1.35;
   --dshc-im-avatar-color:var(--dshc-raised);

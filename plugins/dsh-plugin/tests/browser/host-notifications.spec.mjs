@@ -32,6 +32,7 @@ test('Host alerts span the panel, stay accessible after dismissal and clear on r
     await page.clock.install();
     await page.goto(server.origin + '/?lang=zh&width=760');
     const panel = page.locator('.dshc-root');
+    const app = panel.locator('.dshc-im-app');
     const sidebar = panel.locator('.dshc-im-section-nav');
     const banner = panel.locator('.dshc-im-notice-banner');
     const open = banner.getByRole('button', { name: /查看解决办法/u });
@@ -44,11 +45,11 @@ test('Host alerts span the panel, stay accessible after dismissal and clear on r
       await page.locator('#fixture').evaluate((fixture, pixels) => {
         fixture.style.width = `${pixels}px`;
       }, width);
-      const panelBox = await panel.boundingBox();
+      const appBox = await app.boundingBox();
       const bannerBox = await banner.boundingBox();
-      expect(bannerBox.x).toBeCloseTo(panelBox.x);
-      expect(bannerBox.y).toBeCloseTo(panelBox.y + 8);
-      expect(bannerBox.width).toBeCloseTo(panelBox.width);
+      expect(bannerBox.x).toBeCloseTo(appBox.x);
+      expect(bannerBox.y).toBeCloseTo(appBox.y + 1);
+      expect(bannerBox.width).toBeCloseTo(appBox.width);
       await expect(close).toBeInViewport();
     }
 
