@@ -47,6 +47,8 @@ export function ChatsScreen(): ReactNode {
     useImApp();
   const folder = folderById(state, folderId);
   const rows = listRows(state, folderId);
+  const offline =
+    folder === undefined || folder.id === 'all' ? (state.offlineCommunities ?? []) : [];
   const archived = archivedChats(state);
   const unread = totalUnread(state);
 
@@ -54,6 +56,7 @@ export function ChatsScreen(): ReactNode {
   const loadingCommunity = isInitialRequest(capability.status);
   const listEmpty =
     rows.length === 0 &&
+    offline.length === 0 &&
     (!showCapability || (capability.entries.length === 0 && !isInitialRequest(capability.catalog)));
   const canCreate = canCreateRoom(state);
 
@@ -153,7 +156,7 @@ export function ChatsScreen(): ReactNode {
         <div className="dshc-im-chats">
           <FolderBar />
           {guide?.showCard && folderId === 'all' ? <FirstRunCard guide={guide} /> : null}
-          {rows.length === 0 ? null : (
+          {rows.length > 0 || offline.length > 0 ? (
             <div className="dshc-im-chatlist">
               {rows.map((row) => {
                 if (row.kind === 'chat') return <ChatRow key={row.chat.id} chat={row.chat} />;
@@ -175,8 +178,11 @@ export function ChatsScreen(): ReactNode {
                   </Fragment>
                 );
               })}
+              {offline.map((community) => (
+                <CommunityRow key={community.id} community={community} offline />
+              ))}
             </div>
-          )}
+          ) : null}
           {showCapability && !loadingCommunity ? <CapabilitySection /> : null}
           {loadingCommunity ? (
             <SkeletonFeed t={t} />

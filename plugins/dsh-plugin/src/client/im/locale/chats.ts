@@ -59,6 +59,7 @@ export const IM_CHATS_ZH: Record<string, string> = {
   'You left the chat': '已退出聊天',
 
   // Community row
+  'Status unknown': '状态未知',
   'Expand community': '展开社区',
   'Collapse community': '收起社区',
 

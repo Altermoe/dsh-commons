@@ -627,8 +627,8 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
   background:var(--dshc-im-hairline);pointer-events:none;
 }
 .dshc-im-chatrow:last-child::after{display:none}
-.dshc-im-chatrow:hover{background:var(--dsw-alias-interactive-bg-hover)}
-.dshc-im-chatrow:active{background:var(--dsw-alias-interactive-bg-active)}
+.dshc-im-chatrow:where(:not(.dshc-im-chatrow--offline)):hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-chatrow:where(:not(.dshc-im-chatrow--offline)):active{background:var(--dsw-alias-interactive-bg-active)}
 .dshc-im-section-nav .dshc-im-chatrow:has(>.dshc-im-chatrow__main[aria-current=page]){
   background:var(--dsw-alias-interactive-bg-active);
 }
@@ -676,11 +676,15 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
 .dshc-im-chatrow__more:active{background:var(--dshc-active)}
 .dshc-im-chatrow__chev{
   display:inline-flex;flex:none;align-items:center;justify-content:center;align-self:center;
-  width:34px;height:36px;margin-right:4px;padding:0;border:0;border-radius:10px;
+  width:34px;height:36px;margin-block:8px;margin-inline-end:8px;padding:0;border:0;border-radius:10px;
   background:transparent;color:var(--dsw-alias-label-tertiary);cursor:pointer;
 }
 .dshc-im-chatrow__chev:hover{background:var(--dsw-alias-interactive-bg-active)}
+.dshc-im-chatrow--community{min-height:0}
+.dshc-im-chatrow--community::after{left:60px;right:8px}
+.dshc-im-chatrow--community .dshc-im-chatrow__main{padding-inline-start:8px}
 .dshc-im-chatrow--community .dshc-im-chatrow__title{font-weight:600}
+.dshc-im-chatrow--offline .dshc-im-chatrow__main{cursor:default}
 
 /* Nested community chats keep the rail but shrink the avatar and the gap. */
 .dshc-im-chatrow--sub{min-height:56px}
@@ -689,6 +693,19 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
 .dshc-im-chatrow--sub .dshc-im-chatrow__title{font-size:14px}
 .dshc-im-chatrow--sub .dshc-im-chatrow__excerpt{font-size:12px}
 .dshc-im-chatrow--sub .dshc-im-chatrow__more{width:28px;height:28px}
+
+.dshc-im-community-status{flex:0 1 auto;min-width:0;margin-inline-end:auto}
+.dshc-im-community-status::before{
+  content:"";flex:none;box-sizing:border-box;width:6px;height:6px;border-radius:50%;
+  background:var(--dsw-alias-label-tertiary);
+}
+.dshc-im-community-status[data-state=online]{
+  background:color-mix(in srgb,var(--dshc-im-success) 14%,var(--dshc-base));
+}
+.dshc-im-community-status[data-state=online]::before{background:var(--dshc-im-success)}
+.dshc-im-community-status[data-state=unknown]::before{
+  border:1px solid var(--dsw-alias-label-tertiary);background:transparent;
+}
 
 /* -- Capability channels -------------------------------------------------- */
 .dshc-im-caps{display:flex;flex:none;flex-direction:column;padding-top:4px}
@@ -2057,7 +2074,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
   .dshc-root .dshc-im-header{min-height:46px;padding:4px}
   .dshc-root .dshc-im-header__title{font-size:14px}
   .dshc-root .dshc-im-header__subtitle{font-size:10px}
-  .dshc-root .dshc-im-chatrow{padding-inline:8px;gap:8px}
+  .dshc-root .dshc-im-chatrow:not(.dshc-im-chatrow--community){padding-inline:8px;gap:8px}
   .dshc-root .dshc-im-chatrow__more,.dshc-root .dshc-im-msg__time{display:none}
   .dshc-root .dshc-im-chatrow--community .dshc-im-chatrow__time{display:none}
   .dshc-root .dshc-im-tabbar__label{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -2232,7 +2249,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
   .dshc-root .dshc-im-section-nav .dshc-im-chatrow__main{padding-inline:8px 2px;gap:6px}
   .dshc-root .dshc-im-section-nav .dshc-im-chatrow--sub .dshc-im-chatrow__main{padding-inline-start:14px;gap:6px}
   .dshc-root .dshc-im-section-nav .dshc-im-chatrow .dshc-im-avatar,.dshc-root .dshc-im-section-nav .dshc-im-capavatar{width:32px;height:32px;font-size:12px}
-  .dshc-root .dshc-im-section-nav .dshc-im-chatrow__more,.dshc-root .dshc-im-section-nav .dshc-im-chatrow__chev{width:26px;margin-inline-end:2px}
+  .dshc-root .dshc-im-section-nav .dshc-im-chatrow__more{width:26px;margin-inline-end:2px}
+  .dshc-root .dshc-im-section-nav .dshc-im-chatrow__chev{width:26px}
   .dshc-root .dshc-im-section-nav .dshc-im-chatrow__time{display:none}
   .dshc-root .dshc-im-section-nav .dshc-im-chatrow::after{left:46px;right:8px}
   .dshc-root .dshc-im-section-nav .dshc-im-chatrow--sub::after{left:52px}
@@ -8493,14 +8511,64 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 		}
 		// src/client/im/chats/community-row.tsx
+		function connectionStatus(props, accounts, refreshFailed) {
+			if (refreshFailed) return "unknown";
+			if (props.offline) return "offline";
+			const account = accounts?.find(({ origin }) => origin === props.community.site);
+			if (account?.issue === "IM_COMMUNITY_OFFLINE") return "offline";
+			if (account?.signedIn) return "online";
+			return "unknown";
+		}
 		/** One community hub row with its expand/collapse chevron. */
-		function CommunityRow({ children, unread, community, expanded }) {
-			const { t, state, route, ui } = useImApp();
-			const time = formatListTime(children.map((chat) => chatLastAt(state, chat) ?? "").sort().at(-1), t);
-			const chatCount = children.length;
+		function CommunityRow(props) {
+			const { t, state, route, ui, capability } = useImApp();
+			const { community } = props;
+			const time = formatListTime(props.offline ? void 0 : props.children.map((chat) => chatLastAt(state, chat) ?? "").sort().at(-1), t);
+			const status = connectionStatus(props, state.discovery?.accounts, capability.status.error !== null);
+			const statusLabel = status === "unknown" ? t("Status unknown") : t(status);
+			const heading = /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+				name: community.title,
+				color: community.color,
+				size: "md",
+				icon: "community"
+			}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+				className: "dshc-im-chatrow__body",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+					className: "dshc-im-chatrow__top",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-chatrow__title",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-chatrow__name",
+							children: community.title
+						})
+					}), time && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-chatrow__time",
+						children: time
+					})]
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+					className: "dshc-im-chatrow__bottom",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-badge dshc-im-community-status",
+						"data-state": status,
+						title: statusLabel,
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-chatrow__text",
+							children: statusLabel
+						})
+					}), props.offline ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(UnreadBadge, { count: props.unread })]
+				})]
+			})] });
+			if (props.offline) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-im-chatrow dshc-im-chatrow--community dshc-im-chatrow--offline",
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-im-chatrow__main",
+					children: heading
+				})
+			});
+			const { expanded } = props;
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 				className: "dshc-im-chatrow dshc-im-chatrow--community",
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
 					type: "button",
 					className: "dshc-im-chatrow__main",
 					"aria-current": route.name === "community" && route.communityId === community.id ? "page" : void 0,
@@ -8508,43 +8576,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						name: "community",
 						communityId: community.id
 					}),
-					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
-						name: community.title,
-						color: community.color,
-						size: "lg",
-						icon: "community"
-					}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-						className: "dshc-im-chatrow__body",
-						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-							className: "dshc-im-chatrow__top",
-							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-im-chatrow__title",
-								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-									className: "dshc-im-chatrow__name",
-									children: community.title
-								})
-							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-im-chatrow__time",
-								children: time
-							})]
-						}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-							className: "dshc-im-chatrow__bottom",
-							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-								className: "dshc-im-chatrow__excerpt",
-								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-									className: "dshc-im-chatrow__mark",
-									"aria-hidden": "true",
-									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
-										name: "community",
-										size: 13
-									})
-								}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-									className: "dshc-im-chatrow__text",
-									children: [community.site === void 0 ? null : `${addressHost(community.site)} · `, chatCount === 1 ? t("1 chat") : t("{count} chats", { count: chatCount })]
-								})]
-							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(UnreadBadge, { count: unread })]
-						})]
-					})]
+					children: heading
 				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
 					type: "button",
 					className: "dshc-im-chatrow__chev",
@@ -8642,8 +8674,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		// src/client/im/host-notices.ts
 		/** A member can belong to a community with no chats or join a standalone room. */
-		function hasJoinedCommunity({ communities, chats }) {
-			return communities.some(({ isMember }) => isMember) || chats.some(({ kind, myRole }) => kind !== "saved" && myRole !== void 0);
+		function hasJoinedCommunity({ communities, offlineCommunities, chats }) {
+			return communities.some(({ isMember }) => isMember) || !!offlineCommunities?.length || chats.some(({ kind, myRole }) => kind !== "saved" && myRole !== void 0);
 		}
 		function hostNotices(capability) {
 			const notices = [];
@@ -8725,11 +8757,12 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const { t, state, dispatch, commands, ui, capability, guide, folderId, expandedCommunities } = useImApp();
 			const folder = folderById(state, folderId);
 			const rows = listRows(state, folderId);
+			const offline = folder === void 0 || folder.id === "all" ? state.offlineCommunities ?? [] : [];
 			const archived = archivedChats(state);
 			const unread = totalUnread(state);
 			const showCapability = showsCapabilityChannels(folder);
 			const loadingCommunity = isInitialRequest(capability.status);
-			const listEmpty = rows.length === 0 && (!showCapability || capability.entries.length === 0 && !isInitialRequest(capability.catalog));
+			const listEmpty = rows.length === 0 && offline.length === 0 && (!showCapability || capability.entries.length === 0 && !isInitialRequest(capability.catalog));
 			const canCreate = canCreateRoom(state);
 			const openSearch = () => ui.push({
 				name: "search",
@@ -8821,9 +8854,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					children: [
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(FolderBar, {}),
 						guide?.showCard && folderId === "all" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(FirstRunCard, { guide }) : null,
-						rows.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						rows.length > 0 || offline.length > 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 							className: "dshc-im-chatlist",
-							children: rows.map((row) => {
+							children: [rows.map((row) => {
 								if (row.kind === "chat") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatRow$1, { chat: row.chat }, row.chat.id);
 								const { community, children, unread } = row;
 								const expanded = expandedCommunities.includes(community.id);
@@ -8836,8 +8869,11 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 									chat: child,
 									variant: "sub"
 								}, child.id)) : null] }, community.id);
-							})
-						}),
+							}), offline.map((community) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityRow, {
+								community,
+								offline: true
+							}, community.id))]
+						}) : null,
 						showCapability && !loadingCommunity ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilitySection, {}) : null,
 						loadingCommunity ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, { t }) : !hasJoinedCommunity(state) ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 							className: "dshc-im-chats__discovery",
@@ -13604,6 +13640,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				polls: bootstrap?.polls ?? {},
 				folders: normalizeFolders(bootstrap?.local ? [...FALLBACK_FOLDERS, ...bootstrap.local.folders] : bootstrap?.folders ?? []),
 				communities,
+				offlineCommunities: bootstrap?.offlineCommunities,
 				stickerPacks: bootstrap?.stickerPacks ?? [],
 				gifs: bootstrap?.gifs ?? [],
 				recentSearches: bootstrap?.local?.recentSearches ?? bootstrap?.recentSearches ?? [],
@@ -20729,6 +20766,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"History cleared": "历史已清空",
 			"Chat deleted": "聊天已删除",
 			"You left the chat": "已退出聊天",
+			"Status unknown": "状态未知",
 			"Expand community": "展开社区",
 			"Collapse community": "收起社区",
 			"Verified capability channel": "已认证能力频道",

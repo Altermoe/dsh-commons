@@ -4,7 +4,7 @@ type: evidence
 status: current
 audience: [contributor, agent]
 owner: cyrene
-verified: 2026-12-08
+verified: 2026-12-09
 applies_to: 当前 main
 ---
 
@@ -259,3 +259,9 @@ Chromium 产物回归覆盖已登录站点筛选、按站点保存、账号页�
 ## 22. 2026-12-09 · 聊天发现入口
 
 在 DSH Web 0.2.3-alpha.4 的隔离 profile 中链接重建后的插件，从右侧栏打开 Commons。新 profile 的真实状态请求返回 200，聊天列表在剩余空间内水平和垂直居中显示「发现与加入」。该按钮与「更多」菜单中的同名入口均能打开发现页。用已加入社区的测试数据复验时，列表保留社区行并隐藏独立按钮，菜单仍可打开发现页。 [宿主安装步骤](../guides/dsh-plugin.md#1-安装) · [浏览器回归](../../plugins/dsh-plugin/tests/browser/panel-accessibility.spec.mjs) · [成员状态回归](../../plugins/dsh-plugin/src/client/im/capability-screens.spec.ts)
+
+## 23. 2026-12-09 · 社区行间距和连接状态
+
+在 DSH Web 0.2.3-alpha.4 的隔离 profile 中加载插件和测试快照。分栏中选中的社区行高 57 CSS px，四边内距均为 8 CSS px，标题下显示绿色圆点和「在线」。Chromium 产物回归覆盖 220、390、760 CSS px 三档宽度，以及宿主刷新失败时标签转为「状态未知」。[布局回归](../../plugins/dsh-plugin/tests/browser/panel-responsive.spec.mjs) · [状态回归](../../plugins/dsh-plugin/tests/browser/host-notifications.spec.mjs)
+
+在 Host 端到端测试中断开已登录站点的 HTTP 连接，同一有效会话只能读回社区标题、图标颜色和 ID。重新连通后恢复社区和会话。凭据到期、切换账号或移除站点后，Host 清除对应的离线标题。[Host 回归](../../tests/e2e/community-host.spec.ts)

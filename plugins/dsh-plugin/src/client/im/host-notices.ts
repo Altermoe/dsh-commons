@@ -37,10 +37,12 @@ type NoticeInputs = Pick<
 /** A member can belong to a community with no chats or join a standalone room. */
 export function hasJoinedCommunity({
   communities,
+  offlineCommunities,
   chats,
-}: Pick<ImBootstrap, 'communities' | 'chats'>): boolean {
+}: Pick<ImBootstrap, 'communities' | 'offlineCommunities' | 'chats'>): boolean {
   return (
     communities.some(({ isMember }) => isMember) ||
+    !!offlineCommunities?.length ||
     chats.some(({ kind, myRole }) => kind !== 'saved' && myRole !== undefined)
   );
 }

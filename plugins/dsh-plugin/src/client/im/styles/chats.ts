@@ -58,8 +58,8 @@ export const CHATS_CSS = `
   background:var(--dshc-im-hairline);pointer-events:none;
 }
 .dshc-im-chatrow:last-child::after{display:none}
-.dshc-im-chatrow:hover{background:var(--dsw-alias-interactive-bg-hover)}
-.dshc-im-chatrow:active{background:var(--dsw-alias-interactive-bg-active)}
+.dshc-im-chatrow:where(:not(.dshc-im-chatrow--offline)):hover{background:var(--dsw-alias-interactive-bg-hover)}
+.dshc-im-chatrow:where(:not(.dshc-im-chatrow--offline)):active{background:var(--dsw-alias-interactive-bg-active)}
 .dshc-im-section-nav .dshc-im-chatrow:has(>.dshc-im-chatrow__main[aria-current=page]){
   background:var(--dsw-alias-interactive-bg-active);
 }
@@ -107,11 +107,15 @@ export const CHATS_CSS = `
 .dshc-im-chatrow__more:active{background:var(--dshc-active)}
 .dshc-im-chatrow__chev{
   display:inline-flex;flex:none;align-items:center;justify-content:center;align-self:center;
-  width:34px;height:36px;margin-right:4px;padding:0;border:0;border-radius:10px;
+  width:34px;height:36px;margin-block:8px;margin-inline-end:8px;padding:0;border:0;border-radius:10px;
   background:transparent;color:var(--dsw-alias-label-tertiary);cursor:pointer;
 }
 .dshc-im-chatrow__chev:hover{background:var(--dsw-alias-interactive-bg-active)}
+.dshc-im-chatrow--community{min-height:0}
+.dshc-im-chatrow--community::after{left:60px;right:8px}
+.dshc-im-chatrow--community .dshc-im-chatrow__main{padding-inline-start:8px}
 .dshc-im-chatrow--community .dshc-im-chatrow__title{font-weight:600}
+.dshc-im-chatrow--offline .dshc-im-chatrow__main{cursor:default}
 
 /* Nested community chats keep the rail but shrink the avatar and the gap. */
 .dshc-im-chatrow--sub{min-height:56px}
@@ -120,6 +124,19 @@ export const CHATS_CSS = `
 .dshc-im-chatrow--sub .dshc-im-chatrow__title{font-size:14px}
 .dshc-im-chatrow--sub .dshc-im-chatrow__excerpt{font-size:12px}
 .dshc-im-chatrow--sub .dshc-im-chatrow__more{width:28px;height:28px}
+
+.dshc-im-community-status{flex:0 1 auto;min-width:0;margin-inline-end:auto}
+.dshc-im-community-status::before{
+  content:"";flex:none;box-sizing:border-box;width:6px;height:6px;border-radius:50%;
+  background:var(--dsw-alias-label-tertiary);
+}
+.dshc-im-community-status[data-state=online]{
+  background:color-mix(in srgb,var(--dshc-im-success) 14%,var(--dshc-base));
+}
+.dshc-im-community-status[data-state=online]::before{background:var(--dshc-im-success)}
+.dshc-im-community-status[data-state=unknown]::before{
+  border:1px solid var(--dsw-alias-label-tertiary);background:transparent;
+}
 
 /* -- Capability channels -------------------------------------------------- */
 .dshc-im-caps{display:flex;flex:none;flex-direction:column;padding-top:4px}

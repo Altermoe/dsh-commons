@@ -92,6 +92,7 @@ export function createImState(
         : (bootstrap?.folders ?? []),
     ),
     communities,
+    offlineCommunities: bootstrap?.offlineCommunities,
     stickerPacks: bootstrap?.stickerPacks ?? [],
     gifs: bootstrap?.gifs ?? [],
     recentSearches: bootstrap?.local?.recentSearches ?? bootstrap?.recentSearches ?? [],

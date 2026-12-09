@@ -242,6 +242,9 @@ export interface ImCommunity {
   joinPolicy?: 'open' | 'invite';
 }
 
+/** A previously seen heading with no active membership or navigation target. */
+export type ImOfflineCommunity = Pick<ImCommunity, 'id' | 'title' | 'color'>;
+
 /** One conversation. */
 export interface ImChat {
   id: string;
@@ -338,6 +341,7 @@ export interface ImBootstrap {
   polls: Record<string, ImPoll>;
   folders: ImFolder[];
   communities: ImCommunity[];
+  offlineCommunities?: ImOfflineCommunity[];
   stickerPacks: ImStickerPack[];
   gifs: ImGif[];
   recentSearches: string[];

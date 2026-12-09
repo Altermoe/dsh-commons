@@ -94,7 +94,7 @@ const MINI = `
   .dshc-root .dshc-im-header{min-height:46px;padding:4px}
   .dshc-root .dshc-im-header__title{font-size:14px}
   .dshc-root .dshc-im-header__subtitle{font-size:10px}
-  .dshc-root .dshc-im-chatrow{padding-inline:8px;gap:8px}
+  .dshc-root .dshc-im-chatrow:not(.dshc-im-chatrow--community){padding-inline:8px;gap:8px}
   .dshc-root .dshc-im-chatrow__more,.dshc-root .dshc-im-msg__time{display:none}
   .dshc-root .dshc-im-chatrow--community .dshc-im-chatrow__time{display:none}
   .dshc-root .dshc-im-tabbar__label{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -288,7 +288,8 @@ const SPLIT = `
   .dshc-root .dshc-im-section-nav .dshc-im-chatrow__main{padding-inline:8px 2px;gap:6px}
   .dshc-root .dshc-im-section-nav .dshc-im-chatrow--sub .dshc-im-chatrow__main{padding-inline-start:14px;gap:6px}
   .dshc-root .dshc-im-section-nav .dshc-im-chatrow .dshc-im-avatar,.dshc-root .dshc-im-section-nav .dshc-im-capavatar{width:32px;height:32px;font-size:12px}
-  .dshc-root .dshc-im-section-nav .dshc-im-chatrow__more,.dshc-root .dshc-im-section-nav .dshc-im-chatrow__chev{width:26px;margin-inline-end:2px}
+  .dshc-root .dshc-im-section-nav .dshc-im-chatrow__more{width:26px;margin-inline-end:2px}
+  .dshc-root .dshc-im-section-nav .dshc-im-chatrow__chev{width:26px}
   .dshc-root .dshc-im-section-nav .dshc-im-chatrow__time{display:none}
   .dshc-root .dshc-im-section-nav .dshc-im-chatrow::after{left:46px;right:8px}
   .dshc-root .dshc-im-section-nav .dshc-im-chatrow--sub::after{left:52px}

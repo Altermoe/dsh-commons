@@ -2,6 +2,93 @@ import { expect, test } from '@playwright/test';
 import { createMockTransport, initialState } from '../../src/client/mock/fixtures.ts';
 import { serveArtifact } from './artifact-host.mjs';
 
+test('community rows show per-site status and clear stale badges after a failed refresh', async ({
+  page,
+}) => {
+  const server = await serveArtifact({ withHost: false });
+  const transport = createMockTransport(initialState(), { contract: 'v1', delayMs: 0 });
+  const snapshot = await (await transport('status')).json();
+  const { community } = snapshot;
+  const [indie, lab] = community.communities;
+  const labSite = 'https://lab.example.test';
+  community.communities = [indie];
+  community.offlineCommunities = [{ id: lab.id, title: lab.title, color: lab.color }];
+  const allChats = community.chats;
+  community.chats = allChats.filter(({ id }) => !lab.chatIds.includes(id));
+  community.discovery.accounts = [
+    { origin: indie.site, signedIn: true, operator: false },
+    { origin: labSite, signedIn: false, operator: false, issue: 'IM_COMMUNITY_OFFLINE' },
+  ];
+  let hostAvailable = true;
+  const probes = [];
+  try {
+    await page.route(
+      (url) => url.origin !== server.origin || /\/(?:health|ready)\/?$/u.test(url.pathname),
+      (route) => {
+        probes.push(route.request().url());
+        return route.abort();
+      },
+    );
+    await page.route('**/api/dsh-commons/status?*', (route) =>
+      hostAvailable
+        ? route.fulfill({ json: snapshot })
+        : route.fulfill({ status: 503, json: { error: { message: 'Host unavailable' } } }),
+    );
+    await page.route('**/api/dsh-commons/catalog', (route) =>
+      route.fulfill({ json: { entries: [] } }),
+    );
+    await page.clock.install();
+    await page.goto(server.origin + '/?lang=zh&width=390');
+    const rowFor = (title) =>
+      page.locator('.dshc-im-chatrow--community').filter({ hasText: title });
+    const indieBadge = rowFor(indie.title).locator('.dshc-im-community-status');
+    const labRow = rowFor(lab.title);
+    const labBadge = labRow.locator('.dshc-im-community-status');
+    await expect(indieBadge).toHaveText('在线');
+    await expect(labBadge).toHaveText('离线');
+    const colors = [];
+    for (const badge of [indieBadge, labBadge]) {
+      const dot = await badge.evaluate((element) => {
+        const style = getComputedStyle(element, '::before');
+        return {
+          width: parseFloat(style.width),
+          height: parseFloat(style.height),
+          radius: parseFloat(style.borderRadius),
+          color: style.backgroundColor,
+        };
+      });
+      expect(dot.width).toBeGreaterThan(0);
+      expect(dot.height).toBe(dot.width);
+      expect(dot.radius).toBeGreaterThanOrEqual(dot.width / 2);
+      expect(dot.color).not.toBe('rgba(0, 0, 0, 0)');
+      colors.push(dot.color);
+    }
+    expect(colors[0]).not.toBe(colors[1]);
+    await expect(rowFor(indie.title)).not.toContainText(new URL(indie.site).host);
+    await expect(rowFor(indie.title)).not.toContainText(/\d+ 个会话/u);
+    await expect(labRow.getByRole('button')).toHaveCount(0);
+
+    hostAvailable = false;
+    await page.clock.fastForward(20_100);
+    await expect(indieBadge).toHaveText('状态未知');
+    await expect(labBadge).toHaveText('状态未知');
+    hostAvailable = true;
+    community.chats = allChats;
+    community.communities.push({ ...lab, site: labSite });
+    community.offlineCommunities = [];
+    community.discovery.accounts = [
+      { origin: labSite, signedIn: true, operator: false, issue: 'IM_AUTH_EXPIRED' },
+    ];
+    await page.clock.fastForward(20_100);
+    await expect(indieBadge).toHaveText('状态未知');
+    await expect(labBadge).toHaveText('在线');
+    await expect(labRow.getByRole('button', { name: '展开社区' })).toBeVisible();
+    expect(probes).toEqual([]);
+  } finally {
+    await server.close();
+  }
+});
+
 test('Host alerts span the panel, stay accessible after dismissal and clear on recovery', async ({
   page,
 }) => {

@@ -11,6 +11,7 @@ import { expect, it } from 'vitest';
 import { CommunityDirectory } from '../../apps/node-server/src/community/spaces.ts';
 import type { ImBootstrap, ImResourcePage } from '../../plugins/dsh-plugin/src/client/im/types.ts';
 import { DEFAULT_SETTINGS } from '../../plugins/dsh-plugin/src/community/preferences.ts';
+import { CommunityStorage } from '../../plugins/dsh-plugin/src/community/storage.ts';
 import { FakeCredentialStore, FakeDsh } from '../../plugins/dsh-plugin/src/testing/fake-dsh.ts';
 import {
   communityBackends,
@@ -47,8 +48,9 @@ function pngPortrait() {
 }
 
 async function edge() {
-  const state = { backend: '', index: '', drop: false, leaked: false };
+  const state = { backend: '', index: '', drop: false, offline: false, leaked: false };
   const server = createServer((req, res) => {
+    if (state.offline) return res.destroy();
     if (req.url?.startsWith('/index')) {
       state.leaked ||= req.headers.authorization !== undefined;
       res.setHeader('content-type', 'application/json');
@@ -621,7 +623,28 @@ it('bridges discovery, Passkeys, operations, media, and two installations withou
     );
     expect((await view(second)).discovery!.accounts![0]!.signedIn).toBe(false);
     await approve(second, participant, memberKey, 'existing');
-    expect((await view(second)).communities[0]!.id).toBe(membership.id);
+    const joined = (await view(second)).communities[0]!;
+    expect(joined.id).toBe(membership.id);
+    b.state.offline = true;
+    const offline = await view(second);
+    expect(offline.offlineCommunities).toEqual([
+      { id: joined.id, title: joined.title, color: joined.color },
+    ]);
+    expect(offline.communities).toEqual([]);
+    expect(offline.chats.filter((chat) => chat.kind !== 'saved')).toEqual([]);
+    expect((await view(second)).offlineCommunities).toEqual(offline.offlineCommunities);
+    expect((await view(await startHost(dirs[2]!))).offlineCommunities).toBeUndefined();
+
+    const storage = new CommunityStorage({ dir: dirs[2]! }, () => credentials);
+    const session = (await storage.session(b.origin))!;
+    await storage.saveSession(b.origin, { ...session, expiresAt: new Date(0).toISOString() });
+    expect((await view(second)).offlineCommunities).toBeUndefined();
+    await storage.saveSession(b.origin, session);
+    expect((await view(second)).offlineCommunities).toBeUndefined();
+    b.state.offline = false;
+    const reconnected = await view(second);
+    expect(reconnected.communities[0]).toEqual(joined);
+    expect(reconnected.offlineCommunities).toBeUndefined();
 
     const localPreferences = {
       drafts: { [memberRoom]: 'Private draft' },
@@ -652,7 +675,12 @@ it('bridges discovery, Passkeys, operations, media, and two installations withou
     await good(
       command(restarted, { action: 'im.account.revoke', origin: b.origin, sessionId: other.id }),
     );
-    expect((await view(second)).communities).toHaveLength(0);
+    const revoked = await view(second);
+    expect(revoked.communities).toHaveLength(0);
+    expect(revoked.offlineCommunities).toBeUndefined();
+    b.state.offline = true;
+    expect((await view(second)).offlineCommunities).toBeUndefined();
+    b.state.offline = false;
     expect((await view(restarted)).communities[0]!.id).toBe(membership.id);
 
     await good(command(owner, { action: 'im.personal.update', chatId: room, operation: 'hide' }));
@@ -685,6 +713,14 @@ it('bridges discovery, Passkeys, operations, media, and two installations withou
     const switched = await view(reopened);
     expect(switched.me.name).toBe('Site member');
     expect(switched.favorites).toEqual([]);
+    // The other Host on this profile saw the prior account and has not refreshed since the switch.
+    b.state.offline = true;
+    expect((await view(owner)).offlineCommunities).toBeUndefined();
+    await good(command(restarted, { action: 'im.account.forget', origin: b.origin }));
+    const forgotten = await view(restarted);
+    expect(forgotten.discovery?.accounts).toEqual([]);
+    expect(forgotten.offlineCommunities).toBeUndefined();
+    b.state.offline = false;
     const staleAccount = await updateFavorite(reopened, 'community', space, false);
     expect(staleAccount.status).toBe(404);
     expect(await staleAccount.json()).toMatchObject({ error: { code: 'IM_NOT_FOUND' } });

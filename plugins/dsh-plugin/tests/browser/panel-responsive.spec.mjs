@@ -169,6 +169,27 @@ test('the wide chat sidebar highlights the open community or conversation', asyn
   await expect(communityRow).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 });
 
+test('community rows have even insets in the chat list and split sidebar', async ({ page }) => {
+  const panel = await openPanel(page, 390);
+  const row = panel.locator('.dshc-im-chatrow--community').filter({ hasText: '独立开发者社区' });
+  for (const width of [220, 390, 760]) {
+    await setWidth(page, width);
+    const bounds = await row.boundingBox();
+    const avatar = await row.locator('.dshc-im-avatar').boundingBox();
+    const body = await row.locator('.dshc-im-chatrow__body').boundingBox();
+    const chevron = await row.getByRole('button', { name: 'Expand community' }).boundingBox();
+    const content = [avatar, body, chevron];
+    const insets = [
+      avatar.x - bounds.x,
+      bounds.x + bounds.width - chevron.x - chevron.width,
+      Math.min(...content.map((box) => box.y)) - bounds.y,
+      bounds.y + bounds.height - Math.max(...content.map((box) => box.y + box.height)),
+    ];
+    for (const inset of insets) expect(inset).toBeCloseTo(8);
+    expect(bounds.height).toBeLessThan(70);
+  }
+});
+
 test('the shipped panel switches above 500 CSS pixels and preserves the open chat', async ({
   page,
 }) => {

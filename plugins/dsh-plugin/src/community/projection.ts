@@ -6,6 +6,7 @@ import type {
   ImFavorite,
   ImFavoriteKind,
   ImMessage,
+  ImOfflineCommunity,
   ImPoll,
   ImResourcePage,
   ImUser,
@@ -27,6 +28,12 @@ const favoriteKinds = {
   user: 'account',
 } as const satisfies Record<ImFavoriteKind, Kind>;
 type FavoriteDetails = Pick<ImFavorite, 'kind' | 'title'>;
+type SiteHeadings = {
+  nodeId: string;
+  accountId: string;
+  sessionId: string;
+  headings: ImOfflineCommunity[];
+};
 type Resource = {
   kind: Kind;
   id: string;
@@ -38,6 +45,7 @@ type Resource = {
 
 export class CommunityProjection {
   private readonly resources = new Map<string, Resource>();
+  private siteHeadings = new Map<string, SiteHeadings>();
   joined = new Map<string, string>();
   private me = 'me';
 
@@ -134,6 +142,8 @@ export class CommunityProjection {
   }
 
   async snapshot(data: HostData) {
+    const previousHeadings = this.siteHeadings;
+    this.siteHeadings = new Map();
     const accounts = new Map<string, ImCommunityAccount>();
     const active: { auth: VerifiedSession; snapshot: wire.SiteSnapshot }[] = [];
     for (let offset = 0; offset < data.sites.length; offset += 4) {
@@ -212,11 +222,36 @@ export class CommunityProjection {
     view.local = data.preferences.find((entry) => entry.principal === view.me.id)?.value;
     for (const { auth, snapshot } of ordered) {
       try {
-        await this.projectSite(view, auth, snapshot);
+        const headings = await this.projectSite(view, auth, snapshot);
+        if (headings.length) {
+          this.siteHeadings.set(auth.site.origin, {
+            nodeId: auth.site.nodeId,
+            accountId: auth.session.accountId,
+            sessionId: auth.session.sessionId,
+            headings,
+          });
+        }
       } catch (error) {
         const account = accounts.get(auth.site.origin);
         if (account)
           account.issue = error instanceof DshError ? error.code : 'IM_BACKEND_UNAVAILABLE';
+      }
+    }
+    for (const { origin, nodeId } of data.sites) {
+      const account = accounts.get(origin);
+      const cached = previousHeadings.get(origin);
+      if (!cached || cached.nodeId !== nodeId || account?.issue !== 'IM_COMMUNITY_OFFLINE')
+        continue;
+      // A successful /me supersedes old membership even when a later resource page fails.
+      if (account.signedIn) continue;
+      const session = await this.sites.storage.session(origin).catch(() => undefined);
+      if (
+        session?.accountId === cached.accountId &&
+        session.sessionId === cached.sessionId &&
+        Date.parse(session.expiresAt) > Date.now()
+      ) {
+        (view.offlineCommunities ??= []).push(...cached.headings);
+        this.siteHeadings.set(origin, cached);
       }
     }
     if (this.sites.storage.canSignIn)
@@ -347,6 +382,7 @@ export class CommunityProjection {
       if (room.communityId) spaces.get(room.communityId)?.chatIds.push(id);
     }
     view.users = [...new Map(view.users.map((user) => [user.id, user])).values()];
+    return Array.from(spaces.values(), ({ id, title, color }) => ({ id, title, color }));
   }
 
   private projectCollections(data: HostData, view: ImBootstrap, active: VerifiedSession[]) {
