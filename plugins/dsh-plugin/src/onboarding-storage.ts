@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join } from 'node:path';
 import { DshError } from '@dsh-commons/protocol';
 import { z } from 'zod';
@@ -88,7 +88,14 @@ export class OnboardingStorage {
         return initialGuideProgress;
       return progressSchema.parse(parsed);
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return initialGuideProgress;
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        // On Windows a path under a regular file may also fail with ENOENT.
+        const parent = await stat(dirname(file)).catch((failure: unknown) => {
+          if ((failure as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
+          return null;
+        });
+        if (parent === undefined || parent?.isDirectory()) return initialGuideProgress;
+      }
       throw new DshError('IM_BACKEND_UNAVAILABLE', 'Cannot read onboarding progress');
     }
   }
