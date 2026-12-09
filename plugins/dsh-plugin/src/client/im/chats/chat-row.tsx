@@ -89,7 +89,13 @@ export function ChatRow({ chat, variant = 'list' }: ChatRowProps): ReactNode {
     chat.kind === 'saved' ? (
       <Avatar name={title} color={chat.color} size={avatarSize} emoji={chatAvatarLabel(chat)} />
     ) : chat.kind === 'channel' ? (
-      <Avatar name={title} color={chat.color} size={avatarSize} icon="channel" />
+      <Avatar
+        name={title}
+        src={chat.avatarUrl}
+        color={chat.color}
+        size={avatarSize}
+        icon="channel"
+      />
     ) : (
       <Avatar name={title} color={chat.color} size={avatarSize} />
     );

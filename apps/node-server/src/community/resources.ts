@@ -43,6 +43,8 @@ export type Room = {
   state: 'pending' | 'active' | 'archived' | 'deleted';
   encrypted: boolean;
   version: number;
+  avatar_version: number;
+  has_avatar: boolean;
   slow_seconds: number;
   clear_through: string;
   cleared_at: Date | null;
@@ -123,8 +125,10 @@ export async function getRoom(tx: Queryable, roomId: string, actor?: string) {
 export function selectRooms(actor?: string) {
   return sql`
     SELECT r.*, p.state AS package_state, sp.state AS space_package_state,
-      sm.state AS space_member_state, m.role, m.state AS member_state, m.joined_through, m.last_sent, m.reservation
+      sm.state AS space_member_state, m.role, m.state AS member_state, m.joined_through, m.last_sent, m.reservation,
+      COALESCE(a.version, 0) AS avatar_version, a.png IS NOT NULL AS has_avatar
     FROM community_rooms r JOIN community_packages p ON p.id = r.package_id
+    LEFT JOIN community_room_avatars a ON a.room_id = r.id
     LEFT JOIN community_spaces s ON s.id = r.space_id
     LEFT JOIN community_packages sp ON sp.id = s.package_id
     LEFT JOIN community_space_members sm ON sm.space_id = r.space_id AND sm.account_id = ${actor ?? null}

@@ -4,7 +4,7 @@ type: evidence
 status: current
 audience: [contributor, agent, operator]
 owner: cyrene
-verified: 2026-12-09
+verified: 2026-12-10
 applies_to: 当前 main
 ---
 
@@ -41,7 +41,6 @@ R4 的落点：文档里每条"已实现"都要有证据指针；拿不出证据
 
 | 项 | 风险 | 建议 / 去向 |
 | --- | --- | --- |
-| 成员提议为庆祝模型发布临时更换频道头像 | 现有群投票按当前成员资格汇总。截止结算、频道 Agent 按频道主设定的规则审核过半提案、调用受限工具换图并向成员公布回执，这条流程尚未实现 | 按[频道治理开发计划](../plans/channel-governance.md)实施，验收时用短视频记录从提案到换图和回执的全过程。[现有投票逻辑](../../apps/node-server/src/community/interactions.ts) · [现有房间更新](../../apps/node-server/src/community/worker.ts) |
 | 请求体加密 | 目标节点需要读取 provider 输入，当前传输保护由 TLS 提供 | 若需隔离目标节点与 provider，先确定新的密钥与执行边界。[调用契约](../../specs/001-cross-node-invocation/spec.md) |
 | Matrix E2EE、原生客户端与已有房间接管 | 社区端口支持 AS 创建的受管明文房间 | [站内身份与房间映射](../adr/0006-community-service-identity-and-rooms.md) |
 | 自动节点发现、多 IM 适配、Workflow | 早期联邦协作设想，超出首个治理样例的范围 | [早期调用范围](../../specs/001-cross-node-invocation/spec.md#6-非目标p0) · [当前路线图](../../README.zh.md#路线图) |

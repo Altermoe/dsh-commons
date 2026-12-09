@@ -3,6 +3,8 @@ import { IdentityModule } from '../identity/identity.module.js';
 import { CommunityAuth } from './auth.js';
 import { CommunityController } from './controller.js';
 import { CommunityEdgeController } from './edge.controller.js';
+import { CommunityGovernanceController } from './governance.controller.js';
+import { CommunityGovernanceService } from './governance.js';
 import { CommunityMatrix } from './matrix.js';
 import { CommunityMedia } from './media.js';
 import { CommunityOperations } from './operations.js';
@@ -12,10 +14,11 @@ import { CommunityWorker } from './worker.js';
 
 @Module({
   imports: [IdentityModule],
-  controllers: [CommunityController, CommunityEdgeController],
+  controllers: [CommunityController, CommunityEdgeController, CommunityGovernanceController],
   providers: [
     CommunityAuth,
     CommunityDirectory,
+    CommunityGovernanceService,
     CommunityMatrix,
     CommunityMedia,
     CommunityOperations,

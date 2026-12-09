@@ -20,6 +20,7 @@ const COLOR = 'var(--dsw-alias-button-primary-fill)';
 export const SAVED = 'saved';
 export const MEDIA_PATH = '/api/dsh-commons/im/media';
 const AVATAR_PATH = '/api/dsh-commons/im/avatar';
+const GOVERNANCE_PATH = '/api/dsh-commons/im/governance';
 type Kind = 'package' | 'space' | 'room' | 'message' | 'account' | 'media';
 const favoriteKinds = {
   community: 'space',
@@ -351,6 +352,11 @@ export class CommunityProjection {
           mediaEnabled: snapshot.features.media,
           interactions: snapshot.features.interactions,
           anchoredHistory: snapshot.features.anchoredHistory,
+          governance: room.kind === 'channel' && snapshot.features.governance,
+          avatarVersion: room.avatarVersion,
+          avatarUrl: room.hasAvatar
+            ? `${GOVERNANCE_PATH}?chat=${id}&view=avatar&version=${room.avatarVersion ?? 0}`
+            : undefined,
           pinnedMessageId: room.pinnedMessageId
             ? this.newRef(auth, 'message', room.pinnedMessageId)
             : undefined,

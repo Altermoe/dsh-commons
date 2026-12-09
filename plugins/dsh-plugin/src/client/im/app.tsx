@@ -50,6 +50,7 @@ import { hostNotices } from './host-notices.js';
 import { HostNoticeBanner, HostNotificationsScreen } from './host-notifications.js';
 import { ControlScreen } from './control-screen.js';
 import { InfoScreen } from './info-screen.js';
+import { GovernanceScreen } from './governance-screen.js';
 import { MediaViewer } from './media-viewer.js';
 import type {
   ImActionSheetConfig,
@@ -341,7 +342,7 @@ export function ImApp({
   const sectionRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (route.name === 'notifications' || route.name === 'control') {
+    if (route.name === 'notifications' || route.name === 'control' || route.name === 'governance') {
       mainRef.current?.querySelector<HTMLElement>('[role="heading"][tabindex="-1"]')?.focus();
     }
   }, [route]);
@@ -583,6 +584,11 @@ export function ImApp({
         return <CapabilityInfoScreen chatId={route.chatId} tab={route.tab} />;
       }
       return <InfoScreen chatId={route.chatId} tab={route.tab} />;
+    }
+    if (route.name === 'governance') {
+      return (
+        <GovernanceScreen key={route.chatId} chatId={route.chatId} reloadStatus={reloadStatus} />
+      );
     }
     if (route.name === 'user') return <UserProfileScreen userId={route.userId} />;
     if (route.name === 'notifications') return <HostNotificationsScreen notices={notices} />;

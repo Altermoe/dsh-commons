@@ -105,6 +105,109 @@ const mediaIds = z
   .max(4)
   .refine((ids) => new Set(ids).size === ids.length);
 const when = z.iso.datetime();
+
+const governanceText = z.string().trim().min(1).max(1_000).refine(isCommunityText);
+const governanceImage = z.string().min(1).max(98_304);
+const avatarVersion = z.number().int().nonnegative();
+const governanceVote = z.enum(['yes', 'no']).nullable();
+
+export const communityGovernanceRuleSchema = z.object({
+  version: z.number().int().positive(),
+  text: governanceText,
+});
+const governanceAgent = z.object({ name: communityNameSchema });
+export const communityGovernanceAgentGrantSchema = z.object({
+  agent: governanceAgent.optional(),
+  token: communitySecretSchema.optional(),
+});
+export const communityGovernanceProposalSchema = z.object({
+  id,
+  text: governanceText,
+  authorId: id,
+  status: z.enum([
+    'voting',
+    'rejected',
+    'pending',
+    'approved',
+    'denied',
+    'applied',
+    'restored',
+    'superseded',
+    'expired',
+    'invalidated',
+  ]),
+  yes: z.number().int().nonnegative(),
+  no: z.number().int().nonnegative(),
+  eligible: z.number().int().positive(),
+  canVote: z.boolean(),
+  myVote: governanceVote,
+  closesAt: when,
+  restoreAt: when,
+  ruleVersion: z.number().int().positive(),
+  reason: governanceText.optional(),
+  receipt: governanceText.optional(),
+});
+export const communityGovernanceSchema = z.object({
+  rule: communityGovernanceRuleSchema.optional(),
+  agent: governanceAgent.optional(),
+  writeBlockedBy: z.enum(['archived', 'inactive-package']).optional(),
+  proposals: z.array(communityGovernanceProposalSchema),
+});
+export const communityGovernanceDetailSchema = z.object({
+  proposal: communityGovernanceProposalSchema,
+  candidateImage: governanceImage,
+  originalImage: governanceImage.nullable(),
+});
+export const communityRoomAvatarSchema = z.object({
+  version: avatarVersion,
+  image: governanceImage.nullable(),
+});
+export const communityGovernanceRuleWriteSchema = z.strictObject({
+  text: governanceText.nullable(),
+});
+export const communityGovernanceAgentWriteSchema = z.strictObject({
+  name: communityNameSchema.nullable(),
+});
+export const communityRoomAvatarWriteSchema = z.strictObject({
+  expectedVersion: avatarVersion,
+  image: governanceImage.nullable(),
+});
+export const communityGovernanceProposalWriteSchema = z.strictObject({
+  id,
+  text: governanceText,
+  image: governanceImage,
+  closesAt: when,
+  restoreAt: when,
+});
+export const communityGovernanceVoteWriteSchema = z.strictObject({ vote: governanceVote });
+export const communityGovernanceDecisionWriteSchema = z.strictObject({
+  decision: z.enum(['approve', 'deny']),
+  reason: governanceText,
+});
+export const communityGovernanceTaskSchema = z.object({
+  proposalId: id,
+  roomId: id,
+  status: z.enum(['pending', 'approved']),
+  text: governanceText,
+  rule: communityGovernanceRuleSchema,
+  candidateImage: governanceImage,
+  closesAt: when,
+  restoreAt: when,
+});
+
+export type CommunityGovernance = z.infer<typeof communityGovernanceSchema>;
+export type CommunityGovernanceProposal = z.infer<typeof communityGovernanceProposalSchema>;
+export type CommunityGovernanceDetail = z.infer<typeof communityGovernanceDetailSchema>;
+export type CommunityRoomAvatar = z.infer<typeof communityRoomAvatarSchema>;
+export type CommunityGovernanceAgentGrant = z.infer<typeof communityGovernanceAgentGrantSchema>;
+export type CommunityGovernanceProposalWrite = z.infer<
+  typeof communityGovernanceProposalWriteSchema
+>;
+export type CommunityGovernanceDecisionWrite = z.infer<
+  typeof communityGovernanceDecisionWriteSchema
+>;
+export type CommunityGovernanceTask = z.infer<typeof communityGovernanceTaskSchema>;
+
 export const communityReactions = ['👍', '❤️', '😂', '🔥', '😮', '🥴'] as const;
 export const communityPollSchema = z.strictObject({
   question: z.string().trim().min(1).max(240).refine(isCommunityText),

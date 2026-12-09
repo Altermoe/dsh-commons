@@ -4,6 +4,7 @@ import { migration0003 } from './0003-capability-operations.js';
 import { migration0004 } from './0004-community-profile.js';
 import { migration0005 } from './0005-peer-expiry.js';
 import { migration0006 } from './0006-community-interactions.js';
+import { migration0007 } from './0007-channel-governance.js';
 import type { Migration } from '../migrator.js';
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -13,4 +14,5 @@ export const MIGRATIONS: readonly Migration[] = [
   migration0004,
   migration0005,
   migration0006,
+  migration0007,
 ];

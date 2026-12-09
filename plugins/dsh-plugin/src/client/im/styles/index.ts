@@ -15,6 +15,7 @@ import { CHAT_CSS } from './chat.js';
 import { CHATS_CSS } from './chats.js';
 import { COMPOSER_CSS } from './composer.js';
 import { DISCOVERY_CSS } from './discovery.js';
+import { GOVERNANCE_CSS } from './governance.js';
 import { INFO_CSS } from './info.js';
 import { ONBOARDING_CSS } from './onboarding.js';
 import { OPS_CSS } from './ops.js';
@@ -29,6 +30,7 @@ ${SELECT_CSS}
 ${CHATS_CSS}
 ${CAPABILITY_CSS}
 ${DISCOVERY_CSS}
+${GOVERNANCE_CSS}
 ${CHAT_CSS}
 ${COMPOSER_CSS}
 ${INFO_CSS}

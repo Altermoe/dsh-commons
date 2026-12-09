@@ -173,6 +173,7 @@ export class CommunityRead {
           interactions: true,
           memberDirectory: true,
           anchoredHistory: true,
+          governance: true,
         },
         packages,
         communities,
@@ -414,6 +415,9 @@ export class CommunityRead {
       state: room.state,
       role: room.role,
       version: room.version,
+      ...(room.kind === 'channel'
+        ? { avatarVersion: room.avatar_version, hasAvatar: room.has_avatar }
+        : {}),
       slowSeconds: room.slow_seconds,
       pinnedMessageId: pinned ? room.pinned_id : null,
       unreadCount: Number(count?.count ?? 0),

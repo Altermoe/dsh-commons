@@ -4,7 +4,7 @@ type: reference
 status: current
 audience: [contributor, operator, agent]
 owner: cyrene
-verified: 2026-12-09
+verified: 2026-12-10
 applies_to: dsh.community/1
 ---
 
@@ -42,6 +42,28 @@ applies_to: dsh.community/1
 邀请创建动作接收随机令牌的 SHA-256 十六进制摘要。加入时同样提交摘要，首次加入与扣减名额原子提交。房间读取要求本站会话、当前社区资格和已确认房间成员身份，房间历史从获准入房起算。群可以用 `im.messages.send` 发文字或添加媒体；频道运营者通过 `im.messages.announce` 发布公告。转发仅适用同站同时可读与可写的房间。账号私有的隐藏、清空、已读等通过 `im.personal.update`，共享删除和清空同步移除下载资格。错误回执使用 `{error:{code,message,details?}}`。[命令验证与回执](../../apps/node-server/src/community/operations.ts) · [错误码](../../docs/reference/compatibility.md#24-社区节点错误码)
 
 声明 `features.interactions` 的节点支持群投票和消息反应。`im.messages.poll` 提交问题、选项和投票设置。投票七天后关闭，`im.messages.vote` 提交从零开始的选项编号，空列表撤回本人的票。`im.messages.react` 用 `selected` 设置本人的表情状态。历史页可附计数及本账号的选择。房间与社区资格决定哪些成员的选择计入聚合。 [交互事务与聚合](../../apps/node-server/src/community/interactions.ts) · [跨账号验证](../../tests/e2e/community-host.spec.ts)
+
+## 频道临时头像治理
+
+声明 `features.governance` 的节点提供频道治理。以下路径以 `/v1/community` 开头。成员访问每个接口时都须有站内会话、已确认的频道成员资格，频道所属社区还须有有效的社区成员资格。读取头像、规则、候选图片和回执均使用这一边界。房间摘要可附 `avatarVersion` 和 `hasAvatar`。[频道治理服务](../../apps/node-server/src/community/governance.ts) · [HTTP 回归](../../tests/integration/community-governance.spec.ts)
+
+| 接口 | 契约 |
+| --- | --- |
+| `GET /rooms/{roomId}/avatar` | 回 `{version,image}`。无头像时 `image` 为 `null`，初始版本为 0。 |
+| `GET /rooms/{roomId}/governance` | 回 `{rule?,agent?,writeBlockedBy?,proposals}`。规则为 `{version,text}`，委派仅展示名称，最新的 50 条提案按发起时间倒序。频道归档时回 `writeBlockedBy: "archived"`，频道或所属社区的服务包暂停或退役时回 `"inactive-package"`。这两种状态下提案仍可读取，列表和详情的 `canVote` 为 `false`。 |
+| `PUT /rooms/{roomId}/governance/rule` | 频道所属人用短期运营凭证写入 `{text}`。文本修改推进规则版本，`null` 停用。回当前规则或 `null`。 |
+| `PUT /rooms/{roomId}/governance/agent` | 频道所属人用短期运营凭证写入 `{name}`。设置名称时回 `{agent:{name},token}`，新凭证只在本次响应提供，替换旧凭证。名称为 `null` 时撤销委派并回 `{}`。 |
+| `PUT /rooms/{roomId}/governance/avatar` | 频道所属人用短期运营凭证提交 `{expectedVersion,image}`，图片为 `null` 时移除头像。回更新后的 `{version,image}`。 |
+| `POST /rooms/{roomId}/governance/proposals` | 成员提交 `{id,text,image,closesAt,restoreAt}`，回 `{proposal}`。提案 UUID 在本人重试相同提交时复用。发起时规则及 Agent 均已启用，且频道没有正在使用的临时头像。 |
+| `GET /rooms/{roomId}/governance/proposals/{proposalId}` | 回 `{proposal,candidateImage,originalImage}`，原画像在发起时冻结。没有原头像时为 `null`。 |
+| `PUT /rooms/{roomId}/governance/proposals/{proposalId}/vote` | 提交 `{vote}`，可取 `yes`、`no` 或 `null`（撤票）。回 `{proposal}`。每个站内账号在一项提案中有一个票位。 |
+| `GET /governance/agent/tasks` | 用频道 Agent Bearer 凭证。回 `{task:null}` 或当前待审、待执行任务，含提案编号、频道、候选 PNG、规则版本、状态与绝对时间。 |
+| `PUT /governance/agent/proposals/{proposalId}/decision` | 同一 Agent 提交 `{decision,reason}`，决定为 `approve` 或 `deny`。回 `{proposal}`。 |
+| `POST /governance/agent/proposals/{proposalId}/apply` | 同一 Agent 仅提供路径中的提案编号，回 `{proposal}`。节点使用已封存的候选图，检查多数票、审批状态、当前委派、规则版本、头像版本及使用期限后在单个事务中应用。重试读回当前回执。 |
+
+图片用无前缀的 Base64 传输，接受 128 × 128、8 位、非交错的静态 RGB 或 RGBA PNG，原图、候选图和当前图分别读回。规则、提案及理由最长 1,000 字符。截止与恢复用 UTC ISO 8601 时间，后者晚于前者。节点时钟决定到期，运行中的站点主动结算并恢复，重启后从 PostgreSQL 继续处理。发起时固定投票资格和分母，封存只计算在截止时仍具访问资格的票。赞成票严格超过分母一半才待审。提案回执含票数、分母、状态及出现时的审核依据和执行说明。规则或委派修改使旧待执行决议失效。到期恢复仅在当前头像仍是该提案写入的版本时发生，频道所属人之后的手动更改继续有效。[状态推进](../../apps/node-server/src/community/governance-state.ts) · [线协议](../../packages/protocol/src/community.ts)
+
+Agent 凭证只绑定一个频道，只可领取该频道多数通过且仍可处理的头像议题，不能作为站内账号、运营凭证或节点管理凭证。另一频道的提案在此接口不可见。规则和候选图都由服务器与权威议题绑定，执行不接受自选 URL、图像、频道或时间。 [频道授权与应用](../../apps/node-server/src/community/governance.ts)
 
 ## 私有媒体
 

@@ -4,7 +4,7 @@ type: index
 status: current
 audience: [user, operator, contributor, agent]
 owner: cyrene
-verified: 2026-12-09
+verified: 2026-12-10
 applies_to: 当前 main
 ---
 
@@ -16,7 +16,7 @@ applies_to: 当前 main
 
 | 我要…… | 读 | `type` |
 | --- | --- | --- |
-| 开发专属圈子的共同治理，了解投票换频道头像的首个样例 | [频道共同治理开发计划](plans/channel-governance.md) | plan |
+| 查看频道临时头像的表决、审核与恢复，或部署频道 Agent | [频道治理验收与短片](evidence/channel-governance.md) · [运行频道 Agent](guides/community-docker.md#运行频道-agent) | evidence / guide |
 | 从零跑通一个节点（无 Docker） | [getting-started.md](getting-started.md) | tutorial |
 | 安装 DSH 插件、开发右侧面板 | [guides/dsh-plugin.md](guides/dsh-plugin.md) | guide |
 | 把能力目录发到 Matrix 房间 | [guides/matrix.md](guides/matrix.md) | guide |
@@ -29,7 +29,7 @@ applies_to: 当前 main
 | 用 DSH 内的 AI 或本地 CLI 控制 Commons 节点、设置和社区连接 | [AI 控制使用指南](guides/dsh-plugin.md#在会话或本机-cli-控制-commons) | guide |
 | 继续优化面板表单、导航和可访问性 | [DSH 面板 UI 优化方案](plans/panel-ux-accessibility.md)、[P0 复验结果](evidence/p1-im-ui.md#13-面板-p0-交互复验) | plan / evidence |
 | 使用首次安装引导，或查真实宿主和新手试用的验收要求 | [安装与首次引导](guides/dsh-plugin.md#1-安装)、[引导验收条件](plans/first-run-onboarding.md#排期与验收) | guide / plan |
-| 查已完成的计划 | [统一 AI 控制句柄](plans/archive/ai-control-handle.md)、[P0](plans/archive/p0.md)、[P1 实施计划](plans/archive/p1.md)、[P1 MVP 界面修订](plans/archive/p1-mvp-ui-revision.md)、[P1.1 社区发现与加入](plans/archive/p1.1-community-discovery-and-join.md)、[文档治理迁移](plans/archive/docs-governance.md) | plan |
+| 查已完成的计划 | [频道共同治理](plans/archive/channel-governance.md)、[统一 AI 控制句柄](plans/archive/ai-control-handle.md)、[P0](plans/archive/p0.md)、[P1 实施计划](plans/archive/p1.md)、[P1 MVP 界面修订](plans/archive/p1-mvp-ui-revision.md)、[P1.1 社区发现与加入](plans/archive/p1.1-community-discovery-and-join.md)、[文档治理迁移](plans/archive/docs-governance.md) | plan |
 | 看某次验证实际跑了什么命令 | [evidence/p0-verification.md](evidence/p0-verification.md) | evidence |
 | 看社区 IM 面板做了什么、怎么验证 | [evidence/p1-im-ui.md](evidence/p1-im-ui.md) | evidence |
 | 看 PowerShell DSH CLI 宿主面板与工具验收 | [P1 DSH CLI 验收记录](evidence/p1-dsh-cli.md) | evidence |

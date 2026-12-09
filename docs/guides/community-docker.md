@@ -4,8 +4,8 @@ type: guide
 status: current
 audience: [operator, contributor]
 owner: cyrene
-verified: 2026-12-07
-applies_to: P1 社区节点与媒体存储
+verified: 2026-12-10
+applies_to: P1 社区节点、媒体存储与频道治理
 ---
 
 # 用 Docker 部署社区服务
@@ -51,6 +51,34 @@ node tests/support/community-docker-smoke.ts .data/community/compose.env --resta
 ```
 
 在随包部署的测试站加 `--restore` 会短暂停止写入，将备份恢复到独立的 Compose 项目，并验证原身份、房间、审计、媒体及恢复后的公告。演练文件保存在 `.data/community/`，恢复站默认使用 18092。[恢复演练脚本](../../tests/support/community-backup.ts)
+
+## 运行频道 Agent
+
+频道主在频道运营页保存围栏并签发频道 Agent 凭证。将凭证交给运行 Agent 的站点管理员，由管理员注入独立 DSH Web 进程的环境变量 `COMMONS_CHANNEL_AGENT_TOKEN`。每个频道使用本频道的 ID 和单独签发的凭证。轮换时在频道中签发新凭证，更新进程环境后重启。 [治理契约](../../specs/002-community-service/spec.md) · [Agent 实现](../../plugins/dsh-plugin/src/governance-agent.ts)
+
+若频道要求在当地午夜恢复头像，在规则里写明时区，例如「按 Asia/Shanghai 时间，在发布日结束时恢复」。成员按表单标出的设备时区填写投票截止和恢复时间。站点保存绝对时刻，Agent 审核时也能看到提案约定的恢复时间。 [提案表单](../../plugins/dsh-plugin/src/client/im/governance-forms.tsx)
+
+在独立 DSH Web profile 中配置一个同时支持图片和工具调用的模型。Agent 会将候选图、提案正文和频道规则交给该模型，DSH 会在该 profile 的附件库保存候选图。按频道的资料处理要求选择本地模型或获准的模型服务，限制 profile 目录的访问，并区分模型凭证与频道凭证。 [DSH 插件指南](dsh-plugin.md)
+
+将下面的配置保存为 DSH profile 的独立 patch。`name` 使用已构建 Commons 插件的入口，可替换为工作目录中 `plugins/dsh-plugin/lib/governance-agent.js` 的绝对 `file:` URL。将 `siteOrigin`、`roomId`、`provider` 和 `model` 换成该频道与 DSH profile 的实际值。对外站点用 HTTPS，本机联调可用回环 HTTP。
+
+```yaml
+- insert:
+    - id: commons-channel-agent
+      name: '@dsh-commons/dsh-plugin/governance-agent'
+      config:
+        siteOrigin: https://community.example.org
+        roomId: 00000000-0000-4000-8000-000000000000
+        credentialEnv: COMMONS_CHANNEL_AGENT_TOKEN
+        provider: your-vision-provider
+        model: your-vision-model
+```
+
+```sh
+dsh --profile web --patch /absolute/path/channel-agent.yml --no-open
+```
+
+让该 DSH 进程随站运行。频道成员退出会话后，所属站仍会封票，Agent 继续领取待审核的提案。如果模型不可用或未返回有效工具调用，Agent 会重试，提案保持待处理至使用期限。站点已经记下批准时，进程重启后可继续提交该提案的应用请求。头像到期恢复由所属站处理。 [Agent 回归](../../plugins/dsh-plugin/src/governance-agent.spec.ts)
 
 ## 接入外部 S3
 

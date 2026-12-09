@@ -10,6 +10,7 @@ import {
 import { z } from 'zod';
 import type { CommunitySeed } from '../control-community.js';
 import { CommunityDiscovery } from './discovery.js';
+import { governanceRequest } from './governance.js';
 import { address, CommunityNetwork, responseJson, siteOrigin } from './network.js';
 import { DEFAULT_SETTINGS } from './preferences.js';
 import { CommunityProjection, SAVED } from './projection.js';
@@ -909,6 +910,17 @@ export class CommunityBridge {
     data.saved = data.saved.slice(-500);
     await this.storage.save(data);
     return success(operationId);
+  }
+
+  governance(request: Request): Promise<Response> {
+    return this.run(async (data) => {
+      const query = new URL(request.url).searchParams;
+      const room = this.projection.ref(parse(ref, query.get('chat')), 'room');
+      const auth = await this.projection.auth(data, room);
+      return governanceRequest(this.sites, auth, room.id, request, query, (accountId) =>
+        this.projection.newRef(auth, 'account', accountId),
+      );
+    });
   }
 
   media(request: Request, url: URL): Promise<Response> {

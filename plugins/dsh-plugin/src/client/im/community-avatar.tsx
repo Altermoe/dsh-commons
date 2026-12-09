@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { avatarFileTypes, drawAvatarCrop, loadAvatarBitmap } from './avatar-image.js';
 import { useImApp } from './context.js';
 import { ListRow, PrimaryButton, TextButton } from './primitives.js';
 
@@ -19,29 +20,14 @@ export function CommunityAvatarEditor({
   const preview = source !== undefined;
   useEffect(() => () => source?.close(), [source]);
   useEffect(() => {
-    const context = canvas.current?.getContext('2d');
-    if (!source || !context) return;
-    const side = (Math.min(source.height, source.width) * 100) / zoom;
-    context.clearRect(0, 0, 128, 128);
-    context.drawImage(
-      source,
-      (source.width - side) / 2,
-      (source.height - side) / 2,
-      side,
-      side,
-      0,
-      0,
-      128,
-      128,
-    );
+    if (source && canvas.current) drawAvatarCrop(canvas.current, source, zoom);
   }, [source, zoom]);
 
   const choose = async (file: File) => {
     const request = ++selection.current;
     setIssue('');
     try {
-      if (!file.type.startsWith('image/') || file.size > 16 * 1024 * 1024) throw new Error();
-      const image = await createImageBitmap(file);
+      const image = await loadAvatarBitmap(file);
       if (!input.current || request !== selection.current) {
         image.close();
         return;
@@ -64,7 +50,7 @@ export function CommunityAvatarEditor({
     <>
       <input
         type="file"
-        accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+        accept={avatarFileTypes}
         ref={input}
         hidden
         onChange={(event) => {

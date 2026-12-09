@@ -265,6 +265,9 @@ export interface ImChat {
   mediaEnabled?: boolean;
   interactions?: boolean;
   anchoredHistory?: boolean;
+  governance?: boolean;
+  avatarVersion?: number;
+  avatarUrl?: string;
   pinnedMessageId?: string;
   color: string;
   verified?: boolean;

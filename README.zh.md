@@ -8,7 +8,9 @@ DSH Commons 让每个圈子都能在 DeepSeek Harness（DSH）里拥有专属频
 
 ## 成员怎样共同治理频道
 
-计划中的第一个样例从一次新模型发布开始。一名成员提议临时更换频道头像庆祝，有投票资格的成员都能看到候选图片和使用期限。截止时若赞成票过半，提案交给频道 Agent。Agent 对照频道主设定的围栏审核提案和图片，符合规则时调用受限工具换上成员表决的那张图。庆祝期结束，站点恢复原头像。成员可以查看表决结果和实际执行记录。[频道共同治理开发计划](docs/plans/channel-governance.md)
+成员可以提议临时更换频道头像。有投票资格的成员都能看到候选图片和使用期限。截止时若赞成票过半，提案交给频道 Agent。Agent 对照频道主设定的围栏审核提案和图片，符合规则时调用受限工具应用成员表决的那张图。使用期结束时，如果当前头像仍是该提案应用的版本，站点会恢复原头像。成员可以查看表决结果、审核理由和站点回执。
+
+演示记录了为庆祝新模型发布而更换头像的过程，也展示了为什么另一张获过半赞成的图片被 Agent 驳回。[观看短片](docs/assets/channel-governance.mp4) · [验收记录](docs/evidence/channel-governance.md)
 
 ## 当前可用
 
@@ -23,6 +25,6 @@ DSH Commons 让每个圈子都能在 DeepSeek Harness（DSH）里拥有专属频
 
 ## 路线图
 
-项目处于 Pre-alpha 阶段。插件发现与分发交给 DSH 插件商店。Commons 的下一项里程碑是在自托管站点跑通投票换头像，并将成员表决到决议生效的过程录成项目介绍短片。[治理里程碑与验收条件](docs/plans/channel-governance.md) · [DSH Desktop 验证](docs/evidence/p1-dsh-desktop.md) · [缺口清单](docs/evidence/gaps.md)
+项目处于 Pre-alpha 阶段。DSH 插件商店负责插件发现和分发。进行中的工作和待验证事项见文档地图与缺口清单。[文档地图](docs/README.md) · [缺口清单](docs/evidence/gaps.md)
 
 许可证待定。

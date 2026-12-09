@@ -811,6 +811,33 @@ p.dshc-im-discovery-error{margin:0;padding:10px 14px;font-size:13px}
 .dshc-im-discovery-actions{display:flex;flex-wrap:wrap;gap:4px;padding:0 8px 8px}
 
 
+.dshc-im-governance-form,.dshc-im-governance-card{
+  display:grid;gap:12px;min-inline-size:0;
+}
+fieldset.dshc-im-governance-form{margin:0;padding:0;border:0}
+.dshc-im-governance-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dshc-im-governance-actions .dshc-im-button[aria-pressed=true]{
+  color:var(--dshc-solid-fg);background:var(--dshc-solid-bg);text-decoration:underline;
+}
+.dshc-im-governance-card p,.dshc-im-governance-title,.dshc-im-governance-copy{
+  margin:0;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.dshc-im-governance-title{font-size:1em;font-weight:650}
+.dshc-im-governance-gallery{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;text-align:center;
+}
+.dshc-im-governance-gallery figure{
+  display:grid;justify-items:center;align-content:start;gap:8px;margin:0;overflow-wrap:anywhere;
+}
+.dshc-im-governance-avatar,.dshc-im-governance-gallery .dshc-im-avatar{
+  display:grid;inline-size:min(100%,88px);block-size:auto;aspect-ratio:1;border-radius:16px;object-fit:cover;
+}
+.dshc-im-governance-dates{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px;margin:0;
+}
+.dshc-im-governance-dates dd{margin:0;text-align:end;overflow-wrap:anywhere}
+
+
 /* -- Conversation frame --------------------------------------------------- */
 .dshc-im-chat{position:relative;min-height:0}
 
@@ -7912,6 +7939,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				emoji: chatAvatarLabel(chat)
 			}) : chat.kind === "channel" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
 				name: title,
+				src: chat.avatarUrl,
 				color: chat.color,
 				size: avatarSize,
 				icon: "channel"
@@ -12146,6 +12174,15 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						chatId
 					})
 				});
+				if (chat.governance) items.unshift({
+					id: "governance",
+					icon: "checks",
+					label: t("Channel governance"),
+					onSelect: () => ui.push({
+						name: "governance",
+						chatId
+					})
+				});
 				if (messageCount > 0) items.unshift({
 					id: "select",
 					icon: "checks",
@@ -12219,6 +12256,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const subtitle = chat.kind === "saved" ? t("{count} messages", { count: messageCount }) : chatPresence(state, chat, t);
 			const avatar = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
 				name: title,
+				src: chat.avatarUrl,
 				color: chat.color,
 				icon: chat.kind === "saved" ? "saved" : void 0,
 				size: "sm"
@@ -14978,6 +15016,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					children: [
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Hero, {
 							name: chatTitle(chat),
+							avatarUrl: chat.avatarUrl,
 							color: chat.color,
 							title: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: chatTitle(chat) }), chat.verified === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(VerifiedBadge, { title: t("Verified") }) : null] }),
 							meta: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: chatPresence(state, chat, t) }),
@@ -14990,6 +15029,15 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							}) : null] }),
 							description: chat.description
 						}),
+						chat.governance ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "checks",
+							title: t("Channel governance"),
+							chevron: true,
+							onClick: () => ui.push({
+								name: "governance",
+								chatId
+							})
+						}) }) : null,
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(JoinRoomButton, { chat }),
 						canManage ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
 							icon: "settings",
@@ -15128,6 +15176,785 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 								})
 							]
 						})
+					]
+				})
+			});
+		}
+		// src/client/im/governance-client.ts
+		function governancePath(chatId, view, proposalId) {
+			const query = new URLSearchParams({ chat: chatId });
+			if (view !== void 0) query.set("view", view);
+			if (proposalId !== void 0) query.set("proposal", proposalId);
+			return `im/governance?${query}`;
+		}
+		function writeGovernance(chatId, view, body, proposalId) {
+			return request(governancePath(chatId, view, proposalId), {
+				method: view === "proposal" ? "POST" : "PUT",
+				body: JSON.stringify(body),
+				signal: AbortSignal.timeout(2e4)
+			});
+		}
+		function avatarDataUrl(image) {
+			return `data:image/png;base64,${image}`;
+		}
+		// src/client/im/avatar-image.ts
+		const avatarFileTypes = "image/png,image/jpeg,image/webp,image/gif,image/avif";
+		function loadAvatarBitmap(file) {
+			if (!file.type.startsWith("image/") || file.size > 16777216) return Promise.reject(/* @__PURE__ */ new Error("Unsupported avatar image"));
+			return createImageBitmap(file);
+		}
+		function drawAvatarCrop(canvas, source, zoom = 100) {
+			const context = canvas.getContext("2d");
+			if (!context) throw new Error("Canvas unavailable");
+			const side = Math.min(source.height, source.width) * 100 / zoom;
+			context.clearRect(0, 0, canvas.width, canvas.height);
+			context.drawImage(source, (source.width - side) / 2, (source.height - side) / 2, side, side, 0, 0, canvas.width, canvas.height);
+		}
+		async function avatarPng(file) {
+			const source = await loadAvatarBitmap(file);
+			try {
+				const canvas = document.createElement("canvas");
+				canvas.width = canvas.height = 128;
+				drawAvatarCrop(canvas, source);
+				const image = canvas.toDataURL("image/png").split(",")[1];
+				if (!image) throw new Error("Avatar image encoding failed");
+				return image;
+			} finally {
+				source.close();
+			}
+		}
+		// src/client/im/governance-forms.tsx
+		const timeZone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
+		const localDate = (date) => (/* @__PURE__ */ new Date(date.valueOf() - date.getTimezoneOffset() * 6e4)).toISOString().slice(0, 16);
+		function initialDates() {
+			const closes = new Date(Date.now() + 6e5);
+			const restore = new Date(closes);
+			restore.setHours(24, 0, 0, 0);
+			return {
+				closesAt: localDate(closes),
+				restoreAt: localDate(restore)
+			};
+		}
+		function AvatarFileField({ label, image, onChange }) {
+			const { t } = useImApp();
+			const [issue, setIssue] = (0, react.useState)(false);
+			const [loading, setLoading] = (0, react.useState)(false);
+			const selection = (0, react.useRef)(0);
+			const choose = async (file) => {
+				const request = ++selection.current;
+				setIssue(false);
+				setLoading(true);
+				onChange(void 0);
+				try {
+					const next = await avatarPng(file);
+					if (request === selection.current) onChange(next);
+				} catch {
+					if (request === selection.current) setIssue(true);
+				} finally {
+					if (request === selection.current) setLoading(false);
+				}
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-governance-form",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("label", {
+						className: "dshc-im-field",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-field__label",
+							children: label
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+							className: "dshc-im-field__input",
+							type: "file",
+							accept: avatarFileTypes,
+							onChange: (event) => {
+								const file = event.currentTarget.files?.[0];
+								event.currentTarget.value = "";
+								if (file) choose(file);
+							}
+						})]
+					}),
+					loading ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						role: "status",
+						children: t("Preparing image…")
+					}) : null,
+					issue ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-im-discovery-error",
+						role: "alert",
+						children: t("Choose a supported picture under 16 MiB.")
+					}) : null,
+					image ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("img", {
+						className: "dshc-im-governance-avatar",
+						src: avatarDataUrl(image),
+						alt: t("Crop preview")
+					}) : null
+				]
+			});
+		}
+		function AvatarProposalForm({ busy, write, onCreated }) {
+			const { t } = useImApp();
+			const [expanded, setExpanded] = (0, react.useState)(false);
+			const [dates, setDates] = (0, react.useState)(initialDates);
+			const [text, setText] = (0, react.useState)("");
+			const [image, setImage] = (0, react.useState)();
+			const [issue, setIssue] = (0, react.useState)(false);
+			const intent = (0, react.useRef)();
+			const submit = async () => {
+				if (!image || !text.trim()) return;
+				const closes = new Date(dates.closesAt);
+				const restore = new Date(dates.restoreAt);
+				if (!(closes.valueOf() > Date.now() && restore > closes)) {
+					setIssue(true);
+					return;
+				}
+				setIssue(false);
+				const item = {
+					text: text.trim(),
+					image,
+					closesAt: closes.toISOString(),
+					restoreAt: restore.toISOString()
+				};
+				const draft = JSON.stringify(item);
+				if (intent.current?.draft !== draft) intent.current = {
+					draft,
+					id: crypto.randomUUID()
+				};
+				const result = await write("proposal", {
+					id: intent.current.id,
+					...item
+				});
+				if (!result) return;
+				onCreated(result.proposal);
+				setText("");
+				setImage(void 0);
+				setExpanded(false);
+				intent.current = void 0;
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+				title: t("Propose a temporary avatar"),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-im-pad",
+					children: expanded ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("form", {
+						onSubmit: (event) => {
+							event.preventDefault();
+							submit();
+						},
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("fieldset", {
+							className: "dshc-im-governance-form",
+							disabled: busy,
+							children: [
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+									label: t("Reason for the proposal"),
+									value: text,
+									maxLength: 1e3,
+									onChange: setText,
+									multiline: true,
+									required: true
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(AvatarFileField, {
+									label: t("Candidate avatar"),
+									image,
+									onChange: setImage
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+									className: "dshc-im-field__hint",
+									children: t("The reason and image are fixed once voting starts.")
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("label", {
+									className: "dshc-im-field",
+									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-field__label",
+										children: t("Voting closes ({zone})", { zone: timeZone })
+									}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+										className: "dshc-im-field__input",
+										type: "datetime-local",
+										required: true,
+										value: dates.closesAt,
+										onChange: (event) => setDates({
+											...dates,
+											closesAt: event.currentTarget.value
+										})
+									})]
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("label", {
+									className: "dshc-im-field",
+									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-field__label",
+										children: t("Avatar restores ({zone})", { zone: timeZone })
+									}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+										className: "dshc-im-field__input",
+										type: "datetime-local",
+										required: true,
+										value: dates.restoreAt,
+										onChange: (event) => setDates({
+											...dates,
+											restoreAt: event.currentTarget.value
+										})
+									})]
+								}),
+								issue ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+									className: "dshc-im-discovery-error",
+									role: "alert",
+									children: t("Choose a future voting deadline and a later restore time.")
+								}) : null,
+								/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+									className: "dshc-im-governance-actions",
+									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+										type: "submit",
+										label: t("Start vote"),
+										disabled: !image || !text.trim()
+									}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+										label: t("Cancel"),
+										onClick: () => setExpanded(false)
+									})]
+								})
+							]
+						})
+					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+						label: t("New proposal"),
+						disabled: busy,
+						onClick: () => {
+							if (!text && !image) setDates(initialDates());
+							setExpanded(true);
+						}
+					})
+				})
+			});
+		}
+		function ChannelGovernanceSettings({ chat, governance, busy, write }) {
+			const { t, ui } = useImApp();
+			const [token, setToken] = (0, react.useState)();
+			const [reveal, setReveal] = (0, react.useState)(false);
+			const [image, setImage] = (0, react.useState)();
+			const rule = governance.rule;
+			const agent = governance.agent;
+			const delegate = async (name) => {
+				const result = await write("agent", { name });
+				if (!result) return;
+				setToken(result.token);
+				setReveal(false);
+			};
+			const saveAvatar = async (value) => {
+				if (await write("avatar", {
+					expectedVersion: chat.avatarVersion ?? 0,
+					image: value
+				})) setImage(void 0);
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+					title: t("Avatar rule"),
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("form", {
+						className: "dshc-im-pad",
+						onSubmit: (event) => {
+							event.preventDefault();
+							const rule = new FormData(event.currentTarget).get("rule");
+							if (typeof rule === "string" && rule.trim()) write("rule", { text: rule.trim() });
+						},
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("fieldset", {
+							className: "dshc-im-governance-form",
+							disabled: busy,
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								name: "rule",
+								label: t("Requirements for candidate avatars"),
+								defaultValue: rule?.text,
+								maxLength: 1e3,
+								hint: t("Changing the rule cancels pending decisions governed by the previous version."),
+								multiline: true,
+								required: true
+							}, rule?.version), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "dshc-im-governance-actions",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+									type: "submit",
+									label: t("Save rule")
+								}), rule ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									label: t("Disable rule"),
+									onClick: () => void write("rule", { text: null })
+								}) : null]
+							})]
+						})
+					})
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+					title: t("Channel Agent delegation"),
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("form", {
+						className: "dshc-im-pad",
+						onSubmit: (event) => {
+							event.preventDefault();
+							const agent = new FormData(event.currentTarget).get("agent");
+							if (typeof agent === "string" && agent.trim()) delegate(agent.trim());
+						},
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("fieldset", {
+							className: "dshc-im-governance-form",
+							disabled: busy,
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								name: "agent",
+								label: t("Agent name"),
+								maxLength: 100,
+								defaultValue: agent?.name,
+								hint: t("Delegation lets the Agent review passed proposals for this channel. Replacing it revokes the previous credential."),
+								required: true
+							}, agent?.name), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "dshc-im-governance-actions",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+									type: "submit",
+									label: t(agent ? "Replace delegation" : "Delegate to Agent")
+								}), agent ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									label: t("Revoke delegation"),
+									onClick: () => void delegate(null)
+								}) : null]
+							})]
+						})
+					}), token ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-pad dshc-im-governance-form",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+							label: t("Agent credential"),
+							type: reveal ? "text" : "password",
+							value: token,
+							readOnly: true,
+							autoComplete: "off",
+							hint: t("Copy this credential to the channel Agent’s private configuration. It is shown only after issuing it.")
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-governance-actions",
+							children: [
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									label: t("Copy credential"),
+									onClick: async () => {
+										if (await copyText(token)) ui.toast(t("Copied"));
+										else setReveal(true);
+									}
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									label: t(reveal ? "Hide credential" : "Reveal credential"),
+									onClick: () => setReveal(!reveal)
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									label: t("Done"),
+									onClick: () => setToken(void 0)
+								})
+							]
+						})]
+					}) : null]
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+					title: t("Channel avatar"),
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-pad",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("fieldset", {
+							className: "dshc-im-governance-form",
+							disabled: busy,
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(AvatarFileField, {
+								label: t("Choose a channel avatar"),
+								image,
+								onChange: setImage
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "dshc-im-governance-actions",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+									label: t("Save channel avatar"),
+									disabled: !image,
+									onClick: () => image && void saveAvatar(image)
+								}), chat.avatarUrl ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									label: t("Remove channel avatar"),
+									onClick: () => void saveAvatar(null)
+								}) : null]
+							})]
+						})
+					})
+				})
+			] });
+		}
+		// src/client/im/governance-screen.tsx
+		const statusLabels = {
+			voting: "Voting is open",
+			rejected: "Voting closed without a majority",
+			pending: "Passed · Waiting for the channel Agent",
+			approved: "Approved · Waiting for the site to apply the avatar",
+			denied: "Rejected by the channel Agent",
+			applied: "Temporary avatar applied",
+			restored: "Original avatar restored",
+			superseded: "The channel already has a newer avatar",
+			expired: "The temporary avatar period ended before it could be applied",
+			invalidated: "The rule, delegation, or avatar changed. Ask the owner before proposing again."
+		};
+		const failureMessages = {
+			IM_INVALID_INPUT: "The site rejected the request. Check the image, text, and times, then try again.",
+			IM_MEDIA_TYPE_UNSUPPORTED: "The site could not use this picture. Choose a different picture and try again.",
+			IM_CONFLICT: "The proposal or avatar changed. Review the latest status before trying again.",
+			IM_FORBIDDEN: "Your account cannot perform this action. Ask the channel owner to check your role.",
+			IM_OPERATOR_REQUIRED: "Verify operator access for the channel’s site in Commons Accounts, then try again.",
+			IM_COMMUNITY_SIGN_IN_REQUIRED: "Sign in to the channel’s site in Commons Accounts, then reopen this page.",
+			IM_COMMUNITY_OFFLINE: "The site is offline. Try refreshing when it is available again.",
+			IM_ROOM_ARCHIVED: "This channel is archived. Ask the channel owner to reopen it before making changes.",
+			IM_NOT_FOUND: "This channel or proposal is unavailable. Reopen the channel and check your access."
+		};
+		const blockedMessages = {
+			archived: "This channel is archived. Ask the channel owner to reopen it before making changes.",
+			"inactive-package": "The channel’s service package is paused or retired. Ask the site operator whether it can be reopened, then refresh proposals."
+		};
+		const responseTime = new Intl.DateTimeFormat(void 0, {
+			dateStyle: "medium",
+			timeStyle: "short"
+		});
+		function useGovernance(chatId, enabled, reloadStatus) {
+			const [governance, setGovernance] = (0, react.useState)();
+			const [readFailure, setReadFailure] = (0, react.useState)();
+			const [writeFailure, setWriteFailure] = (0, react.useState)();
+			const [busy, setBusy] = (0, react.useState)(false);
+			const reading = (0, react.useRef)();
+			const pending = (0, react.useRef)(false);
+			const mounted = (0, react.useRef)(false);
+			const knownAvatars = (0, react.useRef)();
+			const refresh = (0, react.useCallback)(async () => {
+				if (!enabled || pending.current || reading.current) return;
+				const abort = new AbortController();
+				const current = transportIsCurrent();
+				reading.current = abort;
+				try {
+					const result = await request(governancePath(chatId), { signal: AbortSignal.any([abort.signal, AbortSignal.timeout(15e3)]) });
+					if (abort.signal.aborted || !current()) return;
+					setGovernance(result);
+					setReadFailure(void 0);
+					const receipts = JSON.stringify(result.proposals.filter(({ status }) => [
+						"applied",
+						"restored",
+						"superseded"
+					].includes(status)).map(({ id, status }) => [id, status]));
+					if (knownAvatars.current !== void 0 && knownAvatars.current !== receipts) reloadStatus().catch(() => null);
+					knownAvatars.current = receipts;
+				} catch (error) {
+					if (!abort.signal.aborted && current()) setReadFailure(failureOf(error));
+				} finally {
+					if (reading.current === abort) reading.current = void 0;
+				}
+			}, [
+				chatId,
+				enabled,
+				reloadStatus
+			]);
+			(0, react.useEffect)(() => {
+				if (!enabled) return;
+				mounted.current = true;
+				refresh();
+				const interval = window.setInterval(() => {
+					if (document.visibilityState === "visible") refresh();
+				}, 5e3);
+				return () => {
+					mounted.current = false;
+					reading.current?.abort();
+					reading.current = void 0;
+					window.clearInterval(interval);
+				};
+			}, [enabled, refresh]);
+			const updateProposal = (0, react.useCallback)((proposal) => {
+				setGovernance((previous) => {
+					if (!previous) return previous;
+					const exists = previous.proposals.some(({ id }) => id === proposal.id);
+					return {
+						...previous,
+						proposals: exists ? previous.proposals.map((row) => row.id === proposal.id ? proposal : row) : [proposal, ...previous.proposals]
+					};
+				});
+			}, []);
+			const write = async (view, body, proposalId) => {
+				if (pending.current) return void 0;
+				const current = transportIsCurrent();
+				pending.current = true;
+				reading.current?.abort();
+				reading.current = void 0;
+				setBusy(true);
+				setWriteFailure(void 0);
+				try {
+					const result = await writeGovernance(chatId, view, body, proposalId);
+					if (!mounted.current || !current()) return void 0;
+					if (view === "avatar") reloadStatus().catch(() => null);
+					return result;
+				} catch (error) {
+					if (mounted.current && current()) {
+						const failure = failureOf(error);
+						setWriteFailure(failure);
+						if (failure.code === "IM_CONFLICT" || failure.code === "IM_ROOM_ARCHIVED") reloadStatus().catch(() => null);
+					}
+					return;
+				} finally {
+					pending.current = false;
+					if (mounted.current && current()) {
+						setBusy(false);
+						refresh();
+					}
+				}
+			};
+			return {
+				governance,
+				busy,
+				readFailure,
+				writeFailure,
+				refresh,
+				updateProposal,
+				write
+			};
+		}
+		function VoteClock({ deadline }) {
+			const { t } = useImApp();
+			const [now, setNow] = (0, react.useState)(Date.now);
+			(0, react.useEffect)(() => {
+				const interval = window.setInterval(() => setNow(Date.now()), 1e3);
+				return () => window.clearInterval(interval);
+			}, []);
+			const seconds = Math.max(0, Math.ceil((Date.parse(deadline) - now) / 1e3));
+			if (seconds === 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Awaiting the site’s final tally.") });
+			const [hours, minutes, rest] = [
+				Math.floor(seconds / 3600),
+				Math.floor(seconds / 60) % 60,
+				seconds % 60
+			];
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+				"aria-hidden": "true",
+				children: t("Time left {time}", { time: [
+					hours,
+					minutes,
+					rest
+				].map((part) => String(part).padStart(2, "0")).join(":") })
+			});
+		}
+		function ProposalCard({ chat, proposal, busy, writesBlocked, focus, vote }) {
+			const { t } = useImApp();
+			const [detail, setDetail] = (0, react.useState)();
+			const [failed, setFailed] = (0, react.useState)(false);
+			const [attempt, setAttempt] = (0, react.useState)(0);
+			const heading = (0, react.useRef)(null);
+			(0, react.useEffect)(() => {
+				if (focus) heading.current?.focus();
+			}, [focus]);
+			(0, react.useEffect)(() => {
+				const abort = new AbortController();
+				const current = transportIsCurrent();
+				setFailed(false);
+				request(governancePath(chat.id, "proposal", proposal.id), { signal: AbortSignal.any([abort.signal, AbortSignal.timeout(15e3)]) }).then((result) => {
+					if (!abort.signal.aborted && current()) setDetail(result);
+				}, () => {
+					if (!abort.signal.aborted && current()) setFailed(true);
+				});
+				return () => abort.abort();
+			}, [
+				attempt,
+				chat.id,
+				proposal.id
+			]);
+			const waiting = proposal.status === "voting" && proposal.yes * 2 > proposal.eligible;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("article", {
+				className: "dshc-im-pad dshc-im-governance-card",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h4", {
+						className: "dshc-im-governance-title",
+						tabIndex: -1,
+						ref: heading,
+						children: proposal.text
+					}),
+					detail ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-governance-gallery",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("figure", { children: [detail.originalImage ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("img", {
+							className: "dshc-im-governance-avatar",
+							src: avatarDataUrl(detail.originalImage),
+							alt: ""
+						}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+							name: chatTitle(chat),
+							color: chat.color,
+							icon: "channel",
+							size: "hero"
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("figcaption", { children: t("Avatar at proposal start") })] }), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("figure", { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("img", {
+							className: "dshc-im-governance-avatar",
+							src: avatarDataUrl(detail.candidateImage),
+							alt: ""
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("figcaption", { children: t("Candidate avatar") })] })]
+					}) : failed ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						role: "alert",
+						children: [
+							t("The proposal images could not be loaded. Try again."),
+							" ",
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+								label: t("Retry"),
+								onClick: () => setAttempt(attempt + 1)
+							})
+						]
+					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						role: "status",
+						children: t("Loading proposal images…")
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", {
+						role: "status",
+						children: t(waiting ? "Majority reached · Waiting for the deadline" : statusLabels[proposal.status])
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("{yes}/{eligible} in favor · {no} against", {
+						yes: proposal.yes,
+						no: proposal.no,
+						eligible: proposal.eligible
+					}) }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("dl", {
+						className: "dshc-im-governance-dates",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("dt", { children: t("Eligible voters") }),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("dd", { children: proposal.eligible }),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("dt", { children: t("Voting deadline") }),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("dd", { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("time", {
+								dateTime: proposal.closesAt,
+								children: responseTime.format(new Date(proposal.closesAt))
+							}) }),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("dt", { children: t("Avatar restore time") }),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("dd", { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("time", {
+								dateTime: proposal.restoreAt,
+								children: responseTime.format(new Date(proposal.restoreAt))
+							}) }),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("dt", { children: t("Rule version") }),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("dd", { children: proposal.ruleVersion })
+						]
+					}),
+					proposal.status === "voting" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(VoteClock, { deadline: proposal.closesAt }) : null,
+					proposal.reason ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: t("Agent’s reason") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: proposal.reason })] }) : null,
+					proposal.receipt ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: t("Site receipt") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t(proposal.receipt) })] }) : null,
+					proposal.canVote && proposal.status === "voting" && !writesBlocked ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-governance-actions",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+								type: "button",
+								className: "dshc-im-button",
+								"aria-pressed": proposal.myVote === "yes",
+								disabled: busy,
+								onClick: () => vote("yes"),
+								children: t("Vote in favor")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+								type: "button",
+								className: "dshc-im-button",
+								"aria-pressed": proposal.myVote === "no",
+								disabled: busy,
+								onClick: () => vote("no"),
+								children: t("Vote against")
+							}),
+							proposal.myVote ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+								label: t("Withdraw vote"),
+								disabled: busy,
+								onClick: () => vote(null)
+							}) : null
+						]
+					}) : null
+				]
+			});
+		}
+		function GovernanceScreen({ chatId, reloadStatus }) {
+			const { t, state, ui } = useImApp();
+			const chat = chatById(state, chatId);
+			const enabled = chat?.governance === true;
+			const [selectedId, setSelectedId] = (0, react.useState)();
+			const { governance, busy, readFailure, writeFailure, refresh, updateProposal, write } = useGovernance(chatId, enabled, reloadStatus);
+			const proposals = governance?.proposals ?? [];
+			const selected = proposals.find(({ id }) => id === selectedId) ?? proposals[0];
+			const blocked = governance?.writeBlockedBy ?? (chat?.sharedArchived ? "archived" : void 0);
+			const writesBlocked = blocked !== void 0;
+			const refreshAvailability = () => {
+				refresh();
+				reloadStatus().catch(() => null);
+			};
+			const submitVote = async (choice) => {
+				if (!selected || writesBlocked) return;
+				const result = await write("vote", { vote: choice }, selected.id);
+				if (result) updateProposal(result.proposal);
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Channel governance"),
+					subtitle: chat ? chatTitle(chat) : void 0,
+					onBack: ui.back,
+					actions: enabled ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+						icon: "refresh",
+						label: t("Refresh proposals"),
+						disabled: busy,
+						onClick: refreshAvailability
+					}) : void 0
+				}),
+				children: !enabled || !chat ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					icon: "channel",
+					title: t("Channel governance is unavailable. Reopen the channel and check your access.")
+				}) : !governance && !readFailure ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PageFeedback, {
+					busy: true,
+					retry: () => void refresh()
+				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-pane",
+					children: [
+						readFailure ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-pad dshc-im-discovery-error",
+							role: "alert",
+							children: [
+								t(failureMessages[readFailure.code] ?? "The site did not return the latest proposals. Try refreshing."),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("br", {}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									label: t("Refresh proposals"),
+									onClick: refreshAvailability
+								})
+							]
+						}) : null,
+						writeFailure ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-pad dshc-im-discovery-error",
+							role: "alert",
+							children: [
+								t(failureMessages[writeFailure.code] ?? "The site did not confirm the change. Refresh the proposals before trying again."),
+								" ",
+								writeFailure.code === "IM_OPERATOR_REQUIRED" || writeFailure.code === "IM_COMMUNITY_SIGN_IN_REQUIRED" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									label: t("Accounts"),
+									onClick: () => ui.push({
+										name: "community-accounts",
+										origin: chat.site
+									})
+								}) : null
+							]
+						}) : null,
+						governance ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+							blocked ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+								className: "dshc-im-pad dshc-im-field__hint",
+								role: "status",
+								children: t(blockedMessages[blocked])
+							}) : null,
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+								title: t("Avatar proposals"),
+								children: [selected ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ProposalCard, {
+									chat,
+									proposal: selected,
+									busy,
+									writesBlocked,
+									focus: selected.id === selectedId,
+									vote: (choice) => void submitVote(choice)
+								}, selected.id) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+									className: "dshc-im-emptyinline",
+									children: t("There are no avatar proposals yet.")
+								}), proposals.filter(({ id }) => id !== selected?.id).map((proposal) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+									title: proposal.text,
+									subtitle: t(statusLabels[proposal.status]),
+									chevron: true,
+									onClick: () => setSelectedId(proposal.id)
+								}, proposal.id))]
+							}),
+							governance.rule && governance.agent ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AvatarProposalForm, {
+								busy: busy || writesBlocked,
+								write,
+								onCreated: (proposal) => {
+									updateProposal(proposal);
+									setSelectedId(proposal.id);
+								}
+							}) : !writesBlocked ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+								className: "dshc-im-pad dshc-im-field__hint",
+								children: t("Ask the channel owner to enable the avatar rule and delegate to an Agent to open new proposals.")
+							}) : null,
+							governance.rule && chat.myRole !== "owner" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+								title: t("Avatar rule"),
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+									className: "dshc-im-pad dshc-im-governance-copy",
+									children: governance.rule.text
+								})
+							}) : null,
+							chat.myRole === "owner" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChannelGovernanceSettings, {
+								chat,
+								governance,
+								busy: busy || writesBlocked,
+								write
+							}) : null
+						] }) : null
 					]
 				})
 			});
@@ -18349,18 +19176,13 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const preview = source !== void 0;
 			(0, react.useEffect)(() => () => source?.close(), [source]);
 			(0, react.useEffect)(() => {
-				const context = canvas.current?.getContext("2d");
-				if (!source || !context) return;
-				const side = Math.min(source.height, source.width) * 100 / zoom;
-				context.clearRect(0, 0, 128, 128);
-				context.drawImage(source, (source.width - side) / 2, (source.height - side) / 2, side, side, 0, 0, 128, 128);
+				if (source && canvas.current) drawAvatarCrop(canvas.current, source, zoom);
 			}, [source, zoom]);
 			const choose = async (file) => {
 				const request = ++selection.current;
 				setIssue("");
 				try {
-					if (!file.type.startsWith("image/") || file.size > 16777216) throw new Error();
-					const image = await createImageBitmap(file);
+					const image = await loadAvatarBitmap(file);
 					if (!input.current || request !== selection.current) {
 						image.close();
 						return;
@@ -18383,7 +19205,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
 				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
 					type: "file",
-					accept: "image/png,image/jpeg,image/webp,image/gif,image/avif",
+					accept: avatarFileTypes,
 					ref: input,
 					hidden: true,
 					onChange: (event) => {
@@ -21102,7 +21924,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const sectionRef = (0, react.useRef)(null);
 			const mainRef = (0, react.useRef)(null);
 			(0, react.useLayoutEffect)(() => {
-				if (route.name === "notifications" || route.name === "control") mainRef.current?.querySelector("[role=\"heading\"][tabindex=\"-1\"]")?.focus();
+				if (route.name === "notifications" || route.name === "control" || route.name === "governance") mainRef.current?.querySelector("[role=\"heading\"][tabindex=\"-1\"]")?.focus();
 			}, [route]);
 			const sheetOrigin = (0, react.useRef)(null);
 			const guideEntry = stack.find((entry) => entry.name === "onboarding");
@@ -21337,6 +22159,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						tab: route.tab
 					});
 				}
+				if (route.name === "governance") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(GovernanceScreen, {
+					chatId: route.chatId,
+					reloadStatus
+				}, route.chatId);
 				if (route.name === "user") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(UserProfileScreen, { userId: route.userId });
 				if (route.name === "notifications") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(HostNotificationsScreen, { notices });
 				if (route.name === "community") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityScreen, { communityId: route.communityId });
@@ -22207,6 +23033,89 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"This item is unavailable. Refresh the community and open it again.": "无法找到此条目。请刷新社区，再重新打开该条目。",
 			"Favorites are full. Remove a favorite and try again.": "收藏已满。请取消一项收藏后重试。"
 		};
+		// src/client/im/locale/governance.ts
+		const IM_GOVERNANCE_ZH = {
+			"Channel governance": "频道治理",
+			"Channel governance is unavailable. Reopen the channel and check your access.": "暂时无法使用频道治理。请重新打开频道并检查访问权限。",
+			"Refresh proposals": "刷新提案",
+			"Avatar proposals": "头像提案",
+			"There are no avatar proposals yet.": "暂无头像提案。",
+			"Propose a temporary avatar": "提议临时更换头像",
+			"New proposal": "新提案",
+			"Reason for the proposal": "提案缘由",
+			"Candidate avatar": "候选头像",
+			"Preparing image…": "正在处理图片…",
+			"The reason and image are fixed once voting starts.": "投票开始后，提案缘由和图片将固定。",
+			"Voting closes ({zone})": "投票截止时间（{zone}）",
+			"Avatar restores ({zone})": "头像恢复时间（{zone}）",
+			"Choose a future voting deadline and a later restore time.": "请选择未来的投票截止时间，以及更晚的头像恢复时间。",
+			"Start vote": "发起投票",
+			"Avatar rule": "头像规则",
+			"Requirements for candidate avatars": "候选头像须遵守的规则",
+			"Changing the rule cancels pending decisions governed by the previous version.": "修改规则会取消按旧版本等待执行的决议。",
+			"Save rule": "保存规则",
+			"Disable rule": "停用规则",
+			"Channel Agent delegation": "频道 Agent 委派",
+			"Agent name": "Agent 名称",
+			"Delegation lets the Agent review passed proposals for this channel. Replacing it revokes the previous credential.": "委派后，Agent 可审核本频道已通过表决的提案。更换委派会撤销旧凭证。",
+			"Replace delegation": "更换委派",
+			"Delegate to Agent": "委派给 Agent",
+			"Revoke delegation": "撤销委派",
+			"Agent credential": "Agent 凭证",
+			"Copy this credential to the channel Agent’s private configuration. It is shown only after issuing it.": "请将凭证复制到频道 Agent 的私密配置。签发后仅显示一次。",
+			"Copy credential": "复制凭证",
+			"Hide credential": "隐藏凭证",
+			"Reveal credential": "显示凭证",
+			"Channel avatar": "频道头像",
+			"Choose a channel avatar": "选择频道头像",
+			"Save channel avatar": "保存频道头像",
+			"Remove channel avatar": "移除频道头像",
+			"Voting is open": "投票进行中",
+			"Majority reached · Waiting for the deadline": "赞成已过半，等待截止",
+			"Voting closed without a majority": "投票已结束，赞成未过半",
+			"Passed · Waiting for the channel Agent": "表决通过，等待频道 Agent 审核",
+			"Approved · Waiting for the site to apply the avatar": "审核通过，等待站点更换头像",
+			"Rejected by the channel Agent": "频道 Agent 已驳回",
+			"Temporary avatar applied": "临时头像已生效",
+			"Original avatar restored": "已恢复原头像",
+			"The channel already has a newer avatar": "频道已使用较新的头像",
+			"The temporary avatar period ended before it could be applied": "已过头像使用期限，提案未执行",
+			"The rule, delegation, or avatar changed. Ask the owner before proposing again.": "规则、委派或头像已变更。请先与频道主确认，再发起新提案。",
+			"{yes}/{eligible} in favor · {no} against": "{yes}/{eligible} 人赞成，{no} 人反对",
+			"Awaiting the site’s final tally.": "等待站点封存票决。",
+			"Time left {time}": "剩余 {time}",
+			"Avatar at proposal start": "发起时的头像",
+			"The proposal images could not be loaded. Try again.": "提案图片加载失败，请重试。",
+			"Loading proposal images…": "正在加载提案图片…",
+			"Eligible voters": "有投票资格的人数",
+			"Voting deadline": "投票截止",
+			"Avatar restore time": "头像恢复时间",
+			"Rule version": "规则版本",
+			"Agent’s reason": "Agent 审核理由",
+			"Site receipt": "站点回执",
+			"Vote in favor": "投赞成票",
+			"Vote against": "投反对票",
+			"Withdraw vote": "撤回投票",
+			"Ask the channel owner to enable the avatar rule and delegate to an Agent to open new proposals.": "请联系频道主启用头像规则并委派 Agent，之后即可发起新提案。",
+			"The site rejected the request. Check the image, text, and times, then try again.": "站点拒绝了请求。请检查图片、文字和时间后重试。",
+			"The site could not use this picture. Choose a different picture and try again.": "站点无法使用这张图片。请选择其他图片后重试。",
+			"The proposal or avatar changed. Review the latest status before trying again.": "提案或头像已变更。请查看最新状态后重试。",
+			"Your account cannot perform this action. Ask the channel owner to check your role.": "当前账号无权执行此操作。请联系频道主检查你的角色。",
+			"Verify operator access for the channel’s site in Commons Accounts, then try again.": "请在 Commons 账号页验证该频道所属站点的运营权限后重试。",
+			"Sign in to the channel’s site in Commons Accounts, then reopen this page.": "请在 Commons 账号页登录频道所属站点，再重新打开此页。",
+			"The site is offline. Try refreshing when it is available again.": "站点离线，恢复后请刷新。",
+			"This channel is archived. Ask the channel owner to reopen it before making changes.": "频道已归档。请联系频道主重新开启频道，再进行修改。",
+			"The channel’s service package is paused or retired. Ask the site operator whether it can be reopened, then refresh proposals.": "频道所属服务包已暂停或退役。请询问站点运营者能否重新启用，再刷新提案。",
+			"This channel or proposal is unavailable. Reopen the channel and check your access.": "频道或提案暂不可用。请重新打开频道并检查访问权限。",
+			"The site did not return the latest proposals. Try refreshing.": "站点未返回最新提案，请刷新重试。",
+			"The site did not confirm the change. Refresh the proposals before trying again.": "站点未确认修改结果。请先刷新提案，再决定是否重试。",
+			"The site applied the approved temporary avatar.": "站点已应用通过审核的临时头像。",
+			"The site restored the original channel avatar.": "站点已恢复频道原头像。",
+			"The channel avatar changed after application. The site kept the newer avatar.": "临时头像生效后频道头像又有变更，站点已保留较新的头像。",
+			"The temporary avatar period ended before application. Start a new proposal with new times.": "头像使用期限已结束，临时头像尚未应用。请用新的时间发起提案。",
+			"The channel avatar changed before application. Create a new proposal for the current avatar.": "执行前频道头像已变更。请以当前头像为基准发起新提案。",
+			"The channel, its rule or its Agent delegation changed. Check the channel settings and start a new proposal.": "频道、规则或 Agent 委派已变更。请检查频道设置后发起新提案。"
+		};
 		// src/client/im/locale/host-notifications.ts
 		const IM_HOST_NOTIFICATIONS_ZH = {
 			"Notification center": "通知面板",
@@ -22806,6 +23715,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			...IM_OPS_ZH,
 			...IM_DISCOVERY_ZH,
 			...IM_FAVORITES_ZH,
+			...IM_GOVERNANCE_ZH,
 			...IM_HOST_NOTIFICATIONS_ZH
 		};
 		// src/client/onboarding/locale.ts

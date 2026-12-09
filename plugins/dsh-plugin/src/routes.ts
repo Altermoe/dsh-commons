@@ -441,6 +441,11 @@ function routeSpecs(host: RouteHost): RouteSpec[] {
         methods: ['GET'],
         fetch: guard((request) => community.avatar(new URL(request.url).searchParams.get('user'))),
       },
+      {
+        path: `${ROUTES_PREFIX}/im/governance`,
+        methods: ['GET', 'POST', 'PUT'],
+        fetch: guard((request) => community.governance(request)),
+      },
     );
   }
 

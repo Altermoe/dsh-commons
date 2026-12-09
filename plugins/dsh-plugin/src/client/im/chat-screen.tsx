@@ -340,6 +340,14 @@ function ChatHistory({
         onSelect: () => ui.push({ name: 'info', chatId }),
       });
     }
+    if (chat.governance) {
+      items.unshift({
+        id: 'governance',
+        icon: 'checks',
+        label: t('Channel governance'),
+        onSelect: () => ui.push({ name: 'governance', chatId }),
+      });
+    }
     if (messageCount > 0) {
       items.unshift({
         id: 'select',
@@ -416,6 +424,7 @@ function ChatHistory({
   const avatar = (
     <Avatar
       name={title}
+      src={chat.avatarUrl}
       color={chat.color}
       icon={chat.kind === 'saved' ? 'saved' : undefined}
       size="sm"

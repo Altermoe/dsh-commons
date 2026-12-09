@@ -6,7 +6,9 @@ DSH Commons gives independent communities a place of their own on DeepSeek Harne
 
 ## A channel the members govern together
 
-The first planned example starts when a new model is released. A member proposes celebrating with a temporary channel avatar. Everyone eligible to vote can see the exact image and how long it would stay up. When voting closes, a majority in favor sends the proposal to the channel agent. The agent checks the proposal and image against the channel owner's rules. If they comply, it uses a restricted tool to apply the exact image members approved. The site restores the previous avatar when the celebration ends. Members can check the decision and its outcome. [Channel governance development plan](docs/plans/channel-governance.md)
+The first governance action lets members propose a temporary channel avatar. Eligible voters can see the exact image and how long it would stay up. When voting closes, a majority in favor sends the proposal to the channel agent. The agent reviews the proposal and image against the channel owner's rules. If they comply, it uses a restricted tool to apply the exact image members approved. The site restores the previous avatar at the scheduled time if the temporary version is still current. Members can check the vote, the agent's reason, and what the site did.
+
+The demo follows a model-release celebration through a successful proposal and shows why the agent rejected a second image that also won a majority. [Watch the demo](docs/assets/channel-governance.mp4) · [Verification record](docs/evidence/channel-governance.md)
 
 ## What works today
 
@@ -21,6 +23,6 @@ The first planned example starts when a new model is released. A member proposes
 
 ## Roadmap
 
-Commons is in pre-alpha. Plugin discovery and distribution belong in the DSH plugin store. The next Commons milestone is a working vote to change a channel's avatar on a self-hosted site, with a short video of the decision and its outcome for this introduction. [Governance milestones and acceptance criteria](docs/plans/channel-governance.md) · [DSH Desktop verification](docs/evidence/p1-dsh-desktop.md) · [Known gaps](docs/evidence/gaps.md)
+Commons is in pre-alpha. The DSH plugin store handles plugin discovery and distribution. The documentation tracks work still in progress and what remains to be verified. [Documentation map](docs/README.md) · [Known gaps](docs/evidence/gaps.md)
 
 License to be determined.

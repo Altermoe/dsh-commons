@@ -21,6 +21,10 @@
       "types": "./lib/index.d.ts",
       "default": "./lib/index.js"
     },
+    "./governance-agent": {
+      "types": "./lib/governance-agent.d.ts",
+      "default": "./lib/governance-agent.js"
+    },
     "./client": {
       "default": "./client.js"
     },

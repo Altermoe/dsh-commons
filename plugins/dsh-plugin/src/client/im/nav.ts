@@ -72,6 +72,7 @@ export type ImRoute =
   | { name: 'tabs'; tab: ImTab }
   | { name: 'onboarding'; page: GuidePage; step?: HostingStep; replay?: true }
   | { name: 'chat'; chatId: string; messageId?: string }
+  | { name: 'governance'; chatId: string }
   | { name: 'info'; chatId: string; tab?: ImInfoTab }
   | { name: 'user'; userId: string }
   | { name: 'community'; communityId: string }

@@ -7,6 +7,13 @@ import { join } from 'node:path';
 import { setTimeout } from 'node:timers/promises';
 import { crc32, deflateSync } from 'node:zlib';
 import { apply } from '@dsh-commons/dsh-plugin';
+import type {
+  CommunityGovernance,
+  CommunityGovernanceAgentGrant,
+  CommunityGovernanceDetail,
+  CommunityGovernanceProposal,
+  CommunityRoomAvatar,
+} from '@dsh-commons/protocol/community';
 import { expect, it } from 'vitest';
 import { CommunityDirectory } from '../../apps/node-server/src/community/spaces.ts';
 import type { ImBootstrap, ImResourcePage } from '../../plugins/dsh-plugin/src/client/im/types.ts';
@@ -31,7 +38,7 @@ import { ADMIN_TOKEN, startNode, type TestNode } from './helpers.ts';
 const ROOT = '/api/dsh-commons';
 const STATUS = ROOT + '/status?imVersion=1';
 
-function pngPortrait() {
+function pngPortrait(pixel = 0) {
   const chunk = (type: string, data: Buffer) => {
     const name = Buffer.from(type, 'ascii');
     const size = Buffer.alloc(4);
@@ -44,10 +51,14 @@ function pngPortrait() {
   header.writeUInt32BE(128, 0);
   header.writeUInt32BE(128, 4);
   header[8] = 8;
+  header[9] = 2;
+  const rowLength = 128 * 3 + 1;
+  const pixels = Buffer.alloc(128 * rowLength, pixel);
+  for (let offset = 0; offset < pixels.length; offset += rowLength) pixels[offset] = 0;
   return Buffer.concat([
     Buffer.from('89504e470d0a1a0a', 'hex'),
     chunk('IHDR', header),
-    chunk('IDAT', deflateSync(Buffer.alloc(128 * 129))),
+    chunk('IDAT', deflateSync(pixels)),
     chunk('IEND', Buffer.alloc(0)),
   ]);
 }
@@ -595,6 +606,90 @@ it('bridges discovery, Passkeys, operations, media, and two installations withou
     const memberChannel = memberRooms.find((item) => item.title === 'Announcements')!.id;
     await done(member, { action: 'im.members.join', chatId: memberRoom });
     await done(member, { action: 'im.members.join', chatId: memberChannel });
+    const ownerGovernance = `${ROOT}/im/governance?chat=${channel}`;
+    const memberGovernance = `${ROOT}/im/governance?chat=${memberChannel}`;
+    const rule = { text: 'Keep the Observatory mark visible.' };
+    expect((await view(owner)).chats.find(({ id }) => id === channel)).toMatchObject({
+      governance: true,
+      avatarVersion: 0,
+    });
+    expect((await view(owner)).chats.find(({ id }) => id === room)?.governance).toBe(false);
+    expect(
+      await good(owner.callRoute(`${ownerGovernance}&view=rule`, { method: 'PUT', body: rule })),
+    ).toEqual({ ...rule, version: 1 });
+    expect(
+      (await member.callRoute(`${memberGovernance}&view=rule`, { method: 'PUT', body: rule }))
+        .status,
+    ).toBe(403);
+    const grantResponse = await owner.callRoute(`${ownerGovernance}&view=agent`, {
+      method: 'PUT',
+      body: { name: 'Observatory reviewer' },
+    });
+    expect(grantResponse.status).toBe(200);
+    expect(grantResponse.headers.get('cache-control')).toBe('no-store');
+    const grant = (await grantResponse.json()) as CommunityGovernanceAgentGrant;
+    expect(grant).toEqual({ agent: { name: 'Observatory reviewer' }, token: expect.any(String) });
+
+    const original = avatar.toString('base64');
+    expect(
+      await good<CommunityRoomAvatar>(
+        owner.callRoute(`${ownerGovernance}&view=avatar`, {
+          method: 'PUT',
+          body: { image: original, expectedVersion: 0 },
+        }),
+      ),
+    ).toEqual({ image: original, version: 1 });
+    const avatarPath = (await view(member)).chats.find(({ id }) => id === memberChannel)?.avatarUrl;
+    expect(avatarPath).toBe(`${memberGovernance}&view=avatar&version=1`);
+    const currentAvatar = await member.callRoute(avatarPath!);
+    expect(currentAvatar.headers.get('content-type')).toBe('image/png');
+    expect(Buffer.from(await currentAvatar.arrayBuffer())).toEqual(avatar);
+    expect((await second.callRoute(avatarPath!)).status).toBe(404);
+
+    const avatarProposal = {
+      id: randomUUID(),
+      text: 'Celebrate a model release',
+      image: pngPortrait(140).toString('base64'),
+      closesAt: new Date(Date.now() + 60_000).toISOString(),
+      restoreAt: new Date(Date.now() + 120_000).toISOString(),
+    };
+    const propose = () =>
+      good<{ proposal: CommunityGovernanceProposal }>(
+        member.callRoute(`${memberGovernance}&view=proposal`, {
+          method: 'POST',
+          body: avatarProposal,
+        }),
+      );
+    const created = await propose();
+    expect(created.proposal).toMatchObject({
+      id: avatarProposal.id,
+      status: 'voting',
+      eligible: 2,
+    });
+    expect(await propose()).toEqual(created);
+    const proposalId = created.proposal.id;
+    const summary = await good<CommunityGovernance>(owner.callRoute(ownerGovernance));
+    expect(summary.proposals).toHaveLength(1);
+    expect(summary.proposals[0]?.authorId).not.toBe(created.proposal.authorId);
+    expect(JSON.stringify(summary)).not.toContain(grant.token!);
+    const detail = await good<CommunityGovernanceDetail>(
+      owner.callRoute(`${ownerGovernance}&view=proposal&proposal=${proposalId}`),
+    );
+    expect(detail).toMatchObject({ originalImage: original, candidateImage: avatarProposal.image });
+    const vote = (choice: 'yes' | 'no' | null) =>
+      good<{ proposal: CommunityGovernanceProposal }>(
+        owner.callRoute(`${ownerGovernance}&view=vote&proposal=${proposalId}`, {
+          method: 'PUT',
+          body: { vote: choice },
+        }),
+      );
+    expect((await vote('yes')).proposal).toMatchObject({ yes: 1, no: 0, myVote: 'yes' });
+    expect((await vote('no')).proposal).toMatchObject({ yes: 0, no: 1, myVote: 'no' });
+    expect((await vote(null)).proposal).toMatchObject({ yes: 0, no: 0, myVote: null });
+    expect(
+      (await second.callRoute(`${ownerGovernance}&view=proposal&proposal=${proposalId}`)).status,
+    ).toBe(404);
+
     expect((await view(owner)).chats.find((item) => item.id === room)?.memberCount).toBe(2);
     expect((await readPage(owner, 'directory', ownerDirectory, '&q=Site')).items).toEqual([
       profile.user,

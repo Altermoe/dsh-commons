@@ -100,6 +100,7 @@ export function InfoScreen({ chatId, tab }: { chatId: string; tab?: ImInfoTab })
       <div className="dshc-im-pane">
         <Hero
           name={chatTitle(chat)}
+          avatarUrl={chat.avatarUrl}
           color={chat.color}
           title={
             <>
@@ -118,6 +119,16 @@ export function InfoScreen({ chatId, tab }: { chatId: string; tab?: ImInfoTab })
           }
           description={chat.description}
         />
+        {chat.governance ? (
+          <Section>
+            <ListRow
+              icon="checks"
+              title={t('Channel governance')}
+              chevron
+              onClick={() => ui.push({ name: 'governance', chatId })}
+            />
+          </Section>
+        ) : null}
         <JoinRoomButton chat={chat} />
         {canManage ? (
           <Section>
