@@ -37,6 +37,7 @@ const INVOKE_PATH = '/api/dsh-commons/invoke';
 const ADMIN_PATH = '/api/dsh-commons/admin';
 const SECRETS_PATH = '/api/dsh-commons/secrets';
 const SETTINGS_PATH = '/api/dsh-commons/settings';
+const CONTROL_PATH = '/api/dsh-commons/control';
 const ADMIN_TOKEN_KEY = 'DSH_COMMONS_ADMIN_TOKEN';
 const MANAGED_ENV = [ADMIN_TOKEN_KEY, 'DSH_KEY_FILE', 'DSH_PRIVATE_KEY_JWK'] as const;
 
@@ -346,8 +347,10 @@ describe('plugin contract', () => {
 });
 
 describe('configured startup', () => {
-  it('registers exactly one global tool and every panel route', () => {
-    expect([...mainHost.globalTools.keys()]).toEqual([CATALOG_TOOL_NAME]);
+  it('registers the two global tools and every panel route', () => {
+    expect([...mainHost.globalTools.keys()]).toEqual(['commons_control', CATALOG_TOOL_NAME]);
+    expect(mainHost.routes.get(CONTROL_PATH)?.route.methods).toEqual(['GET', 'POST']);
+    expect(mainHost.routes.get(CONTROL_PATH + '/decision')?.route.methods).toEqual(['POST']);
     expect(mainHost.routes.get(STATUS_PATH)?.route.methods).toEqual(['GET']);
     expect(mainHost.routes.get(CATALOG_PATH)?.route.methods).toEqual(['POST']);
     expect(mainHost.routes.get(TOOLS_PATH)?.route.methods).toEqual(['POST']);
@@ -1061,7 +1064,7 @@ describe('plugin settings routes', () => {
         },
         config,
       );
-      expect(host.globalTools.size).toBe(0);
+      expect([...host.globalTools.keys()]).toEqual(['commons_control']);
       expect((await host.callJson(STATUS_PATH)).body).toMatchObject({
         configured: false,
         error: { code: 'COMMONS_PLUGIN_KEY_UNAVAILABLE' },
@@ -1078,7 +1081,10 @@ describe('plugin settings routes', () => {
       const status = (await host.callJson<StatusBody>(STATUS_PATH)).body;
       expect(status.identity?.nodeId).toBe(pluginIdentity.nodeId);
       expect(status.error).toBeUndefined();
-      expect(host.toolRegistrations.map((tool) => tool.name)).toEqual([CATALOG_TOOL_NAME]);
+      expect(host.toolRegistrations.map((tool) => tool.name)).toEqual([
+        'commons_control',
+        CATALOG_TOOL_NAME,
+      ]);
     } finally {
       host.dispose();
     }
@@ -1089,7 +1095,7 @@ describe('tolerant startup', () => {
   it('opens the community with no environment, exposes settings and keeps signing tools disabled', async () => {
     const host = await applyPlugin({ config: undefined });
     try {
-      expect(host.globalTools.size).toBe(0);
+      expect([...host.globalTools.keys()]).toEqual(['commons_control']);
       const status = await host.callJson<StatusBody>(STATUS_PATH);
       expect(status.status).toBe(200);
       expect(status.body.configured).toBe(false);
@@ -1140,7 +1146,7 @@ describe('tolerant startup', () => {
       config: { identity: { keyFile }, peers: [{ alias: 'x' }] },
     });
     try {
-      expect(host.globalTools.size).toBe(0);
+      expect([...host.globalTools.keys()]).toEqual(['commons_control']);
       const status = (await host.callJson<StatusBody>(STATUS_PATH)).body;
       expect(status.configured).toBe(false);
       expect(status.error?.code).toBe('COMMONS_PLUGIN_CONFIG_INVALID');
@@ -1160,7 +1166,7 @@ describe('tolerant startup', () => {
       config: { identity: { keyFile: join(tempDir, 'missing-key.json') } },
     });
     try {
-      expect(host.globalTools.size).toBe(0);
+      expect([...host.globalTools.keys()]).toEqual(['commons_control']);
       const status = (await host.callJson<StatusBody>(STATUS_PATH)).body;
       expect(status.configured).toBe(false);
       expect(status.error?.code).toBe('COMMONS_PLUGIN_KEY_UNAVAILABLE');
@@ -1246,11 +1252,102 @@ describe('tolerant startup', () => {
   it('keeps tools working but warns when the panel bridge is missing', async () => {
     const host = await applyPlugin({ config: pluginConfig(), connection: false });
     try {
-      expect([...host.globalTools.keys()]).toEqual([CATALOG_TOOL_NAME]);
+      expect([...host.globalTools.keys()]).toEqual(['commons_control', CATALOG_TOOL_NAME]);
       expect(host.routes.size).toBe(0);
       expect(
         host.logs.some((entry) => entry.message.includes('COMMONS_PLUGIN_PANEL_UNAVAILABLE')),
       ).toBe(true);
+    } finally {
+      host.dispose();
+    }
+  });
+});
+
+describe('owner control', () => {
+  it('publishes the same status through the owner panel and agent and denies delegated turns', async () => {
+    const tool = mainHost.globalTools.get('commons_control')!.definition;
+    const args = { action: 'status.read' };
+    const signal = new AbortController().signal;
+    const execute = (principal?: object) => {
+      const events = [
+        { type: 'turn/start' },
+        { type: 'user/message', data: { source: { kind: 'user', principal } } },
+      ];
+      const context = {
+        signal,
+        agent: { session: { seq: events.length, eventAt: (i: number) => events[i] } },
+      };
+      return tool.execute(args, context);
+    };
+    const panel = await mainHost.callJson(CONTROL_PATH, { method: 'POST', body: args });
+    expect(panel.body).toMatchObject({
+      state: 'succeeded',
+      result: { node: { configured: true }, credential: { configured: true } },
+    });
+    expect(JSON.parse(JSON.stringify(await execute()))).toEqual(panel.body);
+    expect(await execute({ kind: 'api-key' })).toMatchObject({
+      state: 'failed',
+      error: { code: 'FORBIDDEN' },
+    });
+    expect(await tool.execute(args, { signal })).toMatchObject({
+      state: 'failed',
+      error: { code: 'FORBIDDEN' },
+    });
+  });
+
+  it('checks a node identity before storing configuration through the control route', async () => {
+    const entry = { options: { config: {} } };
+    const editor = {
+      entries: () => [entry],
+      edit: async (_entry: unknown, change: (raw: object) => object) => {
+        entry.options.config = change(entry.options.config);
+      },
+    };
+    const host = new FakeDsh();
+    try {
+      await apply(
+        {
+          ...host.ctx,
+          fiber: { entry },
+          get: (key) => (key === 'configEditor' ? editor : host.ctx.get(key)),
+        },
+        entry.options.config,
+      );
+      const initial = (await host.callJson<Snapshot>(SETTINGS_PATH)).body;
+      const connect = async (endpoint: string, path = keyFile) => {
+        const { body } = await host.callJson<{ id: string }>(CONTROL_PATH, {
+          method: 'POST',
+          body: {
+            action: 'node.connect',
+            input: { endpoint, keyFile: path, revision: initial.revision },
+          },
+        });
+        return (
+          await host.callJson(CONTROL_PATH + '/decision', {
+            method: 'POST',
+            body: { id: body.id, decision: 'confirm' },
+          })
+        ).body;
+      };
+      expect(await connect(nodeB.baseUrl)).toMatchObject({
+        operation: { state: 'failed', error: { code: 'CATALOG_SIGNATURE_INVALID' } },
+      });
+      expect(await connect(nodeA.baseUrl, join(tempDir, 'missing-control-key.json'))).toMatchObject(
+        {
+          operation: { state: 'failed', error: { code: 'COMMONS_PLUGIN_KEY_UNAVAILABLE' } },
+        },
+      );
+      expect((await host.callJson<Snapshot>(SETTINGS_PATH)).body.revision).toBe(initial.revision);
+      expect(await connect(nodeA.baseUrl)).toMatchObject({
+        operation: {
+          state: 'succeeded',
+          result: { online: true, nodeId: pluginIdentity.nodeId, revision: expect.any(String) },
+        },
+      });
+      expect((await host.callJson<Snapshot>(SETTINGS_PATH)).body.config).toMatchObject({
+        identity: { keyFile },
+        node: { endpoint: nodeA.baseUrl, alias: 'local' },
+      });
     } finally {
       host.dispose();
     }

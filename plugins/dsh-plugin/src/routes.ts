@@ -11,6 +11,7 @@ import { errorResponse, normalizePluginError } from '@dsh-commons/dsh-adapter';
 import type { ConnectionLike, PluginContextLike } from '@dsh-commons/dsh-adapter';
 import { z, ZodError } from 'zod';
 import type { CommunityBridge } from './community/bridge.js';
+import type { CommonsControl } from './control.js';
 import {
   managedNodeWriteSchema,
   type ManagedNodeWrite,
@@ -30,6 +31,7 @@ export const ADMIN_PATH = `${ROUTES_PREFIX}/admin`;
 export const SECRETS_PATH = `${ROUTES_PREFIX}/secrets`;
 export const SETTINGS_PATH = `${ROUTES_PREFIX}/settings`;
 export const ONBOARDING_PATH = `${ROUTES_PREFIX}/onboarding`;
+export const CONTROL_PATH = `${ROUTES_PREFIX}/control`;
 
 /** Structured logger handed in by `index.ts`. */
 export type RouteLogger = (level: 'info' | 'warn' | 'error', message: string) => void;
@@ -42,6 +44,7 @@ export interface RouteHost {
   /** Package version reported by `GET /status`. */
   readonly version: string;
   readonly community?: CommunityBridge;
+  readonly control: CommonsControl;
   readonly settings: PluginSettings;
   readonly managedNodes: ManagedNodes;
   saveManagedNode(input: ManagedNodeWrite): Promise<unknown>;
@@ -308,6 +311,24 @@ function guard(
 function routeSpecs(host: RouteHost): RouteSpec[] {
   const community = host.community;
   const specs: RouteSpec[] = [
+    {
+      path: CONTROL_PATH,
+      methods: ['GET', 'POST'],
+      fetch: guard(async (request) => {
+        if (request.method === 'GET') return jsonResponse(200, host.control.list());
+        return jsonResponse(
+          200,
+          await host.control.dispatchUi(await readJson(request), 'panel', request.signal),
+        );
+      }),
+    },
+    {
+      path: `${CONTROL_PATH}/decision`,
+      methods: ['POST'],
+      fetch: guard(async (request) =>
+        jsonResponse(200, await host.control.decide(await readJson(request), request.signal)),
+      ),
+    },
     {
       path: SETTINGS_PATH,
       methods: ['GET', 'POST'],

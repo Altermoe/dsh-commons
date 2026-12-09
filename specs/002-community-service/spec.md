@@ -4,7 +4,7 @@ type: reference
 status: current
 audience: [contributor, operator, agent]
 owner: cyrene
-verified: 2026-11-23
+verified: 2026-12-09
 applies_to: dsh.community/1
 ---
 
@@ -34,6 +34,8 @@ applies_to: dsh.community/1
 声明 `features.memberDirectory` 的站点提供 `GET /v1/community/me/members?q=&cursor=`，按站内账号去重列出与本人共享可见房间的其他成员。`GET /v1/community/me/members/{id}?cursor=` 返回 `{member,items,next?}`，`items` 为共享房间 ID。当前共有社区的成员也可打开资料，且共享房间列表可以为空。房间和社区摘要可附 `memberCount`。 [名录权限与投影](../../apps/node-server/src/community/read.ts) · [Host 回归](../../tests/e2e/community-host.spec.ts)
 
 声明 `features.anchoredHistory` 的站点支持 `GET /v1/community/rooms/{id}/messages?anchor={messageId}`。首项从当前可见的锚点消息开始，后续页向前读取。每页校验锚点、当前成员资格与个人历史边界。`q` 匹配消息正文和附件名。`POST /v1/community/rooms/{id}/messages/selection` 读取可见的选中消息及其附件元数据，附件下载仍逐次校验原房间中的可见性。 [历史查询](../../apps/node-server/src/community/read.ts) · [附件读权限](../../apps/node-server/src/community/media.ts)
+
+`POST /v1/community/admin/packages/bootstrap` 供节点管理员给已注册账号开包。请求为 `{key,title,ownerAccountId}`，需要节点管理凭证。成功返回 `{packageId}`。同一开包键和所属账号返回原包，键已归其他账号时返回 `IM_CONFLICT`。账号和包的社区读写仍由站内登录与运营授权控制。节点 HTTP 接口与部署命令共用开包事务。 [节点路由](../../apps/node-server/src/community/controller.ts) · [HTTP 授权与重试用例](../../tests/integration/community.spec.ts)
 
 `POST /v1/community/commands` 携带 UUID `Idempotency-Key`。成功回 `200 {"ok":true,"id":"…"}`，已受理待 Matrix 确认回 `202 {"state":"pending","operationId":"…"}`。运行期间或回包丢失，使用原键访问 `GET /v1/community/operations/{id}`。只有原提交账号在权限仍满足时能读回。重复键与相同输入复用原操作，不同输入返回 `IM_CONFLICT`。更新包、房间设定、挂载和共享清空时传当前 `expectedVersion`。
 

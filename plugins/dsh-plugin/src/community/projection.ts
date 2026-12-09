@@ -162,16 +162,7 @@ export class CommunityProjection {
               await this.sites.advance(site, stored);
               const auth = await this.sites.bound(site, stored);
               if (auth) {
-                const snapshot = await this.sites.call(site, '/me', wire.snapshot, { auth });
-                if (
-                  snapshot.account.id !== auth.session.accountId ||
-                  snapshot.sessionId !== auth.session.sessionId
-                ) {
-                  throw new DshError(
-                    'IM_COMMUNITY_UNVERIFIED',
-                    'Community account or session does not match',
-                  );
-                }
+                const snapshot = await this.sites.readSnapshot(auth);
                 view = {
                   ...view,
                   signedIn: true,
@@ -439,15 +430,17 @@ export class CommunityProjection {
     });
   }
 
-  private async more<T extends import('zod').ZodType>(
+  async more<T extends import('zod').ZodType>(
     auth: VerifiedSession,
     resource: string,
     first: { items: import('zod').output<T>[]; next?: string },
     schema: T,
+    signal?: AbortSignal,
   ) {
     const items = [...first.items];
     let next = first.next;
     for (let page = 0; next && page < 4; page++) {
+      signal?.throwIfAborted();
       const after = await this.sites.call(
         auth.site,
         `/${resource}?cursor=${encodeURIComponent(next)}`,

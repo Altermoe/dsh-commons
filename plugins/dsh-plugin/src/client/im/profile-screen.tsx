@@ -46,7 +46,7 @@ interface SettingsEntry {
 function hasProfileEntry(route: ImRoute): boolean {
   if (route.name === 'settings') return route.page !== 'avatar' && route.page !== 'passkeys';
   if (route.name === 'onboarding') return route.replay === true;
-  return ['tools', 'invoke', 'admin', 'secrets'].includes(route.name);
+  return ['tools', 'invoke', 'admin', 'secrets', 'control'].includes(route.name);
 }
 
 /** Profile tab root. */

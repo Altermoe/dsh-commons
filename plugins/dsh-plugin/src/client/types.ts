@@ -89,6 +89,7 @@ export interface StatusPayload {
   peers?: NodeHealth[];
   admin?: AdminStatus;
   tools?: { catalog?: string };
+  control?: { version: 1 };
   /**
    * Optional community-client bootstrap.
    *

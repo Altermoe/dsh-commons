@@ -9,6 +9,11 @@ import {
   type NodeDescriptor,
   type VerifiedCatalogEntry,
 } from '@dsh-commons/protocol';
+import {
+  communityPackageBootstrapPath,
+  communityPackageBootstrapResultSchema,
+  type communityPackageBootstrapSchema,
+} from '@dsh-commons/protocol/community';
 import { DshClient, type InvokeResult } from '@dsh-commons/sdk';
 import type { NodeIdentity } from './config.js';
 import { CommonsPluginError } from './errors.js';
@@ -89,6 +94,9 @@ export interface AdminGateway {
   publish(manifest: CapabilityManifest): Promise<unknown>;
   retire(capabilityId: string, version: string): Promise<unknown>;
   publishIm(channelId: string, peerNodeId: string): Promise<unknown>;
+  bootstrapCommunityPackage(
+    input: ReturnType<typeof communityPackageBootstrapSchema.parse>,
+  ): Promise<{ packageId: string }>;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -220,6 +228,10 @@ export function createAdminGateway(options: {
     });
   };
   return {
+    bootstrapCommunityPackage: async (input) =>
+      communityPackageBootstrapResultSchema.parse(
+        await request('POST', communityPackageBootstrapPath, input),
+      ),
     listGrants: async (limit) =>
       arrayField(await request('GET', `/v1/grants?limit=${clampLimit(limit)}`), 'grants'),
     createGrant: async (input) =>

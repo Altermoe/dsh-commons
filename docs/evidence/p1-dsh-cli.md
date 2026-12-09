@@ -4,7 +4,7 @@ type: evidence
 status: current
 audience: [contributor, operator, agent]
 owner: cyrene
-verified: 2026-12-07
+verified: 2026-12-09
 applies_to: DSH 0.2.2-rc.5，Windows PowerShell 的 web 与 headless profile
 ---
 
@@ -95,4 +95,16 @@ Host 端到端回归另验名录按房间成员资格去重、离开后停止返
 | 社区内容 | 社区「DSH Commons 社区」，公告频道与闲聊群均可读；一条经插件 Host 发出的消息在站点和面板快照读回 | `community` 快照中的 `communities`、`chats`、`messages` |
 | 插件配置 | `peers=[]`，社区允许两个 loopback origin | `cordis.patch.yml` 由设置接口原子更新，旧注释同步更新 |
 
-运营 step-up 未完成：虚拟通行密钥只用于本机无头授权，不能代替用户在浏览器里登记真实通行密钥或确认运营凭证。真实账号的浏览器通行密钥与运营验证仍在缺口清单。[缺口清单](gaps.md) · [统一 AI 控制句柄计划](../plans/ai-control-handle.md)
+运营 step-up 未完成：虚拟通行密钥只用于本机无头授权，不能代替用户在浏览器里登记真实通行密钥或确认运营凭证。真实账号的浏览器通行密钥与运营验证仍在缺口清单。[缺口清单](gaps.md) · [统一 AI 控制句柄计划](../plans/archive/ai-control-handle.md)
+
+## 2026-12-09 · 统一 AI 控制句柄
+
+Windows DSH Web 0.2.2-rc.5 用隔离 profile 装载打包插件。CLI 经 Windows 本机 IPC 读取状态和设置、写配置并回读新修订号。旧修订号被拒绝。真实 DSH 凭证库写入、读取配置状态和清除临时管理凭证通过，工具响应、状态及宿主日志中未出现该凭证。另在 WSL Ubuntu 用 Node 26.13.1 检查 Unix socket 请求、权限及卸载清理。 [本机 CLI](../../plugins/dsh-plugin/src/cli/control.ts) · [IPC 回归](../../plugins/dsh-plugin/src/control-ipc.spec.ts)
+
+真实 DSH 会话使用本机测试模型调用 `commons_control`，读回与 CLI 相同的修订号，再提出清除凭证的操作。认证 owner 可在控制页取消，匿名读取请求收到 401。用 Edge 打开打包面板，确认设置卡后实际完成 Loader 热重载并保留回执。密码框写入的测试凭证只回读配置状态。离线浏览器回归另验键盘确认与取消、过期修订冲突及令牌脱敏。 [面板回归](../../plugins/dsh-plugin/tests/browser/control.spec.mjs) · [宿主回归](../../tests/e2e/dsh-plugin.spec.ts)
+
+另用空白 Windows DSH Web profile 接入重建的 WSL Docker 社区栈。通过 CLI 校验节点密钥、写入设置和管理凭证，登录时用虚拟通行密钥完成所属站的真实 WebAuthn 挑战。以同一操作 ID 重查登录，在验证仍待确认时得到交接信息，通过后回读站内账号。用相同 ID 重试开包，得到同一服务包引用。站点拒绝未验证运营权限时的样板创建。随后通过 DSH Web owner 确认入口开始运营验证，完成站点验证后用 CLI 回读权限，创建样板社区和群组。重试同一创建请求所得引用一致，DSH Host 读回真实 Synapse 群组内的一条预期消息。Web owner 也确认开了另一个样板服务包，其引用可从 CLI 回读。 [社区回归](../../tests/e2e/community-host.spec.ts) · [Docker 记录](p1-community-backend.md#2026-12-09--管理员开包-api)
+
+在相同站点复测跨入口重试。待确认时，本机 CLI 使用相同 ID 请求开包被拒绝。owner 确认后，CLI 使用相同 ID 和输入读回相同的服务包引用。用相同 ID 修改输入被拒绝，站点只新增一个同名服务包。 [控制回归](../../plugins/dsh-plugin/src/control.spec.ts)
+
+格式检查、类型感知 Lint、工作区构建、严格文档检查和配置参考检查通过。Vitest 覆盖率运行通过 647 项用例，行覆盖率 90.30%。Chromium 通过 48 项预览用例及 6 项引导用例。 [CI 配置](../../.github/workflows/ci.yml)

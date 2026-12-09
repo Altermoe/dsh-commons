@@ -9,6 +9,7 @@
 import { IM_CHAT_ZH } from './chat.js';
 import { IM_CHATS_ZH } from './chats.js';
 import { IM_COMPOSER_ZH } from './composer.js';
+import { IM_CONTROL_ZH } from './control.js';
 import { IM_DISCOVERY_ZH } from './discovery.js';
 import { IM_FAVORITES_ZH } from './favorites.js';
 import { IM_HOST_NOTIFICATIONS_ZH } from './host-notifications.js';
@@ -23,6 +24,7 @@ export const IM_ZH: Record<string, string> = {
   ...IM_CHATS_ZH,
   ...IM_CHAT_ZH,
   ...IM_COMPOSER_ZH,
+  ...IM_CONTROL_ZH,
   ...IM_INFO_ZH,
   ...IM_SETTINGS_ZH,
   ...IM_OPS_ZH,

@@ -92,6 +92,7 @@ export type ImRoute =
   | { name: 'package-audit'; packageId: string }
   | { name: 'operations'; chatId: string }
   | { name: 'tools' }
+  | { name: 'control' }
   | { name: 'invoke' }
   | {
       name: 'admin';

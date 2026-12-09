@@ -1,16 +1,18 @@
 ---
 title: DSH Commons 统一 AI 控制句柄
 type: plan
-status: current
+status: archived
 audience: [contributor, agent, operator]
 owner: cyrene
-verified: 2026-12-07
+verified: 2026-12-09
 applies_to: dsh-commons 插件、运行中的 DSH Web/Desktop 宿主与已部署社区栈
 ---
 
 # DSH Commons 统一 AI 控制句柄
 
-把运行中的 DSH Web 从旧双节点切到本机 Docker 社区栈时，需要同时改编排文件、owner-only HTTP 桥、DSH 凭证库、站点设备授权和临时脚本。操作结论虽可验证，但过程不能复用，也不能交给面板里的 AI 直接完成。本计划提供一个 owner 作用域的统一控制句柄，让 DSH 内的 AI、本地 CLI 和验证脚本共用一套语义，并按调用场景返回带 UI 响应或不带 UI 响应两种结果。[本轮切换证据](../evidence/p1-dsh-cli.md#2026-12-07-真实-dsh-web-切换到本机-docker-社区栈) · [设置实现](../../plugins/dsh-plugin/src/settings.ts) · [Host 路由](../../plugins/dsh-plugin/src/routes.ts)
+2026-12-09 完成验收。DSH owner 可从会话提议操作，在面板确认，也可用本机 CLI 执行。隔离的 Windows DSH Web 与 WSL 原生 Docker 社区栈跑通连接节点、配置管理凭证、站点登录、运营验证、开包、建群及消息回读。社区验证用测试通行密钥签署真实 WebAuthn 挑战。 [使用指南](../../guides/dsh-plugin.md#在会话或本机-cli-控制-commons) · [DSH 验收](../../evidence/p1-dsh-cli.md#2026-12-09--统一-ai-控制句柄) · [Docker 验收](../../evidence/p1-community-backend.md#2026-12-09--管理员开包-api)
+
+把运行中的 DSH Web 从旧双节点切到本机 Docker 社区栈时，需要同时改编排文件、owner-only HTTP 桥、DSH 凭证库、站点设备授权和临时脚本。操作结论虽可验证，但过程不能复用，也不能交给面板里的 AI 直接完成。本计划提供一个 owner 作用域的统一控制句柄，让 DSH 内的 AI、本地 CLI 和验证脚本共用一套语义，并按调用场景返回带 UI 响应或不带 UI 响应两种结果。[本轮切换证据](../../evidence/p1-dsh-cli.md#2026-12-07-真实-dsh-web-切换到本机-docker-社区栈) · [设置实现](../../../plugins/dsh-plugin/src/settings.ts) · [Host 路由](../../../plugins/dsh-plugin/src/routes.ts)
 
 ## 1. 现状与问题
 

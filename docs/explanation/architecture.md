@@ -136,6 +136,7 @@ DSH Host plugin (ctx.connection.fetch 路由, owner-only)
         │                   └► DshClient（Ed25519 签名 invoke）──► peer 节点
         ├── CommunityBridge ──► 社区所属站 HTTP
         ├── ctx.tools.register('commons_catalog')             （全局，只读）
+        ├── ctx.tools.register('commons_control')             （owner 回合，写入交面板确认）
         └── agent.ctx.tools.register('commons__…')            （按会话，显式启用）
 ```
 

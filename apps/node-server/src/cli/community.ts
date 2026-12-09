@@ -1,5 +1,4 @@
-import { communityIdSchema, communityNameSchema } from '@dsh-commons/protocol/community';
-import { z } from 'zod';
+import { communityPackageBootstrapSchema } from '@dsh-commons/protocol/community';
 import { initializeBucket } from '../community/media.js';
 import { bootstrapPackage } from '../community/spaces.js';
 import { change } from '../community/store.js';
@@ -16,12 +15,12 @@ try {
     await initializeBucket(config.s3);
     console.log('media bucket is ready');
   } else if (verb === 'bootstrap' && config.db.url) {
-    const args = z
-      .tuple([z.string().min(1).max(120), communityNameSchema, communityIdSchema])
-      .parse([key, title, owner]);
+    const input = communityPackageBootstrapSchema.parse({ key, title, ownerAccountId: owner });
     const db = await createPgHandle(config.db.url);
     try {
-      const packageId = await change(db.db, (tx) => bootstrapPackage(tx, ...args));
+      const packageId = await change(db.db, (tx) =>
+        bootstrapPackage(tx, input.key, input.title, input.ownerAccountId),
+      );
       console.log(JSON.stringify({ packageId }));
     } finally {
       await db.close();

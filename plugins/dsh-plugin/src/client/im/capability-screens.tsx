@@ -59,7 +59,9 @@ export function CapabilityLinks({ current }: { current?: ImRoute['name'] }): Rea
     );
   }
   const configured = capability.status.data?.configured === true;
-  if (!configured && capability.admin?.enabled !== true) return null;
+  const adminAvailable = configured || capability.admin?.enabled === true;
+  const controlAvailable = capability.status.data?.control?.version === 1;
+  if (!adminAvailable && !controlAvailable) return null;
   return (
     <Section title={t('Commons')}>
       {configured && (
@@ -84,15 +86,17 @@ export function CapabilityLinks({ current }: { current?: ImRoute['name'] }): Rea
           />
         </>
       )}
-      <ListRow
-        icon="shield"
-        tone="idle"
-        title={t('Manage node')}
-        subtitle={t('Choose a node to manage access, trust and publishing')}
-        current={current === 'admin'}
-        chevron
-        onClick={() => ui.push({ name: 'admin' })}
-      />
+      {adminAvailable && (
+        <ListRow
+          icon="shield"
+          tone="idle"
+          title={t('Manage node')}
+          subtitle={t('Choose a node to manage access, trust and publishing')}
+          current={current === 'admin'}
+          chevron
+          onClick={() => ui.push({ name: 'admin' })}
+        />
+      )}
       {configured && (
         <ListRow
           icon="key"
@@ -102,6 +106,17 @@ export function CapabilityLinks({ current }: { current?: ImRoute['name'] }): Rea
           current={current === 'secrets'}
           chevron
           onClick={() => ui.push({ name: 'secrets' })}
+        />
+      )}
+      {controlAvailable && (
+        <ListRow
+          icon="sparkle"
+          tone="accent"
+          title={t('AI control')}
+          subtitle={t('Review assistant requests and operation results')}
+          current={current === 'control'}
+          chevron
+          onClick={() => ui.push({ name: 'control' })}
         />
       )}
     </Section>

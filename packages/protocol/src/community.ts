@@ -18,6 +18,13 @@ export const communityDigestSchema = z.string().regex(/^[a-f0-9]{64}$/);
 export const isCommunityText = (value: string) =>
   !value.includes('\0') && !/[\uD800-\uDFFF]/u.test(value);
 export const communityNameSchema = z.string().trim().min(1).max(120).refine(isCommunityText);
+export const communityPackageBootstrapPath = '/v1/community/admin/packages/bootstrap';
+export const communityPackageBootstrapSchema = z.strictObject({
+  key: z.string().min(1).max(120).refine(isCommunityText),
+  title: communityNameSchema,
+  ownerAccountId: communityIdSchema,
+});
+export const communityPackageBootstrapResultSchema = z.object({ packageId: communityIdSchema });
 export const communityKindSchema = z.enum(['group', 'channel']);
 export const communityAttachmentKindSchema = z.enum(['image', 'audio', 'video', 'file']);
 

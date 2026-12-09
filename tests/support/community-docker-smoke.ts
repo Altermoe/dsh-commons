@@ -74,6 +74,23 @@ async function main() {
   ];
   const { packageId } = JSON.parse(compose(...bootstrap)) as { packageId: string };
   assert.equal((JSON.parse(compose(...bootstrap)) as { packageId: string }).packageId, packageId);
+  const apiBootstrap = {
+    method: 'POST',
+    body: JSON.stringify({
+      key: `smoke-${runId}`,
+      title: 'Smoke',
+      ownerAccountId: ownerSession.accountId,
+    }),
+    headers: { 'content-type': 'application/json' },
+  };
+  const endpoint = `${path}/admin/packages/bootstrap`;
+  assert.equal((await site.raw(endpoint, apiBootstrap)).status, 401);
+  const adminBootstrap = await site.raw(endpoint, {
+    ...apiBootstrap,
+    headers: { ...apiBootstrap.headers, 'x-dsh-admin-token': env.DSH_ADMIN_TOKEN ?? '' },
+  });
+  assert.equal(adminBootstrap.status, 200);
+  assert.deepEqual(await adminBootstrap.json(), { packageId });
   await owner.run({
     action: 'im.package.delegate',
     packageId,

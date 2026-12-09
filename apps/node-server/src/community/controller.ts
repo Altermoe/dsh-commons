@@ -5,6 +5,7 @@ import {
   communityCommandSchema,
   communityIdSchema as uuid,
   communityNameSchema,
+  communityPackageBootstrapSchema,
   communitySecretSchema,
   communitySlugSchema,
   isCommunityText,
@@ -22,9 +23,11 @@ import {
   Query,
   Req,
   Res,
+  UseGuards,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
+import { AdminTokenGuard } from '../common/admin-token.guard.js';
 import { CommunityAuth } from './auth.js';
 import { PART_BYTES, CommunityMedia } from './media.js';
 import { CommunityOperations } from './operations.js';
@@ -77,6 +80,15 @@ export class CommunityController {
     private readonly read: CommunityRead,
     private readonly media: CommunityMedia,
   ) {}
+
+  @Post('admin/packages/bootstrap')
+  @HttpCode(200)
+  @UseGuards(AdminTokenGuard)
+  async bootstrapPackage(@Body() body: unknown) {
+    const { key, title, ownerAccountId } = parse(communityPackageBootstrapSchema, body);
+    const packageId = await this.directory.bootstrap(key, title, ownerAccountId);
+    return { packageId };
+  }
 
   @Get('directory')
   directoryPage(@Query('after') after: unknown) {

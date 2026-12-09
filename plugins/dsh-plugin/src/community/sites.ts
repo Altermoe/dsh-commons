@@ -113,6 +113,24 @@ export class CommunitySites {
     return this.bound(await this.verify(origin), stored, true);
   }
 
+  async readSnapshot(auth: VerifiedSession) {
+    const snapshot = await this.call(auth.site, '/me', wire.snapshot, { auth });
+    if (
+      snapshot.account.id !== auth.session.accountId ||
+      snapshot.sessionId !== auth.session.sessionId
+    ) {
+      throw new DshError(
+        'IM_COMMUNITY_UNVERIFIED',
+        'The community account changed. Sign in to the expected account and try again.',
+      );
+    }
+    return snapshot;
+  }
+
+  operatorExpiry(auth: VerifiedSession) {
+    return this.operators.get(auth.site.origin)?.expiresAt;
+  }
+
   async start(data: HostData, origin: string, mode: wire.DeviceMode) {
     if (!this.storage.canSignIn)
       throw new DshError('IM_FEATURE_UNAVAILABLE', 'DSH profile credentials are unavailable');

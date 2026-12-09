@@ -96,6 +96,8 @@ applies_to: 当前 main
 | `COMMONS_PLUGIN_TOOL_UNKNOWN` | 404 | 关闭一个未启用的工具 | 刷新启用列表 |
 | `COMMONS_PLUGIN_PANEL_UNAVAILABLE` | 503 | 宿主没有 `connection` 服务（非 Web profile） | 只用工具，或改用 Web profile |
 
+AI 控制句柄复用本表的错误码。确认卡保存前检查 profile 修订号，返回 `COMMONS_PLUGIN_SETTINGS_CONFLICT` 时应读回设置并重新准备操作。相同操作 ID 已绑定不同输入或另一个入口时返回 `IDEMPOTENCY_CONFLICT`。本机 IPC 认证失败返回 `UNAUTHENTICATED`，请在 DSH 所属的系统用户下使用当前 profile。 [控制与审计](../../plugins/dsh-plugin/src/control.ts) · [本机 IPC](../../plugins/dsh-plugin/src/control-ipc.ts)
+
 添加或编辑节点时，地址重复、缺少所需的新凭证或字段无效会返回 `BAD_REQUEST`。请核对地址与认证方式，重复的地址可在原记录中编辑。目标节点会用 `UNAUTHENTICATED` 或 `FORBIDDEN` 拒绝无效或权限不足的凭证，可向该节点管理员确认令牌或 IAM 权限后再保存。[注册表测试](../../plugins/dsh-plugin/src/managed-nodes.spec.ts) · [双节点鉴权回归](../../tests/e2e/managed-nodes.spec.ts)
 
 `POST /api/dsh-commons/onboarding` 沿用协议错误码。动作或检查点无效时返回 `BAD_REQUEST`（400）。Host 无 profile 存储时返回 `IM_FEATURE_UNAVAILABLE`（409）。进度文件读取或写入失败时返回 `IM_BACKEND_UNAVAILABLE`（503）。面板会保留本次进度，并提示下次打开可能需要重新开始。[Host 路由回归](../../tests/e2e/first-run-onboarding.spec.ts) · [浏览器回归](../../plugins/dsh-plugin/tests/browser/onboarding.spec.mjs)
@@ -208,7 +210,7 @@ applies_to: 当前 main
 | 插件格式 | `dsh.bundle.patch` + `dsh.client` | Host 半 `lib/index.js`；Client 半由 `src/client/` 的 TSX 构建为 `client.js`（rolldown） |
 | Host 依赖 | `@dsh-commons/dsh-adapter`、`@dsh-commons/sdk`、`@dsh-commons/protocol`、Node 内置和 `zod` | DSH API 用结构化类型声明 |
 | 面板数据通路 | `ctx.connection.fetch.register` → `/api/dsh-commons/*` | 仅 owner peer；浏览器不直连节点 |
-| 默认工具 | 社区模式零个，配置签名身份后提供 `commons_catalog` | 其余能力工具按会话启用。[Host 回归](../../tests/e2e/dsh-plugin.spec.ts) |
+| 默认工具 | `commons_control` 面向 DSH owner，配置签名身份后提供 `commons_catalog` | 其余能力工具按会话启用。[Host 回归](../../tests/e2e/dsh-plugin.spec.ts) |
 | 安装方式 | 本地目录 / `link:` | 未发布 npm；见 [`guides/dsh-plugin.md`](../guides/dsh-plugin.md) §1 |
 
 已知限制：

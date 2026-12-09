@@ -10,8 +10,13 @@ import { apply } from '@dsh-commons/dsh-plugin';
 import { expect, it } from 'vitest';
 import { CommunityDirectory } from '../../apps/node-server/src/community/spaces.ts';
 import type { ImBootstrap, ImResourcePage } from '../../plugins/dsh-plugin/src/client/im/types.ts';
+import { CommunityBridge } from '../../plugins/dsh-plugin/src/community/bridge.ts';
 import { DEFAULT_SETTINGS } from '../../plugins/dsh-plugin/src/community/preferences.ts';
 import { CommunityStorage } from '../../plugins/dsh-plugin/src/community/storage.ts';
+import {
+  executeCommunityControl,
+  type CommunityControlAction,
+} from '../../plugins/dsh-plugin/src/control-community.ts';
 import { FakeCredentialStore, FakeDsh } from '../../plugins/dsh-plugin/src/testing/fake-dsh.ts';
 import {
   communityBackends,
@@ -169,6 +174,162 @@ async function readPage<T extends ImResourcePage['view']>(
   return body.community.page;
 }
 
+it('completes the control handle community handoffs and retries sample creation through the site', async () => {
+  const [endpoint, matrix] = await Promise.all([edge(), communityBackends()]);
+  const profile = await mkdtemp(join(tmpdir(), 'dsh-commons-control-'));
+  let node: TestNode | undefined;
+  try {
+    const { origin } = endpoint;
+    node = await startNode({
+      DSH_COMMUNITY_ENABLED: 'true',
+      DSH_PUBLIC_BASE_URL: origin,
+      DSH_COMMUNITY_MATRIX_URL: matrix.url,
+      DSH_COMMUNITY_MATRIX_SERVER: 'homeserver.local',
+      DSH_COMMUNITY_MATRIX_AS_TOKEN: matrixAs,
+      DSH_COMMUNITY_MATRIX_HS_TOKEN: matrixHs,
+      DSH_S3_ENDPOINT: matrix.url,
+      DSH_S3_BUCKET: 'media-fixture',
+      DSH_S3_ACCESS_KEY_ID: s3Access,
+      DSH_S3_SECRET_ACCESS_KEY: s3Secret,
+    });
+    endpoint.state.backend = node.baseUrl;
+    const credentials = new FakeCredentialStore();
+    const bridge = new CommunityBridge(
+      { enabled: true, allowPrivateOrigins: [origin], recommendedSources: [] },
+      { dir: profile },
+      () => credentials,
+    );
+    const control = (
+      action: CommunityControlAction,
+      input: object,
+      mode: 'ui' | 'headless' = 'headless',
+      operationId?: string,
+    ) => executeCommunityControl(bridge, action, input, { mode, operationId });
+    const site = new SiteClient(origin);
+    const key = new VirtualPasskey();
+    const started = await control('sign-in.start', { origin, mode: 'create' });
+    if (!('state' in started) || started.state !== 'verification-required')
+      throw new Error('Expected registration handoff');
+    expect(started).toEqual({
+      state: 'verification-required',
+      verificationUri: `${origin}/community/verify`,
+      userCode: expect.stringMatching(/^[2-9A-Z]{8}$/),
+      expiresAt: expect.any(String),
+    });
+    expect(await control('sign-in.start', { origin, mode: 'create' })).toEqual(started);
+    expect(JSON.stringify(await control('site.list', {}))).not.toContain(started.userCode);
+    const registration = await site.options(started.userCode, 'Control sample owner');
+    expect(
+      (
+        await site.proof(
+          started.userCode,
+          registration.options.challenge,
+          key.reply(registration, origin),
+        )
+      ).status,
+    ).toBe(200);
+    await expect
+      .poll(() => control('sign-in.complete', { origin }), { timeout: 6_000 })
+      .toEqual({
+        state: 'signed-in',
+        origin,
+        account: { id: expect.stringMatching(/^[a-f0-9]{64}$/), name: 'Control sample owner' },
+      });
+
+    const bootstrap = (owner: { ownerAccountId: string }) =>
+      site
+        .raw('/v1/community/admin/packages/bootstrap', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-dsh-admin-token': ADMIN_TOKEN },
+          body: JSON.stringify({
+            key: 'sample-package',
+            title: 'Control sample package',
+            ownerAccountId: owner.ownerAccountId,
+          }),
+        })
+        .then((reply) => good<{ packageId: string }>(Promise.resolve(reply)));
+    const pack = await bridge.controlBootstrap(origin, bootstrap);
+    expect(await bridge.controlBootstrap(origin, bootstrap)).toEqual(pack);
+    expect(pack.packageId).toMatch(/^[a-f0-9]{64}$/);
+    expect(await control('operator.step-up', { origin })).toEqual({
+      state: 'interaction-required',
+      origin,
+    });
+    const sample = {
+      packageId: pack.packageId,
+      communityTitle: 'Sample community',
+      roomTitle: 'Sample group',
+      message: 'Hello from the control test',
+    };
+    const operationId = randomUUID();
+    await expect(control('community.seed', sample, 'headless', operationId)).rejects.toMatchObject({
+      code: 'IM_OPERATOR_REQUIRED',
+    });
+    const stepUp = await control('operator.step-up', { origin }, 'ui');
+    if (!('state' in stepUp) || stepUp.state !== 'verification-required')
+      throw new Error('Expected operator handoff');
+    expect(await control('operator.step-up', { origin })).toEqual({
+      state: 'interaction-required',
+      origin,
+    });
+    const assertion = await site.options(stepUp.userCode);
+    expect(
+      (await site.proof(stepUp.userCode, assertion.options.challenge, key.reply(assertion, origin)))
+        .status,
+    ).toBe(200);
+    await expect
+      .poll(() => control('operator.step-up', { origin }), { timeout: 6_000 })
+      .toMatchObject({
+        state: 'authorized',
+        origin,
+        packages: [{ id: pack.packageId, scopes: ['create', 'communities', 'rooms'] }],
+      });
+    const run = () => control('community.seed', sample, 'headless', operationId);
+    await expect.poll(run, { timeout: 9_000 }).toMatchObject({
+      state: 'completed',
+      packageId: pack.packageId,
+      communityId: expect.stringMatching(/^[a-f0-9]{64}$/),
+      roomId: expect.stringMatching(/^[a-f0-9]{64}$/),
+      messageId: expect.stringMatching(/^[a-f0-9]{64}$/),
+    });
+    expect(await run()).toEqual(await run());
+    await expect(
+      control('community.seed', { ...sample, roomTitle: 'Other group' }, 'headless', operationId),
+    ).rejects.toMatchObject({ code: 'IM_CONFLICT' });
+    const view = (await bridge.snapshot(new URLSearchParams({ imVersion: '1' })))!.community;
+    const rooms = view.chats.filter(({ title }) => title === sample.roomTitle);
+    expect(rooms).toHaveLength(1);
+    expect(view.communities.filter(({ title }) => title === sample.communityTitle)).toHaveLength(1);
+    expect(view.messages[rooms[0]!.id]).toHaveLength(1);
+    const page = await bridge.page(
+      new URLSearchParams({ imVersion: '1', view: 'messages', ref: rooms[0]!.id }),
+    );
+    expect(page.items).toHaveLength(1);
+
+    expect(await control('site.forget', { origin })).toEqual({ origin, forgotten: true });
+    expect(await control('site.list', {})).toEqual({ sites: [] });
+    await expect(control('sign-in.complete', { origin })).rejects.toMatchObject({
+      code: 'IM_COMMUNITY_SIGN_IN_REQUIRED',
+    });
+    const denied = await control('sign-in.start', { origin });
+    if (!('state' in denied) || denied.state !== 'verification-required')
+      throw new Error('Expected sign-in handoff');
+    await site.post('/auth/deny', { code: denied.userCode });
+    await expect
+      .poll(() => control('sign-in.complete', { origin }).catch((error: unknown) => error), {
+        timeout: 6_000,
+      })
+      .toMatchObject({ code: 'IM_AUTH_EXPIRED' });
+  } finally {
+    await node?.close();
+    await Promise.all([
+      endpoint.close(),
+      matrix.close(),
+      rm(profile, { recursive: true, force: true }),
+    ]);
+  }
+});
+
 it('bridges discovery, Passkeys, operations, media, and two installations without capability peer trust', async () => {
   const [a, b, alias, matrix] = await Promise.all([edge(), edge(), edge(), communityBackends()]);
   const leaves: TestNode[] = [];
@@ -221,7 +382,7 @@ it('bridges discovery, Passkeys, operations, media, and two installations withou
     expect(
       await good<{ community?: unknown }>(owner.callRoute(ROOT + '/status')),
     ).not.toHaveProperty('community');
-    expect(owner.globalTools.size).toBe(0);
+    expect([...owner.globalTools.keys()]).toEqual(['commons_control']);
     await approve(owner, site, ownerKey, 'existing');
     expect((await view(owner)).servicePackages).toEqual([
       expect.objectContaining({

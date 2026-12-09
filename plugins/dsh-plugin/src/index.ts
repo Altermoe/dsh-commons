@@ -1,7 +1,7 @@
 /**
  * Host half of the DSH Commons bundle.
  *
- * The plugin exposes exactly one always-on read-only tool (`commons_catalog`).
+ * The plugin exposes the catalog and the owner-scoped control tool.
  * Capability tools are registered on a live agent's own tool registry only
  * after an explicit panel request, and are released on disable, agent disposal
  * and plugin unload. A right-side panel talks to the plugin through exact
@@ -9,7 +9,7 @@
  * gateway and the session-scoped enablement state.
  */
 import { readFileSync } from 'node:fs';
-import { DshError } from '@dsh-commons/protocol';
+import { DshError, nodeIdFromPublicKey } from '@dsh-commons/protocol';
 import {
   CATALOG_TOOL_NAME,
   capabilityToolName,
@@ -28,6 +28,9 @@ import {
 } from '@dsh-commons/dsh-adapter';
 import { ManagedNodes, type ManagedNodeWrite } from './managed-nodes.js';
 import { CommunityBridge } from './community/bridge.js';
+import { CommonsControl, createControlTool, type ControlHost } from './control.js';
+import { executeCommunityControl } from './control-community.js';
+import { mountControlIpc } from './control-ipc.js';
 import { OnboardingStorage } from './onboarding-storage.js';
 import { PluginSettings } from './settings.js';
 import type {
@@ -158,6 +161,7 @@ class CommonsPluginHost implements RouteHost {
   readonly settings: PluginSettings;
   readonly onboarding: OnboardingStorage;
   readonly managedNodes: ManagedNodes;
+  readonly control: CommonsControl;
   private communityError?: CommonsPluginError;
   private readonly adminConfig?: DshCommonsConfig['admin'];
   private toolContext?: PluginContextLike;
@@ -202,6 +206,27 @@ class CommonsPluginHost implements RouteHost {
             );
       this.log('warn', this.communityError.message);
     }
+    this.control = new CommonsControl(profile, {
+      settings: () => this.settings.read(),
+      saveSettings: (input) => this.settings.write(input),
+      connect: (input, signal) => this.connectControlNode(input, signal),
+      status: () => this.controlStatus(),
+      credentialStatus: () => this.secretsStatus(),
+      setCredential: (input) => this.writeSecret(input),
+      bootstrapTarget: async (origin, signal) => {
+        if (!this.community) throw new DshError('IM_FEATURE_UNAVAILABLE', 'Community is disabled.');
+        return this.community.controlBootstrapTarget(origin, signal);
+      },
+      bootstrap: (input, id, signal, expectedOwner) =>
+        this.bootstrapControlPackage(input, id, signal, expectedOwner),
+      diagnostics: () => ({
+        nodeError: this.startupError?.code,
+        communityError: this.communityError?.code,
+        settingsWritable: this.settings.read().writable,
+      }),
+      community: async (action, input, context) =>
+        executeCommunityControl(this.community, action, input, context),
+    });
   }
 
   /** A repaired file can be retried even when Loader sees an identical profile row. */
@@ -326,7 +351,7 @@ class CommonsPluginHost implements RouteHost {
 
   async status(cachedHealth = false): Promise<unknown> {
     const runtime = this.runtime;
-    const base = { version: this.version, ...this.diagnostics() };
+    const base = { version: this.version, control: { version: 1 }, ...this.diagnostics() };
     if (runtime === undefined) {
       return {
         ...base,
@@ -381,6 +406,121 @@ class CommonsPluginHost implements RouteHost {
       limits: { ...runtime.config.limits },
       ...base,
     };
+  }
+
+  private async controlStatus() {
+    const value = await this.status();
+    if (!isRecord(value)) return {};
+    const brief = (entry: unknown) => {
+      if (!isRecord(entry)) return undefined;
+      const endpoint = typeof entry.endpoint === 'string' ? URL.parse(entry.endpoint) : undefined;
+      return {
+        alias: entry.alias,
+        origin: endpoint?.origin,
+        nodeId: entry.nodeId,
+        online: entry.online,
+      };
+    };
+    const peers: unknown[] = Array.isArray(value.peers) ? value.peers : [];
+    return {
+      configured: value.configured,
+      version: value.version,
+      identity: value.identity,
+      node: brief(value.node),
+      peers: peers.map(brief).filter(Boolean),
+      admin: value.admin,
+      error: this.startupError?.code,
+    };
+  }
+
+  private async connectControlNode(
+    { endpoint, keyFile, alias, revision }: Parameters<ControlHost['connect']>[0],
+    signal?: AbortSignal,
+  ) {
+    const current = this.settings.read();
+    if (current.revision !== revision)
+      throw new CommonsPluginError(
+        'COMMONS_PLUGIN_SETTINGS_CONFLICT',
+        'Read current settings before retrying.',
+      );
+    const config = dshCommonsConfigSchema.parse({
+      ...current.config,
+      identity: { keyFile },
+      node: { alias, endpoint },
+    });
+    const resolved = parseDshCommonsConfig(config, { env: {} });
+    const identity = await loadIdentity(resolved);
+    const gateway = this.buildGateway(resolved, identity, undefined);
+    const descriptor = await gateway.descriptor(alias);
+    if (nodeIdFromPublicKey(descriptor.publicKey) !== identity.nodeId)
+      throw new DshError(
+        'CATALOG_SIGNATURE_INVALID',
+        'The node descriptor did not match the selected key.',
+      );
+    signal?.throwIfAborted();
+    await this.settings.write({ config, revision });
+    const saved = this.settings.read();
+    return {
+      ...saved.config.node,
+      nodeId: descriptor.nodeId,
+      name: descriptor.name,
+      online: true,
+      keyFile,
+      revision: saved.revision,
+    };
+  }
+
+  private async bootstrapControlPackage(
+    { origin, title }: Parameters<ControlHost['bootstrap']>[0],
+    id: string,
+    signal?: AbortSignal,
+    expectedOwner?: string,
+  ) {
+    if (!this.community) throw new DshError('IM_FEATURE_UNAVAILABLE', 'Community is disabled.');
+    return this.community.controlBootstrap(
+      origin,
+      async (account) => {
+        const runtime = this.requireRuntime();
+        const node = runtime.config.node;
+        const endpoint = node ? URL.parse(node.endpoint) : null;
+        if (
+          !node ||
+          !endpoint ||
+          endpoint.href !== `${account.origin}/` ||
+          (endpoint.protocol !== 'https:' &&
+            !['localhost', '127.0.0.1', '[::1]'].includes(endpoint.hostname)) ||
+          account.nodeId !== runtime.identity.nodeId
+        ) {
+          throw new DshError(
+            'IM_COMMUNITY_UNVERIFIED',
+            'The signed-in site must match the configured local node.',
+          );
+        }
+        const descriptor = await runtime.gateway.descriptor(node.alias);
+        if (nodeIdFromPublicKey(descriptor.publicKey) !== account.nodeId)
+          throw new DshError(
+            'IM_COMMUNITY_UNVERIFIED',
+            'The configured node identity differs from the site identity.',
+          );
+        signal?.throwIfAborted();
+        if (!runtime.config.admin.enabled)
+          throw new CommonsPluginError('COMMONS_PLUGIN_ADMIN_DISABLED', 'Enable node management.');
+        await this.refreshAdminToken(runtime);
+        const admin = runtime.gateway.admin;
+        if (!admin)
+          throw new CommonsPluginError(
+            'COMMONS_PLUGIN_ADMIN_DISABLED',
+            'Configure a node management credential.',
+          );
+        return admin.bootstrapCommunityPackage({
+          key: `control-${id}`,
+          title,
+          ownerAccountId: account.ownerAccountId,
+        });
+      },
+      signal,
+      expectedOwner,
+    );
   }
 
   async catalog(input: CatalogRequest): Promise<unknown> {
@@ -889,7 +1029,7 @@ class CommonsPluginHost implements RouteHost {
  * DSH Host plugin entry point.
  *
  * Startup is tolerant by design: a bad config or unreadable key keeps the
- * plugin mounted so the panel can explain the problem, but registers no tools.
+ * plugin mounted so the panel and owner control can repair it.
  */
 export async function apply(ctx: PluginContextLike, rawConfig?: unknown): Promise<void> {
   const log: RouteLogger = (level, message) => {
@@ -902,5 +1042,24 @@ export async function apply(ctx: PluginContextLike, rawConfig?: unknown): Promis
   };
   const host = new CommonsPluginHost(ctx, log, rawConfig);
   registerCommonsRoutes(ctx, host, log);
+  ctx.inject(['tools'], (scope) => {
+    scope.effect(
+      () => scope.tools.register(createControlTool(host.control)),
+      'dsh-commons: commons_control tool',
+    );
+  });
+  ctx.effect(
+    () =>
+      mountControlIpc(
+        ctx.get('profileContext'),
+        (request, signal) => host.control.dispatchHeadless(request, signal),
+        () =>
+          log(
+            'warn',
+            'Commons local control is unavailable. Check the profile directory permissions and restart DSH.',
+          ),
+      ),
+    'dsh-commons: local control',
+  );
   await host.startCapabilities();
 }

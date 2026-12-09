@@ -7026,7 +7026,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				})
 			});
 			const configured = capability.status.data?.configured === true;
-			if (!configured && capability.admin?.enabled !== true) return null;
+			const adminAvailable = configured || capability.admin?.enabled === true;
+			const controlAvailable = capability.status.data?.control?.version === 1;
+			if (!adminAvailable && !controlAvailable) return null;
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
 				title: t("Commons"),
 				children: [
@@ -7047,7 +7049,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						chevron: true,
 						onClick: () => ui.push({ name: "invoke" })
 					})] }),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+					adminAvailable && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
 						icon: "shield",
 						tone: "idle",
 						title: t("Manage node"),
@@ -7064,6 +7066,15 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						current: current === "secrets",
 						chevron: true,
 						onClick: () => ui.push({ name: "secrets" })
+					}),
+					controlAvailable && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+						icon: "sparkle",
+						tone: "accent",
+						title: t("AI control"),
+						subtitle: t("Review assistant requests and operation results"),
+						current: current === "control",
+						chevron: true,
+						onClick: () => ui.push({ name: "control" })
 					})
 				]
 			});
@@ -14622,6 +14633,278 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				})
 			});
 		}
+		// src/client/im/control-screen.tsx
+		const actionCopy = {
+			"settings.write": ["Save plugin settings", "Apply the proposed configuration to this DSH profile."],
+			"node.connect": ["Connect a node", "Change which node this profile uses and which key signs requests."],
+			"admin-token.set": ["Save an admin token", "Store an administration credential in this profile."],
+			"admin-token.clear": ["Clear the admin token", "Remove the administration credential saved in this profile."],
+			"site.forget": ["Forget a community site", "Remove the local connection and session for this site."],
+			"sign-in.start": ["Sign in to a community site", "Start verification on the community site."],
+			"sign-in.complete": ["Complete community sign-in", "Check the verification result and save the approved session."],
+			"operator.step-up": ["Verify operating permissions", "Start verification for the site’s operating permissions."],
+			"package.bootstrap": ["Open a service package", "Assign the new service package to the selected site account."],
+			"community.seed": ["Set up a sample community", "Create the proposed community, rooms and any sample message on the site."]
+		};
+		const stateLabels = {
+			pending: "Awaiting confirmation",
+			running: "Applying change…",
+			succeeded: "Operation completed",
+			failed: "Operation failed",
+			cancelled: "Operation cancelled"
+		};
+		const retryableCodes = /* @__PURE__ */ new Set([
+			"IM_AUTH_PENDING",
+			"IM_BACKEND_UNAVAILABLE",
+			"IM_COMMUNITY_OFFLINE",
+			"PEER_UNREACHABLE"
+		]);
+		function controlUrl(value, target) {
+			const uri = httpsAddress(value);
+			const site = target ? httpsAddress(target) : null;
+			return uri && site && uri.origin === site.origin ? uri : null;
+		}
+		function resultState(result) {
+			return typeof result === "object" && result !== null && "state" in result ? result.state : void 0;
+		}
+		function OperationFailure({ failure }) {
+			const { t } = useImApp();
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				role: "alert",
+				className: "dshc-im-errorbox",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-errorbox__code",
+					children: failure.code
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+					className: "dshc-im-errorbox__message",
+					children: t(failure.message)
+				})]
+			});
+		}
+		function OperationDetails({ label, value }) {
+			if (value === void 0 || value === null) return null;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("details", {
+				className: "dshc-im-commons-details",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("summary", { children: label }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("pre", {
+					className: "dshc-u-json",
+					children: jsonText(value)
+				})]
+			});
+		}
+		function OperationResult({ operation }) {
+			const { t, ui } = useImApp();
+			const result = operation.result;
+			if (typeof result !== "object" || result === null || !("state" in result)) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(OperationDetails, {
+				label: t("Operation result"),
+				value: result
+			});
+			if (result.state !== "verification-required") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(OperationDetails, {
+				label: t("Operation result"),
+				value: result
+			});
+			const uri = "verificationUri" in result && typeof result.verificationUri === "string" ? controlUrl(result.verificationUri, operation.target) : null;
+			const userCode = "userCode" in result && typeof result.userCode === "string" ? result.userCode : null;
+			const origin = operation.target ? httpsAddress(operation.target)?.origin : void 0;
+			const accounts = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+				label: t("Community accounts"),
+				onClick: () => ui.push({
+					name: "community-accounts",
+					origin
+				})
+			});
+			if (!uri || !userCode) return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Open Community accounts to continue verification on the site you selected.") }), accounts] });
+			if ("expiresAt" in result && typeof result.expiresAt === "string" && Date.parse(result.expiresAt) <= Date.now()) return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("The verification code expired. Request a new one in Community accounts.") }), accounts] });
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("p", { children: [
+				t("Open the verification page and enter this code."),
+				" ",
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: userCode })
+			] }), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-notice__actions",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("a", {
+					href: uri.href,
+					target: "_blank",
+					rel: "noopener noreferrer",
+					className: "dshc-u-btn",
+					children: t("Open verification page")
+				}), accounts]
+			})] });
+		}
+		function ControlCard({ operation, onDecided }) {
+			const { t } = useImApp();
+			const [busy, setBusy] = (0, react.useState)();
+			const [failure, setFailure] = (0, react.useState)();
+			const inFlight = (0, react.useRef)(false);
+			const form = (0, react.useRef)(null);
+			const status = (0, react.useRef)(null);
+			const focusStatus = (0, react.useRef)(false);
+			const pending = operation.state === "pending";
+			const outcome = resultState(operation.result);
+			const waitingForSite = outcome === "pending";
+			const checkAgain = waitingForSite || outcome === "verification-required" || operation.error && retryableCodes.has(operation.error.code);
+			const stateLabel = outcome === "verification-required" ? "Site verification required" : waitingForSite ? "Awaiting site confirmation" : stateLabels[operation.state];
+			const [title, impact] = Object.hasOwn(actionCopy, operation.action) ? actionCopy[operation.action] : [operation.action, ""];
+			(0, react.useEffect)(() => {
+				if (pending || !focusStatus.current) return;
+				focusStatus.current = false;
+				status.current?.focus({ preventScroll: true });
+			}, [pending]);
+			async function decide(decision, secret) {
+				if (inFlight.current) return;
+				inFlight.current = true;
+				setBusy(decision);
+				setFailure(void 0);
+				form.current?.reset();
+				try {
+					const reply = await request("control/decision", {
+						method: "POST",
+						body: JSON.stringify({
+							id: operation.id,
+							decision,
+							secret
+						}),
+						signal: AbortSignal.timeout(45e3)
+					});
+					if ("error" in reply) {
+						setFailure(reply.error);
+						return;
+					}
+					focusStatus.current = true;
+					onDecided(reply.operation);
+				} catch (error) {
+					setFailure(failureOf(error));
+				} finally {
+					inFlight.current = false;
+					setBusy(void 0);
+				}
+			}
+			function confirm(event) {
+				event.preventDefault();
+				const secret = operation.requiresSecret ? new FormData(event.currentTarget).get("secret") : null;
+				decide("confirm", typeof secret === "string" ? secret : void 0);
+			}
+			const expiry = new Date(operation.expiresAt);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("li", {
+				className: "dshc-im-notice",
+				"aria-busy": busy !== void 0,
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h3", { children: t(title) }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						ref: status,
+						tabIndex: -1,
+						children: t(stateLabel)
+					}),
+					operation.target && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Target: {target}", { target: operation.target }) }),
+					impact !== "" && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t(impact) }),
+					operation.revision && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Revision: {revision}", { revision: operation.revision }) }),
+					pending && Number.isFinite(expiry.getTime()) && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Confirm by {time}", { time: expiry.toLocaleString() }) }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(OperationDetails, {
+						label: t("Current values"),
+						value: operation.current
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(OperationDetails, {
+						label: t("Proposed changes"),
+						value: operation.proposed
+					}),
+					operation.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(OperationFailure, { failure: operation.error }),
+					failure && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(OperationFailure, { failure }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Refresh the request to check its result. If it is still pending, try again.") })] }),
+					pending && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("form", {
+						ref: form,
+						onSubmit: confirm,
+						children: [operation.requiresSecret && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+							label: t("New admin token"),
+							name: "secret",
+							type: "password",
+							autoComplete: "new-password",
+							required: true
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-notice__actions",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
+								type: "submit",
+								label: t(busy === "confirm" ? "Applying change…" : checkAgain ? "Check operation" : "Confirm"),
+								disabled: busy !== void 0,
+								primary: true,
+								small: true
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
+								label: t(busy === "cancel" ? "Cancelling…" : "Cancel"),
+								disabled: busy !== void 0,
+								onClick: () => void decide("cancel"),
+								small: true
+							})]
+						})]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(OperationResult, { operation })
+				]
+			});
+		}
+		function ControlScreen() {
+			const { t, ui, capability } = useImApp();
+			const [list, runList] = useRequest(true);
+			const [receipts, setReceipts] = (0, react.useState)({});
+			const loading = (0, react.useRef)(false);
+			const reload = (0, react.useCallback)(async (signal) => {
+				if (loading.current) return;
+				loading.current = true;
+				try {
+					const timeout = AbortSignal.timeout(12e3);
+					await runList(() => request("control", { signal: signal ? AbortSignal.any([signal, timeout]) : timeout }), signal);
+				} finally {
+					loading.current = false;
+				}
+			}, [runList]);
+			(0, react.useEffect)(() => {
+				const controller = new AbortController();
+				const refresh = () => {
+					if (document.visibilityState === "visible") reload(controller.signal);
+				};
+				reload(controller.signal);
+				const timer = setInterval(refresh, 3e3);
+				document.addEventListener("visibilitychange", refresh);
+				return () => {
+					controller.abort();
+					clearInterval(timer);
+					document.removeEventListener("visibilitychange", refresh);
+				};
+			}, [reload]);
+			function onDecided(operation) {
+				setReceipts((previous) => ({
+					...previous,
+					[operation.id]: operation
+				}));
+				if (operation.state === "succeeded") capability.refresh();
+				reload();
+			}
+			const operations = list.data?.operations ?? [];
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("AI control"),
+					onBack: ui.back,
+					actions: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						label: t("Refresh"),
+						onClick: () => void reload()
+					})
+				}),
+				children: [list.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-im-pad",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						role: "alert",
+						children: t("Could not load AI control requests. Refresh the list. If the issue persists, ask your DSH administrator to check the Commons plugin.")
+					})
+				}), isInitialRequest(list) ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, {
+					t,
+					count: 2
+				}) : operations.length > 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("ul", {
+					className: "dshc-im-notices",
+					children: operations.map((operation) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ControlCard, {
+						operation: operation.state === "pending" ? receipts[operation.id] ?? operation : operation,
+						onDecided
+					}, operation.id))
+				}) : list.data && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					icon: "sparkle",
+					title: t("No operation requests"),
+					text: t("Requests from the assistant will appear here for you to review.")
+				})]
+			});
+		}
 		// src/client/im/info-screen.tsx
 		function InfoScreen({ chatId, tab }) {
 			const base = useImApp();
@@ -15093,7 +15376,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				"tools",
 				"invoke",
 				"admin",
-				"secrets"
+				"secrets",
+				"control"
 			].includes(route.name);
 		}
 		/** Profile tab root. */
@@ -16407,7 +16691,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}) }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("Change the display language in DSH settings.") })]
 			});
 		}
-		// ../../../../../node_modules/.pnpm/@radix-ui+primitive@1.2.0/node_modules/@radix-ui/primitive/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+primitive@1.2.0/node_modules/@radix-ui/primitive/dist/index.mjs
 		var __defProp$14 = Object.defineProperty;
 		var __name$14 = (target, value) => __defProp$14(target, "name", {
 			value,
@@ -16449,7 +16733,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return element.tagName === "IFRAME";
 		}
 		__name$14(isFrame, "isFrame");
-		// ../../../../../node_modules/.pnpm/@radix-ui+react-context@1.3.0_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-context/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-context@1.3_2211895c03e2add7548d8c0179a481cc/node_modules/@radix-ui/react-context/dist/index.mjs
 		var __defProp$13 = Object.defineProperty;
 		var __name$13 = (target, value) => __defProp$13(target, "name", {
 			value,
@@ -16550,7 +16834,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return createScope;
 		}
 		__name$13(composeContextScopes, "composeContextScopes");
-		// ../../../../../node_modules/.pnpm/@radix-ui+react-compose-refs@1.1.5_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-compose-refs/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-compose-ref_e97e486cb199e6c04488e16201cd16d0/node_modules/@radix-ui/react-compose-refs/dist/index.mjs
 		var __defProp$12 = Object.defineProperty;
 		var __name$12 = (target, value) => __defProp$12(target, "name", {
 			value,
@@ -16583,7 +16867,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return react.useCallback(composeRefs(...refs), refs);
 		}
 		__name$12(useComposedRefs, "useComposedRefs");
-		// ../../../../../node_modules/.pnpm/@radix-ui+react-slot@1.5.0_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-slot/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-slot@1.5.0_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-slot/dist/index.mjs
 		var __defProp$11 = Object.defineProperty;
 		var __name$11 = (target, value) => __defProp$11(target, "name", {
 			value,
@@ -16709,9 +16993,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return `${ownerName} failed to slot onto its \`Slottable\`. Expected \`Slottable\` to receive a single React element child.`;
 		}, "createSlottableError");
 		var use = react[" use ".trim().toString()];
-		// ../../../../../node_modules/.pnpm/@radix-ui+react-use-layout-effect@1.1.4_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-layout-effect/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-use-layout-_83f8d67cce53386f4fdd95a0254460e1/node_modules/@radix-ui/react-use-layout-effect/dist/index.mjs
 		var useLayoutEffect2 = globalThis?.document ? react.useLayoutEffect : () => {};
-		// ../../../../../node_modules/.pnpm/@radix-ui+react-collection@1.2.0_@types+react-dom@18.3.7_@types+react@18.3.31__@types+r_29ff9f1d1dc2d646c02cf72aa2caa6cf/node_modules/@radix-ui/react-collection/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-collection@_29ff9f1d1dc2d646c02cf72aa2caa6cf/node_modules/@radix-ui/react-collection/dist/index.mjs
 		var __defProp$10 = Object.defineProperty;
 		var __name$10 = (target, value) => __defProp$10(target, "name", {
 			value,
@@ -17300,7 +17584,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 		}
 		__name$10(getChildListObserver, "getChildListObserver");
-		// ../../../../../node_modules/.pnpm/@radix-ui+react-id@1.1.4_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-id/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-id@1.1.4_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-id/dist/index.mjs
 		var __defProp$9 = Object.defineProperty;
 		var __name$9 = (target, value) => __defProp$9(target, "name", {
 			value,
@@ -17336,7 +17620,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		function flushSync(callback) {
 			callback();
 		}
-		// ../../../../../node_modules/.pnpm/@radix-ui+react-primitive@2.2.0_@types+react-dom@18.3.7_@types+react@18.3.31__@types+re_287b08646cf222d74794c4d70561c54c/node_modules/@radix-ui/react-primitive/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-primitive@2_287b08646cf222d74794c4d70561c54c/node_modules/@radix-ui/react-primitive/dist/index.mjs
 		var __defProp$8 = Object.defineProperty;
 		var __name$8 = (target, value) => __defProp$8(target, "name", {
 			value,
@@ -17381,7 +17665,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			if (target) flushSync(() => target.dispatchEvent(event));
 		}
 		__name$8(dispatchDiscreteCustomEvent, "dispatchDiscreteCustomEvent");
-		// ../../../../../node_modules/.pnpm/@radix-ui+react-use-callback-ref@1.1.5_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-callback-ref/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-use-callbac_24c4463968c5a65a23a6ff4bb9996d67/node_modules/@radix-ui/react-use-callback-ref/dist/index.mjs
 		var __defProp$7 = Object.defineProperty;
 		var __name$7 = (target, value) => __defProp$7(target, "name", {
 			value,
@@ -17399,7 +17683,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return react.useMemo(() => ((...args) => callbackRef.current?.(...args)), []);
 		}
 		__name$7(useCallbackRef, "useCallbackRef");
-		// ../../../../../node_modules/.pnpm/@radix-ui+react-use-effect-event@0.0.5_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-effect-event/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-use-effect-_987dc4decfe54dafa62408eb2094f451/node_modules/@radix-ui/react-use-effect-event/dist/index.mjs
 		var __defProp$6 = Object.defineProperty;
 		var __name$6 = (target, value) => __defProp$6(target, "name", {
 			value,
@@ -17421,7 +17705,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return react.useMemo(() => ((...args) => ref.current?.(...args)), []);
 		}
 		__name$6(useEffectEvent, "useEffectEvent");
-		// ../../../../../node_modules/.pnpm/@radix-ui+react-use-controllable-state@1.3.0_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-controllable-state/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-use-control_e93dd07605cb61f6a240135d675c66de/node_modules/@radix-ui/react-use-controllable-state/dist/index.mjs
 		var __defProp$5 = Object.defineProperty;
 		var __name$5 = (target, value) => __defProp$5(target, "name", {
 			value,
@@ -17522,7 +17806,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return [state, dispatch];
 		}
 		__name$5(useControllableStateReducer, "useControllableStateReducer");
-		// ../../../../../node_modules/.pnpm/@radix-ui+react-direction@1.2.0_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-direction/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-direction@1_3db843da7b635719151272e382ca609d/node_modules/@radix-ui/react-direction/dist/index.mjs
 		var __defProp$4 = Object.defineProperty;
 		var __name$4 = (target, value) => __defProp$4(target, "name", {
 			value,
@@ -17538,7 +17822,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return localDir || globalDir || Direction$1.LTR;
 		}
 		__name$4(useDirection, "useDirection");
-		// ../../../../../node_modules/.pnpm/@radix-ui+react-use-is-hydrated@0.1.3_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-is-hydrated/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-use-is-hydr_037b0b4199f8e5ce693b7d4752f58950/node_modules/@radix-ui/react-use-is-hydrated/dist/index.mjs
 		var __defProp$3 = Object.defineProperty;
 		var __name$3 = (target, value) => __defProp$3(target, "name", {
 			value,
@@ -17566,7 +17850,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		__name$3(useIsHydratedModern, "useIsHydratedModern");
 		var useIsHydrated2 = typeof useReactSyncExternalStore === "function" ? useIsHydratedModern : useIsHydrated;
-		// ../../../../../node_modules/.pnpm/@radix-ui+react-roving-focus@1.2.1_@types+react-dom@18.3.7_@types+react@18.3.31__@types_92b11a6196ada4ce7bdd3831b1470c07/node_modules/@radix-ui/react-roving-focus/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-roving-focu_92b11a6196ada4ce7bdd3831b1470c07/node_modules/@radix-ui/react-roving-focus/dist/index.mjs
 		var __defProp$2 = Object.defineProperty;
 		var __name$2 = (target, value) => __defProp$2(target, "name", {
 			value,
@@ -17773,7 +18057,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return array.map((_, index) => array[(startIndex + index) % array.length]);
 		}
 		__name$2(wrapArray, "wrapArray");
-		// ../../../../../node_modules/.pnpm/@radix-ui+react-presence@1.1.11_@types+react-dom@18.3.7_@types+react@18.3.31__@types+re_fae32a37301141d15ee78232699c545a/node_modules/@radix-ui/react-presence/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-presence@1._fae32a37301141d15ee78232699c545a/node_modules/@radix-ui/react-presence/dist/index.mjs
 		var __defProp$1 = Object.defineProperty;
 		var __name$1 = (target, value) => __defProp$1(target, "name", {
 			value,
@@ -17914,7 +18198,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return element.props.ref || element.ref;
 		}
 		__name$1(getElementRef, "getElementRef");
-		// ../../../../../node_modules/.pnpm/@radix-ui+react-tabs@1.2.1_@types+react-dom@18.3.7_@types+react@18.3.31__@types+react@1_e7076d5563f1bab17bddd1ae6d6afc8d/node_modules/@radix-ui/react-tabs/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-tabs@1.2.1__e7076d5563f1bab17bddd1ae6d6afc8d/node_modules/@radix-ui/react-tabs/dist/index.mjs
 		var __defProp = Object.defineProperty;
 		var __name = (target, value) => __defProp(target, "name", {
 			value,
@@ -20818,7 +21102,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const sectionRef = (0, react.useRef)(null);
 			const mainRef = (0, react.useRef)(null);
 			(0, react.useLayoutEffect)(() => {
-				if (route.name === "notifications") mainRef.current?.querySelector("[role=\"heading\"][tabindex=\"-1\"]")?.focus();
+				if (route.name === "notifications" || route.name === "control") mainRef.current?.querySelector("[role=\"heading\"][tabindex=\"-1\"]")?.focus();
 			}, [route]);
 			const sheetOrigin = (0, react.useRef)(null);
 			const guideEntry = stack.find((entry) => entry.name === "onboarding");
@@ -21100,6 +21384,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				if (route.name === "package-audit") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PackageAuditScreen, { packageId: route.packageId });
 				if (route.name === "operations") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RoomOperationsScreen, { chatId: route.chatId });
 				if (route.name === "tools") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToolsScreen, {});
+				if (route.name === "control") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ControlScreen, {});
 				if (route.name === "invoke") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InvokeScreen, {});
 				if (route.name === "admin") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminScreen, { route });
 				if (route.name === "secrets") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SecretsScreen, {});
@@ -21733,6 +22018,53 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			Forwarded: "已转发",
 			"Nothing to show": "没有可显示的内容",
 			"This message has no media.": "此消息不包含媒体。"
+		};
+		// src/client/im/locale/control.ts
+		const IM_CONTROL_ZH = {
+			"AI control": "AI 控制",
+			Confirm: "确认",
+			"Review assistant requests and operation results": "确认助手请求并查看操作结果",
+			"No operation requests": "暂无操作请求",
+			"Requests from the assistant will appear here for you to review.": "助手发起的操作会显示在这里，等你确认。",
+			"Could not load AI control requests. Refresh the list. If the issue persists, ask your DSH administrator to check the Commons plugin.": "无法加载 AI 控制请求。请刷新列表。若仍无法加载，请联系 DSH 管理者检查 Commons 插件。",
+			"Awaiting confirmation": "等待确认",
+			"Awaiting site confirmation": "正在等待站点确认",
+			"Site verification required": "请在站点验证",
+			"Applying change…": "正在应用…",
+			"Operation completed": "操作已完成",
+			"Operation failed": "操作失败",
+			"Operation cancelled": "操作已取消",
+			"Cancelling…": "正在取消…",
+			"Target: {target}": "目标：{target}",
+			"Revision: {revision}": "修订：{revision}",
+			"Confirm by {time}": "请在 {time} 前确认",
+			"Current values": "当前值",
+			"Proposed changes": "待确认的更改",
+			"Operation result": "操作结果",
+			"Save plugin settings": "保存插件设置",
+			"Apply the proposed configuration to this DSH profile.": "将待确认的配置应用到当前 DSH 配置。",
+			"Connect a node": "连接节点",
+			"Change which node this profile uses and which key signs requests.": "更改当前配置使用的节点与签名密钥。",
+			"Save an admin token": "保存管理令牌",
+			"Store an administration credential in this profile.": "在当前配置中保存节点管理凭证。",
+			"Clear the admin token": "清除管理令牌",
+			"Remove the administration credential saved in this profile.": "移除当前配置中保存的节点管理凭证。",
+			"Forget a community site": "忘记社区站点",
+			"Remove the local connection and session for this site.": "移除此站点在本机的连接和会话。",
+			"Sign in to a community site": "登录社区站点",
+			"Start verification on the community site.": "发起社区站点验证。",
+			"Complete community sign-in": "完成社区登录",
+			"Check the verification result and save the approved session.": "检查验证结果并保存已批准的会话。",
+			"Verify operating permissions": "验证运营权限",
+			"Start verification for the site’s operating permissions.": "发起站点运营权限验证。",
+			"Open a service package": "开通服务包",
+			"Assign the new service package to the selected site account.": "将新服务包交给指定的站内账号。",
+			"Set up a sample community": "创建样板社区",
+			"Create the proposed community, rooms and any sample message on the site.": "在该站点创建待确认的社区和房间，并发送指定的样板消息。",
+			"Open Community accounts to continue verification on the site you selected.": "请打开「社区账号」，到你选择的站点继续验证。",
+			"The verification code expired. Request a new one in Community accounts.": "验证码已过期。请到「社区账号」重新发起验证。",
+			"Open the verification page and enter this code.": "打开站点验证页并输入此短码。",
+			"Refresh the request to check its result. If it is still pending, try again.": "请刷新列表确认操作结果。若仍在等待确认，可重试。"
 		};
 		// src/client/im/locale/discovery.ts
 		const IM_DISCOVERY_ZH = {
@@ -22468,6 +22800,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			...IM_CHATS_ZH,
 			...IM_CHAT_ZH,
 			...IM_COMPOSER_ZH,
+			...IM_CONTROL_ZH,
 			...IM_INFO_ZH,
 			...IM_SETTINGS_ZH,
 			...IM_OPS_ZH,

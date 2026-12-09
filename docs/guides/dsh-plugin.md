@@ -212,6 +212,7 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 | 工具 | 默认 | 说明 |
 | --- | --- | --- |
 | `commons_catalog` | 开启 | 只读列出节点与能力；不能调用 |
+| `commons_control` | DSH owner 会话 | 读取状态、设置和站点信息，或把操作交给面板确认 |
 | `commons__<alias>__<capability>` | 关闭 | 面板启用后注册到当前会话；关闭即移除 |
 
 - 能力工具注册在 `agent.ctx`，只影响该会话；DSH 重启或会话结束后自然消失。
@@ -268,6 +269,8 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 | `POST /api/dsh-commons/admin/nodes` | `{id?, revision?, name, endpoint, auth, token?}` | 校验管理权限并保存，编辑已有连接时须带原修订号。响应仅含连接元数据 |
 | `POST /api/dsh-commons/admin` | `{action:'grants.list'\|'grants.create'\|'grants.revoke'\|'peers.list'\|'peers.upsert'\|'peers.revoke'\|'audit.list'\|'catalog.publish'\|'catalog.retire'\|'im.publish', ...}` | 远端操作带 `target: {id, revision}`，本机操作带 `target: {localEndpoint}` 核对地址。旧客户端可省略目标以管理本机。管理路由均须启用 `admin.enabled` |
 | `GET\|POST /api/dsh-commons/secrets` | — / `{key,value}` | 管理 token 状态 / 写入或清除 |
+| `GET\|POST /api/dsh-commons/control` | — / `{action,input?,operationId?}` | 列出确认卡，或读取信息、准备写操作 |
+| `POST /api/dsh-commons/control/decision` | `{id,decision,secret?}` | 确认或取消一张卡片，返回操作回执 |
 
 首屏请求 `status?imVersion=1&health=cached`。宿主先返回可用的社区快照与已有健康信息，首轮探测未完成时以 `healthPending` 提示面板稍后刷新。直接读取 `status` 仍会等待本轮节点探测。[状态路由](../../plugins/dsh-plugin/src/routes.ts) · [慢节点回归](../../tests/e2e/dsh-plugin.spec.ts)
 
@@ -278,6 +281,27 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 ```
 
 协议错误码原样透出；插件本地错误码见 [`reference/compatibility.md`](../reference/compatibility.md) §2.2。
+
+### 在会话或本机 CLI 控制 Commons
+
+DSH owner 可在会话里使用 `commons_control`，然后打开「我的 → Commons → AI 控制」确认写入。管理凭证在确认卡的密码框中填写。登录和运营验证在所属站完成通行密钥验证，回到面板检查结果。
+
+在运行同一 DSH profile 的系统终端中，把请求 JSON 写到 `commons-control` 的标准输入，`--profile-dir` 指向那个 profile 的绝对目录。从仓库运行时，可用下面的入口。
+
+```powershell
+'{"action":"status.read"}' | node plugins/dsh-plugin/lib/cli/control.js --profile-dir "C:/path/to/dsh/profiles/web"
+```
+
+写入带 `operationId`（UUID）。更改配置、管理凭证、站点连接或共享数据时还需带 `confirm: true`。若需要重试同一操作，保留相同 ID 和输入。设置与节点连接使用 `settings.read` 的当前修订号。管理令牌经标准输入或面板密码框录入。CLI 在标准输出返回 JSON，退出码非零表示操作失败，`error.code` 可供自动化判断。 [控制入口](../../plugins/dsh-plugin/src/control.ts) · [本机 CLI](../../plugins/dsh-plugin/src/cli/control.ts)
+
+| 用途 | 动作及输入 |
+| --- | --- |
+| 查看状态 | `status.read`、`settings.read`、`site.list`、`diagnostics`。用 `community.status` 的可选 `origin` 读取单站 |
+| 配置节点 | `settings.write` 传 `revision`、`config`。用 `node.connect` 的 `revision`、`endpoint`、`keyFile` 和可选 `alias` 验证节点后保存 |
+| 管理凭证 | `admin-token.set` 在 CLI 用 `input.value`。用 `admin-token.clear` 移除 |
+| 登录与运营验证 | `sign-in.start` 传 `origin` 及可选 `mode`（`create` / `existing`），验证后用相同站点的 `sign-in.complete` 读回。运营验证在面板确认 `operator.step-up`，CLI 可检查当前凭证状态 |
+| 开包与样板 | `package.bootstrap` 传 `origin`、`title`，为已登录账号开包，要求当前站点与可信的本机管理节点一致。用返回的 `packageId` 和 `communityTitle`、`roomTitle`、可选 `message` 执行 `community.seed`。收到 `pending` 时沿用原 ID 重查 |
+| 移除本地站点 | `site.forget` 传 `origin`，清除此 profile 的站点会话和本地连接 |
 
 ## 6. 安全边界
 
@@ -293,7 +317,7 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 
 - 社区节点启用后，面板使用真实站内会话和房间权限。 [真实 Host 验收](../evidence/p1-dsh-cli.md#2026-11-24-社区运行时复验)
 - 社区 IM 的频道里，能力频道的内容来自已验证目录（manifest 文本），不是真实频道消息；「频道历史」在 MVP 里是说明文案。
-- 启用状态是进程内内存态；DSH 重启后回到"只注册 `commons_catalog`"。
+- 会话级能力工具的启用状态保存在当前进程，DSH 重启后按启动配置重新注册工具。
 - 节点启用 IAM 后，持 `dsh.read` 的用户可通过节点 API 查询本人的 grant 和调用审计。面板的全局管理视图需要 `dsh.admin`。 [兼容性说明](../reference/compatibility.md#5-dsh-插件集成)
 - 本地节点不能调用自己的 capability（可让目标节点把本节点登记为 peer 作为临时绕法，但不推荐）。
 - 配置 `node.endpoint` 时，`identity.keyFile` 应当就是该节点自己的密钥：本地目录用该节点公钥验证，密钥不一致会把本地目录条目判为 `signer_mismatch`。

@@ -1,7 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, beforeAll, afterAll, it } from 'vitest';
 import { generateNodeKeyPair } from '@dsh-commons/protocol';
-import { verifyCommunityCard } from '@dsh-commons/protocol/community';
+import {
+  communityPackageBootstrapPath,
+  communityPackageBootstrapResultSchema,
+  verifyCommunityCard,
+} from '@dsh-commons/protocol/community';
 import { DB_HANDLE } from '../../apps/node-server/src/common/tokens.ts';
 import type { DbHandle } from '../../apps/node-server/src/db/db.service.ts';
 import { CommunityDirectory } from '../../apps/node-server/src/community/spaces.ts';
@@ -72,6 +76,54 @@ describe('community service over HTTP', () => {
   afterAll(async () => {
     await node?.close();
     await backend?.close();
+  });
+
+  it('limits package bootstrap to node administrators and reuses the package on concurrent retry', async () => {
+    const [owner, another] = await Promise.all([
+      open('Bootstrap owner', true),
+      open('Another bootstrap account'),
+    ]);
+    const input = {
+      key: randomUUID(),
+      title: 'Service package',
+      ownerAccountId: owner.account.accountId,
+    };
+    const provision = (payload: object, token?: string) =>
+      owner.site.raw(communityPackageBootstrapPath, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          ...(token ? { 'x-dsh-admin-token': token } : {}),
+        },
+        body: JSON.stringify(payload),
+      });
+    const denied = await provision(input);
+    expect(denied.status).toBe(401);
+    expect(await denied.json()).toMatchObject({ error: { code: 'UNAUTHENTICATED' } });
+
+    const replies = await Promise.all([
+      provision(input, 'test-admin-token'),
+      provision(input, 'test-admin-token'),
+    ]);
+    expect(replies.map((reply) => reply.status)).toEqual([200, 200]);
+    const [first, retried] = await Promise.all(
+      replies.map(async (reply) => communityPackageBootstrapResultSchema.parse(await reply.json())),
+    );
+    expect(retried).toEqual(first);
+    expect((await owner.site.me()).packages.items).toEqual([
+      expect.objectContaining({ id: first!.packageId, owner: true, title: input.title }),
+    ]);
+    expect((await another.site.me()).packages.items).toEqual([]);
+
+    const conflict = await provision(
+      { ...input, ownerAccountId: another.account.accountId },
+      'test-admin-token',
+    );
+    expect(conflict.status).toBe(409);
+    expect(await conflict.json()).toMatchObject({ error: { code: 'IM_CONFLICT' } });
+    const malformed = await provision({ ...input, ownerAccountId: 'unknown' }, 'test-admin-token');
+    expect(malformed.status).toBe(400);
+    expect(await malformed.json()).toMatchObject({ error: { code: 'IM_INVALID_INPUT' } });
   });
 
   it('uses one-time, origin-bound passkey challenges, refresh rotation, step-up and device recovery', async () => {

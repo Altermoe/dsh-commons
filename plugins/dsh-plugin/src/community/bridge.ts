@@ -1,13 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import type { CommunityPluginConfig, CredentialStoreLike } from '@dsh-commons/dsh-adapter';
-import { canonicalJson, DshError, sha256Hex } from '@dsh-commons/protocol';
+import { canonicalJson, DshError, isErrorCode, sha256Hex } from '@dsh-commons/protocol';
 import {
   communityCommandSchema,
   communityIdSchema as id,
   type CommunityReceipt,
 } from '@dsh-commons/protocol/community';
 import { z } from 'zod';
+import type { CommunitySeed } from '../control-community.js';
 import { CommunityDiscovery } from './discovery.js';
 import { address, CommunityNetwork, responseJson, siteOrigin } from './network.js';
 import { DEFAULT_SETTINGS } from './preferences.js';
@@ -56,6 +57,20 @@ const favoriteChange = z.object({
 });
 const success = (id?: string) => ({ ok: true as const, id });
 const uploadLimit = 512 * 1024;
+
+function seedOperationId(id: string, stage: string) {
+  const hash = sha256Hex(JSON.stringify(['community.seed', id, stage]));
+  return `${hash.slice(0, 8)}-${hash.slice(8, 12)}-8${hash.slice(13, 16)}-8${hash.slice(17, 20)}-${hash.slice(20, 32)}`;
+}
+
+function handoff(verification: NonNullable<ReturnType<CommunitySites['notice']>['verification']>) {
+  return {
+    state: 'verification-required' as const,
+    verificationUri: verification.uri,
+    userCode: verification.code,
+    expiresAt: verification.expiresAt,
+  };
+}
 
 export function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   const parsed = schema.safeParse(value);
@@ -130,6 +145,318 @@ export class CommunityBridge {
     return this.run((data) =>
       this.projection.page(data, parse(readPage, Object.fromEntries(query))),
     );
+  }
+
+  controlStatus(origin: string | undefined, signal?: AbortSignal) {
+    return this.run(async (data) => {
+      signal?.throwIfAborted();
+      const { view, accounts } = await this.projection.snapshot(data);
+      signal?.throwIfAborted();
+      const match = (item: { site?: string }) => origin === undefined || item.site === origin;
+      const communities = view.communities.filter(match);
+      return {
+        sites: [...accounts.values()]
+          .filter((account) => origin === undefined || account.origin === origin)
+          .map(({ origin, signedIn, name, operator, issue }) => ({
+            origin,
+            signedIn,
+            name,
+            operator,
+            issue,
+            joinedCommunities: communities.filter((entry) => entry.site === origin).length,
+          })),
+        packages:
+          view.servicePackages
+            ?.filter(match)
+            .map(({ id, title, site, state, owner }) => ({ id, title, site, state, owner })) ?? [],
+        communities: communities.map(({ id, title, site }) => ({ id, title, site })),
+        rooms: view.chats
+          .filter((room) => room.site && match(room))
+          .map(({ id, title, kind, site }) => ({ id, title, kind, site })),
+      };
+    });
+  }
+
+  controlForget(origin: string, signal?: AbortSignal) {
+    return this.run(async (data) => {
+      signal?.throwIfAborted();
+      if (data.sites.some((site) => site.origin === origin)) {
+        await this.account(data, { action: 'im.account.forget', origin });
+      }
+      return { origin, forgotten: true };
+    });
+  }
+
+  private async advanceControlAccount(data: HostData, origin: string, signal?: AbortSignal) {
+    signal?.throwIfAborted();
+    const stored = data.sites.find((entry) => entry.origin === origin);
+    if (!stored?.nodeId) return undefined;
+    const site = await this.sites.verify(origin);
+    this.sites.assertPin(site, stored);
+    signal?.throwIfAborted();
+    await this.sites.advance(site, stored);
+    return this.sites.bound(site, stored);
+  }
+
+  controlSignIn(origin: string, mode: 'create' | 'existing' | undefined, signal?: AbortSignal) {
+    return this.run(async (data) => {
+      const auth = await this.advanceControlAccount(data, origin, signal);
+      signal?.throwIfAborted();
+      if (auth) {
+        const { account } = await this.sites.readSnapshot(auth);
+        return {
+          state: 'signed-in' as const,
+          origin,
+          account: {
+            id: this.projection.newRef(auth, 'account', account.id),
+            name: account.displayName,
+          },
+        };
+      }
+      const { verification, error } = this.sites.notice(origin);
+      if (verification) {
+        if (verification.mode !== 'create' && verification.mode !== 'existing') {
+          throw new DshError(
+            'IM_CONFLICT',
+            'Finish the current verification at the community site first.',
+          );
+        }
+        if (mode && mode !== verification.mode) {
+          throw new DshError(
+            'IM_CONFLICT',
+            'Finish the pending sign-in or wait for its short code to expire.',
+          );
+        }
+        return handoff(verification);
+      }
+      if (mode) {
+        await this.sites.start(data, origin, mode);
+        const pending = this.sites.notice(origin).verification;
+        if (pending) return handoff(pending);
+      }
+      throw new DshError(
+        isErrorCode(error) ? error : 'IM_COMMUNITY_SIGN_IN_REQUIRED',
+        'Start community sign-in again and complete verification on the site before continuing.',
+      );
+    });
+  }
+
+  controlOperator(origin: string, mode: 'ui' | 'headless', signal?: AbortSignal) {
+    return this.run(async (data) => {
+      const auth = await this.advanceControlAccount(data, origin, signal);
+      if (!auth) {
+        throw new DshError(
+          'IM_COMMUNITY_SIGN_IN_REQUIRED',
+          'Sign in to this community site before requesting operator access.',
+        );
+      }
+      signal?.throwIfAborted();
+      const { operatorValid, packages } = await this.sites.readSnapshot(auth);
+      if (operatorValid) {
+        return {
+          state: 'authorized' as const,
+          origin,
+          expiresAt: this.sites.operatorExpiry(auth),
+          packages: packages.items.map(({ id, scopes }) => ({
+            id: this.projection.newRef(auth, 'package', id),
+            scopes,
+          })),
+        };
+      }
+      if (mode === 'headless') return { state: 'interaction-required' as const, origin };
+      let { verification } = this.sites.notice(origin);
+      if (verification && verification.mode !== 'operate') {
+        throw new DshError(
+          'IM_CONFLICT',
+          'Finish the pending site verification before verifying operator access.',
+        );
+      }
+      if (!verification) {
+        signal?.throwIfAborted();
+        await this.sites.start(data, origin, 'operate');
+        verification = this.sites.notice(origin).verification;
+      }
+      if (verification) return handoff(verification);
+      throw new DshError(
+        'IM_BACKEND_UNAVAILABLE',
+        'The site did not return a verification code. Try again from Accounts.',
+      );
+    });
+  }
+
+  controlBootstrap(
+    origin: string,
+    request: (account: {
+      origin: string;
+      nodeId: string;
+      ownerAccountId: string;
+    }) => Promise<{ packageId: string }>,
+    signal?: AbortSignal,
+    expectedOwner?: string,
+  ) {
+    return this.run(async (data) => {
+      signal?.throwIfAborted();
+      const auth = await this.sites.signedIn(data, siteOrigin(origin));
+      if (
+        expectedOwner &&
+        expectedOwner !== this.projection.newRef(auth, 'account', auth.session.accountId)
+      ) {
+        throw new DshError(
+          'IM_CONFLICT',
+          'The signed-in account changed. Prepare a new package request.',
+        );
+      }
+      await this.sites.readSnapshot(auth);
+      signal?.throwIfAborted();
+      const { packageId } = await request({
+        origin: auth.site.origin,
+        nodeId: auth.site.nodeId,
+        ownerAccountId: auth.session.accountId,
+      });
+      signal?.throwIfAborted();
+      const { packages } = await this.sites.readSnapshot(auth);
+      const visible = await this.projection.more(auth, 'packages', packages, wire.pack, signal);
+      const existing = visible.find((pack) => pack.id === packageId && pack.owner);
+      if (!existing) {
+        throw new DshError(
+          'IM_NOT_FOUND',
+          'The new package is not visible for this account. Check your site sign-in and retry with the same operation ID.',
+        );
+      }
+      return {
+        origin: auth.site.origin,
+        packageId: this.projection.newRef(auth, 'package', existing.id),
+        title: existing.title,
+      };
+    });
+  }
+
+  controlBootstrapTarget(origin: string, signal?: AbortSignal) {
+    return this.run(async (data) => {
+      signal?.throwIfAborted();
+      const auth = await this.sites.signedIn(data, siteOrigin(origin));
+      const { account } = await this.sites.readSnapshot(auth);
+      return { id: this.projection.newRef(auth, 'account', account.id), name: account.displayName };
+    });
+  }
+
+  controlSeed(input: CommunitySeed, operationId: string, signal?: AbortSignal) {
+    return this.run(async (data) => {
+      signal?.throwIfAborted();
+      let target: ReturnType<CommunityProjection['ref']>;
+      try {
+        target = this.projection.ref(input.packageId, 'package');
+      } catch (error) {
+        if (!(error instanceof DshError) || error.code !== 'IM_NOT_FOUND') throw error;
+        await this.projection.snapshot(data);
+        target = this.projection.ref(input.packageId, 'package');
+      }
+      const auth = await this.projection.auth(data, target);
+      const { operatorValid } = await this.sites.readSnapshot(auth);
+      if (!operatorValid) {
+        throw new DshError(
+          'IM_OPERATOR_REQUIRED',
+          'Verify operator access in Commons Accounts, then retry with the same operation ID.',
+        );
+      }
+      const { packageId, communityTitle, roomTitle, message } = input;
+      const { origin, nodeId } = auth.site;
+      const operation: HostOperation = {
+        id: operationId,
+        action: 'community.seed',
+        origin,
+        nodeId,
+        accountId: auth.session.accountId,
+        hash: sha256Hex(canonicalJson({ ...input })),
+        created: Date.now(),
+      };
+      signal?.throwIfAborted();
+      await this.rememberOperation(data, operation);
+      const pending = (stage: 'community' | 'room' | 'message') => ({
+        state: 'pending' as const,
+        stage,
+        operationId,
+      });
+      const requireRef = (result: { id?: string }) => {
+        if (!result.id) {
+          throw new DshError(
+            'IM_BACKEND_UNAVAILABLE',
+            'The site did not identify a created resource. Retry with the same operation ID.',
+          );
+        }
+        return result.id;
+      };
+      const community = await this.write(
+        data,
+        {
+          action: 'im.community.create',
+          packageId,
+          title: communityTitle,
+        },
+        seedOperationId(operationId, 'community'),
+      );
+      if ('state' in community) return pending('community');
+      const communityId = requireRef(community);
+      signal?.throwIfAborted();
+      const room = await this.write(
+        data,
+        {
+          action: 'im.channel.create',
+          packageId,
+          communityId,
+          title: roomTitle,
+          kind: 'group',
+          isPublic: false,
+        },
+        seedOperationId(operationId, 'room'),
+      );
+      if ('state' in room) return pending('room');
+      const roomId = requireRef(room);
+      signal?.throwIfAborted();
+      const rawRoomId = this.projection.unwrap(auth, roomId, 'room');
+      const path = `/rooms/${rawRoomId}`;
+      const visible = await this.sites.call(auth.site, path, wire.room, { auth });
+      if (
+        !visible.joined ||
+        visible.communityId !== this.projection.unwrap(auth, communityId, 'space')
+      ) {
+        throw new DshError(
+          'IM_NOT_FOUND',
+          'The group is not visible in the sample community. Confirm site access before retrying.',
+        );
+      }
+      let messageId: string | undefined;
+      if (message) {
+        signal?.throwIfAborted();
+        const sent = await this.write(
+          data,
+          { action: 'im.messages.send', chatId: roomId, text: message },
+          seedOperationId(operationId, 'message'),
+          true,
+        );
+        if ('state' in sent) return pending('message');
+        messageId = requireRef(sent);
+        const rawId = this.projection.unwrap(auth, messageId, 'message');
+        signal?.throwIfAborted();
+        const confirmed = await this.sites.call(
+          auth.site,
+          `${path}/messages/selection`,
+          z.array(wire.message.pick({ id: true, text: true })).max(1),
+          {
+            method: 'POST',
+            auth,
+            data: { ids: [rawId] },
+          },
+        );
+        if (!confirmed.some(({ id, text }) => id === rawId && text === message)) {
+          throw new DshError(
+            'IM_NOT_FOUND',
+            'The sent message could not be read back. Check the group history before retrying.',
+          );
+        }
+      }
+      return { state: 'completed' as const, origin, packageId, communityId, roomId, messageId };
+    });
   }
 
   command(raw: unknown, key: string | null) {
@@ -335,7 +662,7 @@ export class CommunityBridge {
     });
   }
 
-  private async write(data: HostData, request: UiCommand, operationId: string) {
+  private async write(data: HostData, request: UiCommand, operationId: string, messageRef = false) {
     const { action, chatId, communityId, packageId } = request;
     let auth: VerifiedSession;
     let translated: Record<string, unknown>;
@@ -386,10 +713,22 @@ export class CommunityBridge {
     }
     const command = parse(communityCommandSchema, translated);
     operation.hash = sha256Hex(canonicalJson(command));
-    const known = data.operations.find((entry) => entry.id === operationId);
+    await this.rememberOperation(data, operation);
+    const receipt = await this.sites.call(auth.site, '/commands', wire.receiptSchema, {
+      method: 'POST',
+      auth,
+      data: command,
+      key: operationId,
+    });
+    return this.result(auth, operation, receipt, messageRef);
+  }
+
+  private async rememberOperation(data: HostData, operation: HostOperation) {
+    const known = data.operations.find((entry) => entry.id === operation.id);
     if (
       known &&
-      (known.hash !== operation.hash ||
+      (known.action !== operation.action ||
+        known.hash !== operation.hash ||
         known.origin !== operation.origin ||
         known.nodeId !== operation.nodeId ||
         known.accountId !== operation.accountId)
@@ -400,13 +739,6 @@ export class CommunityBridge {
       data.operations = [...data.operations.slice(-999), operation];
       await this.storage.save(data);
     }
-    const receipt = await this.sites.call(auth.site, '/commands', wire.receiptSchema, {
-      method: 'POST',
-      auth,
-      data: command,
-      key: operationId,
-    });
-    return this.result(auth, operation, receipt);
   }
 
   private map(auth: VerifiedSession, request: UiCommand) {
@@ -473,7 +805,12 @@ export class CommunityBridge {
     return translated;
   }
 
-  private async result(auth: VerifiedSession, operation: HostOperation, receipt: CommunityReceipt) {
+  private async result(
+    auth: VerifiedSession,
+    operation: HostOperation,
+    receipt: CommunityReceipt,
+    messageRef = false,
+  ) {
     if ('state' in receipt) return { state: 'pending' as const, operationId: operation.id };
     if (!receipt.id) return success();
     switch (operation.action) {
@@ -484,6 +821,10 @@ export class CommunityBridge {
       case 'im.channel.create':
       case 'im.members.join':
         return success(this.projection.newRef(auth, 'room', receipt.id));
+      case 'im.messages.send':
+        return messageRef
+          ? success(this.projection.newRef(auth, 'message', receipt.id))
+          : success();
       case 'im.community.invite':
         return {
           ...success(receipt.id),

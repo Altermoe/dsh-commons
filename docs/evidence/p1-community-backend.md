@@ -4,7 +4,7 @@ type: evidence
 status: current
 audience: [operator, contributor, agent]
 owner: cyrene
-verified: 2026-12-07
+verified: 2026-12-09
 applies_to: P1 社区后端、Synapse 和 S3 部署
 ---
 
@@ -72,3 +72,9 @@ WSL 内用临时设置运行 `init` 和 `config --services`，Compose 列出节�
 | Docker 冒烟 | `node tests/support/community-docker-smoke.ts .data/community/compose.env --restart` 通过：开包重试返回同一 `packageId`、并发兑换邀请只放行一名成员、Synapse 频道公告与成员身份、WebAuthn 设备撤销、私有 S3 媒体上传/下载/Range 请求，以及重启后节点身份、会话、Matrix 映射、审计和媒体保留 |
 
 复跑顺序为 `node deploy/community.mjs up`、确认三项就绪、再执行上述冒烟脚本；部署设置保存在 `.data/community/compose.env`，不提交。此前记录的 Docker 实操缺口（三项就绪、开包、节点管理读取）由本轮覆盖；面板端按开站向导实际执行与 Host 回读仍由其他缺口跟踪。 [部署指南](../guides/community-docker.md) · [冒烟脚本](../../tests/support/community-docker-smoke.ts) · [部署清单](../../deploy/community.compose.yml)
+
+## 2026-12-09 · 管理员开包 API
+
+在 WSL Ubuntu 24.04.5 的原生 Docker Engine 29.1.3 和 Compose 2.40.3 中用社区部署脚本重建镜像，启动隔离项目。节点、PostgreSQL、Synapse 和 RustFS 就绪。社区就绪接口的 `database`、`matrix`、`media` 均为 `ok`。 [部署脚本](../../deploy/community.mjs) · [开包契约](../../specs/002-community-service/spec.md)
+
+执行社区 Docker 冒烟脚本并开启 `--restart`。管理员 API 与部署 CLI 使用同一个键、标题和所属人，返回同一服务包 ID。匿名请求收到 401。邀请竞争、慢速模式、真实 Synapse 发信、设备撤销和私有媒体读写通过。容器重启后重新核对节点身份、会话、房间映射、审计、媒体及三项就绪状态。 [Docker 冒烟脚本](../../tests/support/community-docker-smoke.ts) · [HTTP 回归](../../tests/integration/community.spec.ts)

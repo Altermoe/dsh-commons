@@ -48,6 +48,7 @@ import { CreateScreen } from './create-screen.js';
 import { Icon, type IconName } from './icons.js';
 import { hostNotices } from './host-notices.js';
 import { HostNoticeBanner, HostNotificationsScreen } from './host-notifications.js';
+import { ControlScreen } from './control-screen.js';
 import { InfoScreen } from './info-screen.js';
 import { MediaViewer } from './media-viewer.js';
 import type {
@@ -340,7 +341,7 @@ export function ImApp({
   const sectionRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (route.name === 'notifications') {
+    if (route.name === 'notifications' || route.name === 'control') {
       mainRef.current?.querySelector<HTMLElement>('[role="heading"][tabindex="-1"]')?.focus();
     }
   }, [route]);
@@ -635,6 +636,7 @@ export function ImApp({
     if (route.name === 'package-audit') return <PackageAuditScreen packageId={route.packageId} />;
     if (route.name === 'operations') return <RoomOperationsScreen chatId={route.chatId} />;
     if (route.name === 'tools') return <ToolsScreen />;
+    if (route.name === 'control') return <ControlScreen />;
     if (route.name === 'invoke') return <InvokeScreen />;
     if (route.name === 'admin') return <AdminScreen route={route} />;
     if (route.name === 'secrets') return <SecretsScreen />;
