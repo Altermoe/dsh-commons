@@ -62,6 +62,9 @@ export const CHATS_CSS = `
 .dshc-im-section-nav .dshc-im-chatrow:has(>.dshc-im-chatrow__main[aria-current=page]){
   background:var(--dsw-alias-interactive-bg-active);
 }
+.dshc-im-section-nav .dshc-im-chatrow__main[aria-current=page] .dshc-im-chatrow__title{
+  color:var(--dshc-im-accent);font-weight:600;
+}
 .dshc-im-chatrow__main{
   display:flex;flex:1;min-width:0;align-items:center;gap:10px;
   padding:8px 4px 8px 14px;

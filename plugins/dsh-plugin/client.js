@@ -577,6 +577,9 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
 .dshc-im-section-nav .dshc-im-chatrow:has(>.dshc-im-chatrow__main[aria-current=page]){
   background:var(--dsw-alias-interactive-bg-active);
 }
+.dshc-im-section-nav .dshc-im-chatrow__main[aria-current=page] .dshc-im-chatrow__title{
+  color:var(--dshc-im-accent);font-weight:600;
+}
 .dshc-im-chatrow__main{
   display:flex;flex:1;min-width:0;align-items:center;gap:10px;
   padding:8px 4px 8px 14px;
@@ -8222,7 +8225,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		// src/client/im/chats/community-row.tsx
 		/** One community hub row with its expand/collapse chevron. */
 		function CommunityRow({ children, unread, community, expanded }) {
-			const { t, state, ui } = useImApp();
+			const { t, state, route, ui } = useImApp();
 			const time = formatListTime(children.map((chat) => chatLastAt(state, chat) ?? "").sort().at(-1), t);
 			const chatCount = children.length;
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
@@ -8230,6 +8233,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
 					type: "button",
 					className: "dshc-im-chatrow__main",
+					"aria-current": route.name === "community" && route.communityId === community.id ? "page" : void 0,
 					onClick: () => ui.push({
 						name: "community",
 						communityId: community.id

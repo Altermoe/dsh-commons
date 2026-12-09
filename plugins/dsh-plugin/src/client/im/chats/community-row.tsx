@@ -31,7 +31,7 @@ export function CommunityRow({
   community,
   expanded,
 }: CommunityRowProps): ReactNode {
-  const { t, state, ui } = useImApp();
+  const { t, state, route, ui } = useImApp();
   const lastAt = children
     .map((chat) => chatLastAt(state, chat) ?? '')
     .sort()
@@ -43,6 +43,9 @@ export function CommunityRow({
       <button
         type="button"
         className="dshc-im-chatrow__main"
+        aria-current={
+          route.name === 'community' && route.communityId === community.id ? 'page' : undefined
+        }
         onClick={() => ui.push({ name: 'community', communityId: community.id })}
       >
         <Avatar name={community.title} color={community.color} size="lg" icon="community" />

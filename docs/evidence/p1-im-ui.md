@@ -245,3 +245,7 @@ Chromium 产物回归覆盖 390 与 760 CSS px 宽的主导航，还验证了宽
 ## 19. 2026-12-08 · 多节点管理
 
 在 DSH Web 0.2.3-alpha.4 的隔离 profile 中启用节点管理，保留空的本机签名身份和本机凭证。从「我的 → 节点管理」添加两台使用不同管理令牌的 PGlite 节点。无效凭证返回 401，表单保留在当前页。选中 Beta 创建一条授权，改名为「Beta 运维」后切回 Alpha，Alpha 仍只显示原有授权。直接读取两台节点确认新增授权只存在于 Beta。使用同一临时 profile 启动新的 DSH Web 宿主进程后，两条连接的名称和地址仍在，Beta 可用已保存的凭证读取该授权。[面板回归](../../plugins/dsh-plugin/tests/browser/managed-nodes.spec.mjs) · [令牌与 IAM 双节点回归](../../tests/e2e/managed-nodes.spec.ts) · [安装与配置](../guides/dsh-plugin.md)
+
+## 20. 2026-12-09 · 聊天第二侧栏选中态
+
+在 DSH Web 0.2.3-alpha.4 的隔离 profile 中加载重建的插件，用社区测试数据在 809 CSS px 宽的面板中打开社区和子会话。浅色和深色主题下，当前行均显示整行底色、加粗的强调色标题及 `aria-current=page`。切换到子会话时高亮随之移动，从详情页返回聊天列表后清除。Chromium 产物回归也覆盖 760 CSS px 下逐级返回时恢复及清除高亮。[选中样式](../../plugins/dsh-plugin/src/client/im/styles/chats.ts) · [产物回归](../../plugins/dsh-plugin/tests/browser/panel-responsive.spec.mjs) · [Desktop 验证缺口](gaps.md)

@@ -243,6 +243,7 @@ test('More loops through enabled actions and returns focus on close', async ({ p
     );
   };
   await expect(panel.getByRole('button', { name: 'Favorites', exact: true })).toBeVisible();
+  await expect(panel.getByRole('button', { name: /^独立开发者社区/u })).toBeVisible();
   expect(await navigationIsExposed()).toBe(true);
   await more.press('Enter');
   await expect(archived).toBeFocused();

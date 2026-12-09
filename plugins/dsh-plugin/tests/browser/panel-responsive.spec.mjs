@@ -125,6 +125,45 @@ test('the wide profile menu highlights the detail on screen and clears the highl
   await expect(list.locator('[aria-current]')).toHaveCount(0);
 });
 
+test('the wide chat sidebar highlights the open community or conversation', async ({ page }) => {
+  const panel = await openPanel(page, 760);
+  const list = panel.locator('.dshc-im-section-nav');
+  const main = panel.locator('.dshc-im-main');
+  const back = main.getByRole('button', { name: 'Back', exact: true });
+  const community = page.getByRole('button', { name: /^独立开发者社区/u });
+  const channel = page.getByRole('button', { name: /^社区公告/u });
+  const communityRow = list.locator('.dshc-im-chatrow').filter({ has: community });
+  const channelRow = list.locator('.dshc-im-chatrow').filter({ has: channel });
+  const nav = panel.getByRole('navigation', { name: 'Main navigation' });
+  const { backgroundColor, color } = await nav
+    .getByRole('button', { name: 'Chats', exact: true })
+    .evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { backgroundColor: style.backgroundColor, color: style.color };
+    });
+
+  await communityRow.getByRole('button', { name: 'Expand community' }).press('Enter');
+  await expect(channelRow.locator(channel)).toBeVisible();
+  await expect(communityRow).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await communityRow.locator(community).press('Enter');
+  await expect(communityRow.locator(community)).toHaveAttribute('aria-current', 'page');
+  await expect(communityRow).toHaveCSS('background-color', backgroundColor);
+  await expect(communityRow.locator('.dshc-im-chatrow__title')).toHaveCSS('color', color);
+
+  await main.getByRole('button', { name: /^社区公告/u }).press('Enter');
+  await expect(channelRow.locator(channel)).toHaveAttribute('aria-current', 'page');
+  await expect(channelRow).toHaveCSS('background-color', backgroundColor);
+  await expect(channelRow.locator('.dshc-im-chatrow__title')).toHaveCSS('color', color);
+  await expect(communityRow).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+  await back.press('Enter');
+  await expect(communityRow).toHaveCSS('background-color', backgroundColor);
+  await expect(channelRow).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await back.press('Enter');
+  await expect(list.locator('[aria-current]')).toHaveCount(0);
+  await expect(communityRow).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+});
+
 test('the shipped panel switches above 500 CSS pixels and preserves the open chat', async ({
   page,
 }) => {
