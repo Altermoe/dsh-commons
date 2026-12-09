@@ -16,7 +16,12 @@ import {
   SelectField,
   TextField,
 } from './primitives.js';
-import { AvatarColorPicker, InfoNote, SettingsFooter } from './settings/shared.js';
+import {
+  AvatarColorPicker,
+  InfoNote,
+  SettingsFooter,
+  SettingsPageShell,
+} from './settings/shared.js';
 
 export interface CreateScreenProps {
   kind: ImCreateKind;
@@ -210,18 +215,18 @@ function FolderCreatePage({ folderId }: { folderId?: string }): ReactNode {
   };
   if (existing !== undefined && existing.builtin === true) {
     return (
-      <Screen header={<ScreenHeader title={t('Chat folders')} onBack={() => ui.back()} />}>
+      <SettingsPageShell title={t('Chat folders')}>
         <EmptyState
           icon="folder"
           title={t('Built-in folders cannot be edited.')}
           text={existing.name}
         />
-      </Screen>
+      </SettingsPageShell>
     );
   }
   return (
-    <Screen
-      header={<ScreenHeader title={heading} onBack={() => ui.back()} />}
+    <SettingsPageShell
+      title={heading}
       footer={
         <SettingsFooter>
           <PrimaryButton
@@ -280,7 +285,7 @@ function FolderCreatePage({ folderId }: { folderId?: string }): ReactNode {
         <CheckRow title={t('Only unread chats')} checked={unreadOnly} onChange={setUnreadOnly} />
       </Section>
       <InfoNote>{t('A folder matches chats by kind and unread state.')}</InfoNote>
-    </Screen>
+    </SettingsPageShell>
   );
 }
 

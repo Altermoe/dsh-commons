@@ -6,13 +6,12 @@ import {
   EmptyState,
   ListRow,
   PrimaryButton,
-  Screen,
-  ScreenHeader,
   Section,
   SelectField,
   TextButton,
   TextField,
 } from './primitives.js';
+import { InfoNote, SettingsPageShell } from './settings/shared.js';
 
 export function DeviceVerification({ origin }: { origin: string }): ReactNode {
   const { t, state } = useImApp();
@@ -20,7 +19,7 @@ export function DeviceVerification({ origin }: { origin: string }): ReactNode {
   const flow = account?.verification;
   if (!flow && !account?.issue) return null;
   return (
-    <div className="dshc-im-pad">
+    <>
       {account?.issue ? (
         <p className="dshc-im-discovery-error" role="alert">
           {t(
@@ -31,22 +30,27 @@ export function DeviceVerification({ origin }: { origin: string }): ReactNode {
         </p>
       ) : null}
       {flow ? (
-        <div role="status">
-          <p>
-            {t(
-              'Open the verification page you started for {site}. Check the address before entering this code.',
-              { site: addressHost(origin) },
-            )}
-          </p>
-          <strong>{flow.code}</strong>
-          <p>
-            <a href={flow.uri} target="_blank" rel="noreferrer noopener">
-              {t('Open site verification')}
-            </a>
-          </p>
-        </div>
+        <>
+          <div role="status">
+            <InfoNote>
+              {t(
+                'Open the verification page you started for {site}. Check the address before entering this code.',
+                { site: addressHost(origin) },
+              )}
+            </InfoNote>
+            <ListRow icon="key" title={<code>{flow.code}</code>} />
+          </div>
+          <a
+            className="dshc-im-button dshc-im-button--text"
+            href={flow.uri}
+            target="_blank"
+            rel="noreferrer noopener"
+          >
+            {t('Open site verification')}
+          </a>
+        </>
       ) : null}
-    </div>
+    </>
   );
 }
 
@@ -95,10 +99,10 @@ export function CommunityAccountsScreen({
   };
 
   return (
-    <Screen header={<ScreenHeader title={t('Community accounts')} onBack={ui.back} />}>
-      <div className="dshc-im-pane">
-        {origin ? (
-          <>
+    <SettingsPageShell title={t('Community accounts')}>
+      {origin ? (
+        <>
+          <Section>
             <SelectField
               label={t('Community site')}
               value={origin}
@@ -109,210 +113,216 @@ export function CommunityAccountsScreen({
               }))}
             />
             <DeviceVerification origin={origin} />
-            {signedIn ? (
-              <>
-                <Section title={t('Account on {site}', { site: addressHost(origin) })}>
-                  {account.accountId ? (
-                    <ListRow
-                      icon="copy"
-                      title={t('Community account ID')}
-                      subtitle={account.accountId}
-                      onClick={() =>
-                        void copyText(account.accountId ?? '').then(() => ui.toast(t('Copied')))
-                      }
-                    />
-                  ) : null}
+          </Section>
+          {signedIn ? (
+            <>
+              <Section title={t('Account on {site}', { site: addressHost(origin) })}>
+                {account.accountId ? (
                   <ListRow
-                    icon="profile"
-                    title={t('Edit profile')}
-                    subtitle={account.name}
-                    chevron
-                    onClick={() => ui.push({ name: 'settings', page: 'edit-profile', origin })}
+                    icon="copy"
+                    title={t('Community account ID')}
+                    subtitle={account.accountId}
+                    onClick={() =>
+                      void copyText(account.accountId ?? '').then(() => ui.toast(t('Copied')))
+                    }
                   />
-                </Section>
-                <ServicePackages origin={origin} />
-                <Section title={t('Passkeys')}>
-                  {guide && (
+                ) : null}
+                <ListRow
+                  icon="profile"
+                  title={t('Edit profile')}
+                  subtitle={account.name}
+                  chevron
+                  onClick={() => ui.push({ name: 'settings', page: 'edit-profile', origin })}
+                />
+              </Section>
+              <ServicePackages origin={origin} />
+              <Section title={t('Passkeys')}>
+                {guide && (
+                  <ListRow
+                    icon="info"
+                    title={t('Passkeys and one-time recovery codes')}
+                    chevron
+                    onClick={() => ui.push({ name: 'onboarding', page: 'passkeys' })}
+                  />
+                )}
+                {operator ? (
+                  <>
                     <ListRow
-                      icon="info"
-                      title={t('Passkeys and one-time recovery codes')}
-                      chevron
-                      onClick={() => ui.push({ name: 'onboarding', page: 'passkeys' })}
+                      icon="key"
+                      title={t('Add a passkey')}
+                      disabled={commands.busy || !!account.verification}
+                      onClick={() => start('add-passkey')}
                     />
-                  )}
-                  {operator ? (
-                    <>
-                      <ListRow
-                        icon="key"
-                        title={t('Add a passkey')}
-                        disabled={commands.busy || !!account.verification}
-                        onClick={() => start('add-passkey')}
-                      />
-                      <ListRow
-                        icon="lock"
-                        title={t('Replace recovery codes')}
-                        disabled={commands.busy}
-                        onClick={() =>
-                          void commands
-                            .submit({ action: 'im.account.recovery-codes', origin })
-                            .then((receipt) => {
-                              if (receipt) setCodes((receipt.data as { codes: string[] }).codes);
-                            })
-                        }
-                      />
-                      {codes.length > 0 ? (
-                        <div className="dshc-im-pad">
-                          <p>
-                            {t('Save these recovery codes offline. Each code can be used once.')}
-                          </p>
-                          <pre>{codes.join('\n')}</pre>
-                          <TextButton
-                            label={t('Copy recovery codes')}
-                            onClick={() => void copyText(codes.join('\n'))}
-                          />
-                        </div>
-                      ) : null}
-                    </>
-                  ) : (
                     <ListRow
                       icon="lock"
-                      title={t('Verify for community operations')}
-                      disabled={commands.busy || !!account.verification}
-                      onClick={() => start('operate')}
+                      title={t('Replace recovery codes')}
+                      disabled={commands.busy}
+                      onClick={() =>
+                        void commands
+                          .submit({ action: 'im.account.recovery-codes', origin })
+                          .then((receipt) => {
+                            if (receipt) setCodes((receipt.data as { codes: string[] }).codes);
+                          })
+                      }
                     />
-                  )}
+                    {codes.length > 0 ? (
+                      <>
+                        <InfoNote>
+                          {t('Save these recovery codes offline. Each code can be used once.')}
+                        </InfoNote>
+                        <ListRow
+                          icon="key"
+                          title={<code className="dshc-im-wraptext">{codes.join('\n')}</code>}
+                        />
+                        <ListRow
+                          icon="copy"
+                          title={t('Copy recovery codes')}
+                          onClick={() => void copyText(codes.join('\n'))}
+                        />
+                      </>
+                    ) : null}
+                  </>
+                ) : (
                   <ListRow
+                    icon="lock"
+                    title={t('Verify for community operations')}
+                    disabled={commands.busy || !!account.verification}
+                    onClick={() => start('operate')}
+                  />
+                )}
+                <ListRow
+                  icon="key"
+                  title={t('Registered passkeys')}
+                  disabled={commands.busy}
+                  onClick={() => void refreshDetails('im.account.credentials')}
+                />
+                {passkeys?.map((item) => (
+                  <ListRow
+                    key={item.id}
                     icon="key"
-                    title={t('Registered passkeys')}
-                    disabled={commands.busy}
-                    onClick={() => void refreshDetails('im.account.credentials')}
-                  />
-                  {passkeys?.map((item) => (
-                    <ListRow
-                      key={item.id}
-                      icon="key"
-                      title={new Date(item.createdAt).toLocaleString()}
-                      right={
-                        operator && passkeys.length > 1 ? (
-                          <TextButton
-                            label={t('Remove')}
-                            disabled={commands.busy}
-                            onClick={() =>
-                              void commands
-                                .submit({
-                                  action: 'im.account.remove-passkey',
-                                  origin,
-                                  credentialId: item.id,
-                                })
-                                .then((receipt) => {
-                                  if (receipt)
-                                    setPasskeys((previous) =>
-                                      previous?.filter((entry) => entry.id !== item.id),
-                                    );
-                                })
-                            }
-                          />
-                        ) : undefined
-                      }
-                    />
-                  ))}
-                </Section>
-                <Section title={t('Devices')}>
-                  <ListRow
-                    icon="devices"
-                    title={t('Show signed-in devices')}
-                    disabled={commands.busy}
-                    onClick={() => void refreshDetails('im.account.sessions')}
-                  />
-                  {sessions?.map((item) => (
-                    <ListRow
-                      key={item.id}
-                      icon="devices"
-                      title={item.label}
-                      subtitle={
-                        item.current ? t('Current') : new Date(item.createdAt).toLocaleString()
-                      }
-                      right={
+                    title={new Date(item.createdAt).toLocaleString()}
+                    right={
+                      operator && passkeys.length > 1 ? (
                         <TextButton
-                          label={t(item.current ? 'Sign out' : 'Revoke')}
+                          label={t('Remove')}
                           disabled={commands.busy}
                           onClick={() =>
                             void commands
                               .submit({
-                                action: 'im.account.revoke',
+                                action: 'im.account.remove-passkey',
                                 origin,
-                                sessionId: item.id,
+                                credentialId: item.id,
                               })
                               .then((receipt) => {
                                 if (receipt)
-                                  setSessions((previous) =>
+                                  setPasskeys((previous) =>
                                     previous?.filter((entry) => entry.id !== item.id),
                                   );
                               })
                           }
                         />
-                      }
-                    />
-                  ))}
-                </Section>
-              </>
-            ) : (
-              <Section>
-                <ListRow
-                  icon="profile"
-                  title={t('Sign in to an existing account')}
-                  onClick={() => start('existing')}
-                  disabled={commands.busy || !!account?.verification}
-                />
-                <ListRow
-                  icon="add-user"
-                  title={t('Create a site account')}
-                  onClick={() => start('create')}
-                  disabled={commands.busy || !!account?.verification}
-                />
-                <ListRow
-                  icon="key"
-                  title={t('Recover passkey')}
-                  onClick={() => start('recover')}
-                  disabled={commands.busy || !!account?.verification}
-                />
+                      ) : undefined
+                    }
+                  />
+                ))}
               </Section>
-            )}
-          </>
-        ) : (
-          <EmptyState icon="community" title={t('No community sites yet')} />
-        )}
-        <Section title={t('Community site addresses')}>
-          <ListRow
-            icon="search"
-            title={t('Browse by domain')}
-            onClick={() => ui.push({ name: 'discovery-address', mode: 'site' })}
-            chevron
-          />
-          <TextField
-            label={t('One site address per line')}
-            value={addresses}
-            onChange={setAddresses}
-            multiline
-            maxLength={8192}
-          />
-          <TextButton
-            label={t('Import site addresses')}
-            disabled={commands.busy || !addresses.trim()}
-            onClick={() => void importSites()}
-          />
-          <TextButton
-            label={t('Export site addresses')}
-            disabled={commands.busy || accounts.length === 0}
-            onClick={() =>
-              void commands.submit({ action: 'im.discovery.export-sites' }).then((receipt) => {
-                if (receipt) setAddresses((receipt.data as { sites: string[] }).sites.join('\n'));
-              })
-            }
-          />
-        </Section>
-      </div>
-    </Screen>
+              <Section title={t('Devices')}>
+                <ListRow
+                  icon="devices"
+                  title={t('Show signed-in devices')}
+                  disabled={commands.busy}
+                  onClick={() => void refreshDetails('im.account.sessions')}
+                />
+                {sessions?.map((item) => (
+                  <ListRow
+                    key={item.id}
+                    icon="devices"
+                    title={item.label}
+                    subtitle={
+                      item.current ? t('Current') : new Date(item.createdAt).toLocaleString()
+                    }
+                    right={
+                      <TextButton
+                        label={t(item.current ? 'Sign out' : 'Revoke')}
+                        disabled={commands.busy}
+                        onClick={() =>
+                          void commands
+                            .submit({
+                              action: 'im.account.revoke',
+                              origin,
+                              sessionId: item.id,
+                            })
+                            .then((receipt) => {
+                              if (receipt)
+                                setSessions((previous) =>
+                                  previous?.filter((entry) => entry.id !== item.id),
+                                );
+                            })
+                        }
+                      />
+                    }
+                  />
+                ))}
+              </Section>
+            </>
+          ) : (
+            <Section>
+              <ListRow
+                icon="profile"
+                title={t('Sign in to an existing account')}
+                onClick={() => start('existing')}
+                disabled={commands.busy || !!account?.verification}
+              />
+              <ListRow
+                icon="add-user"
+                title={t('Create a site account')}
+                onClick={() => start('create')}
+                disabled={commands.busy || !!account?.verification}
+              />
+              <ListRow
+                icon="key"
+                title={t('Recover passkey')}
+                onClick={() => start('recover')}
+                disabled={commands.busy || !!account?.verification}
+              />
+            </Section>
+          )}
+        </>
+      ) : (
+        <EmptyState icon="community" title={t('No community sites yet')} />
+      )}
+      <Section title={t('Community site addresses')}>
+        <ListRow
+          icon="search"
+          title={t('Browse by domain')}
+          onClick={() => ui.push({ name: 'discovery-address', mode: 'site' })}
+          chevron
+        />
+        <TextField
+          label={t('One site address per line')}
+          value={addresses}
+          onChange={setAddresses}
+          multiline
+          maxLength={8192}
+        />
+        <ListRow
+          icon="file"
+          title={t('Import site addresses')}
+          disabled={commands.busy || !addresses.trim()}
+          onClick={() => void importSites()}
+        />
+        <ListRow
+          icon="download"
+          title={t('Export site addresses')}
+          disabled={commands.busy || accounts.length === 0}
+          onClick={() =>
+            void commands.submit({ action: 'im.discovery.export-sites' }).then((receipt) => {
+              if (receipt) setAddresses((receipt.data as { sites: string[] }).sites.join('\n'));
+            })
+          }
+        />
+      </Section>
+    </SettingsPageShell>
   );
 }
 
@@ -338,21 +348,24 @@ function ServicePackages({ origin }: { origin: string }): ReactNode {
         onChange={setTarget}
         maxLength={36}
       />
-      <PrimaryButton
-        label={t('Delegate operations for seven days')}
-        disabled={!pack.operator || commands.busy || target.trim().length !== 36}
-        onClick={() =>
-          void commands.submit({
-            action: 'im.package.delegate',
-            packageId: pack.id,
-            accountId: target.trim(),
-            scopes: ['create', 'communities', 'rooms'],
-            expiresAt: new Date(Date.now() + 604_800_000).toISOString(),
-          })
-        }
-      />
-      <TextButton
-        label={t('Revoke delegation')}
+      <div className="dshc-im-pad">
+        <PrimaryButton
+          label={t('Delegate operations for seven days')}
+          disabled={!pack.operator || commands.busy || target.trim().length !== 36}
+          onClick={() =>
+            void commands.submit({
+              action: 'im.package.delegate',
+              packageId: pack.id,
+              accountId: target.trim(),
+              scopes: ['create', 'communities', 'rooms'],
+              expiresAt: new Date(Date.now() + 604_800_000).toISOString(),
+            })
+          }
+        />
+      </div>
+      <ListRow
+        icon="lock"
+        title={t('Revoke delegation')}
         disabled={!pack.operator || commands.busy || target.trim().length !== 36}
         onClick={() =>
           void commands.submit({

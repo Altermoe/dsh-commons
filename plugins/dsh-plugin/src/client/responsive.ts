@@ -239,9 +239,6 @@ const EXPANDED = `
   .dshc-root .dshc-u-detail,.dshc-root .dshc-u-memberlist{width:100%;max-width:680px;margin-inline:auto}
   .dshc-root .dshc-u-detail{padding-inline:24px}
   .dshc-root .dshc-u-form>.dshc-u-btn,.dshc-root .dshc-u-banner>.dshc-u-btn,.dshc-root .dshc-u-error>.dshc-u-btn{align-self:flex-start}
-  .dshc-root .dshc-u-formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px}
-  .dshc-root .dshc-u-formgrid>.dshc-u-field-wide,.dshc-root .dshc-u-formgrid>.dshc-u-subtitle,.dshc-root .dshc-u-formgrid>.dshc-u-btn,.dshc-root .dshc-u-formgrid>.dshc-u-actions,.dshc-root .dshc-u-formgrid>.dshc-u-muted{grid-column:1/-1}
-  .dshc-root .dshc-u-formgrid>.dshc-u-btn{justify-self:start}
   .dshc-root .dshc-u-json{max-height:320px}
 
   .dshc-root .dshc-im-tabhead{padding-inline:max(20px,calc((100% - 900px)/2))}

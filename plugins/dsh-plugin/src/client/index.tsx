@@ -50,7 +50,7 @@ function CommonsTab({ t, sessionId, useTabInfo = useNoTabInfo }: CommonsTabProps
 
 function BundleSettings({ t }: { t: Translate }): ReactNode {
   return (
-    <div className="dshc-root" style={{ height: 'auto' }}>
+    <div className="dshc-root dshc-im-settings-slot" style={{ height: 'auto' }}>
       <style dangerouslySetInnerHTML={{ __html: PANEL_CSS }} />
       <PluginSettingsForm t={t} />
     </div>

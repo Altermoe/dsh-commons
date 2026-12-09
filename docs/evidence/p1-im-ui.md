@@ -283,3 +283,9 @@ Chromium 产物回归在历史响应暂停时采样进群首帧，覆盖冷读�
 在 DSH Web 0.2.3-alpha.4 的隔离 profile 中，向本机 PGlite 社区的一个群发送 255 条不同行数的消息。进群时面板对齐第 255 条。向上滚动连续请求 8 页，每页加载完成时，DOM 中有 11 至 13 个消息气泡。到达第 1 条后，向下滚动可重新读取较新页。点击「跳到最新」回到第 255 条，再发送一条消息，面板保持贴底。[插件安装](../guides/dsh-plugin.md#1-安装) · [虚拟视口](../../plugins/dsh-plugin/src/client/im/chat/virtual-chat-log.tsx)
 
 打开会话的历史窗口最多保留 200 条消息，同时裁剪随消息页读入的用户和投票。反向翻页最多保留 32 个返回游标，超出该范围后仍可直接跳到最新。单测遍历 2,000 条消息检查上限，Chromium 产物测试检查变高消息翻页后的像素位置、返回最新与失败重试。[窗口逻辑与单测](../../plugins/dsh-plugin/src/client/im/history-window.spec.ts) · [产物回归](../../plugins/dsh-plugin/tests/browser/chat-history.spec.mjs)
+
+## 27. 2026-12-09 · 「我的」设置页
+
+在隔离的 DSH Web profile 中打开「我的 → 插件设置」。窗口宽 460 和 1390 CSS px 时，明暗主题下内容区均留出 8 CSS px 顶部间距，首张卡片距标题栏底部 18 CSS px，表单没有横向溢出。修改高级设置的请求超时后，宿主返回保存成功和新的配置修订号。Commons 页和 DSH「插件 → DSH Commons」设置页均读回新值。[插件设置表单](../../plugins/dsh-plugin/src/client/components/plugin-settings.tsx) · [宿主安装步骤](../guides/dsh-plugin.md#1-安装)
+
+Chromium 产物回归逐页检查社区账号和本地账号模式下的设置留白，覆盖键盘切换、折叠字段保存与校验，以及管理令牌单独保存。[设置回归](../../plugins/dsh-plugin/tests/browser/settings.spec.mjs) · [Desktop 验证缺口](gaps.md)

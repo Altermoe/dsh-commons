@@ -14,7 +14,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { isInitialRequest } from '../api.js';
 import { ManifestInfo } from '../components/catalog.js';
-import { SecretsSection } from '../components/admin.js';
+import { SecretsSection } from '../components/secrets.js';
 import { InvokeSection } from '../components/invoke.js';
 import { ErrorBlock } from '../components/primitives.js';
 import { SkeletonBlocks, SkeletonFeed } from '../components/skeleton.js';
@@ -34,7 +34,7 @@ import {
   ScreenHeader,
   Section,
 } from './primitives.js';
-import { InfoNote } from './settings/shared.js';
+import { InfoNote, SettingsPageShell } from './settings/shared.js';
 
 /** Chat id under which a verified catalog entry appears in the conversation list. */
 export function capabilityChatId(entry: CatalogEntry): string {
@@ -439,12 +439,12 @@ export function InvokeScreen(): ReactNode {
 
 /** Credential settings for node management. */
 export function SecretsScreen(): ReactNode {
-  const { t, ui, capability } = useImApp();
+  const { t, capability } = useImApp();
   return (
-    <Screen header={<ScreenHeader title={t('Admin token')} onBack={() => ui.back()} />}>
-      <div className="dshc-im-pane dshc-im-pad--legacy">
+    <SettingsPageShell title={t('Admin token')}>
+      <Section>
         <SecretsSection t={t} onChanged={() => capability.refresh()} />
-      </div>
-    </Screen>
+      </Section>
+    </SettingsPageShell>
   );
 }

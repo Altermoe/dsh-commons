@@ -71,7 +71,7 @@ export const SETTINGS_CSS = `
   background:var(--dshc-active);color:var(--dshc-im-accent);
 }
 .dshc-im-profile-pane .dshc-im-row[aria-current=page] .dshc-im-row__title{font-weight:600}
-.dshc-im-profile-pane .dshc-im-row__title,.dshc-im-profile-pane .dshc-im-row__subtitle{
+:is(.dshc-im-profile-pane,.dshc-im-settings-pane) :is(.dshc-im-row__title,.dshc-im-row__subtitle){
   white-space:normal;overflow-wrap:anywhere;
 }
 .dshc-im-profilecard{
@@ -130,6 +130,21 @@ export const SETTINGS_CSS = `
 .dshc-im-footer .dshc-im-button{flex:1}
 
 /* -- Shared settings widgets --------------------------------------------- */
+.dshc-im-settings-pane{padding-block-start:8px}
+.dshc-im-settings-fields{min-inline-size:0;margin:0;padding:0;border:0}
+.dshc-im-settings-fields+.dshc-im-settings-fields{margin-block-start:8px}
+.dshc-im-settings-fields>.dshc-im-section__title{padding:10px 14px 0;overflow-wrap:anywhere}
+.dshc-im-settings-disclosure>summary{cursor:pointer;list-style:none;min-height:42px}
+.dshc-im-settings-disclosure>summary::-webkit-details-marker{display:none}
+.dshc-im-settings-disclosure>summary:hover{background:var(--dshc-hover)}
+.dshc-im-settings-disclosure__title{flex:1;min-width:0;font-weight:500;overflow-wrap:anywhere}
+.dshc-im-settings-disclosure[open]>summary .dshc-im-row__chevron{transform:rotate(90deg)}
+.dshc-im-settings-disclosure__body,.dshc-im-settings-disclosure+.dshc-im-settings-disclosure{
+  border-block-start:1px solid var(--dshc-im-hairline);
+}
+.dshc-im-settings-actions{display:flex;flex-wrap:wrap;gap:8px;padding:8px 14px 12px}
+.dshc-im-settings-actions>.dshc-im-button{flex:1 1 auto}
+.dshc-im-settings-slot .dshc-im-pad>.dshc-im-button--filled{width:100%}
 .dshc-im-colors{display:flex;flex-wrap:wrap;gap:10px;padding:6px 14px 12px}
 .dshc-im-color{
   display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;

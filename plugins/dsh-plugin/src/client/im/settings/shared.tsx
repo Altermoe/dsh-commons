@@ -16,23 +16,70 @@ import { Screen, ScreenHeader } from '../primitives.js';
 export interface SettingsPageShellProps {
   title: string;
   children: ReactNode;
+  subtitle?: string;
+  actions?: ReactNode;
   /** Pinned action row above the safe area (usually the save button). */
   footer?: ReactNode;
 }
 
 /** Drill-in settings screen: back header, scrolling body, optional footer. */
-export function SettingsPageShell({ title, children, footer }: SettingsPageShellProps): ReactNode {
+export function SettingsPageShell({
+  title,
+  children,
+  subtitle,
+  actions,
+  footer,
+}: SettingsPageShellProps): ReactNode {
   const { ui } = useImApp();
   return (
-    <Screen header={<ScreenHeader title={title} onBack={() => ui.back()} />} footer={footer}>
-      <div className="dshc-im-pane">{children}</div>
+    <Screen
+      header={<ScreenHeader title={title} subtitle={subtitle} actions={actions} onBack={ui.back} />}
+      footer={footer}
+    >
+      <div className="dshc-im-pane dshc-im-settings-pane">{children}</div>
     </Screen>
   );
 }
 
 /** Muted explanatory paragraph used at the bottom of settings pages. */
-export function InfoNote({ children }: { children: ReactNode }): ReactNode {
-  return <p className="dshc-im-note">{children}</p>;
+export function InfoNote({
+  children,
+  role,
+}: {
+  children: ReactNode;
+  role?: 'alert' | 'status';
+}): ReactNode {
+  return (
+    <p className="dshc-im-note" role={role}>
+      {children}
+    </p>
+  );
+}
+
+/** Collapsible section row that keeps its form fields available for submission. */
+export function SettingsDisclosure({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}): ReactNode {
+  return (
+    <details
+      className="dshc-im-settings-disclosure"
+      onInvalid={(event) => {
+        event.currentTarget.open = true;
+      }}
+    >
+      <summary className="dshc-im-row">
+        <span className="dshc-im-settings-disclosure__title">{title}</span>
+        <span className="dshc-im-row__chevron" aria-hidden="true">
+          <Icon name="chevron-right" size={18} />
+        </span>
+      </summary>
+      <div className="dshc-im-settings-disclosure__body">{children}</div>
+    </details>
+  );
 }
 
 /** Props of `<AvatarColorPicker>`. */

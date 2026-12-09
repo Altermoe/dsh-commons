@@ -30,19 +30,10 @@ export function KV({ label, value }: { label: ReactNode; value: ReactNode }): Re
   );
 }
 
-/** Labelled form control. `wide` spans the full row of a two-column form. */
-export function Field({
-  label,
-  children,
-  wide = false,
-}: {
-  label: ReactNode;
-  children: ReactNode;
-  /** Take the whole row in the expanded two-column admin form layout. */
-  wide?: boolean;
-}): ReactNode {
+/** Labelled form control. */
+export function Field({ label, children }: { label: ReactNode; children: ReactNode }): ReactNode {
   return (
-    <label className={wide ? 'dshc-u-field dshc-u-field-wide' : 'dshc-u-field'}>
+    <label className="dshc-u-field">
       <span className="dshc-u-fieldlabel">{label}</span>
       {children}
     </label>
@@ -210,25 +201,5 @@ export function SearchInput({
         onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(event.target.value)}
       />
     </span>
-  );
-}
-
-/** Secret input: the value is written once and never read back. */
-export function PasswordInput({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-}): ReactNode {
-  return (
-    <input
-      type="password"
-      className="dshc-u-input"
-      value={value}
-      autoComplete="off"
-      spellCheck={false}
-      onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(event.target.value)}
-    />
   );
 }

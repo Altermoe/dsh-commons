@@ -463,8 +463,13 @@ export function PageFeedback({
 /** Props of `<TextField>`. */
 export interface TextFieldProps {
   label: string;
-  value: string;
+  value?: string;
+  defaultValue?: string | number;
   onChange?: (next: string) => void;
+  name?: string;
+  type?: 'text' | 'url' | 'number' | 'password';
+  required?: boolean;
+  autoComplete?: string;
   readOnly?: boolean;
   placeholder?: string;
   multiline?: boolean;
@@ -475,41 +480,70 @@ export interface TextFieldProps {
 /** Labelled text input/textarea used by the profile and creation forms. */
 export function TextField({
   label,
-  value,
   onChange,
-  readOnly,
-  placeholder,
+  type = 'text',
   multiline = false,
   hint,
-  maxLength,
+  ...field
 }: TextFieldProps): ReactNode {
+  const labelId = useId();
+  const hintId = useId();
+  const props = {
+    ...field,
+    'aria-labelledby': labelId,
+    'aria-describedby': hint === undefined ? undefined : hintId,
+    spellCheck: false,
+    onChange: onChange
+      ? (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+          onChange(event.currentTarget.value)
+      : undefined,
+  };
+  return (
+    <label className="dshc-im-field">
+      <span className="dshc-im-field__label" id={labelId}>
+        {label}
+      </span>
+      {multiline ? (
+        <textarea {...props} className="dshc-im-field__input dshc-im-field__input--area" rows={3} />
+      ) : (
+        <input {...props} type={type} className="dshc-im-field__input" />
+      )}
+      {hint === undefined ? null : (
+        <span className="dshc-im-field__hint" id={hintId}>
+          {hint}
+        </span>
+      )}
+    </label>
+  );
+}
+
+/** Labelled native select for short option lists and standard form submission. */
+export function NativeSelectField({
+  label,
+  children,
+  onChange,
+  ...field
+}: {
+  label: string;
+  name?: string;
+  value?: string;
+  defaultValue?: string;
+  onChange?: (next: string) => void;
+  children: ReactNode;
+}): ReactNode {
   return (
     <label className="dshc-im-field">
       <span className="dshc-im-field__label">{label}</span>
-      {multiline ? (
-        <textarea
-          className="dshc-im-field__input dshc-im-field__input--area"
-          value={value}
-          readOnly={readOnly}
-          placeholder={placeholder}
-          spellCheck={false}
-          rows={3}
-          maxLength={maxLength}
-          onChange={(event: ChangeEvent<HTMLTextAreaElement>) => onChange?.(event.target.value)}
-        />
-      ) : (
-        <input
-          type="text"
+      <span className="dshc-im-native-select">
+        <select
+          {...field}
           className="dshc-im-field__input"
-          value={value}
-          readOnly={readOnly}
-          placeholder={placeholder}
-          spellCheck={false}
-          maxLength={maxLength}
-          onChange={(event: ChangeEvent<HTMLInputElement>) => onChange?.(event.target.value)}
-        />
-      )}
-      {hint === undefined ? null : <span className="dshc-im-field__hint">{hint}</span>}
+          onChange={onChange ? (event) => onChange(event.currentTarget.value) : undefined}
+        >
+          {children}
+        </select>
+        <Icon name="chevron-down" size={16} />
+      </span>
     </label>
   );
 }
@@ -690,6 +724,8 @@ export interface ToggleRowProps {
   subtitle?: string;
   checked: boolean;
   disabled?: boolean;
+  /** Include the name in FormData when the switch is on. */
+  name?: string;
   onChange: (next: boolean) => void;
 }
 
@@ -699,15 +735,17 @@ export function ToggleRow({
   subtitle,
   checked,
   disabled,
+  name,
   onChange,
 }: ToggleRowProps): ReactNode {
   return (
-    <div className="dshc-im-row">
+    <div className="dshc-im-row dshc-im-toggle-row">
       <span className="dshc-im-row__body">
         <span className="dshc-im-row__title">{title}</span>
         {subtitle === undefined ? null : <span className="dshc-im-row__subtitle">{subtitle}</span>}
       </span>
       <Switch checked={checked} onChange={onChange} label={title} disabled={disabled} />
+      {name && checked ? <input type="hidden" name={name} value="on" disabled={disabled} /> : null}
     </div>
   );
 }

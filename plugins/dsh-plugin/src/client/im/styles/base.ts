@@ -17,6 +17,8 @@ export const BASE_CSS = `
   border-block-start:1px solid var(--dshc-im-hairline);
   color:var(--dshc-text);background:var(--dshc-base);
   font-family:var(--dsw-font-family);font-size:14px;line-height:1.35;
+}
+.dshc-im-app,.dshc-im-settings-slot{
   --dshc-im-avatar-color:var(--dshc-raised);
   --dshc-im-own-bubble:var(--dshc-accent-fill);
   --dshc-im-own-bubble-fg:var(--dshc-accent-fg);
@@ -136,6 +138,7 @@ export const BASE_CSS = `
   background:var(--dshc-raised);cursor:pointer;transition:background .15s ease;
 }
 .dshc-im-switch--on{background:var(--dshc-im-accent)}
+.dshc-im-switch:disabled{opacity:.55;cursor:default}
 .dshc-im-switch__thumb{
   position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;
   background:var(--dshc-accent-fg);transition:transform .15s ease;
@@ -284,6 +287,13 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
 .dshc-im-field__input:focus{border-color:var(--dshc-selected)}
 .dshc-im-field__input--area{min-height:82px;resize:vertical}
 .dshc-im-field__hint{font-size:11px;color:var(--dsw-alias-label-tertiary)}
+.dshc-im-native-select{position:relative}
+.dshc-im-native-select>.dshc-im-field__input{appearance:none;padding-inline-end:34px}
+.dshc-im-native-select>svg{
+  position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);
+  pointer-events:none;color:var(--dsw-alias-label-tertiary);
+}
+.dshc-im-toggle-row .dshc-im-row__title{white-space:normal;overflow-wrap:anywhere}
 
 /* -- Buttons -------------------------------------------------------------- */
 .dshc-im-button{

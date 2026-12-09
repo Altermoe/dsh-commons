@@ -2,10 +2,19 @@ import type { ParsedDshCommonsConfig as Config, PeerConfig } from '@dsh-commons/
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { failureOf, postJson, request, useRequest } from '../api.js';
 import { SETTINGS_CHANGED } from '../constants.js';
+import {
+  NativeSelectField,
+  PrimaryButton,
+  Section,
+  TextButton,
+  TextField,
+  ToggleRow,
+} from '../im/primitives.js';
+import { InfoNote, SettingsDisclosure } from '../im/settings/shared.js';
 import type { Failure, Translate } from '../types.js';
-import { SecretsSection } from './admin.js';
-import { Button, ErrorBlock, Field } from './primitives.js';
-import { SkeletonBlocks } from './skeleton.js';
+import { ErrorBlock } from './primitives.js';
+import { SecretsSection } from './secrets.js';
+import { SkeletonFeed } from './skeleton.js';
 
 interface SettingsSnapshot {
   revision: string;
@@ -92,31 +101,17 @@ export function configFromFields(data: FormData): Config {
   };
 }
 
-function Input({
+function SettingsToggle({
   label,
   name,
-  value,
-  type = 'text',
-  required,
+  enabled,
 }: {
   label: string;
   name: string;
-  value?: string | number;
-  type?: 'text' | 'url' | 'number';
-  required?: boolean;
+  enabled: boolean;
 }): ReactNode {
-  return (
-    <Field label={label}>
-      <input
-        className="dshc-u-input"
-        name={name}
-        type={type}
-        defaultValue={value}
-        required={required}
-        spellCheck={false}
-      />
-    </Field>
-  );
+  const [checked, setChecked] = useState(enabled);
+  return <ToggleRow title={label} name={name} checked={checked} onChange={setChecked} />;
 }
 
 function Lines({
@@ -128,16 +123,7 @@ function Lines({
   name: string;
   values: string[];
 }): ReactNode {
-  return (
-    <Field label={label}>
-      <textarea
-        className="dshc-u-textarea"
-        name={name}
-        defaultValue={values.join('\n')}
-        spellCheck={false}
-      />
-    </Field>
-  );
+  return <TextField label={label} name={name} defaultValue={values.join('\n')} multiline />;
 }
 
 function Peers({ peers, t }: { peers: PeerConfig[]; t: Translate }): ReactNode {
@@ -146,48 +132,58 @@ function Peers({ peers, t }: { peers: PeerConfig[]; t: Translate }): ReactNode {
     peers.map((peer, id) => ({ id, peer })),
   );
   return (
-    <details className="dshc-im-commons-details">
-      <summary>
-        {t('Capability peers')} ({rows.length})
-      </summary>
-      <div className="dshc-u-section">
-        {rows.map(({ id, peer }) => (
-          <fieldset className="dshc-u-form" key={id}>
-            <legend>{peer?.alias ?? t('New peer')}</legend>
-            <input type="hidden" name="peer" value={id} />
-            <Input label={t('Node alias')} name={`peer.${id}.alias`} value={peer?.alias} required />
-            <Input
-              label={t('Node address')}
-              name={`peer.${id}.endpoint`}
-              type="url"
-              value={peer?.endpoint}
-              required
-            />
-            <Input label={t('Node ID')} name={`peer.${id}.nodeId`} value={peer?.nodeId} required />
-            <Input
-              label={t('Ed25519 public key (x)')}
-              name={`peer.${id}.x`}
-              value={peer?.publicKeyJwk?.x}
-              required
-            />
-            <Input
-              label={t('Key ID (optional)')}
-              name={`peer.${id}.kid`}
-              value={peer?.publicKeyJwk?.kid}
-            />
-            <Button
+    <SettingsDisclosure title={`${t('Capability peers')} (${rows.length})`}>
+      {rows.map(({ id, peer }) => (
+        <fieldset className="dshc-im-settings-fields" key={id}>
+          <legend className="dshc-im-section__title">{peer?.alias ?? t('New peer')}</legend>
+          <input type="hidden" name="peer" value={id} />
+          <TextField
+            label={t('Node alias')}
+            name={`peer.${id}.alias`}
+            defaultValue={peer?.alias}
+            required
+          />
+          <TextField
+            label={t('Node address')}
+            name={`peer.${id}.endpoint`}
+            type="url"
+            defaultValue={peer?.endpoint}
+            required
+          />
+          <TextField
+            label={t('Node ID')}
+            name={`peer.${id}.nodeId`}
+            defaultValue={peer?.nodeId}
+            required
+          />
+          <TextField
+            label={t('Ed25519 public key (x)')}
+            name={`peer.${id}.x`}
+            defaultValue={peer?.publicKeyJwk?.x}
+            required
+          />
+          <TextField
+            label={t('Key ID (optional)')}
+            name={`peer.${id}.kid`}
+            defaultValue={peer?.publicKeyJwk?.kid}
+          />
+          <div className="dshc-im-pad">
+            <TextButton
               label={t('Remove peer')}
+              tone="danger"
               onClick={() => setRows(rows.filter((row) => row.id !== id))}
             />
-          </fieldset>
-        ))}
-        <Button
+          </div>
+        </fieldset>
+      ))}
+      <div className="dshc-im-pad">
+        <TextButton
           label={t('Add peer')}
           disabled={rows.length >= 32}
           onClick={() => setRows([...rows, { id: nextId.current++, peer: undefined }])}
         />
       </div>
-    </details>
+    </SettingsDisclosure>
   );
 }
 
@@ -209,27 +205,31 @@ function SettingsEditor({
   };
   return (
     <form onSubmit={submit}>
-      <fieldset className="dshc-u-form" disabled={busy || !snapshot.writable}>
-        <label>
-          <input type="checkbox" name="community" defaultChecked={config.community.enabled} />{' '}
-          {t('Enable community discovery and chats')}
-        </label>
-        <Input label={t('Node signing key file')} name="keyFile" value={config.identity.keyFile} />
-        <p className="dshc-u-muted">
-          {t(
-            'Enter the path on the DSH host to enable capability tools. Community chats work without a key.',
-          )}
-        </p>
-        <Input
-          label={t('Local node address')}
-          type="url"
-          name="endpoint"
-          value={config.node?.endpoint}
-        />
-        <Peers t={t} peers={config.peers} />
-        <details className="dshc-im-commons-details">
-          <summary>{t('Advanced settings')}</summary>
-          <div className="dshc-u-section">
+      <fieldset className="dshc-im-settings-fields" disabled={busy || !snapshot.writable}>
+        <Section>
+          <SettingsToggle
+            label={t('Enable community discovery and chats')}
+            name="community"
+            enabled={config.community.enabled}
+          />
+          <TextField
+            label={t('Node signing key file')}
+            name="keyFile"
+            defaultValue={config.identity.keyFile}
+            hint={t(
+              'Enter the path on the DSH host to enable capability tools. Community chats work without a key.',
+            )}
+          />
+          <TextField
+            label={t('Local node address')}
+            type="url"
+            name="endpoint"
+            defaultValue={config.node?.endpoint}
+          />
+        </Section>
+        <Section>
+          <Peers t={t} peers={config.peers} />
+          <SettingsDisclosure title={t('Advanced settings')}>
             <Lines
               label={t('Recommended indexes (one URL per line)')}
               name="sources"
@@ -240,27 +240,30 @@ function SettingsEditor({
               name="origins"
               values={config.community.allowPrivateOrigins}
             />
-            <Input
+            <TextField
               label={t('Local node alias')}
               name="alias"
-              value={config.node?.alias ?? 'local'}
+              defaultValue={config.node?.alias ?? 'local'}
             />
-            <Input label={t('Signing subject')} name="subject" value={config.subject} />
-            <label>
-              <input type="checkbox" name="admin" defaultChecked={config.admin.enabled} />{' '}
-              {t('Enable node administration')}
-            </label>
-            <Field label={t('Admin authentication')}>
-              <select className="dshc-u-select" name="auth" defaultValue={config.admin.auth ?? ''}>
-                <option value="">{t('Default')}</option>
-                <option value="token">{t('Admin token')}</option>
-                <option value="iam">IAM</option>
-              </select>
-            </Field>
-            <Input
+            <TextField label={t('Signing subject')} name="subject" defaultValue={config.subject} />
+            <SettingsToggle
+              label={t('Enable node administration')}
+              name="admin"
+              enabled={config.admin.enabled}
+            />
+            <NativeSelectField
+              label={t('Admin authentication')}
+              name="auth"
+              defaultValue={config.admin.auth ?? ''}
+            >
+              <option value="">{t('Default')}</option>
+              <option value="token">{t('Admin token')}</option>
+              <option value="iam">IAM</option>
+            </NativeSelectField>
+            <TextField
               label={t('Admin credential name')}
               name="tokenKey"
-              value={config.admin.tokenKey}
+              defaultValue={config.admin.tokenKey}
               required
             />
             <Lines
@@ -268,31 +271,31 @@ function SettingsEditor({
               name="autoEnable"
               values={config.tools.autoEnable}
             />
-            <Input
+            <TextField
               label={t('Request timeout (ms)')}
               type="number"
               name="timeoutMs"
-              value={config.limits.timeoutMs}
+              defaultValue={config.limits.timeoutMs}
               required
             />
-            <Input
+            <TextField
               label={t('Envelope lifetime (seconds)')}
               type="number"
               name="envelopeTtlSeconds"
-              value={config.limits.envelopeTtlSeconds}
+              defaultValue={config.limits.envelopeTtlSeconds}
               required
             />
-            <Input
+            <TextField
               label={t('Tool output limit (characters)')}
               type="number"
               name="maxOutputChars"
-              value={config.limits.maxOutputChars}
+              defaultValue={config.limits.maxOutputChars}
               required
             />
-          </div>
-        </details>
-        <div className="dshc-u-actions">
-          <Button type="submit" primary label={t('Save settings')} />
+          </SettingsDisclosure>
+        </Section>
+        <div className="dshc-im-pad">
+          <PrimaryButton type="submit" label={t('Save settings')} />
         </div>
       </fieldset>
     </form>
@@ -332,23 +335,29 @@ export function PluginSettingsForm({ t }: { t: Translate }): ReactNode {
     }
   };
   return (
-    <div className="dshc-u-section">
-      {state.error && <ErrorBlock t={t} failure={state.error} onRetry={refresh} />}
-      {!snapshot && !state.error && <SkeletonBlocks t={t} />}
+    <>
+      {state.error && (
+        <div className="dshc-im-pad">
+          <ErrorBlock t={t} failure={state.error} onRetry={refresh} />
+        </div>
+      )}
+      {!snapshot && !state.error && <SkeletonFeed t={t} />}
       {snapshot && (
         <>
           {!snapshot.writable && (
-            <p className="dshc-u-muted">
-              {t('This DSH profile exposes read-only plugin settings.')}
-            </p>
+            <InfoNote>{t('This DSH profile exposes read-only plugin settings.')}</InfoNote>
           )}
           {snapshot.invalid && (
-            <p role="alert">
+            <InfoNote role="alert">
               {t('Review the fields before saving. Invalid settings will be replaced.')}
-            </p>
+            </InfoNote>
           )}
-          {snapshot.error && <ErrorBlock t={t} failure={snapshot.error} />}
-          {snapshot.communityError && <ErrorBlock t={t} failure={snapshot.communityError} />}
+          {(snapshot.error || snapshot.communityError) && (
+            <div className="dshc-im-pad">
+              {snapshot.error && <ErrorBlock t={t} failure={snapshot.error} />}
+              {snapshot.communityError && <ErrorBlock t={t} failure={snapshot.communityError} />}
+            </div>
+          )}
           <SettingsEditor
             key={snapshot.revision}
             snapshot={snapshot}
@@ -356,21 +365,26 @@ export function PluginSettingsForm({ t }: { t: Translate }): ReactNode {
             busy={busy}
             save={(config) => void save(config)}
           />
-          {saved && <p role="status">{t('Settings saved.')}</p>}
-          {failure && <ErrorBlock t={t} failure={failure} />}
-          {failure?.code === 'COMMONS_PLUGIN_SETTINGS_CONFLICT' && (
-            <Button label={t('Reload settings')} onClick={refresh} />
+          {saved && <InfoNote role="status">{t('Settings saved.')}</InfoNote>}
+          {failure && (
+            <div className="dshc-im-pad">
+              <ErrorBlock t={t} failure={failure} />
+              {failure.code === 'COMMONS_PLUGIN_SETTINGS_CONFLICT' && (
+                <TextButton label={t('Reload settings')} onClick={refresh} />
+              )}
+            </div>
           )}
-          <details className="dshc-im-commons-details">
-            <summary>{t('Admin token')}</summary>
-            <SecretsSection
-              key={snapshot.config.admin.tokenKey}
-              t={t}
-              onChanged={() => window.dispatchEvent(new Event(SETTINGS_CHANGED))}
-            />
-          </details>
+          <Section>
+            <SettingsDisclosure title={t('Admin token')}>
+              <SecretsSection
+                key={snapshot.config.admin.tokenKey}
+                t={t}
+                onChanged={() => window.dispatchEvent(new Event(SETTINGS_CHANGED))}
+              />
+            </SettingsDisclosure>
+          </Section>
         </>
       )}
-    </div>
+    </>
   );
 }

@@ -133,7 +133,7 @@ function SiteProfiles({ initialOrigin }: { initialOrigin?: string }): ReactNode 
       >
         <Tabs.Content value="main">
           {primary ? (
-            <div className="dshc-im-pane">
+            <div className="dshc-im-pane dshc-im-settings-pane">
               <ProfilePreview
                 name={state.me.name}
                 avatarUrl={state.me.avatarUrl}
@@ -159,7 +159,7 @@ function SiteProfiles({ initialOrigin }: { initialOrigin?: string }): ReactNode 
         </Tabs.Content>
         <Tabs.Content value="community">
           {account ? (
-            <div className="dshc-im-pane">
+            <div className="dshc-im-pane dshc-im-settings-pane">
               <SelectField
                 label={t('Community site')}
                 hideLabel

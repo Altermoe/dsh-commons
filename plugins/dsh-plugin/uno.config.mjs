@@ -160,12 +160,8 @@ export default defineConfig({
       'w-full rounded-sm px-2 py-1.5 text-12px text-dshc-label bg-dshc-layer border border-dshc-border',
     ],
     ['dshc-u-field', 'dshc-u-col gap-1 min-w-0'],
-    // Full-width field inside the expanded two-column admin form.
-    ['dshc-u-field-wide', 'dshc-u-field'],
     ['dshc-u-fieldlabel', 'text-12px text-dshc-tertiary'],
     ['dshc-u-form', 'dshc-u-col gap-2 p-2 rounded-md bg-dshc-layer'],
-    // Same form, laid out as two columns by the expanded container query.
-    ['dshc-u-formgrid', 'dshc-u-form'],
     ['dshc-u-textarea', 'dshc-u-input min-h-16 resize-y font-mono'],
     ['dshc-u-select', 'dshc-u-input'],
     ['dshc-u-listitem', 'dshc-u-col gap-1 p-2 rounded-sm bg-dshc-layer'],

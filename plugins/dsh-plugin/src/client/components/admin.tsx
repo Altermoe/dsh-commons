@@ -1,15 +1,24 @@
 /**
- * Administration and credential surfaces. Every request goes through the Host's
- * admin route, which owns the token and the node link; the token value is written
- * once and never read back.
+ * Node administration screens. The Host's admin route owns the node link and
+ * its credentials.
  * @module
  */
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { failureOf, getJson, invalidJson, isInitialRequest, postJson, useRequest } from '../api.js';
+import { failureOf, invalidJson, isInitialRequest, postJson, useRequest } from '../api.js';
 import { managedNodeFailure } from '../managed-nodes.js';
 import { SETTINGS_CHANGED } from '../constants.js';
-import { ChipTabs } from '../im/primitives.js';
+import {
+  ChipTabs,
+  ListRow,
+  NativeSelectField,
+  PrimaryButton,
+  Section,
+  StatLine,
+  TextButton,
+  TextField,
+} from '../im/primitives.js';
+import { InfoNote, SettingsDisclosure } from '../im/settings/shared.js';
 import { SkeletonBlocks } from './skeleton.js';
 import type {
   AdminFormState,
@@ -17,20 +26,9 @@ import type {
   Failure,
   ManagedNode,
   RequestState,
-  SecretsPayload,
   Translate,
 } from '../types.js';
-import {
-  Button,
-  Empty,
-  ErrorBlock,
-  Field,
-  KV,
-  Loading,
-  TextArea,
-  TextInput,
-  PasswordInput,
-} from './primitives.js';
+import { ErrorBlock } from './primitives.js';
 
 /** Guided admin actions with a data-driven form. */
 type PublishAction = 'catalog.publish' | 'catalog.retire' | 'im.publish';
@@ -121,113 +119,6 @@ const ADMIN_RELOAD: Record<string, string> = {
   'peers.revoke': 'peers',
 };
 
-/** Admin token status and one-way value write; the value itself never returns. */
-export function SecretsSection({
-  t,
-  onChanged,
-}: {
-  t: Translate;
-  onChanged?: () => void;
-}): ReactNode {
-  const [state, run] = useRequest<SecretsPayload>(true);
-  const [value, setValue] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [confirming, setConfirming] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
-  const load = useCallback(() => run(() => getJson('secrets')), [run]);
-  useEffect(() => {
-    void load();
-  }, [load]);
-  const write = async (clearing: boolean): Promise<void> => {
-    if (busy || state.data?.writable !== true || (!clearing && value.trim() === '')) return;
-    setBusy(true);
-    setNotice(null);
-    try {
-      await postJson('secrets', {
-        key: state.data.key,
-        ...(clearing ? { clear: true } : { value }),
-      });
-      setValue('');
-      setConfirming(false);
-      await load();
-      onChanged?.();
-      setNotice(t(clearing ? 'Token cleared.' : 'Token saved.'));
-    } catch (error) {
-      setNotice(t('Request failed: {message}', { message: failureOf(error).message }));
-    } finally {
-      setBusy(false);
-    }
-  };
-  const save = (event: FormEvent<HTMLFormElement>): void => {
-    event.preventDefault();
-    void write(false);
-  };
-  const data = state.data;
-  if (isInitialRequest(state)) return <SkeletonBlocks t={t} count={1} />;
-  if (data === null)
-    return state.error && <ErrorBlock t={t} failure={state.error} onRetry={load} />;
-  return (
-    <div className="dshc-u-section">
-      {state.error && <ErrorBlock t={t} failure={state.error} onRetry={load} />}
-      <strong>{t(data.configured === true ? 'Token configured' : 'Token missing')}</strong>
-      {data.writable === true ? (
-        <>
-          <p className="dshc-im-commons-copy">
-            {t('Ask the node administrator for a token, then save it in this DSH profile.')}
-          </p>
-          <form className="dshc-u-form" onSubmit={save}>
-            <Field label={t('New admin token')}>
-              <PasswordInput value={value} onChange={setValue} />
-            </Field>
-            <div className="dshc-u-actions">
-              <Button
-                type="submit"
-                primary
-                label={t('Save token')}
-                disabled={busy || value.trim() === ''}
-              />
-              {data.configured === true && data.source !== 'environment' ? (
-                <Button
-                  label={t('Remove token')}
-                  onClick={() => setConfirming(true)}
-                  disabled={busy || confirming}
-                />
-              ) : null}
-            </div>
-          </form>
-          {confirming && (
-            <div className="dshc-u-section">
-              <span>{t('Remove the saved admin token?')}</span>
-              <div className="dshc-u-actions">
-                <Button label={t('Cancel')} onClick={() => setConfirming(false)} disabled={busy} />
-                <Button
-                  label={t('Remove token')}
-                  onClick={() => void write(true)}
-                  disabled={busy}
-                />
-              </div>
-            </div>
-          )}
-        </>
-      ) : (
-        <p className="dshc-im-commons-copy">
-          {t('This profile can only read token status. Set the token in the DSH host environment.')}
-        </p>
-      )}
-      {notice === null ? null : (
-        <p className="dshc-im-commons-copy" role="status">
-          {notice}
-        </p>
-      )}
-      <details className="dshc-im-commons-details">
-        <summary>{t('Token storage details')}</summary>
-        <KV label={t('Configuration key')} value={data.key ?? t('Not set')} />
-        <KV label={t('Source')} value={data.source ? t(data.source) : t('Not set')} />
-      </details>
-    </div>
-  );
-}
-
 /** One data-driven admin form for the guided write actions. */
 function AdminForm({
   t,
@@ -259,26 +150,31 @@ function AdminForm({
     submit(action, body);
   };
   return (
-    <form className="dshc-u-form dshc-u-formgrid" onSubmit={onSubmit}>
-      {spec.fields.map(([name, label, multiline]) => (
-        <Field key={name} label={t(label)} wide={multiline === true}>
-          {multiline === true ? (
-            <TextArea value={formState[name] ?? ''} onChange={bind(name)} />
-          ) : name === 'trustLevel' ? (
-            <select
-              className="dshc-u-select"
-              value={formState[name] ?? 'catalog'}
-              onChange={(event) => bind(name)(event.currentTarget.value)}
-            >
-              <option value="catalog">{t('Read the catalog')}</option>
-              <option value="invoke">{t('Read the catalog and run capabilities')}</option>
-            </select>
-          ) : (
-            <TextInput value={formState[name] ?? ''} onChange={bind(name)} />
-          )}
-        </Field>
-      ))}
-      <Button type="submit" primary label={t(spec.title)} disabled={busy} />
+    <form onSubmit={onSubmit}>
+      {spec.fields.map(([name, label, multiline]) =>
+        name === 'trustLevel' ? (
+          <NativeSelectField
+            key={name}
+            label={t(label)}
+            value={formState[name] ?? 'catalog'}
+            onChange={bind(name)}
+          >
+            <option value="catalog">{t('Read the catalog')}</option>
+            <option value="invoke">{t('Read the catalog and run capabilities')}</option>
+          </NativeSelectField>
+        ) : (
+          <TextField
+            key={name}
+            label={t(label)}
+            value={formState[name] ?? ''}
+            multiline={multiline}
+            onChange={bind(name)}
+          />
+        ),
+      )}
+      <div className="dshc-im-pad">
+        <PrimaryButton type="submit" label={t(spec.title)} disabled={busy} />
+      </div>
     </form>
   );
 }
@@ -295,25 +191,23 @@ function PublishForm({
 }): ReactNode {
   const [action, setAction] = useState<PublishAction>('catalog.publish');
   return (
-    <>
-      <Field label={t('Publishing action')}>
-        <select
-          className="dshc-u-select"
-          value={action}
-          onChange={(event) => {
-            const next = PUBLISH_ACTIONS.find((id) => id === event.currentTarget.value);
-            if (next !== undefined) setAction(next);
-          }}
-        >
-          {PUBLISH_ACTIONS.map((id) => (
-            <option key={id} value={id}>
-              {t(ADMIN_FORMS[id].title)}
-            </option>
-          ))}
-        </select>
-      </Field>
+    <Section>
+      <NativeSelectField
+        label={t('Publishing action')}
+        value={action}
+        onChange={(value) => {
+          const next = PUBLISH_ACTIONS.find((id) => id === value);
+          if (next !== undefined) setAction(next);
+        }}
+      >
+        {PUBLISH_ACTIONS.map((id) => (
+          <option key={id} value={id}>
+            {t(ADMIN_FORMS[id].title)}
+          </option>
+        ))}
+      </NativeSelectField>
       <AdminForm key={action} t={t} action={action} busy={busy} submit={submit} />
-    </>
+    </Section>
   );
 }
 
@@ -331,17 +225,27 @@ function AdminList<T>({
   rows: ReactNode[];
   reload: () => void;
 }): ReactNode {
-  if (isInitialRequest(state)) return <SkeletonBlocks t={t} />;
+  if (isInitialRequest(state)) {
+    return (
+      <Section>
+        <SkeletonBlocks t={t} />
+      </Section>
+    );
+  }
   return (
     <>
       {state.data &&
         (rows.length === 0 ? (
-          <Empty text={emptyText} />
+          <Section>
+            <InfoNote>{emptyText}</InfoNote>
+          </Section>
         ) : (
-          <div className="dshc-u-list">{rows}</div>
+          rows
         ))}
       {state.error && (
-        <ErrorBlock t={t} failure={managedNodeFailure(t, state.error)} onRetry={reload} />
+        <Section>
+          <ErrorBlock t={t} failure={managedNodeFailure(t, state.error)} onRetry={reload} />
+        </Section>
       )}
     </>
   );
@@ -444,35 +348,33 @@ export function AdminSection({
   let body: ReactNode;
   if (tab === 'grants') {
     const rows = (grants.data?.grants ?? []).map((grant, index) => (
-      <div className="dshc-u-listitem" key={grant.grantId ?? `grant-${index}`}>
-        <div className="dshc-u-row">
-          <strong className="dshc-im-commons-copy">
-            {grant.capabilityId ?? t('Unknown capability')}
-          </strong>
-          <span className="dshc-u-spacer" />
-          {grant.revokedAt ? (
-            <span className="dshc-u-muted">{t('Revoked')}</span>
-          ) : (
-            <Button
-              small
-              label={t('Revoke')}
-              disabled={busy || grant.grantId === undefined}
-              onClick={() => void submit('grants.revoke', { grantId: grant.grantId })}
-            />
-          )}
-        </div>
-        <KV label={t('Granted to')} value={grant.subject ?? t('Not set')} />
-        <KV label={t('Expires')} value={grant.expiresAt ?? t('No expiration')} />
-        <details className="dshc-im-commons-details">
-          <summary>{t('Technical details')}</summary>
-          <KV label={t('Grant ID')} value={grant.grantId} />
-          <KV label={t('Permissions')} value={grant.scopes?.join(', ')} />
-          <KV label={t('Granted at')} value={grant.issuedAt} />
-        </details>
-      </div>
+      <Section key={grant.grantId ?? `grant-${index}`}>
+        <ListRow
+          title={grant.capabilityId ?? t('Unknown capability')}
+          right={
+            grant.revokedAt ? (
+              t('Revoked')
+            ) : (
+              <TextButton
+                tone="danger"
+                label={t('Revoke')}
+                disabled={busy || grant.grantId === undefined}
+                onClick={() => void submit('grants.revoke', { grantId: grant.grantId })}
+              />
+            )
+          }
+        />
+        <StatLine label={t('Granted to')} value={grant.subject ?? t('Not set')} />
+        <StatLine label={t('Expires')} value={grant.expiresAt ?? t('No expiration')} />
+        <SettingsDisclosure title={t('Technical details')}>
+          <StatLine label={t('Grant ID')} value={grant.grantId} />
+          <StatLine label={t('Permissions')} value={grant.scopes?.join(', ')} />
+          <StatLine label={t('Granted at')} value={grant.issuedAt} />
+        </SettingsDisclosure>
+      </Section>
     ));
     body = (
-      <div className="dshc-u-section">
+      <>
         <AdminList
           t={t}
           state={grants}
@@ -480,43 +382,42 @@ export function AdminSection({
           rows={rows}
           reload={reloadGrants}
         />
-        <details className="dshc-im-commons-details">
-          <summary>{t('New access grant')}</summary>
-          <AdminForm
-            t={t}
-            action="grants.create"
-            busy={busy}
-            submit={(a, b) => void submit(a, b)}
-          />
-        </details>
-      </div>
+        <Section>
+          <SettingsDisclosure title={t('New access grant')}>
+            <AdminForm
+              t={t}
+              action="grants.create"
+              busy={busy}
+              submit={(a, b) => void submit(a, b)}
+            />
+          </SettingsDisclosure>
+        </Section>
+      </>
     );
   } else if (tab === 'peers') {
     const verified = Array.isArray(peers.data?.peers);
     const denied = peers.error?.status === 401 || peers.error?.status === 403;
     const rows = (peers.data?.peers ?? []).map((peer, index) => (
-      <div className="dshc-u-listitem" key={peer.nodeId ?? `peer-${index}`}>
-        <div className="dshc-u-row">
-          <strong className="dshc-im-commons-copy">
-            {peer.name ?? peer.nodeId ?? t('Unknown node')}
-          </strong>
-          <span className="dshc-u-spacer" />
-          {peer.revokedAt ? (
-            <span className="dshc-u-muted">{t('Revoked')}</span>
-          ) : (
-            <Button
-              small
-              label={t('Revoke trust')}
-              disabled={busy || peer.nodeId === undefined}
-              onClick={() => void submit('peers.revoke', { nodeId: peer.nodeId })}
-            />
-          )}
-        </div>
-        <KV label={t('Node address')} value={peer.endpoint} />
-        <details className="dshc-im-commons-details">
-          <summary>{t('Technical details')}</summary>
-          <KV label={t('Node ID')} value={peer.nodeId} />
-          <KV
+      <Section key={peer.nodeId ?? `peer-${index}`}>
+        <ListRow
+          title={peer.name ?? peer.nodeId ?? t('Unknown node')}
+          right={
+            peer.revokedAt ? (
+              t('Revoked')
+            ) : (
+              <TextButton
+                tone="danger"
+                label={t('Revoke trust')}
+                disabled={busy || peer.nodeId === undefined}
+                onClick={() => void submit('peers.revoke', { nodeId: peer.nodeId })}
+              />
+            )
+          }
+        />
+        <StatLine label={t('Node address')} value={peer.endpoint} />
+        <SettingsDisclosure title={t('Technical details')}>
+          <StatLine label={t('Node ID')} value={peer.nodeId} />
+          <StatLine
             label={t('Trust level')}
             value={
               peer.trustLevel === 'catalog'
@@ -526,20 +427,18 @@ export function AdminSection({
                   : peer.trustLevel
             }
           />
-          <KV label={t('Added at')} value={peer.createdAt} />
-        </details>
-      </div>
+          <StatLine label={t('Added at')} value={peer.createdAt} />
+        </SettingsDisclosure>
+      </Section>
     ));
     body = (
-      <div className="dshc-u-section">
+      <>
         {verified && (
-          <div className="dshc-u-section">
-            <p role="status">{t('Node administration verified')}</p>
-            <div className="dshc-u-row">
-              {finishGuide && <Button small label={t('Finish')} onClick={finishGuide} />}
-              <Button small label={t('Refresh')} onClick={() => void reloadPeers()} />
-            </div>
-          </div>
+          <Section>
+            <InfoNote role="status">{t('Node administration verified')}</InfoNote>
+            {finishGuide && <ListRow title={t('Finish')} icon="check" onClick={finishGuide} />}
+            <ListRow title={t('Refresh')} icon="refresh" onClick={() => void reloadPeers()} />
+          </Section>
         )}
         <AdminList
           t={t}
@@ -549,42 +448,48 @@ export function AdminSection({
           reload={reloadPeers}
         />
         {denied && openToken && (
-          <>
-            <p className="dshc-u-muted">
+          <Section>
+            <InfoNote>
               {t(
                 'The node rejected this credential. Save a valid admin token and retry Trusted nodes.',
               )}
-            </p>
-            <Button small label={t('Set admin token')} onClick={openToken} />
-          </>
+            </InfoNote>
+            <ListRow title={t('Set admin token')} icon="key" chevron onClick={openToken} />
+          </Section>
         )}
-        <details className="dshc-im-commons-details">
-          <summary>{t('Add or update a trusted node')}</summary>
-          <AdminForm t={t} action="peers.upsert" busy={busy} submit={(a, b) => void submit(a, b)} />
-        </details>
-      </div>
+        <Section>
+          <SettingsDisclosure title={t('Add or update a trusted node')}>
+            <AdminForm
+              t={t}
+              action="peers.upsert"
+              busy={busy}
+              submit={(a, b) => void submit(a, b)}
+            />
+          </SettingsDisclosure>
+        </Section>
+      </>
     );
   } else if (tab === 'audit') {
     const rows = (audit.data?.invocations ?? []).map((record, index) => (
-      <div className="dshc-u-listitem" key={record.requestId ?? `audit-${index}`}>
-        <strong className="dshc-im-commons-copy">
-          {record.capabilityId ?? t('Unknown capability')}
-        </strong>
-        <KV
+      <Section key={record.requestId ?? `audit-${index}`}>
+        <ListRow title={record.capabilityId ?? t('Unknown capability')} />
+        <StatLine
           label={t('Result')}
           value={record.outcome === undefined ? t('Not set') : t(record.outcome)}
         />
-        <KV label={t('Time')} value={record.createdAt} />
-        <details className="dshc-im-commons-details">
-          <summary>{t('Technical details')}</summary>
-          <KV label={t('Version')} value={record.capabilityVersion} />
-          <KV label={t('Request ID')} value={record.requestId} />
-          <KV label={t('Decision')} value={record.decision} />
+        <StatLine label={t('Time')} value={record.createdAt} />
+        <SettingsDisclosure title={t('Technical details')}>
+          <StatLine label={t('Version')} value={record.capabilityVersion} />
+          <StatLine label={t('Request ID')} value={record.requestId} />
+          <StatLine label={t('Decision')} value={record.decision} />
           {record.durationMs === undefined ? null : (
-            <KV label={t('Duration')} value={t('{duration} ms', { duration: record.durationMs })} />
+            <StatLine
+              label={t('Duration')}
+              value={t('{duration} ms', { duration: record.durationMs })}
+            />
           )}
-        </details>
-      </div>
+        </SettingsDisclosure>
+      </Section>
     ));
     body = (
       <AdminList
@@ -598,38 +503,27 @@ export function AdminSection({
   } else {
     body = <PublishForm t={t} busy={busy} submit={(a, b) => void submit(a, b)} />;
   }
-  const data = response ?? {};
-  let responseLine: ReactNode = null;
+  let responseLine: string | undefined;
   if (response !== null) {
-    if (data.peer) {
-      responseLine = (
-        <p className="dshc-u-muted">
-          {t('Peer saved: {nodeId}', { nodeId: String(data.peer.nodeId ?? '?') })}
-        </p>
-      );
-    } else if (data.grant) {
-      responseLine = (
-        <p className="dshc-u-muted">
-          {t('Grant saved: {grantId}', { grantId: String(data.grant.grantId ?? '?') })}
-        </p>
-      );
-    } else if (data.capability) {
-      responseLine = (
-        <p className="dshc-u-muted">
-          {t('Capability {id}@{version}: {status}', {
-            id: String(data.capability.id ?? '?'),
-            version: String(data.capability.version ?? '?'),
-            status: String(data.capability.status ?? '?'),
-          })}
-        </p>
-      );
+    if (response.peer) {
+      responseLine = t('Peer saved: {nodeId}', { nodeId: String(response.peer.nodeId ?? '?') });
+    } else if (response.grant) {
+      responseLine = t('Grant saved: {grantId}', {
+        grantId: String(response.grant.grantId ?? '?'),
+      });
+    } else if (response.capability) {
+      responseLine = t('Capability {id}@{version}: {status}', {
+        id: String(response.capability.id ?? '?'),
+        version: String(response.capability.version ?? '?'),
+        status: String(response.capability.status ?? '?'),
+      });
     } else {
-      responseLine = <p className="dshc-u-muted">{t('Request completed.')}</p>;
+      responseLine = t('Request completed.');
     }
   }
   return (
-    <div className="dshc-u-section">
-      <div className="dshc-im-commons-tabs">
+    <>
+      <div className="dshc-im-pad dshc-im-commons-tabs">
         <ChipTabs
           label={t('Node management sections')}
           value={tab}
@@ -646,11 +540,15 @@ export function AdminSection({
           }}
         />
       </div>
-      <p className="dshc-im-commons-copy">{t(descriptions[tab])}</p>
-      {busy ? <Loading t={t} /> : null}
-      {failure === null ? null : <ErrorBlock t={t} failure={managedNodeFailure(t, failure)} />}
+      <InfoNote>{t(descriptions[tab])}</InfoNote>
+      {busy ? <SkeletonBlocks t={t} count={2} /> : null}
+      {failure === null ? null : (
+        <Section>
+          <ErrorBlock t={t} failure={managedNodeFailure(t, failure)} />
+        </Section>
+      )}
       {body}
-      {responseLine}
-    </div>
+      {responseLine === undefined ? null : <InfoNote role="status">{responseLine}</InfoNote>}
+    </>
   );
 }
