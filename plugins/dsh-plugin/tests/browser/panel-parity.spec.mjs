@@ -326,21 +326,23 @@ test('members and Commons keep their positions through a failed directory refres
     const panel = page.locator('.dshc-root');
     await panel.getByRole('button', { name: 'Members', exact: true }).press('Enter');
     const members = panel.locator('.dshc-im-screen');
-    const count = members.getByText('0 members', { exact: true });
+    const title = members.getByRole('heading', { name: 'Members', exact: true });
+    const subtitle = members.locator('.dshc-im-tabhead__subtitle');
     const empty = members.getByText('No members yet', { exact: true });
     const commons = members.getByText('Commons', { exact: true });
     const skeleton = members.locator('.dshc-u-skelrow');
 
     await initial.started.promise;
+    await expect(title).toBeVisible();
     await expect(skeleton.first()).toBeVisible();
-    await expect(count).toHaveCount(0);
+    await expect(subtitle).toHaveCount(0);
     await expect(empty).toHaveCount(0);
     initial.response.resolve();
-    await expect(count).toBeVisible();
     await expect(empty).toBeVisible();
+    await expect(subtitle).toHaveCount(0);
     await expect(commons).toBeVisible();
     const bounds = () =>
-      Promise.all([count.boundingBox(), empty.boundingBox(), commons.boundingBox()]);
+      Promise.all([title.boundingBox(), empty.boundingBox(), commons.boundingBox()]);
     const settled = await bounds();
 
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
@@ -360,6 +362,7 @@ test('members and Commons keep their positions through a failed directory refres
 
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
     await expect(members.getByRole('button', { name: /^江禾/u })).toBeVisible();
+    await expect(subtitle).toHaveCount(0);
   } finally {
     initial.response.resolve();
     refresh.response.resolve();

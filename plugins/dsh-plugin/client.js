@@ -14378,7 +14378,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Screen, {
 				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabHeader, {
 					title: t("Members"),
-					subtitle: loadingMembers ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, { width: 58 }) : !directory.more && (directory.page || !directory.failure) ? t("{count} members", { count: members.length }) : void 0,
 					actions: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
 						icon: "search",
 						label: t("Search"),

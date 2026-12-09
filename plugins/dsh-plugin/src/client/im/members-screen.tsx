@@ -1,7 +1,7 @@
 /** Member directory and capability nodes. */
 import { useState, type ReactNode } from 'react';
 import { isInitialRequest } from '../api.js';
-import { SkeletonBar, SkeletonFeed } from '../components/skeleton.js';
+import { SkeletonFeed } from '../components/skeleton.js';
 import type { NodeHealth } from '../types.js';
 import { useImApp } from './context.js';
 import { addressHost } from './discovery.js';
@@ -114,13 +114,6 @@ export function MembersScreen(): ReactNode {
       header={
         <TabHeader
           title={t('Members')}
-          subtitle={
-            loadingMembers ? (
-              <SkeletonBar width={58} />
-            ) : !directory.more && (directory.page || !directory.failure) ? (
-              t('{count} members', { count: members.length })
-            ) : undefined
-          }
           actions={
             <>
               <IconButton
