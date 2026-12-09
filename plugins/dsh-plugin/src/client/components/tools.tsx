@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
+import { isInitialRequest } from '../api.js';
 import { useImApp } from '../im/context.js';
 import { EmptyState, ListRow, Section } from '../im/primitives.js';
 import { InfoNote } from '../im/settings/shared.js';
-import { Button, ErrorBlock, Loading } from './primitives.js';
+import { Button, ErrorBlock } from './primitives.js';
+import { SkeletonFeed } from './skeleton.js';
 
 /** List the tools available to the assistant in the current session. */
 export function ToolsSection(): ReactNode {
@@ -17,6 +19,7 @@ export function ToolsSection(): ReactNode {
       />
     );
   }
+  if (isInitialRequest(status)) return <SkeletonFeed t={t} count={3} />;
   if (status.data?.configured !== true) {
     return <EmptyState icon="sparkle" title={t('Commons is not configured yet')} />;
   }
@@ -35,15 +38,9 @@ export function ToolsSection(): ReactNode {
             subtitle={t('Built-in catalog search')}
           />
         ) : null}
-        {tools.error !== null ? (
-          <div className="dshc-im-pad">
-            <ErrorBlock t={t} failure={tools.error} onRetry={() => capability.refresh()} />
-          </div>
-        ) : tools.phase === 'idle' || tools.phase === 'loading' ? (
-          <div className="dshc-im-pad">
-            <Loading t={t} />
-          </div>
-        ) : enabledTools.length === 0 ? (
+        {isInitialRequest(tools) ? (
+          <SkeletonFeed t={t} count={3} />
+        ) : tools.error !== null && tools.data === null ? null : enabledTools.length === 0 ? (
           <InfoNote>
             {t('No extra tools are enabled. Open a capability below to see if you can add it.')}
           </InfoNote>
@@ -67,6 +64,11 @@ export function ToolsSection(): ReactNode {
             />
           ))
         )}
+        {tools.error !== null ? (
+          <div className="dshc-im-pad">
+            <ErrorBlock t={t} failure={tools.error} onRetry={() => capability.refresh()} />
+          </div>
+        ) : null}
       </Section>
     </>
   );

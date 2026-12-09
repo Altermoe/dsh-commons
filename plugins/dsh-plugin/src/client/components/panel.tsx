@@ -13,7 +13,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { failureOf, readPanelStatus, postJson, useRequest } from '../api.js';
+import { failureOf, isInitialRequest, readPanelStatus, postJson, useRequest } from '../api.js';
 import { SETTINGS_CHANGED } from '../constants.js';
 import { ImApp } from '../im/app.js';
 import type { CapabilityBridge } from '../im/nav.js';
@@ -47,10 +47,7 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
   const sessionId =
     typeof props.sessionId === 'string' && props.sessionId !== '' ? props.sessionId : undefined;
   const [status, runStatus] = useRequest<StatusPayload>(true);
-  const [catalogRequest, runCatalog] = useRequest<CatalogPayload>();
-  const [catalogAlias, setCatalogAlias] = useState<string>();
   const [detail, runDetail] = useRequest<CatalogPayload>();
-  const [tools, runTools] = useRequest<ToolsPayload>();
   const [busy, setBusy] = useState('');
   const [actionFailure, setActionFailure] = useState<{ sessionId: string; error: Failure } | null>(
     null,
@@ -133,17 +130,24 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
     nodes.find((node) => node.alias === requestedTarget) ?? nodes.find((node) => node.local);
   const selectedAlias = selectedInfo?.alias;
   const selectedLocal = selectedInfo?.local === true;
+  const catalogScope = JSON.stringify([selectedAlias, selectedInfo?.endpoint, selectedLocal]);
+  const [catalogRequest, runCatalog] = useRequest<CatalogPayload>(true, catalogScope);
+  const [toolsRequest, runTools] = useRequest<ToolsPayload>(
+    true,
+    configured ? sessionId : undefined,
+  );
+  const loadingStatus = isInitialRequest(status);
   const catalog = useMemo(() => {
-    if (selectedAlias === undefined) return { phase: 'ready', data: null, error: null } as const;
-    if (catalogAlias !== selectedAlias) {
-      return { phase: 'loading', data: null, error: null } as const;
-    }
-    return catalogRequest;
-  }, [catalogRequest, catalogAlias, selectedAlias]);
+    if (selectedAlias !== undefined || loadingStatus) return catalogRequest;
+    return { phase: 'ready', data: null, error: null } as const;
+  }, [catalogRequest, loadingStatus, selectedAlias]);
+  const tools = useMemo(() => {
+    if (sessionId !== undefined && (configured || loadingStatus)) return toolsRequest;
+    return { phase: 'ready', data: null, error: null } as const;
+  }, [configured, loadingStatus, sessionId, toolsRequest]);
   const loadCatalog = useCallback(() => {
     if (selectedAlias === undefined) return;
     const body = selectedLocal ? { action: 'local' } : { action: 'peer', node: selectedAlias };
-    setCatalogAlias(selectedAlias);
     void runCatalog(async () => {
       const data = await postJson<CatalogPayload>('catalog', body);
       return {
@@ -162,16 +166,16 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
   }, [loadCatalog]);
   const loadTools = useCallback(() => {
     if (!configured || sessionId === undefined) return;
-    void runTools(() => postJson('tools', { action: 'list', sessionId }));
+    return runTools(() => postJson('tools', { action: 'list', sessionId }));
   }, [configured, sessionId, runTools]);
   useEffect(() => {
-    loadTools();
+    void loadTools();
   }, [loadTools]);
   const refreshAll = useCallback(() => {
     if (simulatingGuide) return;
     void reloadStatus(undefined, 'fresh');
     loadCatalog();
-    loadTools();
+    void loadTools();
   }, [reloadStatus, loadCatalog, loadTools, simulatingGuide]);
   useEffect(() => {
     window.addEventListener(SETTINGS_CHANGED, refreshAll);
@@ -208,7 +212,7 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
             capabilityId: manifest.id,
             version: manifest.version,
           });
-          loadTools();
+          await loadTools();
         } catch (error) {
           setActionFailure({ sessionId, error: failureOf(error) });
         } finally {
@@ -226,7 +230,7 @@ export function CommonsPanel(props: CommonsPanelProps): ReactNode {
       void (async () => {
         try {
           await postJson('tools', { action: 'disable', sessionId, toolName });
-          loadTools();
+          await loadTools();
         } catch (error) {
           setActionFailure({ sessionId, error: failureOf(error) });
         } finally {

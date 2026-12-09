@@ -4,7 +4,8 @@ import { failureOf, postJson, request, useRequest } from '../api.js';
 import { SETTINGS_CHANGED } from '../constants.js';
 import type { Failure, Translate } from '../types.js';
 import { SecretsSection } from './admin.js';
-import { Button, ErrorBlock, Field, Loading } from './primitives.js';
+import { Button, ErrorBlock, Field } from './primitives.js';
+import { SkeletonBlocks } from './skeleton.js';
 
 interface SettingsSnapshot {
   revision: string;
@@ -333,7 +334,7 @@ export function PluginSettingsForm({ t }: { t: Translate }): ReactNode {
   return (
     <div className="dshc-u-section">
       {state.error && <ErrorBlock t={t} failure={state.error} onRetry={refresh} />}
-      {!snapshot && !state.error && <Loading t={t} />}
+      {!snapshot && !state.error && <SkeletonBlocks t={t} />}
       {snapshot && (
         <>
           {!snapshot.writable && (

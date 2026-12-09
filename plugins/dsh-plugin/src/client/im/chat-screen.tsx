@@ -11,7 +11,8 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
-import { submitImCommand } from '../api.js';
+import { isResourceUnavailable, submitImCommand } from '../api.js';
+import { SkeletonFeed } from '../components/skeleton.js';
 import type { ImSheetItem } from './nav.js';
 import type { MessageActionsEnv } from './chat/context-menu.js';
 import {
@@ -77,11 +78,7 @@ export function ChatScreen({ chatId, highlightMessageId }: ChatScreenProps): Rea
   const enabled = !!room?.allowedActions && !app.bootstrap?.personal?.[chatId]?.hidden;
   const anchor = enabled && room.anchoredHistory ? highlightMessageId : undefined;
   const view = useImView('messages', chatId, enabled, { anchor });
-  const historyUnavailable = [
-    'IM_NOT_FOUND',
-    'IM_FORBIDDEN',
-    'IM_COMMUNITY_SIGN_IN_REQUIRED',
-  ].includes(view.failure?.code ?? '');
+  const historyUnavailable = view.failure !== undefined && isResourceUnavailable(view.failure);
   return (
     <ImAppContext.Provider value={{ ...app, state: withView(app.state, view.page) }}>
       <ChatHistory
@@ -95,6 +92,7 @@ export function ChatScreen({ chatId, highlightMessageId }: ChatScreenProps): Rea
             : undefined
         }
         loadEarlier={view.more}
+        loadingHistory={view.loading}
         loading={view.busy}
         error={view.failure?.code}
         retry={view.retry}
@@ -110,6 +108,7 @@ function ChatHistory({
   hideSummary,
   onFocusMessage,
   loadEarlier,
+  loadingHistory,
   loading,
   error,
   retry,
@@ -118,6 +117,7 @@ function ChatHistory({
   focusedHistory: boolean;
   hideSummary: boolean;
   onFocusMessage?: (id: string | undefined) => void;
+  loadingHistory: boolean;
   loading: boolean;
   error?: string;
   retry: () => void;
@@ -602,11 +602,8 @@ function ChatHistory({
             <div className="dshc-im-pad" role="alert">
               {t(error)} <TextButton label={t('Retry')} onClick={retry} />
             </div>
-          ) : loading && messageCount === 0 ? (
-            <p className="dshc-im-note" role="status">
-              {t('Loading…')}
-            </p>
-          ) : loadEarlier ? (
+          ) : null}
+          {loadEarlier ? (
             <div className="dshc-im-pad">
               <TextButton
                 label={t('Load earlier messages')}
@@ -615,7 +612,11 @@ function ChatHistory({
               />
             </div>
           ) : null}
-          {messageCount === 0 && (loading || error) ? null : messageCount === 0 ? (
+          {messageCount > 0 ? (
+            <div className="dshc-im-chat__log">{logItems.map(renderLogItem)}</div>
+          ) : loadingHistory ? (
+            <SkeletonFeed t={t} count={3} />
+          ) : error ? null : (
             <EmptyState
               icon="chats"
               title={t('No messages here yet')}
@@ -627,8 +628,6 @@ function ChatHistory({
                     : undefined
               }
             />
-          ) : (
-            <div className="dshc-im-chat__log">{logItems.map(renderLogItem)}</div>
           )}
         </div>
         {!focusedHistory && (atBottom || messageCount === 0) ? null : (

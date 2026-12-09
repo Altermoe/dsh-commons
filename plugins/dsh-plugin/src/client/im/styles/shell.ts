@@ -15,7 +15,6 @@ export const SHELL_CSS = `
 .dshc-im-section-nav{
   --dshc-im-nav-clearance:74px;
   --dshc-im-fab-clearance:60px;
-  --dshc-im-resize-width:8px;
 }
 .dshc-im-section-nav>.dshc-im-screen>.dshc-im-screen__scroll{
   padding-bottom:var(--dshc-im-nav-clearance);
@@ -26,7 +25,11 @@ export const SHELL_CSS = `
   scroll-padding-bottom:calc(var(--dshc-im-nav-clearance) + var(--dshc-im-fab-clearance));
 }
 .dshc-im-section-resize{
-  position:absolute;inset:0 0 0 auto;width:var(--dshc-im-resize-width);z-index:8;cursor:col-resize;touch-action:none;
+  position:absolute;inset:0 auto 0 100%;width:9px;transform:translateX(-50%);z-index:8;cursor:col-resize;touch-action:none;
+}
+.dshc-im-section-resize::before{
+  content:'';position:absolute;inset:0 auto 0 calc(50% - .5px);border-left:1px solid var(--dshc-im-hairline);
+  pointer-events:none;
 }
 .dshc-im-section-resize:hover,.dshc-im-section-resize:active,.dshc-im-section-resize:focus-visible{
   background:var(--dshc-hover);

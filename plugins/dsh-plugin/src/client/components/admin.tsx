@@ -6,10 +6,11 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { failureOf, getJson, invalidJson, postJson, useRequest } from '../api.js';
+import { failureOf, getJson, invalidJson, isInitialRequest, postJson, useRequest } from '../api.js';
 import { managedNodeFailure } from '../managed-nodes.js';
 import { SETTINGS_CHANGED } from '../constants.js';
 import { ChipTabs } from '../im/primitives.js';
+import { SkeletonBlocks } from './skeleton.js';
 import type {
   AdminFormState,
   AdminPayload,
@@ -162,10 +163,12 @@ export function SecretsSection({
     void write(false);
   };
   const data = state.data;
-  if (state.error !== null) return <ErrorBlock t={t} failure={state.error} onRetry={load} />;
-  if (data === null) return <Loading t={t} />;
+  if (isInitialRequest(state)) return <SkeletonBlocks t={t} count={1} />;
+  if (data === null)
+    return state.error && <ErrorBlock t={t} failure={state.error} onRetry={load} />;
   return (
     <div className="dshc-u-section">
+      {state.error && <ErrorBlock t={t} failure={state.error} onRetry={load} />}
       <strong>{t(data.configured === true ? 'Token configured' : 'Token missing')}</strong>
       {data.writable === true ? (
         <>
@@ -328,13 +331,20 @@ function AdminList<T>({
   rows: ReactNode[];
   reload: () => void;
 }): ReactNode {
-  if (state.phase === 'loading' || state.phase === 'idle') return <Loading t={t} />;
-  if (state.phase === 'error') {
-    return state.error === null ? null : (
-      <ErrorBlock t={t} failure={managedNodeFailure(t, state.error)} onRetry={reload} />
-    );
-  }
-  return rows.length === 0 ? <Empty text={emptyText} /> : <div className="dshc-u-list">{rows}</div>;
+  if (isInitialRequest(state)) return <SkeletonBlocks t={t} />;
+  return (
+    <>
+      {state.data &&
+        (rows.length === 0 ? (
+          <Empty text={emptyText} />
+        ) : (
+          <div className="dshc-u-list">{rows}</div>
+        ))}
+      {state.error && (
+        <ErrorBlock t={t} failure={managedNodeFailure(t, state.error)} onRetry={reload} />
+      )}
+    </>
+  );
 }
 
 /**
@@ -358,12 +368,13 @@ export function AdminSection({
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [response, setResponse] = useState<AdminPayload | null>(null);
-  const [grants, runGrants] = useRequest<AdminPayload>();
-  const [peers, runPeers] = useRequest<AdminPayload>();
-  const [audit, runAudit] = useRequest<AdminPayload>();
   const localEndpoint = 'localEndpoint' in target ? target.localEndpoint : undefined;
   const id = 'id' in target ? target.id : undefined;
   const revision = 'revision' in target ? target.revision : undefined;
+  const scope = JSON.stringify([localEndpoint, id, revision]);
+  const [grants, runGrants] = useRequest<AdminPayload>(true, scope);
+  const [peers, runPeers] = useRequest<AdminPayload>(true, scope);
+  const [audit, runAudit] = useRequest<AdminPayload>(true, scope);
   const requestAdmin = useCallback(
     (action: string, body: object = {}) =>
       postJson<AdminPayload>('admin', {
@@ -481,7 +492,7 @@ export function AdminSection({
       </div>
     );
   } else if (tab === 'peers') {
-    const verified = peers.phase === 'ready' && Array.isArray(peers.data?.peers);
+    const verified = Array.isArray(peers.data?.peers);
     const denied = peers.error?.status === 401 || peers.error?.status === 403;
     const rows = (peers.data?.peers ?? []).map((peer, index) => (
       <div className="dshc-u-listitem" key={peer.nodeId ?? `peer-${index}`}>

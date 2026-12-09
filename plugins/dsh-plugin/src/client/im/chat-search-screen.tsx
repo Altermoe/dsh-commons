@@ -11,6 +11,7 @@
 
 import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
+import { SkeletonBar } from '../components/skeleton.js';
 import { useImApp } from './context.js';
 import {
   chatById,
@@ -21,7 +22,7 @@ import {
   userById,
   userName,
 } from './model.js';
-import { Avatar, EmptyState, Screen, SearchField, TextButton } from './primitives.js';
+import { Avatar, EmptyState, PageFeedback, Screen, SearchField, TextButton } from './primitives.js';
 import type { ImMessage } from './types.js';
 import { useImView, withView } from './use-view.js';
 
@@ -116,7 +117,11 @@ export function ChatSearchScreen({ chatId, onJump }: ChatSearchScreenProps): Rea
             autoFocus
             onBack={() => ui.back()}
           />
-          {needle === '' || results.busy || results.more || results.failure ? null : (
+          {results.loading ? (
+            <p className="dshc-im-chatsearch__count" aria-hidden="true">
+              <SkeletonBar width={64} />
+            </p>
+          ) : needle === '' || results.more || (results.failure && !results.page) ? null : (
             <p className="dshc-im-chatsearch__count" role="status">
               {t('{count} results', { count: hits.length })}
             </p>
@@ -124,6 +129,7 @@ export function ChatSearchScreen({ chatId, onJump }: ChatSearchScreenProps): Rea
         </div>
       }
     >
+      <PageFeedback {...results} busy={results.loading} />
       {needle === '' ? (
         <EmptyState
           icon="search"
@@ -134,17 +140,7 @@ export function ChatSearchScreen({ chatId, onJump }: ChatSearchScreenProps): Rea
               : 'Find messages by text, caption or file name.',
           )}
         />
-      ) : results.failure ? (
-        <EmptyState
-          icon="warning"
-          title={t(results.failure.code)}
-          action={<TextButton label={t('Retry')} onClick={results.retry} />}
-        />
-      ) : results.busy && !results.page ? (
-        <p className="dshc-im-note" role="status">
-          {t('Loading…')}
-        </p>
-      ) : hits.length === 0 ? (
+      ) : live && !results.page ? null : hits.length === 0 ? (
         <EmptyState
           icon="search"
           title={t('No messages found')}

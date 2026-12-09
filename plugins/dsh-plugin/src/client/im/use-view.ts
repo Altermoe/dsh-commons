@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { failureOf, readImPage } from '../api.js';
+import { failureOf, isResourceUnavailable, readImPage } from '../api.js';
 import type { Failure } from '../types.js';
 import { useImApp } from './context.js';
 import type { ImResourcePage, ImState } from './types.js';
@@ -28,16 +28,16 @@ export function useImView<V extends View>(
   const cursor = current?.page?.next;
 
   const load = useCallback(
-    async (after?: string) => {
+    async (after?: string, refresh = false) => {
       if (!enabled) return;
       const serial = ++latest.current;
       const pages = depth.current.scope === scope ? depth.current.pages : 1;
       const sameRequest = () => serial === latest.current;
-      setState((previous) => ({
-        scope,
-        busy: true,
-        page: previous?.scope === scope ? previous.page : undefined,
-      }));
+      setState((previous) => {
+        const current = previous?.scope === scope ? previous : undefined;
+        const settled = current?.page !== undefined || current?.failure !== undefined;
+        return { ...current, scope, busy: !refresh || !settled };
+      });
       try {
         let page = await readImPage(view, ref, after, query, anchor);
         if (!sameRequest()) return;
@@ -60,7 +60,14 @@ export function useImView<V extends View>(
               : page,
         }));
       } catch (error) {
-        if (sameRequest()) setState({ scope, busy: false, failure: failureOf(error) });
+        if (!sameRequest()) return;
+        const failure = failureOf(error);
+        setState((previous) => {
+          const current = previous?.scope === scope ? previous : undefined;
+          if (isResourceUnavailable(failure)) return { scope, busy: false, failure };
+          if (refresh && (current?.page || current?.failure)) return { ...current, busy: false };
+          return { scope, busy: false, page: current?.page, failure };
+        });
       }
     },
     [anchor, enabled, query, ref, scope, view],
@@ -74,7 +81,7 @@ export function useImView<V extends View>(
     }
     const delay = query && depth.current.scope !== scope ? 250 : 0;
     const timer = setTimeout(() => {
-      void load();
+      void load(undefined, true);
     }, delay);
     return () => {
       clearTimeout(timer);
@@ -84,6 +91,7 @@ export function useImView<V extends View>(
   return {
     page: current?.page,
     busy: enabled && (current === undefined || current.busy),
+    loading: enabled && current?.page === undefined && current?.failure === undefined,
     failure: current?.failure,
     retry: () => void load(),
     more: cursor ? () => void load(cursor) : undefined,

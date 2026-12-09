@@ -8,7 +8,8 @@
  */
 
 import type { ReactNode } from 'react';
-import type { CatalogEntry } from '../../types.js';
+import { isInitialRequest } from '../../api.js';
+import type { CatalogEntry, Translate } from '../../types.js';
 import { capabilityChatId } from '../capability-screens.js';
 import { useImApp } from '../context.js';
 import { Icon } from '../icons.js';
@@ -88,11 +89,12 @@ function CapabilityRow({ entry }: { entry: CatalogEntry }): ReactNode {
 }
 
 /** Two inert rows holding the list rhythm while the catalog is in flight. */
-function CapabilitySkeleton(): ReactNode {
+function CapabilitySkeleton({ t }: { t: Translate }): ReactNode {
   return (
-    <div className="dshc-im-caps__skel" aria-hidden="true">
+    <div className="dshc-im-caps__skel" role="status">
+      <span className="dshc-u-sr">{t('Loading…')}</span>
       {[0, 1].map((index) => (
-        <div className="dshc-im-skelrow" key={`capability-skeleton-${index}`}>
+        <div className="dshc-im-skelrow" key={`capability-skeleton-${index}`} aria-hidden="true">
           <span className="dshc-im-skel dshc-im-skel--avatar" />
           <span className="dshc-im-skel--body">
             <span className="dshc-im-skel dshc-im-caps__skel-line dshc-im-caps__skel-line--title" />
@@ -107,8 +109,7 @@ function CapabilitySkeleton(): ReactNode {
 /** Verified channels and their loading placeholder in the selected folder. */
 export function CapabilitySection(): ReactNode {
   const { t, capability } = useImApp();
-  const phase = capability.catalog.phase;
-  const loading = phase === 'loading' || phase === 'idle';
+  const loading = isInitialRequest(capability.catalog);
   const entries = capability.entries;
   if (!loading && entries.length === 0) return null;
   return (
@@ -118,7 +119,7 @@ export function CapabilitySection(): ReactNode {
         {loading ? null : <span className="dshc-im-caps__count">{entries.length}</span>}
       </div>
       {loading ? (
-        <CapabilitySkeleton />
+        <CapabilitySkeleton t={t} />
       ) : (
         <div className="dshc-im-chatlist">
           {entries.map((entry) => (

@@ -143,9 +143,9 @@ export function CommunityScreen({ communityId }: CommunityScreenProps): ReactNod
           </Section>
         ) : null}
         <Section title={t('Members')}>
-          <PageFeedback {...directory} busy={directory.busy && !directory.page} />
+          <PageFeedback {...directory} busy={directory.loading} />
           {members.length === 0 ? (
-            directory.busy || directory.failure ? null : (
+            directory.loading || (directory.failure && !directory.page) ? null : (
               <p className="dshc-im-emptyinline">{t('No members published for this community.')}</p>
             )
           ) : (

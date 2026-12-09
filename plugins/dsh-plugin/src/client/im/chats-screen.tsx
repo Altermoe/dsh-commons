@@ -13,6 +13,7 @@
 
 import { Fragment } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
+import { isInitialRequest } from '../api.js';
 import { SkeletonFeed } from '../components/skeleton.js';
 import { FirstRunCard } from '../onboarding/screen.js';
 import { CapabilitySection } from './chats/capability-section.js';
@@ -53,10 +54,10 @@ export function ChatsScreen(): ReactNode {
 
   const showCapability = showsCapabilityChannels(folder);
   const hasRooms = hasCommunityRooms(state);
-  const loadingCommunity =
-    capability.status.data === null &&
-    (capability.status.phase === 'idle' || capability.status.phase === 'loading');
-  const listEmpty = rows.length === 0 && (!showCapability || capability.entries.length === 0);
+  const loadingCommunity = isInitialRequest(capability.status);
+  const listEmpty =
+    rows.length === 0 &&
+    (!showCapability || (capability.entries.length === 0 && !isInitialRequest(capability.catalog)));
   const canCreate = canCreateRoom(state);
 
   const openSearch = (): void => ui.push({ name: 'search', mode: 'global' });
@@ -176,7 +177,7 @@ export function ChatsScreen(): ReactNode {
               })}
             </div>
           )}
-          {showCapability ? <CapabilitySection /> : null}
+          {showCapability && !loadingCommunity ? <CapabilitySection /> : null}
           {loadingCommunity ? (
             <SkeletonFeed t={t} />
           ) : !hasRooms ? (

@@ -79,6 +79,9 @@ test('the host slot keeps a top inset and the full navigation button shows the c
   const profile = nav.getByRole('button', { name: 'My profile' });
   for (const width of [390, 760]) {
     await setWidth(page, width);
+    await expect(nav.getByRole('button').nth(0)).toHaveAccessibleName('Chats');
+    await expect(nav.getByRole('button').nth(1)).toHaveAccessibleName('Members');
+    await expect(nav.getByRole('button').nth(2)).toHaveAccessibleName('My profile');
     const slot = await page.locator('#fixture').boundingBox();
     const app = await panel.locator('.dshc-im-app').boundingBox();
     expect(app.y - slot.y).toBeCloseTo(8);
@@ -177,15 +180,36 @@ test('the shipped panel switches above 500 CSS pixels and preserves the open cha
 test('pointer and keyboard resizing obey the sidebar limits', async ({ page }) => {
   const panel = await openPanel(page, 560);
   const sidebar = panel.locator('.dshc-im-section-nav');
+  const main = panel.locator('.dshc-im-main');
   const separator = panel.getByRole('separator', { name: 'Resize section navigation' });
   await expect(separator).toBeVisible();
   await expect(separator).toHaveAttribute('aria-orientation', 'vertical');
-  const initialWidth = (await sidebar.boundingBox()).width;
+  const sidebarBox = await sidebar.boundingBox();
+  const sidebarContent = await sidebar.locator('.dshc-im-screen').boundingBox();
+  const separatorBox = await separator.boundingBox();
+  const boundary = sidebarBox.x + sidebarBox.width;
+  expect(sidebarContent.width).toBeCloseTo(sidebarBox.width);
+  expect(separatorBox.x + separatorBox.width / 2).toBeCloseTo(boundary);
+  expect((await main.boundingBox()).x).toBeCloseTo(boundary);
+  const line = await separator.evaluate((handle) => {
+    const style = getComputedStyle(handle, '::before');
+    return { left: parseFloat(style.left), width: parseFloat(style.borderLeftWidth) };
+  });
+  expect(line.width).toBe(1);
+  expect(line.left + line.width / 2).toBeCloseTo(separatorBox.width / 2);
+
+  await sidebar.getByRole('button', { name: /^Saved Messages/u }).click();
+  await expect(panel.getByRole('textbox', { name: 'Write a message' })).toBeVisible();
+  const mainContent = await main.locator('.dshc-im-screen').boundingBox();
+  expect(mainContent.x).toBeCloseTo(boundary);
+  expect(mainContent.width).toBeCloseTo((await main.boundingBox()).width);
+  await separator.hover({ position: { x: 1, y: 5 } });
+  await separator.hover({ position: { x: separatorBox.width - 1, y: 5 } });
 
   await dragSeparator(page, separator, 1_100);
   await expect(sidebar).toHaveCSS('width', '280px');
   await expect(separator).toHaveAttribute('aria-valuenow', '280');
-  expect(initialWidth).toBeLessThan(280);
+  expect(sidebarBox.width).toBeLessThan(280);
 
   await separator.press('ArrowLeft');
   await expect.poll(async () => (await sidebar.boundingBox()).width).toBeLessThan(280);
@@ -203,6 +227,10 @@ test('pointer and keyboard resizing obey the sidebar limits', async ({ page }) =
   await expect(sidebar).toHaveCSS('width', '275px');
   await separator.press('Home');
   await expect(sidebar).toHaveCSS('width', '144px');
+
+  await setWidth(page, 500);
+  await expect(panel.locator('.dshc-im-section-resize')).toBeHidden();
+  await expect(separator).toHaveCount(0);
 });
 
 test('the narrow floating navigation leaves the scroll area full height and its last entry usable', async ({

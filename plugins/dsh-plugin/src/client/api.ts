@@ -3,7 +3,7 @@
  * so the browser never learns a Commons node address and never holds a key.
  * @module
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { API } from './constants.js';
 import type { ImCommand, ImCommandReceipt } from './im/commands.js';
 import type { ImResourcePage } from './im/types.js';
@@ -345,14 +345,45 @@ export async function uploadImMedia(chatId: string, file: File): Promise<string>
   return result.mediaId;
 }
 
-/** Load one Host route and expose its loading/ready/error phase. */
+const IDLE_REQUEST: RequestState<never> = { phase: 'idle', data: null, error: null };
+
+export function isInitialRequest(state: RequestState<unknown>): boolean {
+  return (
+    state.data === null &&
+    state.error === null &&
+    (state.phase === 'idle' || state.phase === 'loading')
+  );
+}
+
+export function isResourceUnavailable(failure: Failure): boolean {
+  return (
+    failure.status === 401 ||
+    failure.status === 403 ||
+    failure.code === 'IM_NOT_FOUND' ||
+    failure.code === 'IM_FORBIDDEN' ||
+    failure.code === 'IM_COMMUNITY_SIGN_IN_REQUIRED'
+  );
+}
+
+/** Load one Host route, optionally retaining the last result for the same resource. */
 export function useRequest<T>(
   retainData = false,
+  scope?: string,
 ): [RequestState<T>, (task: () => Promise<T>, signal?: AbortSignal) => Promise<T | null>] {
-  const [state, setState] = useState<RequestState<T>>({ phase: 'idle', data: null, error: null });
+  const [state, setState] = useState<{ scope?: string; result: RequestState<T> }>({
+    scope,
+    result: IDLE_REQUEST,
+  });
   const settled = useRef(state);
+  const activeScope = useRef(scope);
   const alive = useRef(true);
   const latest = useRef(0);
+  useLayoutEffect(() => {
+    activeScope.current = scope;
+    return () => {
+      latest.current++;
+    };
+  }, [scope]);
   useEffect(() => {
     alive.current = true;
     return () => {
@@ -361,27 +392,29 @@ export function useRequest<T>(
   }, []);
   const run = useCallback(
     async (task: () => Promise<T>, signal?: AbortSignal): Promise<T | null> => {
-      if (signal?.aborted) return null;
+      if (signal?.aborted || activeScope.current !== scope) return null;
       const id = ++latest.current;
       const sameTransport = transportIsCurrent();
       const current = () => alive.current && id === latest.current && sameTransport();
-      setState({
-        phase: 'loading',
-        data: retainData ? settled.current.data : null,
-        error: null,
-      });
+      const previous =
+        retainData && settled.current.scope === scope ? settled.current.result : IDLE_REQUEST;
+      setState({ scope, result: { ...previous, phase: 'loading' } });
       try {
         const data = await task();
         if (!current() || signal?.aborted) return null;
-        settled.current = { phase: 'ready', data, error: null };
+        settled.current = { scope, result: { phase: 'ready', data, error: null } };
         setState(settled.current);
         return data;
       } catch (error) {
         if (current() && !signal?.aborted) {
+          const failure = failureOf(error);
           settled.current = {
-            phase: 'error',
-            data: retainData ? settled.current.data : null,
-            error: failureOf(error),
+            scope,
+            result: {
+              phase: 'error',
+              data: isResourceUnavailable(failure) ? null : previous.data,
+              error: failure,
+            },
           };
           setState(settled.current);
         }
@@ -390,7 +423,7 @@ export function useRequest<T>(
         if (signal?.aborted && current()) setState(settled.current);
       }
     },
-    [retainData],
+    [retainData, scope],
   );
-  return [state, run];
+  return [state.scope === scope ? state.result : IDLE_REQUEST, run];
 }

@@ -344,7 +344,6 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
 .dshc-im-section-nav{
   --dshc-im-nav-clearance:74px;
   --dshc-im-fab-clearance:60px;
-  --dshc-im-resize-width:8px;
 }
 .dshc-im-section-nav>.dshc-im-screen>.dshc-im-screen__scroll{
   padding-bottom:var(--dshc-im-nav-clearance);
@@ -355,7 +354,11 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
   scroll-padding-bottom:calc(var(--dshc-im-nav-clearance) + var(--dshc-im-fab-clearance));
 }
 .dshc-im-section-resize{
-  position:absolute;inset:0 0 0 auto;width:var(--dshc-im-resize-width);z-index:8;cursor:col-resize;touch-action:none;
+  position:absolute;inset:0 auto 0 100%;width:9px;transform:translateX(-50%);z-index:8;cursor:col-resize;touch-action:none;
+}
+.dshc-im-section-resize::before{
+  content:'';position:absolute;inset:0 auto 0 calc(50% - .5px);border-left:1px solid var(--dshc-im-hairline);
+  pointer-events:none;
 }
 .dshc-im-section-resize:hover,.dshc-im-section-resize:active,.dshc-im-section-resize:focus-visible{
   background:var(--dshc-hover);
@@ -2122,12 +2125,12 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
   .dshc-root .dshc-im-tabbar__item{flex:none;justify-content:center;min-height:44px;padding:4px 2px}
   .dshc-root .dshc-im-shell[data-section-root] .dshc-im-section-nav{
     flex:0 0 clamp(${SECTION_NAV_WIDTH.min}px,var(--dshc-im-section-width),min(50cqw,${SECTION_NAV_WIDTH.max}px));
-    display:flex;overflow:hidden;padding-right:var(--dshc-im-resize-width);border-right:1px solid var(--dshc-im-hairline);
+    display:flex;z-index:1;
     container:dshc-im-section / inline-size;
     --dshc-im-nav-clearance:8px;
   }
   .dshc-root .dshc-im-shell[data-section-root] .dshc-im-main{
-    display:flex;overflow:hidden;container:dshc-im-main / inline-size;
+    display:flex;overflow:hidden;z-index:0;container:dshc-im-main / inline-size;
   }
   .dshc-root .dshc-im-section-resize{display:block}
   .dshc-root .dshc-im-fab{right:12px;bottom:12px}
@@ -2556,48 +2559,75 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			checkTransport();
 			return result.mediaId;
 		}
-		/** Load one Host route and expose its loading/ready/error phase. */
-		function useRequest(retainData = false) {
+		const IDLE_REQUEST = {
+			phase: "idle",
+			data: null,
+			error: null
+		};
+		function isInitialRequest(state) {
+			return state.data === null && state.error === null && (state.phase === "idle" || state.phase === "loading");
+		}
+		function isResourceUnavailable(failure) {
+			return failure.status === 401 || failure.status === 403 || failure.code === "IM_NOT_FOUND" || failure.code === "IM_FORBIDDEN" || failure.code === "IM_COMMUNITY_SIGN_IN_REQUIRED";
+		}
+		/** Load one Host route, optionally retaining the last result for the same resource. */
+		function useRequest(retainData = false, scope) {
 			const [state, setState] = (0, react.useState)({
-				phase: "idle",
-				data: null,
-				error: null
+				scope,
+				result: IDLE_REQUEST
 			});
 			const settled = (0, react.useRef)(state);
+			const activeScope = (0, react.useRef)(scope);
 			const alive = (0, react.useRef)(true);
 			const latest = (0, react.useRef)(0);
+			(0, react.useLayoutEffect)(() => {
+				activeScope.current = scope;
+				return () => {
+					latest.current++;
+				};
+			}, [scope]);
 			(0, react.useEffect)(() => {
 				alive.current = true;
 				return () => {
 					alive.current = false;
 				};
 			}, []);
-			return [state, (0, react.useCallback)(async (task, signal) => {
-				if (signal?.aborted) return null;
+			const run = (0, react.useCallback)(async (task, signal) => {
+				if (signal?.aborted || activeScope.current !== scope) return null;
 				const id = ++latest.current;
 				const sameTransport = transportIsCurrent();
 				const current = () => alive.current && id === latest.current && sameTransport();
+				const previous = retainData && settled.current.scope === scope ? settled.current.result : IDLE_REQUEST;
 				setState({
-					phase: "loading",
-					data: retainData ? settled.current.data : null,
-					error: null
+					scope,
+					result: {
+						...previous,
+						phase: "loading"
+					}
 				});
 				try {
 					const data = await task();
 					if (!current() || signal?.aborted) return null;
 					settled.current = {
-						phase: "ready",
-						data,
-						error: null
+						scope,
+						result: {
+							phase: "ready",
+							data,
+							error: null
+						}
 					};
 					setState(settled.current);
 					return data;
 				} catch (error) {
 					if (current() && !signal?.aborted) {
+						const failure = failureOf(error);
 						settled.current = {
-							phase: "error",
-							data: retainData ? settled.current.data : null,
-							error: failureOf(error)
+							scope,
+							result: {
+								phase: "error",
+								data: isResourceUnavailable(failure) ? null : previous.data,
+								error: failure
+							}
 						};
 						setState(settled.current);
 					}
@@ -2605,7 +2635,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				} finally {
 					if (signal?.aborted && current()) setState(settled.current);
 				}
-			}, [retainData])];
+			}, [retainData, scope]);
+			return [state.scope === scope ? state.result : IDLE_REQUEST, run];
 		}
 		// src/client/im/context.ts
 		/**
@@ -2624,6 +2655,108 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const value = (0, react.useContext)(ImAppContext);
 			if (value === null) throw new Error("community IM screen rendered outside ImApp");
 			return value;
+		}
+		// src/client/components/skeleton.tsx
+		/** One inert bar; width and height are layout, so they stay inline. */
+		function SkeletonBar({ width, height = 9, delay = 0, pill = false }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+				className: pill ? "dshc-u-skelpill" : "dshc-u-skel",
+				"aria-hidden": "true",
+				style: {
+					width,
+					height,
+					animationDelay: `${delay}ms`
+				}
+			});
+		}
+		/** Title-bar widths, cycled so the feed does not read as a repeated pattern. */
+		const TITLE_WIDTHS = [
+			"48%",
+			"38%",
+			"56%",
+			"42%",
+			"50%",
+			"36%"
+		];
+		/** Excerpt widths, paired with {@link TITLE_WIDTHS}. */
+		const LINE_WIDTHS = [
+			"82%",
+			"68%",
+			"90%",
+			"74%",
+			"86%",
+			"62%"
+		];
+		/**
+		* Feed skeleton: the dense-list row shape (avatar rail, two text bars, a
+		* trailing timestamp bar) repeated `count` times.
+		*/
+		function SkeletonFeed({ t, count = 6 }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-u-list",
+				role: "status",
+				"aria-live": "polite",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-u-sr",
+					children: t("Loading…")
+				}), Array.from({ length: count }, (_, index) => {
+					const delay = index * 80;
+					return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-u-skelrow",
+						"aria-hidden": "true",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-u-skelavatar",
+								style: { animationDelay: `${delay}ms` }
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+								className: "dshc-u-skelbody",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+									width: TITLE_WIDTHS[index % TITLE_WIDTHS.length] ?? "44%",
+									height: 10,
+									delay
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+									width: LINE_WIDTHS[index % LINE_WIDTHS.length] ?? "78%",
+									height: 8,
+									delay: delay + 40
+								})]
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+								width: 24,
+								height: 8,
+								delay
+							})
+						]
+					}, `skeleton-row-${index}`);
+				})]
+			});
+		}
+		/** Card skeleton: one inset block with two stacked bars, used by forms and tools. */
+		function SkeletonBlocks({ t, count = 2 }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-u-skelstatus",
+				role: "status",
+				"aria-live": "polite",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-u-sr",
+					children: t("Loading…")
+				}), Array.from({ length: count }, (_, index) => {
+					const delay = index * 100;
+					return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-u-skelcard",
+						"aria-hidden": "true",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+							width: "38%",
+							height: 10,
+							delay
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+							width: "76%",
+							height: 8,
+							delay: delay + 40
+						})]
+					}, `skeleton-block-${index}`);
+				})]
+			});
 		}
 		// src/client/im/icons.tsx
 		/** Stroke paths of each icon. Filled icons use `fill="currentColor"` instead. */
@@ -3147,7 +3280,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				]
 			});
 		}
-		function PageFeedback({ busy, failure, retry }) {
+		function PageFeedback({ busy, failure, retry, count = 3 }) {
 			const { t } = useImApp();
 			if (failure) return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 				className: "dshc-im-pad",
@@ -3161,10 +3294,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					})
 				]
 			});
-			return busy ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-				className: "dshc-im-note",
-				role: "status",
-				children: t("Loading…")
+			return busy ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, {
+				t,
+				count
 			}) : null;
 		}
 		/** Labelled text input/textarea used by the profile and creation forms. */
@@ -5665,108 +5797,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				update
 			]);
 		}
-		// src/client/components/skeleton.tsx
-		/** One inert bar; width and height are layout, so they stay inline. */
-		function SkeletonBar({ width, height = 9, delay = 0, pill = false }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-				className: pill ? "dshc-u-skelpill" : "dshc-u-skel",
-				"aria-hidden": "true",
-				style: {
-					width,
-					height,
-					animationDelay: `${delay}ms`
-				}
-			});
-		}
-		/** Title-bar widths, cycled so the feed does not read as a repeated pattern. */
-		const TITLE_WIDTHS = [
-			"48%",
-			"38%",
-			"56%",
-			"42%",
-			"50%",
-			"36%"
-		];
-		/** Excerpt widths, paired with {@link TITLE_WIDTHS}. */
-		const LINE_WIDTHS = [
-			"82%",
-			"68%",
-			"90%",
-			"74%",
-			"86%",
-			"62%"
-		];
-		/**
-		* Feed skeleton: the dense-list row shape (avatar rail, two text bars, a
-		* trailing timestamp bar) repeated `count` times.
-		*/
-		function SkeletonFeed({ t, count = 6 }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-u-list",
-				role: "status",
-				"aria-live": "polite",
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-					className: "dshc-u-sr",
-					children: t("Loading…")
-				}), Array.from({ length: count }, (_, index) => {
-					const delay = index * 80;
-					return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: "dshc-u-skelrow",
-						"aria-hidden": "true",
-						children: [
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-u-skelavatar",
-								style: { animationDelay: `${delay}ms` }
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-								className: "dshc-u-skelbody",
-								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
-									width: TITLE_WIDTHS[index % TITLE_WIDTHS.length] ?? "44%",
-									height: 10,
-									delay
-								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
-									width: LINE_WIDTHS[index % LINE_WIDTHS.length] ?? "78%",
-									height: 8,
-									delay: delay + 40
-								})]
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
-								width: 24,
-								height: 8,
-								delay
-							})
-						]
-					}, `skeleton-row-${index}`);
-				})]
-			});
-		}
-		/** Card skeleton: one inset block with two stacked bars, used by forms and tools. */
-		function SkeletonBlocks({ t, count = 2 }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "dshc-u-skelstatus",
-				role: "status",
-				"aria-live": "polite",
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-					className: "dshc-u-sr",
-					children: t("Loading…")
-				}), Array.from({ length: count }, (_, index) => {
-					const delay = index * 100;
-					return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: "dshc-u-skelcard",
-						"aria-hidden": "true",
-						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
-							width: "38%",
-							height: 10,
-							delay
-						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
-							width: "76%",
-							height: 8,
-							delay: delay + 40
-						})]
-					}, `skeleton-block-${index}`);
-				})]
-			});
-		}
 		// src/client/components/chat-row.tsx
 		/** Compact chip. Text is mandatory; colour is decorative only. */
 		function Chip({ text, strong = false }) {
@@ -6137,15 +6167,23 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				write(false);
 			};
 			const data = state.data;
-			if (state.error !== null) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+			if (isInitialRequest(state)) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
+				t,
+				count: 1
+			});
+			if (data === null) return state.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
 				t,
 				failure: state.error,
 				onRetry: load
 			});
-			if (data === null) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Loading, { t });
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 				className: "dshc-u-section",
 				children: [
+					state.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+						t,
+						failure: state.error,
+						onRetry: load
+					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: t(data.configured === true ? "Token configured" : "Token missing") }),
 					data.writable === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
@@ -6295,16 +6333,15 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		/** One loaded admin list; rows come from the caller so each shape stays explicit. */
 		function AdminList({ t, state, emptyText, rows, reload }) {
-			if (state.phase === "loading" || state.phase === "idle") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Loading, { t });
-			if (state.phase === "error") return state.error === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+			if (isInitialRequest(state)) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, { t });
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [state.data && (rows.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Empty, { text: emptyText }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-u-list",
+				children: rows
+			})), state.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
 				t,
 				failure: managedNodeFailure(t, state.error),
 				onRetry: reload
-			});
-			return rows.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Empty, { text: emptyText }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-				className: "dshc-u-list",
-				children: rows
-			});
+			})] });
 		}
 		/**
 		* Administration: grants, peers, audit, and publishing. Every request goes
@@ -6315,12 +6352,17 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const [busy, setBusy] = (0, react.useState)(false);
 			const [failure, setFailure] = (0, react.useState)(null);
 			const [response, setResponse] = (0, react.useState)(null);
-			const [grants, runGrants] = useRequest();
-			const [peers, runPeers] = useRequest();
-			const [audit, runAudit] = useRequest();
 			const localEndpoint = "localEndpoint" in target ? target.localEndpoint : void 0;
 			const id = "id" in target ? target.id : void 0;
 			const revision = "revision" in target ? target.revision : void 0;
+			const scope = JSON.stringify([
+				localEndpoint,
+				id,
+				revision
+			]);
+			const [grants, runGrants] = useRequest(true, scope);
+			const [peers, runPeers] = useRequest(true, scope);
+			const [audit, runAudit] = useRequest(true, scope);
 			const requestAdmin = (0, react.useCallback)((action, body = {}) => postJson("admin", {
 				action,
 				...body,
@@ -6457,7 +6499,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					})]
 				});
 			} else if (tab === "peers") {
-				const verified = peers.phase === "ready" && Array.isArray(peers.data?.peers);
+				const verified = Array.isArray(peers.data?.peers);
 				const denied = peers.error?.status === 401 || peers.error?.status === 403;
 				const rows = (peers.data?.peers ?? []).map((peer, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 					className: "dshc-u-listitem",
@@ -6981,7 +7023,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				failure: catalog.error,
 				onRetry: loadCatalog
 			});
-			if (catalog.phase === "idle" || catalog.phase === "loading") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Loading, { t });
+			if (isInitialRequest(catalog)) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, { t });
 			const entries = Array.isArray(catalog.data?.entries) ? catalog.data.entries : [];
 			if (entries.length === 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Empty, { text: t("This node published no capabilities.") });
 			const manifest = entries.find((entry) => capabilityKey(entry) === capability)?.manifest;
@@ -7104,6 +7146,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				title: t("Open Commons from a chat to manage its tools"),
 				text: t("Tools you add are available to the assistant in that chat.")
 			});
+			if (isInitialRequest(status)) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, {
+				t,
+				count: 3
+			});
 			if (status.data?.configured !== true) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 				icon: "sparkle",
 				title: t("Commons is not configured yet")
@@ -7116,31 +7162,35 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				})
 			}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
 				title: t("Available to the assistant in this chat"),
-				children: [tools.data?.catalogTool ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-					icon: "search",
-					title: t("Look up capabilities"),
-					subtitle: t("Built-in catalog search")
-				}) : null, tools.error !== null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-					className: "dshc-im-pad",
-					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+				children: [
+					tools.data?.catalogTool ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+						icon: "search",
+						title: t("Look up capabilities"),
+						subtitle: t("Built-in catalog search")
+					}) : null,
+					isInitialRequest(tools) ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, {
 						t,
-						failure: tools.error,
-						onRetry: () => capability.refresh()
-					})
-				}) : tools.phase === "idle" || tools.phase === "loading" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-					className: "dshc-im-pad",
-					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Loading, { t })
-				}) : enabledTools.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("No extra tools are enabled. Open a capability below to see if you can add it.") }) : enabledTools.map((tool) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-					icon: "sparkle",
-					title: tool.title || tool.capabilityId || tool.toolName,
-					subtitle: capability.nodes.find(({ alias }) => alias === tool.node)?.name ?? tool.node,
-					right: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
-						small: true,
-						label: t("Disable"),
-						disabled: busy !== "",
-						onClick: () => capability.disable(tool.toolName)
-					})
-				}, tool.toolName))]
+						count: 3
+					}) : tools.error !== null && tools.data === null ? null : enabledTools.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("No extra tools are enabled. Open a capability below to see if you can add it.") }) : enabledTools.map((tool) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+						icon: "sparkle",
+						title: tool.title || tool.capabilityId || tool.toolName,
+						subtitle: capability.nodes.find(({ alias }) => alias === tool.node)?.name ?? tool.node,
+						right: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
+							small: true,
+							label: t("Disable"),
+							disabled: busy !== "",
+							onClick: () => capability.disable(tool.toolName)
+						})
+					}, tool.toolName)),
+					tools.error !== null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-pad",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+							t,
+							failure: tools.error,
+							onRetry: () => capability.refresh()
+						})
+					}) : null
+				]
 			})] });
 		}
 		// src/client/im/capability-screens.tsx
@@ -7168,6 +7218,13 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		/** Capability links shown on a profile/settings surface. */
 		function CapabilityLinks({ current }) {
 			const { t, ui, capability } = useImApp();
+			if (isInitialRequest(capability.status)) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+				title: t("Commons"),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, {
+					t,
+					count: 3
+				})
+			});
 			const configured = capability.status.data?.configured === true;
 			if (!configured && capability.admin?.enabled !== true) return null;
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
@@ -7215,6 +7272,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		function CapabilityChatScreen({ chatId }) {
 			const { t, ui, capability } = useImApp();
 			const entry = capabilityEntry(capability.entries, chatId);
+			const loadingCatalog = isInitialRequest(capability.status) || isInitialRequest(capability.catalog);
 			if (entry === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
 				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
 					title: t("Channel"),
@@ -7225,7 +7283,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						onClick: () => ui.back()
 					})
 				}),
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+				children: loadingCatalog ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
+					t,
+					count: 1
+				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 					icon: "channel",
 					title: t("This capability channel is no longer published."),
 					text: t("Refresh the catalog to see the current channels."),
@@ -7364,12 +7425,13 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const [active, setActive] = (0, react.useState)(tab === "media" || tab === "files" || tab === "links" ? tab : "function");
 			const [muted, setMuted] = (0, react.useState)(false);
 			const entry = capabilityEntry(capability.entries, chatId);
+			const loadingCatalog = isInitialRequest(capability.status) || isInitialRequest(capability.catalog);
 			if (entry === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
 				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
 					title: t("Channel details"),
 					onBack: () => ui.back()
 				}),
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+				children: loadingCatalog ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, { t }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 					icon: "channel",
 					title: t("This capability channel is no longer published.")
 				})
@@ -7518,31 +7580,28 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}),
 				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 					className: "dshc-im-pane",
-					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToolsSection, {}), status.data?.configured === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToolsSection, {}), status.data?.configured === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
 						title: t("Browse capabilities"),
-						children: catalog.error !== null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						children: [isInitialRequest(catalog) ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, {
+							t,
+							count: 3
+						}) : catalog.error !== null && catalog.data === null ? null : entries.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("This node published no capabilities.") }) : entries.map((entry) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "channel",
+							title: entry.manifest.title ?? entry.manifest.id,
+							subtitle: entry.manifest.description,
+							chevron: true,
+							onClick: () => ui.push({
+								name: "chat",
+								chatId: capabilityChatId(entry)
+							})
+						}, capabilityChatId(entry))), catalog.error !== null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 							className: "dshc-im-pad",
 							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
 								t,
 								failure: catalog.error,
 								onRetry: () => capability.loadCatalog()
 							})
-						}) : catalog.phase === "loading" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-							className: "dshc-im-pad",
-							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Loading, { t })
-						}) : entries.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("This node published no capabilities.") }) : entries.map((entry) => {
-							const chatId = capabilityChatId(entry);
-							return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-								icon: "channel",
-								title: entry.manifest.title ?? entry.manifest.id,
-								subtitle: entry.manifest.description,
-								chevron: true,
-								onClick: () => ui.push({
-									name: "chat",
-									chatId
-								})
-							}, chatId);
-						})
+						}) : null]
 					}) : null]
 				})
 			});
@@ -7556,7 +7615,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					title: t("Run a capability"),
 					onBack: () => ui.back()
 				}),
-				children: peers.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+				children: isInitialRequest(capability.status) ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, { t }) : peers.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 					icon: "send",
 					title: t("No remote nodes available"),
 					text: t("Connect this Commons installation to another node before running a capability.")
@@ -7926,24 +7985,27 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 		}
 		/** Two inert rows holding the list rhythm while the catalog is in flight. */
-		function CapabilitySkeleton() {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+		function CapabilitySkeleton({ t }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 				className: "dshc-im-caps__skel",
-				"aria-hidden": "true",
-				children: [0, 1].map((index) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				role: "status",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-u-sr",
+					children: t("Loading…")
+				}), [0, 1].map((index) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 					className: "dshc-im-skelrow",
+					"aria-hidden": "true",
 					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: "dshc-im-skel dshc-im-skel--avatar" }), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
 						className: "dshc-im-skel--body",
 						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: "dshc-im-skel dshc-im-caps__skel-line dshc-im-caps__skel-line--title" }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { className: "dshc-im-skel dshc-im-caps__skel-line dshc-im-caps__skel-line--text" })]
 					})]
-				}, `capability-skeleton-${index}`))
+				}, `capability-skeleton-${index}`))]
 			});
 		}
 		/** Verified channels and their loading placeholder in the selected folder. */
 		function CapabilitySection() {
 			const { t, capability } = useImApp();
-			const phase = capability.catalog.phase;
-			const loading = phase === "loading" || phase === "idle";
+			const loading = isInitialRequest(capability.catalog);
 			const entries = capability.entries;
 			if (!loading && entries.length === 0) return null;
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("section", {
@@ -7958,7 +8020,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						className: "dshc-im-caps__count",
 						children: entries.length
 					})]
-				}), loading ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilitySkeleton, {}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				}), loading ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilitySkeleton, { t }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 					className: "dshc-im-chatlist",
 					children: entries.map((entry) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilityRow, { entry }, capabilityChatId(entry)))
 				})]
@@ -8337,8 +8399,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const unread = totalUnread(state);
 			const showCapability = showsCapabilityChannels(folder);
 			const hasRooms = hasCommunityRooms(state);
-			const loadingCommunity = capability.status.data === null && (capability.status.phase === "idle" || capability.status.phase === "loading");
-			const listEmpty = rows.length === 0 && (!showCapability || capability.entries.length === 0);
+			const loadingCommunity = isInitialRequest(capability.status);
+			const listEmpty = rows.length === 0 && (!showCapability || capability.entries.length === 0 && !isInitialRequest(capability.catalog));
 			const canCreate = canCreateRoom(state);
 			const openSearch = () => ui.push({
 				name: "search",
@@ -8447,7 +8509,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 								}, child.id)) : null] }, community.id);
 							})
 						}),
-						showCapability ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilitySection, {}) : null,
+						showCapability && !loadingCommunity ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilitySection, {}) : null,
 						loadingCommunity ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, { t }) : !hasRooms ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 							icon: "community",
 							title: t("No available communities"),
@@ -8534,16 +8596,20 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const [state, setState] = (0, react.useState)();
 			const current = enabled && state?.scope === scope ? state : void 0;
 			const cursor = current?.page?.next;
-			const load = (0, react.useCallback)(async (after) => {
+			const load = (0, react.useCallback)(async (after, refresh = false) => {
 				if (!enabled) return;
 				const serial = ++latest.current;
 				const pages = depth.current.scope === scope ? depth.current.pages : 1;
 				const sameRequest = () => serial === latest.current;
-				setState((previous) => ({
-					scope,
-					busy: true,
-					page: previous?.scope === scope ? previous.page : void 0
-				}));
+				setState((previous) => {
+					const current = previous?.scope === scope ? previous : void 0;
+					const settled = current?.page !== void 0 || current?.failure !== void 0;
+					return {
+						...current,
+						scope,
+						busy: !refresh || !settled
+					};
+				});
 				try {
 					let page = await readImPage(view, ref, after, query, anchor);
 					if (!sameRequest()) return;
@@ -8564,10 +8630,25 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						page: after && previous?.scope === scope && previous.page ? merge(previous.page, page) : page
 					}));
 				} catch (error) {
-					if (sameRequest()) setState({
-						scope,
-						busy: false,
-						failure: failureOf(error)
+					if (!sameRequest()) return;
+					const failure = failureOf(error);
+					setState((previous) => {
+						const current = previous?.scope === scope ? previous : void 0;
+						if (isResourceUnavailable(failure)) return {
+							scope,
+							busy: false,
+							failure
+						};
+						if (refresh && (current?.page || current?.failure)) return {
+							...current,
+							busy: false
+						};
+						return {
+							scope,
+							busy: false,
+							page: current?.page,
+							failure
+						};
 					});
 				}
 			}, [
@@ -8589,7 +8670,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}
 				const delay = query && depth.current.scope !== scope ? 250 : 0;
 				const timer = setTimeout(() => {
-					load();
+					load(void 0, true);
 				}, delay);
 				return () => {
 					clearTimeout(timer);
@@ -8605,6 +8686,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return {
 				page: current?.page,
 				busy: enabled && (current === void 0 || current.busy),
+				loading: enabled && current?.page === void 0 && current?.failure === void 0,
 				failure: current?.failure,
 				retry: () => void load(),
 				more: cursor ? () => void load(cursor) : void 0
@@ -8747,71 +8829,71 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						maxLength: live ? 120 : void 0,
 						autoFocus: true,
 						onBack: () => ui.back()
-					}), needle === "" || results.busy || results.more || results.failure ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+					}), results.loading ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						className: "dshc-im-chatsearch__count",
+						"aria-hidden": "true",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, { width: 64 })
+					}) : needle === "" || results.more || results.failure && !results.page ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
 						className: "dshc-im-chatsearch__count",
 						role: "status",
 						children: t("{count} results", { count: hits.length })
 					})]
 				}),
-				children: [needle === "" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
-					icon: "search",
-					title: t("Search this chat"),
-					text: t(live ? "Find messages by text or attachment name." : "Find messages by text, caption or file name.")
-				}) : results.failure ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
-					icon: "warning",
-					title: t(results.failure.code),
-					action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-						label: t("Retry"),
-						onClick: results.retry
-					})
-				}) : results.busy && !results.page ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-					className: "dshc-im-note",
-					role: "status",
-					children: t("Loading…")
-				}) : hits.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
-					icon: "search",
-					title: t("No messages found"),
-					text: t("Try a different search term.")
-				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-					className: "dshc-im-chatsearch__list",
-					children: hits.map((hit) => {
-						const snippet = snippetOf(hit.text, needle);
-						return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
-							type: "button",
-							className: "dshc-im-chatsearch__row",
-							onClick: () => onJump(hit.message.id),
-							"aria-label": t("Jump to message from {name}", { name: hit.who }),
-							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
-								name: hit.who,
-								color: hit.color,
-								size: "sm"
-							}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-								className: "dshc-im-chatsearch__body",
-								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-									className: "dshc-im-chatsearch__who",
-									children: [hit.who, /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-										className: "dshc-im-chatsearch__time",
-										children: formatListTime(hit.message.createdAt, t)
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PageFeedback, {
+						...results,
+						busy: results.loading
+					}),
+					needle === "" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+						icon: "search",
+						title: t("Search this chat"),
+						text: t(live ? "Find messages by text or attachment name." : "Find messages by text, caption or file name.")
+					}) : live && !results.page ? null : hits.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+						icon: "search",
+						title: t("No messages found"),
+						text: t("Try a different search term.")
+					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-chatsearch__list",
+						children: hits.map((hit) => {
+							const snippet = snippetOf(hit.text, needle);
+							return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+								type: "button",
+								className: "dshc-im-chatsearch__row",
+								onClick: () => onJump(hit.message.id),
+								"aria-label": t("Jump to message from {name}", { name: hit.who }),
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+									name: hit.who,
+									color: hit.color,
+									size: "sm"
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+									className: "dshc-im-chatsearch__body",
+									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+										className: "dshc-im-chatsearch__who",
+										children: [hit.who, /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+											className: "dshc-im-chatsearch__time",
+											children: formatListTime(hit.message.createdAt, t)
+										})]
+									}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-chatsearch__snippet",
+										children: snippet === null ? hit.text : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+											snippet.before,
+											/* @__PURE__ */ (0, react_jsx_runtime.jsx)("mark", {
+												className: "dshc-im-chatsearch__hit",
+												children: snippet.hit
+											}),
+											snippet.after
+										] })
 									})]
-								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-									className: "dshc-im-chatsearch__snippet",
-									children: snippet === null ? hit.text : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
-										snippet.before,
-										/* @__PURE__ */ (0, react_jsx_runtime.jsx)("mark", {
-											className: "dshc-im-chatsearch__hit",
-											children: snippet.hit
-										}),
-										snippet.after
-									] })
 								})]
-							})]
-						}, hit.message.id);
-					})
-				}), results.more ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-					label: t("Load more"),
-					onClick: results.more,
-					disabled: results.busy
-				}) : null]
+							}, hit.message.id);
+						})
+					}),
+					results.more ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						label: t("Load more"),
+						onClick: results.more,
+						disabled: results.busy
+					}) : null
+				]
 			});
 		}
 		// src/client/im/chat/attachment.tsx
@@ -11040,11 +11122,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const enabled = !!room?.allowedActions && !app.bootstrap?.personal?.[chatId]?.hidden;
 			const anchor = enabled && room.anchoredHistory ? highlightMessageId : void 0;
 			const view = useImView("messages", chatId, enabled, { anchor });
-			const historyUnavailable = [
-				"IM_NOT_FOUND",
-				"IM_FORBIDDEN",
-				"IM_COMMUNITY_SIGN_IN_REQUIRED"
-			].includes(view.failure?.code ?? "");
+			const historyUnavailable = view.failure !== void 0 && isResourceUnavailable(view.failure);
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ImAppContext.Provider, {
 				value: {
 					...app,
@@ -11061,13 +11139,14 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						messageId
 					}) : void 0,
 					loadEarlier: view.more,
+					loadingHistory: view.loading,
 					loading: view.busy,
 					error: view.failure?.code,
 					retry: view.retry
 				})
 			});
 		}
-		function ChatHistory({ chatId, highlightMessageId, focusedHistory, hideSummary, onFocusMessage, loadEarlier, loading, error, retry }) {
+		function ChatHistory({ chatId, highlightMessageId, focusedHistory, hideSummary, onFocusMessage, loadEarlier, loadingHistory, loading, error, retry }) {
 			const app = useImApp();
 			const { t, state, dispatch, ui, commands } = app;
 			const chat = chatById(state, chatId);
@@ -11522,36 +11601,39 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							onScroll: handleScroll,
 							role: "log",
 							"aria-label": t("Messages"),
-							children: [error ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-								className: "dshc-im-pad",
-								role: "alert",
-								children: [
-									t(error),
-									" ",
-									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-										label: t("Retry"),
-										onClick: retry
+							children: [
+								error ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+									className: "dshc-im-pad",
+									role: "alert",
+									children: [
+										t(error),
+										" ",
+										/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+											label: t("Retry"),
+											onClick: retry
+										})
+									]
+								}) : null,
+								loadEarlier ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+									className: "dshc-im-pad",
+									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+										label: t("Load earlier messages"),
+										disabled: loading,
+										onClick: loadEarlier
 									})
-								]
-							}) : loading && messageCount === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-								className: "dshc-im-note",
-								role: "status",
-								children: t("Loading…")
-							}) : loadEarlier ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-								className: "dshc-im-pad",
-								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-									label: t("Load earlier messages"),
-									disabled: loading,
-									onClick: loadEarlier
+								}) : null,
+								messageCount > 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+									className: "dshc-im-chat__log",
+									children: logItems.map(renderLogItem)
+								}) : loadingHistory ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, {
+									t,
+									count: 3
+								}) : error ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+									icon: "chats",
+									title: t("No messages here yet"),
+									text: writable ? t("Send a message to start the chat.") : chat.myRole === void 0 ? t("Join this room to read its history.") : void 0
 								})
-							}) : null, messageCount === 0 && (loading || error) ? null : messageCount === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
-								icon: "chats",
-								title: t("No messages here yet"),
-								text: writable ? t("Send a message to start the chat.") : chat.myRole === void 0 ? t("Join this room to read its history.") : void 0
-							}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-								className: "dshc-im-chat__log",
-								children: logItems.map(renderLogItem)
-							})]
+							]
 						}),
 						!focusedHistory && (atBottom || messageCount === 0) ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
 							type: "button",
@@ -11672,9 +11754,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							children: [
 								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PageFeedback, {
 									...directory,
-									busy: directory.busy && !directory.page
+									busy: directory.loading
 								}),
-								members.length === 0 ? directory.busy || directory.failure ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+								members.length === 0 ? directory.loading || directory.failure && !directory.page ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
 									className: "dshc-im-emptyinline",
 									children: t("No members published for this community.")
 								}) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [(state.features ? members : members.slice(0, MEMBER_PREVIEW)).map((member) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PersonRow, {
@@ -12901,6 +12983,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const accounts = (state.discovery?.accounts ?? []).filter((account) => account.directoryRef);
 			const site = accounts.find((account) => account.origin === selectedSite) ?? accounts[0];
 			const directory = useImView("directory", site?.directoryRef ?? "", !!site, { query: query.trim().slice(0, 120) });
+			const loadingStatus = isInitialRequest(capability.status);
+			const loadingMembers = loadingStatus || directory.loading;
 			const members = state.features ? directory.page?.items ?? [] : memberDirectory(state);
 			const sections = groupUsersByLetter(members);
 			const savedChat = visibleChats(state).find((chat) => chat.kind === "saved");
@@ -12954,7 +13038,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Screen, {
 				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabHeader, {
 					title: t("Members"),
-					subtitle: directory.busy || directory.more || directory.failure ? void 0 : t("{count} members", { count: members.length }),
+					subtitle: loadingMembers ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, { width: 58 }) : !directory.more && (directory.page || !directory.failure) ? t("{count} members", { count: members.length }) : void 0,
 					actions: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
 						icon: "search",
 						label: t("Search"),
@@ -13004,9 +13088,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						}) : null,
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PageFeedback, {
 							...directory,
-							busy: directory.busy && !directory.page
+							busy: loadingMembers
 						}),
-						members.length === 0 ? directory.busy || directory.failure ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						members.length === 0 ? loadingMembers || !directory.page && directory.failure ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 							className: "dshc-im-emptywrap",
 							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 								icon: "contacts",
@@ -13028,7 +13112,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					] }),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
 						title: t("Commons"),
-						children: nodes.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						children: loadingStatus ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, {
+							t,
+							count: 1
+						}) : nodes.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 							className: "dshc-im-emptywrap",
 							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 								icon: "community",
@@ -13860,15 +13947,18 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		function HostNotificationsScreen({ notices }) {
 			const { t, ui, capability } = useImApp();
-			const loading = capability.status.phase === "loading" || capability.catalog.phase === "loading" || capability.status.phase === "idle";
+			const loading = isInitialRequest(capability.status) || isInitialRequest(capability.catalog);
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
 				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
 					title: t("Notification center"),
 					onBack: ui.back
 				}),
-				children: notices.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+				children: notices.length === 0 ? loading ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, {
+					t,
+					count: 3
+				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 					icon: "bell",
-					title: t(loading ? "Loading…" : "No active notifications")
+					title: t("No active notifications")
 				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("ul", {
 					className: "dshc-im-notices",
 					children: notices.map((notice) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(HostNoticeRow, { notice }, notice.id))
@@ -13882,6 +13972,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const [active, setActive] = (0, react.useState)(tab === void 0 || tab === "function" ? "members" : tab);
 			const memberPage = useImView("members", chatId, joined && active === "members");
 			const messages = useImView("messages", chatId, joined && active !== "members");
+			const activePage = active === "members" ? memberPage : messages;
 			const app = {
 				...base,
 				state: withView(base.state, memberPage.page ?? messages.page)
@@ -13995,8 +14086,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 								className: "dshc-im-infopane",
 								children: [
 									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PageFeedback, {
-										...active === "members" ? memberPage : messages,
-										busy: active === "members" ? memberPage.busy && !memberPage.page : messages.busy && !messages.page
+										...activePage,
+										busy: activePage.loading
 									}),
 									active === "members" && (!joined || memberPage.page) ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
 										className: "dshc-im-listmeta",
@@ -14343,9 +14434,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		/** Profile tab root. */
 		function ProfileScreen({ routes }) {
-			const { t, state, ui, bootstrap, guide } = useImApp();
+			const { t, state, ui, bootstrap, guide, capability } = useImApp();
 			const me = state.me;
 			const live = !!state.features;
+			const loadingProfile = !bootstrap && isInitialRequest(capability.status);
 			const entry = routes.findLast((route) => route.name === "notifications" || hasProfileEntry(route));
 			const currentPage = entry?.name === "settings" ? entry.page : void 0;
 			const entries = [
@@ -14435,7 +14527,31 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 					className: "dshc-im-pane dshc-im-profile-pane",
 					children: [
-						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						loadingProfile ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-profilecard",
+							role: "status",
+							children: [
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+									className: "dshc-u-sr",
+									children: t("Loading…")
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+									width: 54,
+									height: 54,
+									pill: true
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+									className: "dshc-u-skelbody",
+									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+										width: "62%",
+										height: 14
+									}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+										width: "40%",
+										height: 10
+									})]
+								})
+							]
+						}) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 							className: "dshc-im-profilecard",
 							children: [
 								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
@@ -14528,7 +14644,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					title: t("Profile"),
 					onBack: () => ui.back()
 				}),
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PageFeedback, { ...profile }), profile.busy || profile.failure ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PageFeedback, {
+					...profile,
+					busy: profile.loading
+				}), profile.loading || profile.failure ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 					icon: "profile",
 					title: t("This profile is not available.")
 				})]
@@ -14605,14 +14724,21 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						})] }),
 						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
 							title: t("Shared groups and channels"),
-							children: [mutual.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-								className: "dshc-im-emptyinline",
-								children: t("No shared groups or channels.")
-							}) : mutual.map((chat) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatRow, { chat }, chat.id)), profile.more ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-								label: t("Load more"),
-								onClick: profile.more,
-								disabled: profile.busy
-							}) : null]
+							children: [
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PageFeedback, {
+									...profile,
+									busy: false
+								}),
+								mutual.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+									className: "dshc-im-emptyinline",
+									children: t("No shared groups or channels.")
+								}) : mutual.map((chat) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatRow, { chat }, chat.id)),
+								profile.more ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									label: t("Load more"),
+									onClick: profile.more,
+									disabled: profile.busy
+								}) : null
+							]
 						}),
 						live ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
 							icon: "lock",
@@ -16142,7 +16268,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						failure: state.error,
 						onRetry: refresh
 					}),
-					!snapshot && !state.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Loading, { t }),
+					!snapshot && !state.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, { t }),
 					snapshot && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
 						!snapshot.writable && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
 							className: "dshc-u-muted",
@@ -16236,7 +16362,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		function NodeList() {
 			const { t, ui, capability } = useImApp();
 			const local = capability.status.data?.node;
-			const [list, run] = useRequest();
+			const [list, run] = useRequest(true);
 			(0, react.useEffect)(() => {
 				run(readManagedNodes);
 			}, [run]);
@@ -16271,7 +16397,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 									writable: list.data?.writable
 								})
 							}, node.id)),
-							list.phase === "loading" || list.phase === "idle" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Loading, { t }) : null,
+							isInitialRequest(list) ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, {
+								t,
+								count: 2
+							}) : null,
 							list.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
 								t,
 								failure: managedNodeFailure(t, list.error),
@@ -16447,7 +16576,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					icon: "devices",
 					title: t("No local node is configured"),
 					text: t("Open plugin settings and enter the local node address.")
-				}) : selected === "local" && admin.tokenConfigured !== true ? capability.status.data?.healthPending ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Loading, { t }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+				}) : selected === "local" && admin.tokenConfigured !== true ? capability.status.data?.healthPending ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
+					t,
+					count: 1
+				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 					icon: "key",
 					title: t("An admin token is required"),
 					text: t("Ask the node administrator for the token."),
@@ -16724,7 +16856,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					children: [
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PageFeedback, {
 							...directory,
-							busy: directory.busy && !directory.page
+							busy: directory.loading && members.length === 0
 						}),
 						members.map((member) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PersonRow, {
 							user: member,
@@ -16890,9 +17022,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					tab === "audit" ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PageFeedback, {
 							...liveAudit,
-							busy: liveAudit.busy && !liveAudit.page
+							busy: liveAudit.loading
 						}),
-						liveAudit.failure || liveAudit.busy && !liveAudit.page ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AuditList, { entries: liveAudit.page?.items ?? state.audit.filter(({ chatId }) => chatId === chat.id) }),
+						liveAudit.loading || liveAudit.failure && !liveAudit.page ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AuditList, { entries: liveAudit.page?.items ?? state.audit.filter(({ chatId }) => chatId === chat.id) }),
 						liveAudit.more ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
 							label: t("Load more"),
 							onClick: liveAudit.more,
@@ -16971,9 +17103,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						children: [
 							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PageFeedback, {
 								...liveAudit,
-								busy: liveAudit.busy && !liveAudit.page
+								busy: liveAudit.loading
 							}),
-							liveAudit.failure || liveAudit.busy && !liveAudit.page ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AuditList, { entries: liveAudit.page?.items ?? audit }),
+							liveAudit.loading || liveAudit.failure && !liveAudit.page ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AuditList, { entries: liveAudit.page?.items ?? audit }),
 							liveAudit.more ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
 								label: t("Load more"),
 								onClick: liveAudit.more,
@@ -16997,7 +17129,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				children: pack ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PageFeedback, {
 						...audit,
-						busy: audit.busy && !audit.page
+						busy: audit.loading
 					}),
 					audit.page ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AuditList, { entries: audit.page.items }) : null,
 					audit.more ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
@@ -17302,17 +17434,17 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			};
 		}
 		const SECTIONS = {
-			members: {
-				screen: MembersScreen,
-				icon: "contacts",
-				label: "Members",
-				prompt: "Select a member"
-			},
 			chats: {
 				screen: ChatsScreen,
 				icon: "chats",
 				label: "Chats",
 				prompt: "Select a chat"
+			},
+			members: {
+				screen: MembersScreen,
+				icon: "contacts",
+				label: "Members",
+				prompt: "Select a member"
 			},
 			profile: {
 				screen: ProfileScreen,
@@ -17838,8 +17970,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 									className: "dshc-im-tabbar",
 									"aria-label": t("Main navigation"),
 									children: [
-										"members",
 										"chats",
+										"members",
 										"profile"
 									].map((id) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabItem, {
 										tab: id,
@@ -17885,10 +18017,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const t = typeof props.t === "function" ? props.t : (key) => key;
 			const sessionId = typeof props.sessionId === "string" && props.sessionId !== "" ? props.sessionId : void 0;
 			const [status, runStatus] = useRequest(true);
-			const [catalogRequest, runCatalog] = useRequest();
-			const [catalogAlias, setCatalogAlias] = (0, react.useState)();
 			const [detail, runDetail] = useRequest();
-			const [tools, runTools] = useRequest();
 			const [busy, setBusy] = (0, react.useState)("");
 			const [actionFailure, setActionFailure] = (0, react.useState)(null);
 			const actionError = actionFailure && actionFailure.sessionId === sessionId ? actionFailure.error : null;
@@ -17970,22 +18099,37 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const selectedInfo = nodes.find((node) => node.alias === requestedTarget) ?? nodes.find((node) => node.local);
 			const selectedAlias = selectedInfo?.alias;
 			const selectedLocal = selectedInfo?.local === true;
+			const [catalogRequest, runCatalog] = useRequest(true, JSON.stringify([
+				selectedAlias,
+				selectedInfo?.endpoint,
+				selectedLocal
+			]));
+			const [toolsRequest, runTools] = useRequest(true, configured ? sessionId : void 0);
+			const loadingStatus = isInitialRequest(status);
 			const catalog = (0, react.useMemo)(() => {
-				if (selectedAlias === void 0) return {
+				if (selectedAlias !== void 0 || loadingStatus) return catalogRequest;
+				return {
 					phase: "ready",
 					data: null,
 					error: null
 				};
-				if (catalogAlias !== selectedAlias) return {
-					phase: "loading",
+			}, [
+				catalogRequest,
+				loadingStatus,
+				selectedAlias
+			]);
+			const tools = (0, react.useMemo)(() => {
+				if (sessionId !== void 0 && (configured || loadingStatus)) return toolsRequest;
+				return {
+					phase: "ready",
 					data: null,
 					error: null
 				};
-				return catalogRequest;
 			}, [
-				catalogRequest,
-				catalogAlias,
-				selectedAlias
+				configured,
+				loadingStatus,
+				sessionId,
+				toolsRequest
 			]);
 			const loadCatalog = (0, react.useCallback)(() => {
 				if (selectedAlias === void 0) return;
@@ -17993,7 +18137,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					action: "peer",
 					node: selectedAlias
 				};
-				setCatalogAlias(selectedAlias);
 				runCatalog(async () => {
 					const data = await postJson("catalog", body);
 					return {
@@ -18014,7 +18157,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			}, [loadCatalog]);
 			const loadTools = (0, react.useCallback)(() => {
 				if (!configured || sessionId === void 0) return;
-				runTools(() => postJson("tools", {
+				return runTools(() => postJson("tools", {
 					action: "list",
 					sessionId
 				}));
@@ -18066,7 +18209,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							capabilityId: manifest.id,
 							version: manifest.version
 						});
-						loadTools();
+						await loadTools();
 					} catch (error) {
 						setActionFailure({
 							sessionId,
@@ -18092,7 +18235,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							sessionId,
 							toolName
 						});
-						loadTools();
+						await loadTools();
 					} catch (error) {
 						setActionFailure({
 							sessionId,

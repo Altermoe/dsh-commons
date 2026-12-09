@@ -10,7 +10,7 @@
  * @module
  */
 import type { ReactNode } from 'react';
-import { cut, jsonText } from '../api.js';
+import { cut, isInitialRequest, jsonText } from '../api.js';
 import type {
   CatalogEntry,
   CatalogPayload,
@@ -202,16 +202,10 @@ export function CatalogSection(props: CatalogSectionProps): ReactNode {
       ? props.entries
       : props.entries.filter((entry) => manifestHaystack(entry.manifest).includes(query));
   let body: ReactNode;
-  if (props.catalog.phase === 'loading') {
+  if (isInitialRequest(props.catalog)) {
     body = <SkeletonFeed t={t} />;
-  } else if (props.catalog.phase === 'error') {
-    body = (
-      <div className="dshc-u-liststate">
-        {props.catalog.error === null ? null : (
-          <ErrorBlock t={t} failure={props.catalog.error} onRetry={props.refresh} />
-        )}
-      </div>
-    );
+  } else if (props.catalog.error !== null && props.catalog.data === null) {
+    body = null;
   } else if (visible.length === 0) {
     body = (
       <div className="dshc-u-liststate">
@@ -276,6 +270,11 @@ export function CatalogSection(props: CatalogSectionProps): ReactNode {
         </div>
       </div>
       {body}
+      {props.catalog.error === null ? null : (
+        <div className="dshc-u-liststate">
+          <ErrorBlock t={t} failure={props.catalog.error} onRetry={props.refresh} />
+        </div>
+      )}
       {props.dropped.length === 0 ? null : (
         <div className="dshc-u-liststate">
           <DroppedNotice t={t} dropped={props.dropped} />

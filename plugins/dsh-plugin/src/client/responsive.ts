@@ -270,12 +270,12 @@ const SPLIT = `
   .dshc-root .dshc-im-tabbar__item{flex:none;justify-content:center;min-height:44px;padding:4px 2px}
   .dshc-root .dshc-im-shell[data-section-root] .dshc-im-section-nav{
     flex:0 0 clamp(${SECTION_NAV_WIDTH.min}px,var(--dshc-im-section-width),min(50cqw,${SECTION_NAV_WIDTH.max}px));
-    display:flex;overflow:hidden;padding-right:var(--dshc-im-resize-width);border-right:1px solid var(--dshc-im-hairline);
+    display:flex;z-index:1;
     container:dshc-im-section / inline-size;
     --dshc-im-nav-clearance:8px;
   }
   .dshc-root .dshc-im-shell[data-section-root] .dshc-im-main{
-    display:flex;overflow:hidden;container:dshc-im-main / inline-size;
+    display:flex;overflow:hidden;z-index:0;container:dshc-im-main / inline-size;
   }
   .dshc-root .dshc-im-section-resize{display:block}
   .dshc-root .dshc-im-fab{right:12px;bottom:12px}

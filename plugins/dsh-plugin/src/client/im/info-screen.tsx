@@ -50,6 +50,7 @@ export function InfoScreen({ chatId, tab }: { chatId: string; tab?: ImInfoTab })
   );
   const memberPage = useImView('members', chatId, joined && active === 'members');
   const messages = useImView('messages', chatId, joined && active !== 'members');
+  const activePage = active === 'members' ? memberPage : messages;
   const app = { ...base, state: withView(base.state, memberPage.page ?? messages.page) };
   const { t, state, ui } = app;
   const chat = chatById(state, chatId);
@@ -144,14 +145,7 @@ export function InfoScreen({ chatId, tab }: { chatId: string; tab?: ImInfoTab })
               />
             </div>
             <div className="dshc-im-infopane">
-              <PageFeedback
-                {...(active === 'members' ? memberPage : messages)}
-                busy={
-                  active === 'members'
-                    ? memberPage.busy && !memberPage.page
-                    : messages.busy && !messages.page
-                }
-              />
+              <PageFeedback {...activePage} busy={activePage.loading} />
               {active === 'members' && (!joined || memberPage.page) ? (
                 <>
                   <p className="dshc-im-listmeta">

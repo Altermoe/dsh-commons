@@ -109,8 +109,8 @@ function tabRoute(tab: ImTab): ImRoute {
 }
 
 const SECTIONS = {
-  members: { screen: MembersScreen, icon: 'contacts', label: 'Members', prompt: 'Select a member' },
   chats: { screen: ChatsScreen, icon: 'chats', label: 'Chats', prompt: 'Select a chat' },
+  members: { screen: MembersScreen, icon: 'contacts', label: 'Members', prompt: 'Select a member' },
   profile: {
     screen: ProfileScreen,
     icon: 'profile',
@@ -309,7 +309,7 @@ export function ImApp({
   const [dismissedNotices, setDismissedNotices] = useState<readonly string[]>([]);
   const bannerNotices = notices.filter((notice) => !dismissedNotices.includes(notice.id));
   useEffect(() => {
-    // A refresh clears in-flight request errors. Only a settled result confirms recovery.
+    // Only a settled result confirms that a dismissed issue has recovered.
     if (
       capability.status.phase === 'loading' ||
       capability.catalog.phase === 'loading' ||
@@ -676,7 +676,7 @@ export function ImApp({
               </div>
             </div>
             <nav className="dshc-im-tabbar" aria-label={t('Main navigation')}>
-              {(['members', 'chats', 'profile'] as const).map((id) => (
+              {(['chats', 'members', 'profile'] as const).map((id) => (
                 <TabItem
                   key={id}
                   tab={id}

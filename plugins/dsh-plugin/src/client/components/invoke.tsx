@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { failureOf, invalidJson, jsonText, postJson, useRequest } from '../api.js';
+import {
+  failureOf,
+  invalidJson,
+  isInitialRequest,
+  jsonText,
+  postJson,
+  useRequest,
+} from '../api.js';
 import type {
   CatalogEntry,
   CatalogPayload,
@@ -19,6 +26,7 @@ import {
   TextArea,
   TextInput,
 } from './primitives.js';
+import { SkeletonBlocks } from './skeleton.js';
 
 /** Capability option key. */
 function capabilityKey(entry: CatalogEntry): string {
@@ -269,7 +277,7 @@ function PeerCapabilities({ t, peer }: { t: Translate; peer: string }): ReactNod
   useEffect(loadCatalog, [loadCatalog]);
   if (catalog.error !== null)
     return <ErrorBlock t={t} failure={catalog.error} onRetry={loadCatalog} />;
-  if (catalog.phase === 'idle' || catalog.phase === 'loading') return <Loading t={t} />;
+  if (isInitialRequest(catalog)) return <SkeletonBlocks t={t} />;
   const entries = Array.isArray(catalog.data?.entries) ? catalog.data.entries : [];
   if (entries.length === 0) return <Empty text={t('This node published no capabilities.')} />;
   const manifest = entries.find((entry) => capabilityKey(entry) === capability)?.manifest;

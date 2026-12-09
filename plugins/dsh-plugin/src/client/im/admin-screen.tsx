@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { postJson, useRequest } from '../api.js';
+import { isInitialRequest, postJson, useRequest } from '../api.js';
 import { AdminSection } from '../components/admin.js';
-import { Button, ErrorBlock, Field, Loading } from '../components/primitives.js';
+import { Button, ErrorBlock, Field } from '../components/primitives.js';
+import { SkeletonBlocks, SkeletonFeed } from '../components/skeleton.js';
 import type { ManagedNode } from '../types.js';
 import { managedNodeFailure, readManagedNodes, validManagedNode } from '../managed-nodes.js';
 import { useImApp } from './context.js';
@@ -20,7 +21,7 @@ import { InfoNote } from './settings/shared.js';
 function NodeList(): ReactNode {
   const { t, ui, capability } = useImApp();
   const local = capability.status.data?.node;
-  const [list, run] = useRequest<Awaited<ReturnType<typeof readManagedNodes>>>();
+  const [list, run] = useRequest<Awaited<ReturnType<typeof readManagedNodes>>>(true);
   useEffect(() => {
     void run(readManagedNodes);
   }, [run]);
@@ -49,7 +50,7 @@ function NodeList(): ReactNode {
               }
             />
           ))}
-          {list.phase === 'loading' || list.phase === 'idle' ? <Loading t={t} /> : null}
+          {isInitialRequest(list) ? <SkeletonFeed t={t} count={2} /> : null}
           {list.error && (
             <ErrorBlock
               t={t}
@@ -240,7 +241,7 @@ export function AdminScreen({ route }: { route: Extract<ImRoute, { name: 'admin'
         />
       ) : selected === 'local' && admin.tokenConfigured !== true ? (
         capability.status.data?.healthPending ? (
-          <Loading t={t} />
+          <SkeletonBlocks t={t} count={1} />
         ) : (
           <EmptyState
             icon="key"

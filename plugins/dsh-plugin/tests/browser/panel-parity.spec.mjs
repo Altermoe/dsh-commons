@@ -59,7 +59,7 @@ async function comparePanels(preview, artifact, selectors) {
   }).toPass({ timeout: 5_000 });
 }
 
-async function interceptHost(page, origin) {
+async function interceptHost(page, origin, responseFor) {
   const requests = [];
   const transport = createMockTransport(
     initialState(() => CLOCK.valueOf()),
@@ -79,11 +79,147 @@ async function interceptHost(page, origin) {
     const method = request.method();
     const body = request.postData() ?? undefined;
     requests.push({ path, method, view: url.searchParams.get('view') });
+    const override = await responseFor?.(url);
+    if (override) return route.fulfill(override);
     const response = await transport(path + url.search, { method, body });
     await route.fulfill({ status: response.status, json: await response.json() });
   });
   return requests;
 }
+
+function pauseResponse() {
+  return { started: Promise.withResolvers(), response: Promise.withResolvers() };
+}
+
+test('chat search keeps a settled empty result visible during refresh', async ({ page }) => {
+  const server = await serveArtifact({ withHost: false });
+  const query = 'no-matching-message';
+  const initial = pauseResponse();
+  const refresh = pauseResponse();
+  const queue = [initial, refresh];
+  try {
+    await interceptHost(page, server.origin, async ({ searchParams }) => {
+      if (searchParams.get('view') !== 'messages' || searchParams.get('q') !== query) return;
+      const gate = queue.shift();
+      if (!gate) return;
+      gate.started.resolve();
+      await gate.response.promise;
+    });
+    await page.goto(server.origin);
+    const panel = page.locator('.dshc-root');
+    const community = panel.locator('.dshc-im-chatrow--community').filter({
+      hasText: '独立开发者社区',
+    });
+    await community.getByRole('button', { name: 'Expand community', exact: true }).press('Enter');
+    await panel.getByRole('button', { name: /^综合讨论/u }).press('Enter');
+    await panel.getByRole('button', { name: 'Search in chat', exact: true }).click();
+    await panel.getByRole('searchbox', { name: 'Search messages' }).fill(query);
+
+    const skeleton = panel.locator('.dshc-im-screen').locator('.dshc-u-skelrow');
+    const count = panel.getByText('0 results', { exact: true });
+    const empty = panel.getByText('No messages found', { exact: true });
+    await initial.started.promise;
+    await expect(skeleton.first()).toBeVisible();
+    await expect(count).toHaveCount(0);
+    await expect(empty).toHaveCount(0);
+    initial.response.resolve();
+    await expect(count).toBeVisible();
+    await expect(empty).toBeVisible();
+    const before = await empty.boundingBox();
+
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await refresh.started.promise;
+    await expect(count).toBeVisible();
+    await expect(empty).toBeVisible();
+    await expect(skeleton).toHaveCount(0);
+    expect(await empty.boundingBox()).toEqual(before);
+    const refreshed = page.waitForResponse((response) => {
+      const params = new URL(response.url()).searchParams;
+      return params.get('view') === 'messages' && params.get('q') === query;
+    });
+    refresh.response.resolve();
+    await refreshed;
+    await expect(empty).toBeVisible();
+  } finally {
+    initial.response.resolve();
+    refresh.response.resolve();
+    await server.close();
+  }
+});
+
+test('members and Commons keep their positions through a failed directory refresh', async ({
+  page,
+}) => {
+  const server = await serveArtifact({ withHost: false });
+  const initial = pauseResponse();
+  const refresh = pauseResponse();
+  const queue = [initial, refresh];
+  const isDirectory = (url) => new URL(url).searchParams.get('view') === 'directory';
+  try {
+    await interceptHost(page, server.origin, async (url) => {
+      if (!isDirectory(url)) return;
+      const gate = queue.shift();
+      if (!gate) return;
+      gate.started.resolve();
+      await gate.response.promise;
+      return gate === initial
+        ? {
+            status: 200,
+            json: {
+              community: {
+                page: { view: 'directory', ref: url.searchParams.get('ref'), items: [] },
+              },
+            },
+          }
+        : {
+            status: 503,
+            json: { error: { code: 'IM_BACKEND_UNAVAILABLE', message: 'Try again later.' } },
+          };
+    });
+    await page.goto(server.origin);
+    const panel = page.locator('.dshc-root');
+    await panel.getByRole('button', { name: 'Members', exact: true }).press('Enter');
+    const members = panel.locator('.dshc-im-screen');
+    const count = members.getByText('0 members', { exact: true });
+    const empty = members.getByText('No members yet', { exact: true });
+    const commons = members.getByText('Commons', { exact: true });
+    const skeleton = members.locator('.dshc-u-skelrow');
+
+    await initial.started.promise;
+    await expect(skeleton.first()).toBeVisible();
+    await expect(count).toHaveCount(0);
+    await expect(empty).toHaveCount(0);
+    initial.response.resolve();
+    await expect(count).toBeVisible();
+    await expect(empty).toBeVisible();
+    await expect(commons).toBeVisible();
+    const bounds = () =>
+      Promise.all([count.boundingBox(), empty.boundingBox(), commons.boundingBox()]);
+    const settled = await bounds();
+
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await refresh.started.promise;
+    await expect(skeleton).toHaveCount(0);
+    expect(await bounds()).toEqual(settled);
+    const failed = page.waitForResponse((response) => isDirectory(response.url()));
+    refresh.response.resolve();
+    expect((await failed).status()).toBe(503);
+
+    // Let the response handler and React commit the state from the failed read.
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
+    await expect(members.getByRole('alert')).toHaveCount(0);
+    expect(await bounds()).toEqual(settled);
+
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect(members.getByRole('button', { name: /^江禾/u })).toBeVisible();
+  } finally {
+    initial.response.resolve();
+    refresh.response.resolve();
+    await server.close();
+  }
+});
 
 const CASES = [
   {

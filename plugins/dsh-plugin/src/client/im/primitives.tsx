@@ -10,6 +10,7 @@
 
 import { useId, useRef } from 'react';
 import type { ChangeEvent, CSSProperties, MouseEventHandler, ReactNode } from 'react';
+import { SkeletonFeed } from '../components/skeleton.js';
 import type { Failure } from '../types.js';
 import { useImApp } from './context.js';
 import { Icon } from './icons.js';
@@ -439,10 +440,12 @@ export function PageFeedback({
   busy,
   failure,
   retry,
+  count = 3,
 }: {
   busy: boolean;
   failure?: Failure;
   retry: () => void;
+  count?: number;
 }): ReactNode {
   const { t } = useImApp();
   if (failure) {
@@ -452,11 +455,7 @@ export function PageFeedback({
       </div>
     );
   }
-  return busy ? (
-    <p className="dshc-im-note" role="status">
-      {t('Loading…')}
-    </p>
-  ) : null;
+  return busy ? <SkeletonFeed t={t} count={count} /> : null;
 }
 
 /** Props of `<TextField>`. */

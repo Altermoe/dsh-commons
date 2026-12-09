@@ -7,6 +7,8 @@
  */
 
 import type { ReactNode } from 'react';
+import { isInitialRequest } from '../api.js';
+import { SkeletonBar } from '../components/skeleton.js';
 import { CapabilityLinks } from './capability-screens.js';
 import { useImApp } from './context.js';
 import { addressHost } from './discovery.js';
@@ -49,9 +51,10 @@ function hasProfileEntry(route: ImRoute): boolean {
 
 /** Profile tab root. */
 export function ProfileScreen({ routes }: { routes: readonly ImRoute[] }): ReactNode {
-  const { t, state, ui, bootstrap, guide } = useImApp();
+  const { t, state, ui, bootstrap, guide, capability } = useImApp();
   const me = state.me;
   const live = !!state.features;
+  const loadingProfile = !bootstrap && isInitialRequest(capability.status);
   // Global notifications temporarily take over the detail pane from any profile entry.
   const entry = routes.findLast(
     (route) => route.name === 'notifications' || hasProfileEntry(route),
@@ -144,23 +147,34 @@ export function ProfileScreen({ routes }: { routes: readonly ImRoute[] }): React
   return (
     <Screen header={<TabHeader title={t('My profile')} />}>
       <div className="dshc-im-pane dshc-im-profile-pane">
-        <div className="dshc-im-profilecard">
-          <Avatar name={me.name} src={me.avatarUrl} color={me.color} size="lg" />
-          <div className="dshc-im-profilecard__identity">
-            <h2 className="dshc-im-profilecard__name">{me.name}</h2>
-            {me.username === '' ? null : (
-              <span className="dshc-im-profilecard__meta">@{me.username}</span>
-            )}
+        {loadingProfile ? (
+          <div className="dshc-im-profilecard" role="status">
+            <span className="dshc-u-sr">{t('Loading…')}</span>
+            <SkeletonBar width={54} height={54} pill />
+            <div className="dshc-u-skelbody">
+              <SkeletonBar width="62%" height={14} />
+              <SkeletonBar width="40%" height={10} />
+            </div>
           </div>
-          {bootstrap && (!live || state.discovery?.accounts?.some(({ signedIn }) => signedIn)) ? (
-            <TextButton
-              label={t('Edit profile')}
-              current={currentPage === 'edit-profile'}
-              onClick={() => ui.push({ name: 'settings', page: 'edit-profile' })}
-            />
-          ) : null}
-          {me.bio === '' ? null : <p className="dshc-im-profilecard__bio">{me.bio}</p>}
-        </div>
+        ) : (
+          <div className="dshc-im-profilecard">
+            <Avatar name={me.name} src={me.avatarUrl} color={me.color} size="lg" />
+            <div className="dshc-im-profilecard__identity">
+              <h2 className="dshc-im-profilecard__name">{me.name}</h2>
+              {me.username === '' ? null : (
+                <span className="dshc-im-profilecard__meta">@{me.username}</span>
+              )}
+            </div>
+            {bootstrap && (!live || state.discovery?.accounts?.some(({ signedIn }) => signedIn)) ? (
+              <TextButton
+                label={t('Edit profile')}
+                current={currentPage === 'edit-profile'}
+                onClick={() => ui.push({ name: 'settings', page: 'edit-profile' })}
+              />
+            ) : null}
+            {me.bio === '' ? null : <p className="dshc-im-profilecard__bio">{me.bio}</p>}
+          </div>
+        )}
         <CapabilityLinks current={entry?.name} />
         {guide && (
           <Section title={t('Help')}>
@@ -222,8 +236,8 @@ export function UserProfileScreen({ userId }: UserProfileScreenProps): ReactNode
   if (user === undefined) {
     return (
       <Screen header={<ScreenHeader title={t('Profile')} onBack={() => ui.back()} />}>
-        <PageFeedback {...profile} />
-        {profile.busy || profile.failure ? null : (
+        <PageFeedback {...profile} busy={profile.loading} />
+        {profile.loading || profile.failure ? null : (
           <EmptyState icon="profile" title={t('This profile is not available.')} />
         )}
       </Screen>
@@ -314,6 +328,7 @@ export function UserProfileScreen({ userId }: UserProfileScreenProps): ReactNode
           </Section>
         )}
         <Section title={t('Shared groups and channels')}>
+          <PageFeedback {...profile} busy={false} />
           {mutual.length === 0 ? (
             <p className="dshc-im-emptyinline">{t('No shared groups or channels.')}</p>
           ) : (

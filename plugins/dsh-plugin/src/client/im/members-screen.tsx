@@ -1,5 +1,7 @@
 /** Member directory and capability nodes. */
 import { useState, type ReactNode } from 'react';
+import { isInitialRequest } from '../api.js';
+import { SkeletonBar, SkeletonFeed } from '../components/skeleton.js';
 import type { NodeHealth } from '../types.js';
 import { useImApp } from './context.js';
 import { addressHost } from './discovery.js';
@@ -63,6 +65,8 @@ export function MembersScreen(): ReactNode {
   const directory = useImView('directory', site?.directoryRef ?? '', !!site, {
     query: query.trim().slice(0, 120),
   });
+  const loadingStatus = isInitialRequest(capability.status);
+  const loadingMembers = loadingStatus || directory.loading;
   const members = state.features ? (directory.page?.items ?? []) : memberDirectory(state);
   const sections = groupUsersByLetter(members);
   const savedChat = visibleChats(state).find((chat) => chat.kind === 'saved');
@@ -119,9 +123,11 @@ export function MembersScreen(): ReactNode {
         <TabHeader
           title={t('Members')}
           subtitle={
-            directory.busy || directory.more || directory.failure
-              ? undefined
-              : t('{count} members', { count: members.length })
+            loadingMembers ? (
+              <SkeletonBar width={58} />
+            ) : !directory.more && (directory.page || !directory.failure) ? (
+              t('{count} members', { count: members.length })
+            ) : undefined
           }
           actions={
             <>
@@ -169,9 +175,9 @@ export function MembersScreen(): ReactNode {
             />
           </div>
         ) : null}
-        <PageFeedback {...directory} busy={directory.busy && !directory.page} />
+        <PageFeedback {...directory} busy={loadingMembers} />
         {members.length === 0 ? (
-          directory.busy || directory.failure ? null : (
+          loadingMembers || (!directory.page && directory.failure) ? null : (
             <div className="dshc-im-emptywrap">
               <EmptyState
                 icon="contacts"
@@ -201,7 +207,9 @@ export function MembersScreen(): ReactNode {
         ) : null}
       </Section>
       <Section title={t('Commons')}>
-        {nodes.length === 0 ? (
+        {loadingStatus ? (
+          <SkeletonFeed t={t} count={1} />
+        ) : nodes.length === 0 ? (
           <div className="dshc-im-emptywrap">
             <EmptyState
               icon="community"

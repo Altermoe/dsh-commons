@@ -2,7 +2,7 @@ import * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ZH } from '../locale.js';
-import type { Translate } from '../types.js';
+import type { CatalogPayload, RequestState, StatusPayload, Translate } from '../types.js';
 import type { HostNotice } from './host-notices.js';
 import { HostNoticeBanner, HostNotificationsScreen } from './host-notifications.js';
 
@@ -10,7 +10,15 @@ const app = {
   t: ((key, params) =>
     (ZH[key] ?? key).replace('{count}', String(params?.count))) satisfies Translate,
   ui: { back: vi.fn(), push: vi.fn() },
-  capability: { refresh: vi.fn(), status: { phase: 'ready' }, catalog: { phase: 'ready' } },
+  capability: {
+    refresh: vi.fn(),
+    status: {
+      phase: 'ready',
+      data: { configured: true },
+      error: null,
+    } as RequestState<StatusPayload>,
+    catalog: { phase: 'ready', data: { entries: [] }, error: null } as RequestState<CatalogPayload>,
+  },
 };
 vi.mock('./context.js', () => ({ useImApp: () => app }));
 
@@ -67,13 +75,20 @@ describe('Host notification surfaces', () => {
     expect(html).toContain('勾选“启用社区发现与聊天”并保存');
   });
 
-  it('waits for the Host before reporting an empty notification panel', () => {
-    app.capability.status.phase = 'loading';
+  it('waits for the Host before reporting an empty panel, then keeps it during refresh', () => {
+    const { status, catalog } = app.capability;
+    app.capability.status = { phase: 'loading', data: null, error: null };
     try {
       expect(panel([])).toContain('正在加载…');
       expect(panel([])).not.toContain('暂无通知');
+
+      app.capability.status = { ...status, phase: 'loading' };
+      app.capability.catalog = { ...catalog, phase: 'loading' };
+      expect(panel([])).not.toContain('正在加载…');
+      expect(panel([])).toContain('暂无通知');
     } finally {
-      app.capability.status.phase = 'ready';
+      app.capability.status = status;
+      app.capability.catalog = catalog;
     }
     expect(panel([])).toContain('暂无通知');
   });

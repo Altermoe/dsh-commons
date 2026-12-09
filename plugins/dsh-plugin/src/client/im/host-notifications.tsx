@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { jsonText } from '../api.js';
+import { isInitialRequest, jsonText } from '../api.js';
+import { SkeletonFeed } from '../components/skeleton.js';
 import type { Translate } from '../types.js';
 import { useImApp } from './context.js';
 import { addressHost } from './discovery.js';
@@ -195,14 +196,15 @@ export function HostNotificationsScreen({
   notices: readonly HostNotice[];
 }): ReactNode {
   const { t, ui, capability } = useImApp();
-  const loading =
-    capability.status.phase === 'loading' ||
-    capability.catalog.phase === 'loading' ||
-    capability.status.phase === 'idle';
+  const loading = isInitialRequest(capability.status) || isInitialRequest(capability.catalog);
   return (
     <Screen header={<ScreenHeader title={t('Notification center')} onBack={ui.back} />}>
       {notices.length === 0 ? (
-        <EmptyState icon="bell" title={t(loading ? 'Loading…' : 'No active notifications')} />
+        loading ? (
+          <SkeletonFeed t={t} count={3} />
+        ) : (
+          <EmptyState icon="bell" title={t('No active notifications')} />
+        )
       ) : (
         <ul className="dshc-im-notices">
           {notices.map((notice) => (

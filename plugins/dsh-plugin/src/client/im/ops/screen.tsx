@@ -278,7 +278,7 @@ function RoomMembers({ chat }: { chat: ImChat }): ReactNode {
         </Section>
       )}
       <Section title={t('Members')}>
-        <PageFeedback {...directory} busy={directory.busy && !directory.page} />
+        <PageFeedback {...directory} busy={directory.loading && members.length === 0} />
         {members.map((member) => (
           <PersonRow
             key={member.id}
@@ -453,8 +453,8 @@ function RoomOperations({ chat }: { chat: ImChat }): ReactNode {
       {tab === 'content' ? <RoomContent chat={chat} /> : null}
       {tab === 'audit' ? (
         <>
-          <PageFeedback {...liveAudit} busy={liveAudit.busy && !liveAudit.page} />
-          {liveAudit.failure || (liveAudit.busy && !liveAudit.page) ? null : (
+          <PageFeedback {...liveAudit} busy={liveAudit.loading} />
+          {liveAudit.loading || (liveAudit.failure && !liveAudit.page) ? null : (
             <AuditList
               entries={
                 liveAudit.page?.items ?? state.audit.filter(({ chatId }) => chatId === chat.id)
@@ -557,8 +557,8 @@ export function CommunityOperationsScreen({ communityId }: { communityId: string
         )}
       </Section>
       <Section title={t('Operations audit')}>
-        <PageFeedback {...liveAudit} busy={liveAudit.busy && !liveAudit.page} />
-        {liveAudit.failure || (liveAudit.busy && !liveAudit.page) ? null : (
+        <PageFeedback {...liveAudit} busy={liveAudit.loading} />
+        {liveAudit.loading || (liveAudit.failure && !liveAudit.page) ? null : (
           <AuditList entries={liveAudit.page?.items ?? audit} />
         )}
         {liveAudit.more ? (
@@ -583,7 +583,7 @@ export function PackageAuditScreen({ packageId }: { packageId: string }): ReactN
     >
       {pack ? (
         <>
-          <PageFeedback {...audit} busy={audit.busy && !audit.page} />
+          <PageFeedback {...audit} busy={audit.loading} />
           {audit.page ? <AuditList entries={audit.page.items} /> : null}
           {audit.more ? (
             <TextButton label={t('Load more')} onClick={audit.more} disabled={audit.busy} />

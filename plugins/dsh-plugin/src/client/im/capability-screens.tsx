@@ -12,10 +12,12 @@
 
 import { useState } from 'react';
 import type { ReactNode } from 'react';
+import { isInitialRequest } from '../api.js';
 import { ManifestInfo } from '../components/catalog.js';
 import { SecretsSection } from '../components/admin.js';
 import { InvokeSection } from '../components/invoke.js';
-import { ErrorBlock, Loading } from '../components/primitives.js';
+import { ErrorBlock } from '../components/primitives.js';
+import { SkeletonBlocks, SkeletonFeed } from '../components/skeleton.js';
 import { ToolsSection } from '../components/tools.js';
 import { useImApp } from './context.js';
 import { Icon } from './icons.js';
@@ -49,6 +51,13 @@ export function capabilityEntry(entries: CatalogEntry[], chatId: string): Catalo
 /** Capability links shown on a profile/settings surface. */
 export function CapabilityLinks({ current }: { current?: ImRoute['name'] }): ReactNode {
   const { t, ui, capability } = useImApp();
+  if (isInitialRequest(capability.status)) {
+    return (
+      <Section title={t('Commons')}>
+        <SkeletonFeed t={t} count={3} />
+      </Section>
+    );
+  }
   const configured = capability.status.data?.configured === true;
   if (!configured && capability.admin?.enabled !== true) return null;
   return (
@@ -103,6 +112,8 @@ export function CapabilityLinks({ current }: { current?: ImRoute['name'] }): Rea
 export function CapabilityChatScreen({ chatId }: { chatId: string }): ReactNode {
   const { t, ui, capability } = useImApp();
   const entry = capabilityEntry(capability.entries, chatId);
+  const loadingCatalog =
+    isInitialRequest(capability.status) || isInitialRequest(capability.catalog);
   if (entry === undefined) {
     return (
       <Screen
@@ -116,12 +127,16 @@ export function CapabilityChatScreen({ chatId }: { chatId: string }): ReactNode 
           />
         }
       >
-        <EmptyState
-          icon="channel"
-          title={t('This capability channel is no longer published.')}
-          text={t('Refresh the catalog to see the current channels.')}
-          action={<PrimaryButton label={t('Refresh')} onClick={() => capability.refresh()} />}
-        />
+        {loadingCatalog ? (
+          <SkeletonBlocks t={t} count={1} />
+        ) : (
+          <EmptyState
+            icon="channel"
+            title={t('This capability channel is no longer published.')}
+            text={t('Refresh the catalog to see the current channels.')}
+            action={<PrimaryButton label={t('Refresh')} onClick={() => capability.refresh()} />}
+          />
+        )}
       </Screen>
     );
   }
@@ -242,10 +257,16 @@ export function CapabilityInfoScreen({
   );
   const [muted, setMuted] = useState(false);
   const entry = capabilityEntry(capability.entries, chatId);
+  const loadingCatalog =
+    isInitialRequest(capability.status) || isInitialRequest(capability.catalog);
   if (entry === undefined) {
     return (
       <Screen header={<ScreenHeader title={t('Channel details')} onBack={() => ui.back()} />}>
-        <EmptyState icon="channel" title={t('This capability channel is no longer published.')} />
+        {loadingCatalog ? (
+          <SkeletonBlocks t={t} />
+        ) : (
+          <EmptyState icon="channel" title={t('This capability channel is no longer published.')} />
+        )}
       </Screen>
     );
   }
@@ -361,6 +382,22 @@ export function ToolsScreen(): ReactNode {
         <ToolsSection />
         {status.data?.configured === true ? (
           <Section title={t('Browse capabilities')}>
+            {isInitialRequest(catalog) ? (
+              <SkeletonFeed t={t} count={3} />
+            ) : catalog.error !== null && catalog.data === null ? null : entries.length === 0 ? (
+              <InfoNote>{t('This node published no capabilities.')}</InfoNote>
+            ) : (
+              entries.map((entry) => (
+                <ListRow
+                  key={capabilityChatId(entry)}
+                  icon="channel"
+                  title={entry.manifest.title ?? entry.manifest.id}
+                  subtitle={entry.manifest.description}
+                  chevron
+                  onClick={() => ui.push({ name: 'chat', chatId: capabilityChatId(entry) })}
+                />
+              ))
+            )}
             {catalog.error !== null ? (
               <div className="dshc-im-pad">
                 <ErrorBlock
@@ -369,27 +406,7 @@ export function ToolsScreen(): ReactNode {
                   onRetry={() => capability.loadCatalog()}
                 />
               </div>
-            ) : catalog.phase === 'loading' ? (
-              <div className="dshc-im-pad">
-                <Loading t={t} />
-              </div>
-            ) : entries.length === 0 ? (
-              <InfoNote>{t('This node published no capabilities.')}</InfoNote>
-            ) : (
-              entries.map((entry) => {
-                const chatId = capabilityChatId(entry);
-                return (
-                  <ListRow
-                    key={chatId}
-                    icon="channel"
-                    title={entry.manifest.title ?? entry.manifest.id}
-                    subtitle={entry.manifest.description}
-                    chevron
-                    onClick={() => ui.push({ name: 'chat', chatId })}
-                  />
-                );
-              })
-            )}
+            ) : null}
           </Section>
         ) : null}
       </div>
@@ -403,7 +420,9 @@ export function InvokeScreen(): ReactNode {
   const peers = capability.nodes.filter((node) => node.local !== true);
   return (
     <Screen header={<ScreenHeader title={t('Run a capability')} onBack={() => ui.back()} />}>
-      {peers.length === 0 ? (
+      {isInitialRequest(capability.status) ? (
+        <SkeletonBlocks t={t} />
+      ) : peers.length === 0 ? (
         <EmptyState
           icon="send"
           title={t('No remote nodes available')}
