@@ -249,3 +249,9 @@ Chromium 产物回归覆盖 390 与 760 CSS px 宽的主导航，还验证了宽
 ## 20. 2026-12-09 · 聊天第二侧栏选中态
 
 在 DSH Web 0.2.3-alpha.4 的隔离 profile 中加载重建的插件，用社区测试数据在 809 CSS px 宽的面板中打开社区和子会话。浅色和深色主题下，当前行均显示整行底色、加粗的强调色标题及 `aria-current=page`。切换到子会话时高亮随之移动，从详情页返回聊天列表后清除。Chromium 产物回归也覆盖 760 CSS px 下逐级返回时恢复及清除高亮。[选中样式](../../plugins/dsh-plugin/src/client/im/styles/chats.ts) · [产物回归](../../plugins/dsh-plugin/tests/browser/panel-responsive.spec.mjs) · [Desktop 验证缺口](gaps.md)
+
+## 21. 2026-12-09 · 主要资料和社区资料
+
+在 DSH Web 0.2.3-alpha.4 的隔离 profile 中安装重建的插件，通过虚拟通行密钥登录两个独立的回环 PGlite 社区站点。在 625 CSS px 宽的面板中，从会话头打开 Commons → 我的 → 编辑资料。主要资料显示来源站点。切换站点后，原站点的显示名草稿仍可恢复。保存第二个站点的显示名、裁剪并上传头像后，刷新浏览器仍能读回，来源站点的名称和头像保持原样。 [宿主安装步骤](../guides/dsh-plugin.md#1-安装) · [资料编辑](../../plugins/dsh-plugin/src/client/im/settings/edit-profile.tsx)
+
+Chromium 产物回归覆盖已登录站点筛选、按站点保存、账号页直达资料页，以及 220 CSS px 宽面板中的滚动、搜索、键盘选择和关闭后的焦点恢复。 [产物回归](../../plugins/dsh-plugin/tests/browser/profile-editing.spec.mjs)

@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { copyText } from './chat/context-menu.js';
 import { useImApp } from './context.js';
-import { CommunityAvatarEditor } from './community-avatar.js';
 import { addressHost } from './discovery.js';
 import {
   EmptyState,
@@ -64,7 +63,6 @@ export function CommunityAccountsScreen({
   const [passkeys, setPasskeys] = useState<Passkey[]>();
   const [codes, setCodes] = useState<string[]>([]);
   const [addresses, setAddresses] = useState('');
-  const [name, setName] = useState('');
   const account = accounts.find((entry) => entry.origin === selected) ?? accounts[0];
   const origin = account?.origin;
   const signedIn = account?.signedIn === true;
@@ -73,8 +71,7 @@ export function CommunityAccountsScreen({
     setSessions(undefined);
     setPasskeys(undefined);
     setCodes([]);
-    setName(account?.name ?? '');
-  }, [account?.name, origin, signedIn]);
+  }, [origin, signedIn]);
 
   const refreshDetails = async (action: 'im.account.sessions' | 'im.account.credentials') => {
     if (!origin) return;
@@ -114,7 +111,7 @@ export function CommunityAccountsScreen({
             <DeviceVerification origin={origin} />
             {signedIn ? (
               <>
-                <Section title={t('Profile on {site}', { site: addressHost(origin) })}>
+                <Section title={t('Account on {site}', { site: addressHost(origin) })}>
                   {account.accountId ? (
                     <ListRow
                       icon="copy"
@@ -125,24 +122,13 @@ export function CommunityAccountsScreen({
                       }
                     />
                   ) : null}
-                  <TextField
-                    label={t('Display name')}
-                    value={name}
-                    onChange={setName}
-                    maxLength={120}
+                  <ListRow
+                    icon="profile"
+                    title={t('Edit profile')}
+                    subtitle={account.name}
+                    chevron
+                    onClick={() => ui.push({ name: 'settings', page: 'edit-profile', origin })}
                   />
-                  <PrimaryButton
-                    label={t('Save profile')}
-                    disabled={commands.busy || !name.trim() || account.name === name.trim()}
-                    onClick={() =>
-                      void commands.submit({
-                        action: 'im.account.profile',
-                        origin,
-                        displayName: name.trim(),
-                      })
-                    }
-                  />
-                  <CommunityAvatarEditor key={origin} origin={origin} current={account.avatarUrl} />
                 </Section>
                 <ServicePackages origin={origin} />
                 <Section title={t('Passkeys')}>

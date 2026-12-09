@@ -69,7 +69,6 @@ export const IM_DISCOVERY_ZH: Record<string, string> = {
   'Community account ID': '站内账号 ID',
   'Enter this code on the site to continue.': '请在所属站输入此短码继续。',
   'Open site verification': '打开站点验证页',
-  'Profile on {site}': '{site} 上的资料',
   'Add a passkey': '添加通行密钥',
   'Replace recovery codes': '重新生成恢复码',
   'Save these recovery codes offline. Each code can be used once.':

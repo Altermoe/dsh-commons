@@ -1,3 +1,4 @@
+import { communityNameSchema } from '@dsh-commons/protocol/community';
 import { DEFAULT_SETTINGS } from '../../community/preferences.js';
 import { advanceGuide, initialGuideProgress, type GuideUpdate } from '../../onboarding.js';
 import { communitySiteOrigin } from '../im/discovery.js';
@@ -33,6 +34,7 @@ export function createImPreview() {
   const favorites = new Map<string, ImFavorite[]>();
   const guides = new Map<string, typeof initialGuideProgress>();
   const imported = new Map<string, Set<string>>();
+  const displayNames = new Map<string, string>();
 
   function full(seed: ImBootstrap, client: string): ImBootstrap {
     const { me } = seed;
@@ -81,6 +83,7 @@ export function createImPreview() {
     const accounts = new Map<string, ImCommunityAccount>();
     const known = imported.get(client) ?? [];
     for (const origin of known) accounts.set(origin, { origin, signedIn: false, operator: false });
+    for (const account of seed.discovery?.accounts ?? []) accounts.set(account.origin, account);
     const site = seed.discovery?.site;
     const card = seed.discovery?.communityPreview;
     for (const candidate of [site, card]) {
@@ -104,13 +107,15 @@ export function createImPreview() {
         origin,
         signedIn: true,
         operator: origin === SEED_SITE && seed.permissions?.credentialValid === true,
-        name: me.name,
+        name: displayNames.get(`${me.id}:${origin}`) ?? me.name,
         accountId: me.id,
         directoryRef: DIRECTORY_PREFIX + origin,
       });
     }
+    const primary = [...joinedSites].sort((a, b) => a.localeCompare(b))[0];
     return {
       ...seed,
+      me: { ...me, name: (primary && accounts.get(primary)?.name) || me.name },
       chats,
       communities,
       messages: {
@@ -249,6 +254,17 @@ export function createImPreview() {
     },
     command(seed: ImBootstrap, client: string, body: Record<string, unknown>) {
       switch (body.action) {
+        case 'im.account.profile': {
+          const origin = typeof body.origin === 'string' && communitySiteOrigin(body.origin);
+          const displayName = communityNameSchema.safeParse(body.displayName);
+          if (!origin || !displayName.success) throw new MockImError('IM_INVALID_INPUT');
+          const account = full(seed, client).discovery?.accounts?.find(
+            (item) => item.origin === origin,
+          );
+          if (!account?.signedIn) throw new MockImError('IM_COMMUNITY_SIGN_IN_REQUIRED');
+          displayNames.set(`${seed.me.id}:${origin}`, displayName.data);
+          return { ok: true };
+        }
         case 'im.favorites.update': {
           const { kind, targetId, selected } = body;
           if (

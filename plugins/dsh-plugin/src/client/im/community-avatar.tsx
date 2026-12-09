@@ -15,6 +15,7 @@ export function CommunityAvatarEditor({
   const [issue, setIssue] = useState('');
   const input = useRef<HTMLInputElement | null>(null);
   const canvas = useRef<HTMLCanvasElement | null>(null);
+  const selection = useRef(0);
   const preview = source !== undefined;
   useEffect(() => () => source?.close(), [source]);
   useEffect(() => {
@@ -36,14 +37,20 @@ export function CommunityAvatarEditor({
   }, [source, zoom]);
 
   const choose = async (file: File) => {
+    const request = ++selection.current;
     setIssue('');
     try {
       if (!file.type.startsWith('image/') || file.size > 16 * 1024 * 1024) throw new Error();
       const image = await createImageBitmap(file);
+      if (!input.current || request !== selection.current) {
+        image.close();
+        return;
+      }
       setZoom(100);
       setSource(image);
     } catch {
-      setIssue('Choose a supported picture under 16 MiB.');
+      if (input.current && request === selection.current)
+        setIssue('Choose a supported picture under 16 MiB.');
     }
   };
   const save = async () => {
@@ -110,7 +117,6 @@ export function CommunityAvatarEditor({
         </div>
       ) : current ? (
         <div className="dshc-im-pad">
-          <img className="dshc-im-avatar-editor__preview" src={current} alt={t('Profile photo')} />
           <TextButton
             label={t('Remove photo')}
             disabled={commands.busy}

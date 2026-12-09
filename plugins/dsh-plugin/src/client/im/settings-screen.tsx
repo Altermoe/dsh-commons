@@ -22,7 +22,7 @@ import { SettingsPageShell } from './settings/shared.js';
 import { PluginSettingsForm } from '../components/plugin-settings.js';
 
 /** One settings sub-page. */
-export function SettingsPageScreen({ page }: SettingsPageProps): ReactNode {
+export function SettingsPageScreen({ page, origin }: SettingsPageProps): ReactNode {
   const { t, state, bootstrap } = useImApp();
   if (page === 'plugin')
     return (
@@ -41,7 +41,7 @@ export function SettingsPageScreen({ page }: SettingsPageProps): ReactNode {
     );
   }
   if (state.features && ['avatar', 'privacy', 'data', 'stickers'].includes(page)) return null;
-  if (state.features && ['account', 'passkeys', 'devices', 'edit-profile'].includes(page))
+  if (state.features && ['account', 'passkeys', 'devices'].includes(page))
     return <CommunityAccountsScreen />;
   switch (page) {
     case 'account':
@@ -51,7 +51,7 @@ export function SettingsPageScreen({ page }: SettingsPageProps): ReactNode {
     case 'passkeys':
       return <PasskeysPage />;
     case 'edit-profile':
-      return <EditProfilePage />;
+      return <EditProfilePage origin={origin} />;
     case 'notifications':
       return <NotificationsPage />;
     case 'privacy':

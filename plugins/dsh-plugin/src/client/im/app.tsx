@@ -51,6 +51,7 @@ import { HostNoticeBanner, HostNotificationsScreen } from './host-notifications.
 import { InfoScreen } from './info-screen.js';
 import { MediaViewer } from './media-viewer.js';
 import type {
+  ImActionSheetConfig,
   ImAppContextValue,
   ImMediaRequest,
   ImRoute,
@@ -62,6 +63,7 @@ import type {
 import { ImAppContext } from './context.js';
 import { ProfileScreen, UserProfileScreen } from './profile-screen.js';
 import { SearchScreen } from './search-screen.js';
+import { SelectSheet } from './select-field.js';
 import { SettingsPageScreen } from './settings-screen.js';
 import { AdminScreen } from './admin-screen.js';
 import { canCreateRoom, communityById, totalUnread } from './model.js';
@@ -169,7 +171,7 @@ function SheetHost({
   t,
   onClose,
 }: {
-  config: ImSheetConfig;
+  config: ImActionSheetConfig;
   t: Translate;
   onClose: () => void;
 }): ReactNode {
@@ -611,7 +613,13 @@ export function ImApp({
       }
       return <SearchScreen mode="global" filter={route.filter} />;
     }
-    if (route.name === 'settings') return <SettingsPageScreen page={route.page} />;
+    if (route.name === 'settings')
+      return (
+        <SettingsPageScreen
+          page={route.page}
+          origin={route.page === 'edit-profile' ? route.origin : undefined}
+        />
+      );
     if (route.name === 'create')
       return (
         <CreateScreen kind={route.kind} folderId={route.folderId} communityId={route.communityId} />
@@ -697,7 +705,11 @@ export function ImApp({
             </nav>
           </div>
         </div>
-        {sheet === null ? null : <SheetHost config={sheet} t={t} onClose={() => setSheet(null)} />}
+        {sheet === null ? null : 'kind' in sheet ? (
+          <SelectSheet config={sheet} t={t} onClose={() => setSheet(null)} />
+        ) : (
+          <SheetHost config={sheet} t={t} onClose={() => setSheet(null)} />
+        )}
         <ToastHost toasts={toasts} />
         {media === null ? null : <MediaViewer request={media} onClose={() => setMedia(null)} />}
       </div>

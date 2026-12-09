@@ -43,6 +43,7 @@ export interface SearchScreenProps {
 /** Props of one settings sub-page. */
 export interface SettingsPageProps {
   page: ImSettingsPage;
+  origin?: string;
 }
 
 /** Optional children wrapper used by shell overlays. */

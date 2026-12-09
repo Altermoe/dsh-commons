@@ -75,7 +75,7 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 
 底栏有「成员」「聊天」「我的」。成员资料用共同群组和频道进入会话。聊天页可展开社区并按群组、频道或未读筛选。选 `operator` 后，从「聊天 → 社区详情 → 频道运营」查看该社区可管理的会话和授权审计。会话信息页可进入该会话的「运营管理」。已加入的成员可在社区详情底部退出。个人会话菜单和运营确认框会标明影响范围。 [社区 IM 验证记录](../evidence/p1-im-ui.md)
 
-「我的 → 插件设置」始终可打开。配置签名身份后，Commons 分组会显示对应的能力入口。社区资料和通行密钥由「我的 → 账号」管理。 [个人页](../../plugins/dsh-plugin/src/client/im/profile-screen.tsx) · [社区 IM 验证记录](../evidence/p1-im-ui.md)
+「我的 → 插件设置」始终可打开。配置签名身份后，Commons 分组会显示对应的能力入口。「我的 → 编辑资料」显示主要资料及其来源。在「社区资料」中搜索或选择已登录的站点，即可修改该站点的显示名称和头像。「我的 → 账号」提供站点登录、通行密钥和会话管理。 [资料编辑](../../plugins/dsh-plugin/src/client/im/settings/edit-profile.tsx) · [社区账号](../../plugins/dsh-plugin/src/client/im/community-accounts.tsx)
 
 预览把当前身份可见的数据放在 `GET api/dsh-commons/status` 的 `community` 字段中，消息历史、成员和资料按需读取。共享写入、审计和个人会话操作保留在同一份内存状态中，切换场景或使用「重置 mock 数据」可重新加载种子。 [预览 transport 测试](../../plugins/dsh-plugin/src/client/mock/im-transport.spec.ts)
 

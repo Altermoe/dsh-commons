@@ -16,6 +16,8 @@ import { useImApp } from './context.js';
 import { Icon } from './icons.js';
 import type { IconName } from './icons.js';
 
+export { SelectField } from './select-field.js';
+
 /** Avatar sizes; the CSS layer owns the pixel geometry. */
 export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'hero';
 
@@ -508,40 +510,6 @@ export function TextField({
         />
       )}
       {hint === undefined ? null : <span className="dshc-im-field__hint">{hint}</span>}
-    </label>
-  );
-}
-
-/** Labelled choice field used by room forms. */
-export function SelectField({
-  label,
-  options,
-  value,
-  onChange,
-  disabled,
-}: {
-  label: string;
-  options: readonly { id: string; title: string }[];
-  value: string;
-  onChange: (id: string) => void;
-  disabled?: boolean;
-}): ReactNode {
-  return (
-    <label className="dshc-im-field">
-      <span className="dshc-im-field__label">{label}</span>
-      <select
-        className="dshc-im-field__input"
-        aria-label={label}
-        value={value}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        {options.map((option) => (
-          <option key={option.id} value={option.id}>
-            {option.title}
-          </option>
-        ))}
-      </select>
     </label>
   );
 }

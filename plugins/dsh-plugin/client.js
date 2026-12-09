@@ -8,8 +8,30 @@ window.__ModuleLoader__.load({
 		var module = { exports: {} };
 		var exports = module.exports;
 		Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
+		// \0rolldown/runtime.js
+		var __create = Object.create;
+		var __defProp$15 = Object.defineProperty;
+		var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+		var __getOwnPropNames = Object.getOwnPropertyNames;
+		var __getProtoOf = Object.getPrototypeOf;
+		var __hasOwnProp = Object.prototype.hasOwnProperty;
+		var __copyProps = (to, from, except, desc) => {
+			if (from && typeof from === "object" || typeof from === "function") for (var keys = __getOwnPropNames(from), i = 0, n = keys.length, key; i < n; i++) {
+				key = keys[i];
+				if (!__hasOwnProp.call(to, key) && key !== except) __defProp$15(to, key, {
+					get: ((k) => from[k]).bind(null, key),
+					enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
+				});
+			}
+			return to;
+		};
+		var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule || !__hasOwnProp.call(mod, "default") ? __defProp$15(target, "default", {
+			value: mod,
+			enumerable: true
+		}) : target, mod));
 		let react_jsx_runtime = require("react/jsx-runtime");
 		let react = require("react");
+		react = __toESM(react, 1);
 		// src/client/im/styles/index.ts
 		/**
 		* Aggregation of every hand-written IM stylesheet.
@@ -524,6 +546,37 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
 }
 .dshc-im-errorbox__code{font-size:11px;font-weight:600;color:var(--dshc-im-danger);overflow-wrap:anywhere}
 .dshc-im-errorbox__message{font-size:12px;color:var(--dsw-alias-label-secondary);margin:0}
+
+
+.dshc-im-select-trigger{
+  display:flex;align-items:center;gap:8px;min-width:0;text-align:start;cursor:pointer;
+}
+.dshc-im-select-trigger:enabled:hover{background:var(--dshc-hover)}
+.dshc-im-select-trigger:disabled{opacity:.5;cursor:default}
+.dshc-im-select-trigger>svg{flex:none;color:var(--dshc-secondary)}
+.dshc-im-select-icon{display:inline-flex;flex:none}
+.dshc-im-select-label{flex:1;min-width:0}
+.dshc-im-sheet.dshc-im-select-sheet{
+  gap:10px;padding:10px 12px 12px;
+}
+.dshc-im-select-sheet__header{
+  display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;
+}
+.dshc-im-select-sheet__header>h2{margin:0 0 0 2px}
+.dshc-im-select-sheet__list{
+  min-height:0;max-height:320px;overflow:auto;overscroll-behavior:contain;
+  border-radius:10px;background:var(--dshc-surface);
+}
+.dshc-im-select-sheet__list:empty{display:none}
+.dshc-im-select-sheet__option{
+  display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 10px;
+  border:0;background:transparent;color:var(--dshc-text);font:inherit;text-align:start;cursor:pointer;
+}
+.dshc-im-select-sheet__option+.dshc-im-select-sheet__option{border-top:1px solid var(--dshc-im-hairline)}
+.dshc-im-select-sheet__option[aria-selected=true]{color:var(--dshc-im-accent)}
+.dshc-im-select-sheet__option[data-active=true],.dshc-im-select-sheet__option:hover{background:var(--dshc-hover)}
+.dshc-im-select-sheet__option:active{background:var(--dshc-active)}
+.dshc-im-select-sheet__empty{margin:0;padding:12px;color:var(--dshc-secondary);text-align:center}
 
 
 /* -- Tab body ------------------------------------------------------------- */
@@ -1740,6 +1793,30 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 .dshc-im-profilecard__bio{
   grid-column:1/-1;margin:0;font-size:13px;line-height:1.45;white-space:pre-wrap;
   color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;
+}
+.dshc-im-editprofile{display:flex;flex:1;flex-direction:column;min-height:0;min-width:0}
+.dshc-im-editprofile__tabs{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;flex:none;
+  padding:4px 12px 0;background:var(--dsw-alias-bg-base);
+  border-bottom:1px solid var(--dshc-im-hairline);
+}
+.dshc-im-editprofile__tab{
+  min-height:38px;padding:6px;border:0;border-bottom:2px solid transparent;border-radius:6px 6px 0 0;
+  background:transparent;color:var(--dsw-alias-label-secondary);
+  font:inherit;font-weight:600;overflow-wrap:anywhere;cursor:pointer;
+}
+.dshc-im-editprofile__tab:hover{background:var(--dshc-hover)}
+.dshc-im-editprofile__tab[aria-selected=true]{
+  border-bottom-color:var(--dshc-im-accent);color:var(--dshc-im-accent);
+}
+.dshc-im-editprofile__preview{
+  display:flex;flex-direction:column;gap:12px;margin:10px 12px 0;padding:22px 16px 16px;
+  border:1px solid var(--dshc-im-hairline);border-radius:16px;
+  background:linear-gradient(160deg,var(--dshc-active),var(--dshc-surface) 72%);
+}
+.dshc-im-editprofile__identity{display:flex;align-items:center;gap:12px;min-width:0}
+.dshc-im-editprofile__identity .dshc-im-profilecard__meta{
+  white-space:normal;overflow-wrap:anywhere;
 }
 .dshc-im-note{
   margin:0;padding:8px 16px;font-size:12px;line-height:1.45;
@@ -2986,6 +3063,217 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				children: paths.map((path, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("path", { d: path }, index))
 			});
 		}
+		// src/client/im/select-field.tsx
+		/** A labelled button that opens the searchable choice sheet for this field. */
+		function SelectField({ label, options, value, onChange, disabled, hideLabel = false, placeholder, dialogTitle, searchPlaceholder }) {
+			const { t, ui } = useImApp();
+			const labelId = (0, react.useId)();
+			const valueId = (0, react.useId)();
+			const selected = options.find((option) => option.id === value);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-field",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: "dshc-im-field__label",
+					hidden: hideLabel,
+					id: labelId,
+					children: label
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+					type: "button",
+					className: "dshc-im-field__input dshc-im-select-trigger",
+					"aria-haspopup": "dialog",
+					"aria-labelledby": `${labelId} ${valueId}`,
+					disabled: disabled || options.length === 0,
+					onClick: (event) => {
+						ui.sheet({
+							kind: "select",
+							title: dialogTitle ?? label,
+							searchPlaceholder: searchPlaceholder ?? t("Search options"),
+							options,
+							value,
+							onChange
+						}, event.currentTarget);
+					},
+					children: [
+						selected?.icon === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-select-icon",
+							"aria-hidden": "true",
+							children: selected.icon
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-select-label dshc-im-truncate",
+							id: valueId,
+							children: selected?.title ?? placeholder ?? t("Select an option")
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+							name: "chevron-down",
+							size: 16
+						})
+					]
+				})]
+			});
+		}
+		function normalizeSearch(text) {
+			return text.normalize("NFKC").toLowerCase().trim();
+		}
+		/** Search stays focused while arrow keys move the active option in the list. */
+		function SelectSheet({ config, t, onClose }) {
+			const { options, value } = config;
+			const titleId = (0, react.useId)();
+			const listId = (0, react.useId)();
+			const input = (0, react.useRef)(null);
+			const close = (0, react.useRef)(null);
+			const list = (0, react.useRef)(null);
+			const activeOption = (0, react.useRef)(null);
+			const [query, setQuery] = (0, react.useState)("");
+			const [activeId, setActiveId] = (0, react.useState)(value);
+			const search = normalizeSearch(query);
+			const visible = search === "" ? options : options.filter(({ title, keywords }) => normalizeSearch(`${title} ${keywords ?? ""}`).includes(search));
+			const activeIndex = Math.max(0, visible.findIndex((option) => option.id === activeId));
+			const active = visible[activeIndex];
+			(0, react.useLayoutEffect)(() => {
+				input.current?.focus({ preventScroll: true });
+			}, []);
+			(0, react.useLayoutEffect)(() => {
+				const option = activeOption.current;
+				const viewport = list.current;
+				if (!option || !viewport) return;
+				const optionRect = option.getBoundingClientRect();
+				const viewportRect = viewport.getBoundingClientRect();
+				if (optionRect.top < viewportRect.top) viewport.scrollTop += optionRect.top - viewportRect.top;
+				else if (optionRect.bottom > viewportRect.bottom) viewport.scrollTop += optionRect.bottom - viewportRect.bottom;
+			}, [
+				active?.id,
+				activeIndex,
+				query
+			]);
+			const choose = (id) => {
+				onClose();
+				if (id !== value) config.onChange(id);
+			};
+			const onSearchKeyDown = (event) => {
+				if (event.nativeEvent.isComposing) return;
+				if (event.key === "Enter") {
+					event.preventDefault();
+					if (active !== void 0) choose(active.id);
+					return;
+				}
+				if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+					event.preventDefault();
+					const step = event.key === "ArrowDown" ? 1 : -1;
+					const next = visible[Math.max(0, Math.min(visible.length - 1, activeIndex + step))];
+					if (next !== void 0) setActiveId(next.id);
+				}
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-im-backdrop",
+				role: "presentation",
+				onClick: onClose,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-sheet dshc-im-select-sheet",
+					role: "dialog",
+					"aria-modal": "true",
+					"aria-labelledby": titleId,
+					onClick: (event) => event.stopPropagation(),
+					onKeyDown: (event) => {
+						if (event.key !== "Tab") return;
+						event.preventDefault();
+						(event.target === close.current ? input.current : close.current)?.focus();
+					},
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-select-sheet__header",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h2", {
+								className: "dshc-im-sheet__title",
+								id: titleId,
+								children: config.title
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+								ref: close,
+								className: "dshc-im-iconbtn",
+								type: "button",
+								"aria-label": t("Close"),
+								onClick: onClose,
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+									name: "close",
+									size: 18
+								})
+							})]
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-search",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-search__glyph",
+								"aria-hidden": "true",
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+									name: "search",
+									size: 17
+								})
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+								ref: input,
+								className: "dshc-im-search__input",
+								type: "text",
+								role: "combobox",
+								"aria-label": config.searchPlaceholder,
+								"aria-controls": listId,
+								"aria-expanded": "true",
+								"aria-autocomplete": "list",
+								"aria-activedescendant": active === void 0 ? void 0 : `${listId}-${activeIndex}`,
+								placeholder: config.searchPlaceholder,
+								value: query,
+								autoComplete: "off",
+								spellCheck: false,
+								onChange: (event) => {
+									setQuery(event.currentTarget.value);
+									setActiveId(value);
+								},
+								onKeyDown: onSearchKeyDown
+							})]
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-im-select-sheet__list",
+							ref: list,
+							id: listId,
+							role: "listbox",
+							"aria-labelledby": titleId,
+							children: visible.map((option, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+								id: `${listId}-${index}`,
+								type: "button",
+								role: "option",
+								"aria-selected": option.id === value,
+								tabIndex: -1,
+								className: "dshc-im-select-sheet__option",
+								"data-active": index === activeIndex,
+								ref: index === activeIndex ? activeOption : void 0,
+								onClick: () => choose(option.id),
+								children: [
+									option.icon === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-select-icon",
+										"aria-hidden": "true",
+										children: option.icon
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-select-label dshc-im-truncate",
+										title: option.title,
+										children: option.title
+									}),
+									option.id === value && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "dshc-im-sheet__check",
+										children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+											name: "check",
+											size: 18
+										})
+									})
+								]
+							}, option.id))
+						}),
+						visible.length === 0 && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+							role: "status",
+							className: "dshc-im-select-sheet__empty",
+							children: t("No matching options. Try a different search.")
+						})
+					]
+				})
+			});
+		}
 		// src/client/im/primitives.tsx
 		/**
 		* Shared building blocks of the community-IM surface.
@@ -3344,26 +3632,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						children: hint
 					})
 				]
-			});
-		}
-		/** Labelled choice field used by room forms. */
-		function SelectField({ label, options, value, onChange, disabled }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("label", {
-				className: "dshc-im-field",
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-					className: "dshc-im-field__label",
-					children: label
-				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("select", {
-					className: "dshc-im-field__input",
-					"aria-label": label,
-					value,
-					disabled,
-					onChange: (event) => onChange(event.target.value),
-					children: options.map((option) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("option", {
-						value: option.id,
-						children: option.title
-					}, option.id))
-				})]
 			});
 		}
 		/** Filled call-to-action button. */
@@ -12032,116 +12300,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				children: category === "messages" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MessageFavorites, {}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EntityFavorites, { category })
 			});
 		}
-		// src/client/im/community-avatar.tsx
-		function CommunityAvatarEditor({ origin, current }) {
-			const { t, commands } = useImApp();
-			const [source, setSource] = (0, react.useState)();
-			const [zoom, setZoom] = (0, react.useState)(100);
-			const [issue, setIssue] = (0, react.useState)("");
-			const input = (0, react.useRef)(null);
-			const canvas = (0, react.useRef)(null);
-			const preview = source !== void 0;
-			(0, react.useEffect)(() => () => source?.close(), [source]);
-			(0, react.useEffect)(() => {
-				const context = canvas.current?.getContext("2d");
-				if (!source || !context) return;
-				const side = Math.min(source.height, source.width) * 100 / zoom;
-				context.clearRect(0, 0, 128, 128);
-				context.drawImage(source, (source.width - side) / 2, (source.height - side) / 2, side, side, 0, 0, 128, 128);
-			}, [source, zoom]);
-			const choose = async (file) => {
-				setIssue("");
-				try {
-					if (!file.type.startsWith("image/") || file.size > 16777216) throw new Error();
-					const image = await createImageBitmap(file);
-					setZoom(100);
-					setSource(image);
-				} catch {
-					setIssue("Choose a supported picture under 16 MiB.");
-				}
-			};
-			const save = async () => {
-				const output = canvas.current?.toDataURL("image/png").split(",")[1];
-				if (!output) return;
-				if (await commands.submit({
-					action: "im.account.avatar",
-					origin,
-					image: output
-				})) setSource(void 0);
-			};
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
-					type: "file",
-					accept: "image/png,image/jpeg,image/webp,image/gif,image/avif",
-					ref: input,
-					hidden: true,
-					onChange: (event) => {
-						const file = event.currentTarget.files?.[0];
-						if (file) choose(file);
-						event.currentTarget.value = "";
-					}
-				}),
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-					icon: "image",
-					title: t("Choose and crop a photo"),
-					disabled: commands.busy,
-					onClick: () => input.current?.click()
-				}),
-				issue ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-					className: "dshc-im-discovery-error",
-					role: "alert",
-					children: t(issue)
-				}) : null,
-				preview ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-					className: "dshc-im-avatar-editor",
-					children: [
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("canvas", {
-							className: "dshc-im-avatar-editor__preview",
-							width: 128,
-							height: 128,
-							ref: canvas,
-							role: "img",
-							"aria-label": t("Crop preview")
-						}),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("label", {
-							className: "dshc-im-range",
-							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Zoom") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
-								type: "range",
-								min: 100,
-								max: 300,
-								value: zoom,
-								onChange: (event) => setZoom(event.currentTarget.valueAsNumber)
-							})]
-						}),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
-							label: t("Save photo"),
-							disabled: commands.busy,
-							onClick: () => void save()
-						}),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-							label: t("Cancel"),
-							disabled: commands.busy,
-							onClick: () => setSource(void 0)
-						})
-					]
-				}) : current ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-					className: "dshc-im-pad",
-					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("img", {
-						className: "dshc-im-avatar-editor__preview",
-						src: current,
-						alt: t("Profile photo")
-					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-						label: t("Remove photo"),
-						disabled: commands.busy,
-						onClick: () => void commands.submit({
-							action: "im.account.avatar",
-							origin,
-							image: null
-						})
-					})]
-				}) : null
-			] });
-		}
 		// src/client/im/community-accounts.tsx
 		function DeviceVerification({ origin }) {
 			const { t, state } = useImApp();
@@ -12177,7 +12335,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const [passkeys, setPasskeys] = (0, react.useState)();
 			const [codes, setCodes] = (0, react.useState)([]);
 			const [addresses, setAddresses] = (0, react.useState)("");
-			const [name, setName] = (0, react.useState)("");
 			const account = accounts.find((entry) => entry.origin === selected) ?? accounts[0];
 			const origin = account?.origin;
 			const signedIn = account?.signedIn === true;
@@ -12186,12 +12343,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				setSessions(void 0);
 				setPasskeys(void 0);
 				setCodes([]);
-				setName(account?.name ?? "");
-			}, [
-				account?.name,
-				origin,
-				signedIn
-			]);
+			}, [origin, signedIn]);
 			const refreshDetails = async (action) => {
 				if (!origin) return;
 				const receipt = await commands.submit({
@@ -12236,34 +12388,23 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(DeviceVerification, { origin }),
 						signedIn ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
 							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
-								title: t("Profile on {site}", { site: addressHost(origin) }),
-								children: [
-									account.accountId ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-										icon: "copy",
-										title: t("Community account ID"),
-										subtitle: account.accountId,
-										onClick: () => void copyText(account.accountId ?? "").then(() => ui.toast(t("Copied")))
-									}) : null,
-									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
-										label: t("Display name"),
-										value: name,
-										onChange: setName,
-										maxLength: 120
-									}),
-									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
-										label: t("Save profile"),
-										disabled: commands.busy || !name.trim() || account.name === name.trim(),
-										onClick: () => void commands.submit({
-											action: "im.account.profile",
-											origin,
-											displayName: name.trim()
-										})
-									}),
-									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityAvatarEditor, {
-										origin,
-										current: account.avatarUrl
-									}, origin)
-								]
+								title: t("Account on {site}", { site: addressHost(origin) }),
+								children: [account.accountId ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+									icon: "copy",
+									title: t("Community account ID"),
+									subtitle: account.accountId,
+									onClick: () => void copyText(account.accountId ?? "").then(() => ui.toast(t("Copied")))
+								}) : null, /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+									icon: "profile",
+									title: t("Edit profile"),
+									subtitle: account.name,
+									chevron: true,
+									onClick: () => ui.push({
+										name: "settings",
+										page: "edit-profile",
+										origin
+									})
+								})]
 							}),
 							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ServicePackages, { origin }),
 							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
@@ -14652,7 +14793,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					icon: "profile",
 					tone: "accent",
 					title: t("Account"),
-					subtitle: t("Profile photo and passkeys"),
+					subtitle: t(live ? "Community sign-in and passkeys" : "Profile photo and passkeys"),
 					page: "account"
 				},
 				{
@@ -15952,21 +16093,1942 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}) }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("Change the display language in DSH settings.") })]
 			});
 		}
+		// ../../node_modules/.pnpm/@radix-ui+primitive@1.2.0/node_modules/@radix-ui/primitive/dist/index.mjs
+		var __defProp$14 = Object.defineProperty;
+		var __name$14 = (target, value) => __defProp$14(target, "name", {
+			value,
+			configurable: true
+		});
+		var canUseDOM = !!(typeof window !== "undefined" && window.document && window.document.createElement);
+		function composeEventHandlers(originalEventHandler, ourEventHandler, { checkForDefaultPrevented = true } = {}) {
+			return /* @__PURE__ */ __name$14(function handleEvent(event) {
+				originalEventHandler?.(event);
+				if (checkForDefaultPrevented === false || !event || !event.defaultPrevented) return ourEventHandler?.(event);
+			}, "handleEvent");
+		}
+		__name$14(composeEventHandlers, "composeEventHandlers");
+		function getOwnerWindow(element) {
+			if (!canUseDOM) throw new Error("Cannot access window outside of the DOM");
+			return element?.ownerDocument?.defaultView ?? window;
+		}
+		__name$14(getOwnerWindow, "getOwnerWindow");
+		function getOwnerDocument(element) {
+			if (!canUseDOM) throw new Error("Cannot access document outside of the DOM");
+			return element?.ownerDocument ?? document;
+		}
+		__name$14(getOwnerDocument, "getOwnerDocument");
+		function getActiveElement(node, activeDescendant = false) {
+			const { activeElement } = getOwnerDocument(node);
+			if (!activeElement?.nodeName) return null;
+			if (isFrame(activeElement) && activeElement.contentDocument) return getActiveElement(activeElement.contentDocument.body, activeDescendant);
+			if (activeDescendant) {
+				const id = activeElement.getAttribute("aria-activedescendant");
+				if (id) {
+					const element = getOwnerDocument(activeElement).getElementById(id);
+					if (element) return element;
+				}
+			}
+			return activeElement;
+		}
+		__name$14(getActiveElement, "getActiveElement");
+		function isFrame(element) {
+			return element.tagName === "IFRAME";
+		}
+		__name$14(isFrame, "isFrame");
+		// ../../node_modules/.pnpm/@radix-ui+react-context@1.3.0_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-context/dist/index.mjs
+		var __defProp$13 = Object.defineProperty;
+		var __name$13 = (target, value) => __defProp$13(target, "name", {
+			value,
+			configurable: true
+		});
+		// @__NO_SIDE_EFFECTS__
+		function createContext2(rootComponentName, defaultContext) {
+			const Context = react.createContext(defaultContext);
+			Context.displayName = rootComponentName + "Context";
+			const Provider = /* @__PURE__ */ __name$13((props) => {
+				const { children, ...context } = props;
+				const value = react.useMemo(() => context, Object.values(context));
+				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Context.Provider, {
+					value,
+					children
+				});
+			}, "Provider");
+			Provider.displayName = rootComponentName + "Provider";
+			function useContext2(consumerName, options = {}) {
+				const { optional = false } = options;
+				const context = react.useContext(Context);
+				if (context) return context;
+				if (defaultContext !== void 0) return defaultContext;
+				if (optional) return void 0;
+				throw new Error(`\`${consumerName}\` must be used within \`${rootComponentName}\``);
+			}
+			__name$13(useContext2, "useContext");
+			return [Provider, useContext2];
+		}
+		__name$13(createContext2, "createContext");
+		// @__NO_SIDE_EFFECTS__
+		function createContextScope(scopeName, createContextScopeDeps = []) {
+			let defaultContexts = [];
+			function createContext3(rootComponentName, defaultContext) {
+				const BaseContext = react.createContext(defaultContext);
+				BaseContext.displayName = rootComponentName + "Context";
+				const index = defaultContexts.length;
+				defaultContexts = [...defaultContexts, defaultContext];
+				const Provider = /* @__PURE__ */ __name$13((props) => {
+					const { scope, children, ...context } = props;
+					const Context = scope?.[scopeName]?.[index] || BaseContext;
+					const value = react.useMemo(() => context, Object.values(context));
+					return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Context.Provider, {
+						value,
+						children
+					});
+				}, "Provider");
+				Provider.displayName = rootComponentName + "Provider";
+				function useContext2(consumerName, scope, options = {}) {
+					const { optional = false } = options;
+					const Context = scope?.[scopeName]?.[index] || BaseContext;
+					const context = react.useContext(Context);
+					if (context) return context;
+					if (defaultContext !== void 0) return defaultContext;
+					if (optional) return void 0;
+					throw new Error(`\`${consumerName}\` must be used within \`${rootComponentName}\``);
+				}
+				__name$13(useContext2, "useContext");
+				return [Provider, useContext2];
+			}
+			__name$13(createContext3, "createContext");
+			const createScope = /* @__PURE__ */ __name$13(() => {
+				const scopeContexts = defaultContexts.map((defaultContext) => {
+					return react.createContext(defaultContext);
+				});
+				return /* @__PURE__ */ __name$13(function useScope(scope) {
+					const contexts = scope?.[scopeName] || scopeContexts;
+					return react.useMemo(() => ({ [`__scope${scopeName}`]: {
+						...scope,
+						[scopeName]: contexts
+					} }), [scope, contexts]);
+				}, "useScope");
+			}, "createScope");
+			createScope.scopeName = scopeName;
+			return [createContext3, composeContextScopes(createScope, ...createContextScopeDeps)];
+		}
+		__name$13(createContextScope, "createContextScope");
+		function composeContextScopes(...scopes) {
+			const baseScope = scopes[0];
+			if (scopes.length === 1) return baseScope;
+			const createScope = /* @__PURE__ */ __name$13(() => {
+				const scopeHooks = scopes.map((createScope2) => ({
+					useScope: createScope2(),
+					scopeName: createScope2.scopeName
+				}));
+				return /* @__PURE__ */ __name$13(function useComposedScopes(overrideScopes) {
+					const nextScopes = scopeHooks.reduce((nextScopes2, { useScope, scopeName }) => {
+						const currentScope = useScope(overrideScopes)[`__scope${scopeName}`];
+						return {
+							...nextScopes2,
+							...currentScope
+						};
+					}, {});
+					return react.useMemo(() => ({ [`__scope${baseScope.scopeName}`]: nextScopes }), [nextScopes]);
+				}, "useComposedScopes");
+			}, "createScope");
+			createScope.scopeName = baseScope.scopeName;
+			return createScope;
+		}
+		__name$13(composeContextScopes, "composeContextScopes");
+		// ../../node_modules/.pnpm/@radix-ui+react-compose-refs@1.1.5_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-compose-refs/dist/index.mjs
+		var __defProp$12 = Object.defineProperty;
+		var __name$12 = (target, value) => __defProp$12(target, "name", {
+			value,
+			configurable: true
+		});
+		function setRef$1(ref, value) {
+			if (typeof ref === "function") return ref(value);
+			else if (ref !== null && ref !== void 0) ref.current = value;
+		}
+		__name$12(setRef$1, "setRef");
+		function composeRefs(...refs) {
+			return (node) => {
+				let hasCleanup = false;
+				const cleanups = refs.map((ref) => {
+					const cleanup = setRef$1(ref, node);
+					if (!hasCleanup && typeof cleanup == "function") hasCleanup = true;
+					return cleanup;
+				});
+				if (hasCleanup) return () => {
+					for (let i = 0; i < cleanups.length; i++) {
+						const cleanup = cleanups[i];
+						if (typeof cleanup == "function") cleanup();
+						else setRef$1(refs[i], null);
+					}
+				};
+			};
+		}
+		__name$12(composeRefs, "composeRefs");
+		function useComposedRefs(...refs) {
+			return react.useCallback(composeRefs(...refs), refs);
+		}
+		__name$12(useComposedRefs, "useComposedRefs");
+		// ../../node_modules/.pnpm/@radix-ui+react-slot@1.5.0_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-slot/dist/index.mjs
+		var __defProp$11 = Object.defineProperty;
+		var __name$11 = (target, value) => __defProp$11(target, "name", {
+			value,
+			configurable: true
+		});
+		// @__NO_SIDE_EFFECTS__
+		function createSlot(ownerName) {
+			const Slot2 = react.forwardRef((props, forwardedRef) => {
+				let { children, ...slotProps } = props;
+				let slottableElement = null;
+				let hasSlottable = false;
+				const newChildren = [];
+				children = useUnwrappedLazy(children);
+				react.Children.forEach(children, (maybeSlottable) => {
+					if (isSlottable(maybeSlottable)) {
+						hasSlottable = true;
+						const slottable = maybeSlottable;
+						let child = "child" in slottable.props ? slottable.props.child : slottable.props.children;
+						while (isLazyComponent(child) && typeof use === "function") child = use(child._payload);
+						slottableElement = getSlottableElementFromSlottable(slottable, child);
+						newChildren.push(slottableElement?.props?.children);
+					} else newChildren.push(maybeSlottable);
+				});
+				if (slottableElement) slottableElement = react.cloneElement(slottableElement, void 0, newChildren);
+				else if (!hasSlottable && react.Children.count(children) === 1 && react.isValidElement(children)) slottableElement = children;
+				const slottableElementRef = slottableElement ? getElementRef$1(slottableElement) : void 0;
+				const composedRef = useComposedRefs(forwardedRef, slottableElementRef);
+				if (!slottableElement) {
+					if (children || children === 0) throw new Error(hasSlottable ? createSlottableError(ownerName) : createSlotError(ownerName));
+					return children;
+				}
+				const mergedProps = mergeProps(slotProps, slottableElement.props ?? {});
+				if (slottableElement.type !== react.Fragment) mergedProps.ref = forwardedRef ? composedRef : slottableElementRef;
+				return react.cloneElement(slottableElement, mergedProps);
+			});
+			Slot2.displayName = `${ownerName}.Slot`;
+			return Slot2;
+		}
+		__name$11(createSlot, "createSlot");
+		var SLOTTABLE_IDENTIFIER = Symbol.for("radix.slottable");
+		// @__NO_SIDE_EFFECTS__
+		function createSlottable(ownerName) {
+			const Slottable2 = /* @__PURE__ */ __name$11((props) => "child" in props ? props.children(props.child) : props.children, "Slottable");
+			Slottable2.displayName = `${ownerName}.Slottable`;
+			Slottable2.__radixId = SLOTTABLE_IDENTIFIER;
+			return Slottable2;
+		}
+		__name$11(createSlottable, "createSlottable");
+		var getSlottableElementFromSlottable = /* @__PURE__ */ __name$11((slottable, child) => {
+			if ("child" in slottable.props) {
+				if (!react.isValidElement(child)) return null;
+				return react.cloneElement(child, void 0, slottable.props.children(child.props.children));
+			}
+			return react.isValidElement(child) ? child : null;
+		}, "getSlottableElementFromSlottable");
+		function mergeProps(slotProps, childProps) {
+			const overrideProps = { ...childProps };
+			for (const propName in childProps) {
+				const slotPropValue = slotProps[propName];
+				const childPropValue = childProps[propName];
+				if (/^on[A-Z]/.test(propName)) {
+					if (slotPropValue && childPropValue) overrideProps[propName] = (...args) => {
+						const result = childPropValue(...args);
+						slotPropValue(...args);
+						return result;
+					};
+					else if (slotPropValue) overrideProps[propName] = slotPropValue;
+				} else if (propName === "style") overrideProps[propName] = {
+					...slotPropValue,
+					...childPropValue
+				};
+				else if (propName === "className") overrideProps[propName] = [slotPropValue, childPropValue].filter(Boolean).join(" ");
+				else if (propName === "aria-describedby") overrideProps[propName] = concatAriaDescribedby(childPropValue, slotPropValue);
+			}
+			return {
+				...slotProps,
+				...overrideProps
+			};
+		}
+		__name$11(mergeProps, "mergeProps");
+		function getElementRef$1(element) {
+			let getter = Object.getOwnPropertyDescriptor(element.props, "ref")?.get;
+			let mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
+			if (mayWarn) return element.ref;
+			getter = Object.getOwnPropertyDescriptor(element, "ref")?.get;
+			mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
+			if (mayWarn) return element.props.ref;
+			return element.props.ref || element.ref;
+		}
+		__name$11(getElementRef$1, "getElementRef");
+		function isSlottable(child) {
+			return react.isValidElement(child) && typeof child.type === "function" && "__radixId" in child.type && child.type.__radixId === SLOTTABLE_IDENTIFIER;
+		}
+		__name$11(isSlottable, "isSlottable");
+		var REACT_LAZY_TYPE = Symbol.for("react.lazy");
+		function isLazyComponent(element) {
+			return element != null && typeof element === "object" && "$$typeof" in element && element.$$typeof === REACT_LAZY_TYPE && "_payload" in element && isPromiseLike(element._payload);
+		}
+		__name$11(isLazyComponent, "isLazyComponent");
+		function isPromiseLike(value) {
+			return typeof value === "object" && value !== null && "then" in value;
+		}
+		__name$11(isPromiseLike, "isPromiseLike");
+		function useUnwrappedLazy(value) {
+			let unwrapped = value;
+			while (isLazyComponent(unwrapped) && typeof use === "function") unwrapped = use(unwrapped._payload);
+			return unwrapped;
+		}
+		__name$11(useUnwrappedLazy, "useUnwrappedLazy");
+		function concatAriaDescribedby(...values) {
+			const ids = /* @__PURE__ */ new Set();
+			for (const value of values) {
+				if (typeof value !== "string") continue;
+				for (const id of String(value).trim().split(/\s+/)) if (id) ids.add(id);
+			}
+			return ids.size > 0 ? Array.from(ids).join(" ") : void 0;
+		}
+		__name$11(concatAriaDescribedby, "concatAriaDescribedby");
+		var createSlotError = /* @__PURE__ */ __name$11((ownerName) => {
+			return `${ownerName} failed to slot onto its children. Expected a single React element child or \`Slottable\`.`;
+		}, "createSlotError");
+		var createSlottableError = /* @__PURE__ */ __name$11((ownerName) => {
+			return `${ownerName} failed to slot onto its \`Slottable\`. Expected \`Slottable\` to receive a single React element child.`;
+		}, "createSlottableError");
+		var use = react[" use ".trim().toString()];
+		// ../../node_modules/.pnpm/@radix-ui+react-use-layout-effect@1.1.4_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-layout-effect/dist/index.mjs
+		var useLayoutEffect2 = globalThis?.document ? react.useLayoutEffect : () => {};
+		// ../../node_modules/.pnpm/@radix-ui+react-collection@1.2.0_@types+react-dom@18.3.7_@types+react@18.3.31__@types+r_29ff9f1d1dc2d646c02cf72aa2caa6cf/node_modules/@radix-ui/react-collection/dist/index.mjs
+		var __defProp$10 = Object.defineProperty;
+		var __name$10 = (target, value) => __defProp$10(target, "name", {
+			value,
+			configurable: true
+		});
+		// @__NO_SIDE_EFFECTS__
+		function createCollection(name) {
+			const PROVIDER_NAME = name + "CollectionProvider";
+			const [createCollectionContext, createCollectionScope] = /* @__PURE__ */ createContextScope(PROVIDER_NAME);
+			const [CollectionProviderImpl, useCollectionContext] = createCollectionContext(PROVIDER_NAME, {
+				collectionRef: { current: null },
+				itemMap: /* @__PURE__ */ new Map()
+			});
+			const CollectionProvider = /* @__PURE__ */ __name$10((props) => {
+				const { scope, children } = props;
+				const ref = react.useRef(null);
+				const itemMap = react.useRef(/* @__PURE__ */ new Map()).current;
+				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionProviderImpl, {
+					scope,
+					itemMap,
+					collectionRef: ref,
+					children
+				});
+			}, "CollectionProvider");
+			CollectionProvider.displayName = PROVIDER_NAME;
+			const COLLECTION_SLOT_NAME = name + "CollectionSlot";
+			const CollectionSlotImpl = /* @__PURE__ */ createSlot(COLLECTION_SLOT_NAME);
+			const CollectionSlot = react.forwardRef((props, forwardedRef) => {
+				const { scope, children } = props;
+				const composedRefs = useComposedRefs(forwardedRef, useCollectionContext(COLLECTION_SLOT_NAME, scope).collectionRef);
+				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionSlotImpl, {
+					ref: composedRefs,
+					children
+				});
+			});
+			CollectionSlot.displayName = COLLECTION_SLOT_NAME;
+			const ITEM_SLOT_NAME = name + "CollectionItemSlot";
+			const ITEM_DATA_ATTR = "data-radix-collection-item";
+			const CollectionItemSlotImpl = /* @__PURE__ */ createSlot(ITEM_SLOT_NAME);
+			const CollectionItemSlot = react.forwardRef((props, forwardedRef) => {
+				const { scope, children, ...itemData } = props;
+				const ref = react.useRef(null);
+				const composedRefs = useComposedRefs(forwardedRef, ref);
+				const context = useCollectionContext(ITEM_SLOT_NAME, scope);
+				react.useEffect(() => {
+					context.itemMap.set(ref, {
+						ref,
+						...itemData
+					});
+					return () => void context.itemMap.delete(ref);
+				});
+				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionItemSlotImpl, {
+					[ITEM_DATA_ATTR]: "",
+					ref: composedRefs,
+					children
+				});
+			});
+			CollectionItemSlot.displayName = ITEM_SLOT_NAME;
+			function useCollection(scope) {
+				const context = useCollectionContext(name + "CollectionConsumer", scope);
+				return react.useCallback(() => {
+					const collectionNode = context.collectionRef.current;
+					if (!collectionNode) return [];
+					const orderedNodes = Array.from(collectionNode.querySelectorAll(`[${ITEM_DATA_ATTR}]`));
+					return Array.from(context.itemMap.values()).sort((a, b) => orderedNodes.indexOf(a.ref.current) - orderedNodes.indexOf(b.ref.current));
+				}, [context.collectionRef, context.itemMap]);
+			}
+			__name$10(useCollection, "useCollection");
+			return [
+				{
+					Provider: CollectionProvider,
+					Slot: CollectionSlot,
+					ItemSlot: CollectionItemSlot
+				},
+				useCollection,
+				createCollectionScope
+			];
+		}
+		__name$10(createCollection, "createCollection");
+		var __instanciated = /* @__PURE__ */ new WeakMap();
+		var OrderedDict = class _OrderedDict extends Map {
+			static {
+				__name$10(this, "OrderedDict");
+			}
+			#keys;
+			constructor(entries) {
+				super(entries);
+				this.#keys = [...super.keys()];
+				__instanciated.set(this, true);
+			}
+			set(key, value) {
+				if (__instanciated.get(this) && !this.has(key)) this.#keys.push(key);
+				super.set(key, value);
+				return this;
+			}
+			/**
+			* Sets a key-value pair so that it ends up at the given index.
+			* - Existing keys are moved
+			* - Negative indices count from the end of the resulting dictionary, so
+			*   inserting at -1 makes the item the last one, -2 the second to last, etc.
+			* - Out-of-range indices are clamped
+			*/
+			insert(index, key, value) {
+				const has = this.has(key);
+				const finalSize = has ? this.size : this.size + 1;
+				const relativeIndex = toSafeInteger(index);
+				const targetIndex = relativeIndex >= 0 ? Math.min(relativeIndex, finalSize - 1) : Math.max(finalSize + relativeIndex, 0);
+				if (has ? this.#keys.indexOf(key) === targetIndex : targetIndex === this.size) {
+					this.set(key, value);
+					return this;
+				}
+				const keys = this.#keys.filter((existingKey) => existingKey !== key);
+				keys.splice(targetIndex, 0, key);
+				const entries = keys.map((entryKey) => [entryKey, entryKey === key ? value : this.get(entryKey)]);
+				this.clear();
+				for (const [entryKey, entryValue] of entries) this.set(entryKey, entryValue);
+				return this;
+			}
+			with(index, key, value) {
+				const copy = new _OrderedDict(this);
+				copy.insert(index, key, value);
+				return copy;
+			}
+			before(key) {
+				const index = this.#keys.indexOf(key) - 1;
+				if (index < 0) return;
+				return this.entryAt(index);
+			}
+			/**
+			* Sets a new key-value pair at the position before the given key.
+			*/
+			setBefore(key, newKey, value) {
+				const index = this.#keys.indexOf(key);
+				if (index === -1) return this;
+				const currentIndex = this.#keys.indexOf(newKey);
+				const targetIndex = currentIndex !== -1 && currentIndex < index ? index - 1 : index;
+				return this.insert(targetIndex, newKey, value);
+			}
+			after(key) {
+				let index = this.#keys.indexOf(key);
+				index = index === -1 || index === this.size - 1 ? -1 : index + 1;
+				if (index === -1) return;
+				return this.entryAt(index);
+			}
+			/**
+			* Sets a new key-value pair at the position after the given key.
+			*/
+			setAfter(key, newKey, value) {
+				const index = this.#keys.indexOf(key);
+				if (index === -1) return this;
+				const currentIndex = this.#keys.indexOf(newKey);
+				const targetIndex = currentIndex !== -1 && currentIndex <= index ? index : index + 1;
+				return this.insert(targetIndex, newKey, value);
+			}
+			first() {
+				return this.entryAt(0);
+			}
+			last() {
+				return this.entryAt(-1);
+			}
+			clear() {
+				this.#keys = [];
+				return super.clear();
+			}
+			delete(key) {
+				const deleted = super.delete(key);
+				if (deleted) this.#keys.splice(this.#keys.indexOf(key), 1);
+				return deleted;
+			}
+			deleteAt(index) {
+				const key = this.keyAt(index);
+				if (key !== void 0) return this.delete(key);
+				return false;
+			}
+			at(index) {
+				const key = at(this.#keys, index);
+				if (key !== void 0) return this.get(key);
+			}
+			entryAt(index) {
+				const key = at(this.#keys, index);
+				if (key !== void 0) return [key, this.get(key)];
+			}
+			indexOf(key) {
+				return this.#keys.indexOf(key);
+			}
+			keyAt(index) {
+				return at(this.#keys, index);
+			}
+			from(key, offset) {
+				const index = this.indexOf(key);
+				if (index === -1) return;
+				let dest = index + offset;
+				if (dest < 0) dest = 0;
+				if (dest >= this.size) dest = this.size - 1;
+				return this.at(dest);
+			}
+			keyFrom(key, offset) {
+				const index = this.indexOf(key);
+				if (index === -1) return;
+				let dest = index + offset;
+				if (dest < 0) dest = 0;
+				if (dest >= this.size) dest = this.size - 1;
+				return this.keyAt(dest);
+			}
+			find(predicate, thisArg) {
+				let index = 0;
+				for (const entry of this) {
+					if (Reflect.apply(predicate, thisArg, [
+						entry,
+						index,
+						this
+					])) return entry;
+					index++;
+				}
+			}
+			findIndex(predicate, thisArg) {
+				let index = 0;
+				for (const entry of this) {
+					if (Reflect.apply(predicate, thisArg, [
+						entry,
+						index,
+						this
+					])) return index;
+					index++;
+				}
+				return -1;
+			}
+			filter(predicate, thisArg) {
+				const entries = [];
+				let index = 0;
+				for (const entry of this) {
+					if (Reflect.apply(predicate, thisArg, [
+						entry,
+						index,
+						this
+					])) entries.push(entry);
+					index++;
+				}
+				return new _OrderedDict(entries);
+			}
+			map(callbackfn, thisArg) {
+				const entries = [];
+				let index = 0;
+				for (const entry of this) {
+					entries.push([entry[0], Reflect.apply(callbackfn, thisArg, [
+						entry,
+						index,
+						this
+					])]);
+					index++;
+				}
+				return new _OrderedDict(entries);
+			}
+			reduce(...args) {
+				const [callbackfn, initialValue] = args;
+				const hasInitialValue = args.length > 1;
+				if (!hasInitialValue && this.size === 0) throw new TypeError("Reduce of empty OrderedDict with no initial value");
+				let index = 0;
+				let accumulator = initialValue;
+				for (const entry of this) {
+					if (index === 0 && !hasInitialValue) accumulator = entry;
+					else accumulator = Reflect.apply(callbackfn, this, [
+						accumulator,
+						entry,
+						index,
+						this
+					]);
+					index++;
+				}
+				return accumulator;
+			}
+			reduceRight(...args) {
+				const [callbackfn, initialValue] = args;
+				const hasInitialValue = args.length > 1;
+				if (!hasInitialValue && this.size === 0) throw new TypeError("Reduce of empty OrderedDict with no initial value");
+				let accumulator = initialValue;
+				for (let index = this.size - 1; index >= 0; index--) {
+					const entry = this.entryAt(index);
+					if (index === this.size - 1 && !hasInitialValue) accumulator = entry;
+					else accumulator = Reflect.apply(callbackfn, this, [
+						accumulator,
+						entry,
+						index,
+						this
+					]);
+				}
+				return accumulator;
+			}
+			/**
+			* Sorts the dictionary in place. This method mutates the dictionary and
+			* returns a reference to the same object
+			*
+			* @param compareFn Function used to determine the order of the elements. It
+			* is expected to return a negative value if the first argument is less than
+			* the second argument, zero if they're equal, and a positive value otherwise.
+			*/
+			sort(compareFn) {
+				if (typeof compareFn !== "function") throw new TypeError(`OrderedDict.sort requires a compare function`);
+				const entries = [...this.entries()].sort(compareFn);
+				this.clear();
+				for (const [key, value] of entries) this.set(key, value);
+				return this;
+			}
+			/**
+			* Returns a copy of the dictionary with its elements sorted.
+			*
+			* @param compareFn Function used to determine the order of the elements. It
+			* is expected to return a negative value if the first argument is less than
+			* the second argument, zero if they're equal, and a positive value otherwise.
+			*/
+			toSorted(compareFn) {
+				if (typeof compareFn !== "function") throw new TypeError(`OrderedDict.toSorted requires a compare function`);
+				const entries = [...this.entries()].sort(compareFn);
+				return new _OrderedDict(entries);
+			}
+			toReversed() {
+				const reversed = new _OrderedDict();
+				for (let index = this.size - 1; index >= 0; index--) {
+					const key = this.keyAt(index);
+					const element = this.get(key);
+					reversed.set(key, element);
+				}
+				return reversed;
+			}
+			toSpliced(...args) {
+				const entries = [...this.entries()];
+				entries.splice(...args);
+				return new _OrderedDict(entries);
+			}
+			slice(start, end) {
+				const result = new _OrderedDict();
+				for (const key of this.#keys.slice(start, end)) result.set(key, this.get(key));
+				return result;
+			}
+			every(predicate, thisArg) {
+				let index = 0;
+				for (const entry of this) {
+					if (!Reflect.apply(predicate, thisArg, [
+						entry,
+						index,
+						this
+					])) return false;
+					index++;
+				}
+				return true;
+			}
+			some(predicate, thisArg) {
+				let index = 0;
+				for (const entry of this) {
+					if (Reflect.apply(predicate, thisArg, [
+						entry,
+						index,
+						this
+					])) return true;
+					index++;
+				}
+				return false;
+			}
+		};
+		function at(array, index) {
+			if ("at" in Array.prototype) return Array.prototype.at.call(array, index);
+			const actualIndex = toSafeIndex(array, index);
+			return actualIndex === -1 ? void 0 : array[actualIndex];
+		}
+		__name$10(at, "at");
+		function toSafeIndex(array, index) {
+			const length = array.length;
+			const relativeIndex = toSafeInteger(index);
+			const actualIndex = relativeIndex >= 0 ? relativeIndex : length + relativeIndex;
+			return actualIndex < 0 || actualIndex >= length ? -1 : actualIndex;
+		}
+		__name$10(toSafeIndex, "toSafeIndex");
+		function toSafeInteger(number) {
+			return number !== number || number === 0 ? 0 : Math.trunc(number);
+		}
+		__name$10(toSafeInteger, "toSafeInteger");
+		// @__NO_SIDE_EFFECTS__
+		function createCollection2(name) {
+			const PROVIDER_NAME = name + "CollectionProvider";
+			const [createCollectionContext, createCollectionScope] = /* @__PURE__ */ createContextScope(PROVIDER_NAME);
+			const [CollectionStableContextProvider, useStableCollectionContext] = createCollectionContext(PROVIDER_NAME);
+			CollectionStableContextProvider.displayName = name + "CollectionStableContextProvider";
+			const [CollectionStatefulContextProvider, useStatefulCollectionContext] = createCollectionContext(PROVIDER_NAME);
+			CollectionStatefulContextProvider.displayName = name + "CollectionStatefulContextProvider";
+			const CollectionProvider = /* @__PURE__ */ __name$10(({ state, ...props }) => {
+				return state ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionProviderImpl, {
+					...props,
+					state
+				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionInit, { ...props });
+			}, "CollectionProvider");
+			CollectionProvider.displayName = PROVIDER_NAME;
+			const CollectionInit = /* @__PURE__ */ __name$10((props) => {
+				const state = useInitCollection();
+				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionProviderImpl, {
+					...props,
+					state
+				});
+			}, "CollectionInit");
+			CollectionInit.displayName = name + "CollectionInit";
+			const CollectionProviderImpl = /* @__PURE__ */ __name$10((props) => {
+				const { scope, children, state } = props;
+				const ref = react.useRef(null);
+				const [collectionElement, setCollectionElement] = react.useState(null);
+				const composeRefs = useComposedRefs(ref, setCollectionElement);
+				const [collection, setCollection] = state;
+				const registryRef = react.useRef(new OrderedDict());
+				const getCollection = react.useCallback(() => {
+					const registry = registryRef.current;
+					if (!isInDocumentOrder(registry)) registry.sort(sortByDocumentPosition);
+					return registry;
+				}, []);
+				react.useEffect(() => {
+					if (!collectionElement) return;
+					const observer = getChildListObserver(() => {
+						setCollection((map) => {
+							const sorted = map.toSorted(sortByDocumentPosition);
+							return sorted.some(([key], index) => map.keyAt(index) !== key) ? sorted : map;
+						});
+					});
+					observer.observe(collectionElement, {
+						childList: true,
+						subtree: true
+					});
+					return () => {
+						observer.disconnect();
+					};
+				}, [collectionElement, setCollection]);
+				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionStableContextProvider, {
+					scope,
+					collectionElementRef: composeRefs,
+					collectionElementRefObject: ref,
+					getCollection,
+					setCollection,
+					registryRef,
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionStatefulContextProvider, {
+						scope,
+						collectionElement,
+						collection,
+						children
+					})
+				});
+			}, "CollectionProviderImpl");
+			CollectionProviderImpl.displayName = name + "CollectionProviderImpl";
+			const COLLECTION_SLOT_NAME = name + "CollectionSlot";
+			const CollectionSlotImpl = /* @__PURE__ */ createSlot(COLLECTION_SLOT_NAME);
+			const CollectionSlot = react.forwardRef((props, forwardedRef) => {
+				const { scope, children } = props;
+				const composedRefs = useComposedRefs(forwardedRef, useStableCollectionContext(COLLECTION_SLOT_NAME, scope).collectionElementRef);
+				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionSlotImpl, {
+					ref: composedRefs,
+					children
+				});
+			});
+			CollectionSlot.displayName = COLLECTION_SLOT_NAME;
+			const ITEM_SLOT_NAME = name + "CollectionItemSlot";
+			const ITEM_DATA_ATTR = "data-radix-collection-item";
+			const CollectionItemSlotImpl = /* @__PURE__ */ createSlot(ITEM_SLOT_NAME);
+			const CollectionItemSlot = react.forwardRef((props, forwardedRef) => {
+				const { scope, children, ...itemData } = props;
+				const ref = react.useRef(null);
+				const { setCollection, registryRef } = useStableCollectionContext(ITEM_SLOT_NAME, scope);
+				const itemDataRef = react.useRef(itemData);
+				if (!shallowEqual(itemDataRef.current, itemData)) itemDataRef.current = itemData;
+				const memoizedItemData = itemDataRef.current;
+				const composedRefs = useComposedRefs(forwardedRef, react.useCallback((node) => {
+					const registry = registryRef.current;
+					if (node) registry.set(node, {
+						...itemDataRef.current,
+						element: node
+					});
+					else if (ref.current) registry.delete(ref.current);
+				}, [registryRef]), ref);
+				useLayoutEffect2(() => {
+					const node = ref.current;
+					const registry = registryRef.current;
+					if (node && registry.has(node)) registry.set(node, {
+						...memoizedItemData,
+						element: node
+					});
+				}, [memoizedItemData, registryRef]);
+				const registeredRef = react.useRef(null);
+				react.useEffect(() => {
+					const element = ref.current;
+					const registered = registeredRef.current;
+					if ((registered?.element ?? null) === element && (!element || registered?.itemData === memoizedItemData)) return;
+					registeredRef.current = element ? {
+						element,
+						itemData: memoizedItemData
+					} : null;
+					setCollection((map) => {
+						const next = new OrderedDict(map);
+						if (registered && registered.element !== element) next.delete(registered.element);
+						if (element) next.set(element, {
+							...memoizedItemData,
+							element
+						});
+						return next.sort(sortByDocumentPosition);
+					});
+				});
+				react.useEffect(() => {
+					return () => {
+						const registered = registeredRef.current;
+						registeredRef.current = null;
+						if (!registered) return;
+						setCollection((map) => {
+							if (!map.has(registered.element)) return map;
+							const next = new OrderedDict(map);
+							next.delete(registered.element);
+							return next;
+						});
+					};
+				}, [setCollection]);
+				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CollectionItemSlotImpl, {
+					[ITEM_DATA_ATTR]: "",
+					ref: composedRefs,
+					children
+				});
+			});
+			CollectionItemSlot.displayName = ITEM_SLOT_NAME;
+			function useInitCollection() {
+				return react.useState(new OrderedDict());
+			}
+			__name$10(useInitCollection, "useInitCollection");
+			function useCollection(scope) {
+				const { collection } = useStatefulCollectionContext(name + "CollectionConsumer", scope);
+				return collection;
+			}
+			__name$10(useCollection, "useCollection");
+			function useGetCollection(scope) {
+				const { getCollection } = useStableCollectionContext(name + "CollectionConsumer", scope);
+				return getCollection;
+			}
+			__name$10(useGetCollection, "useGetCollection");
+			return [{
+				Provider: CollectionProvider,
+				Slot: CollectionSlot,
+				ItemSlot: CollectionItemSlot
+			}, {
+				createCollectionScope,
+				useCollection,
+				useGetCollection,
+				useInitCollection
+			}];
+		}
+		__name$10(createCollection2, "createCollection");
+		function shallowEqual(a, b) {
+			if (a === b) return true;
+			if (typeof a !== "object" || typeof b !== "object") return false;
+			if (a == null || b == null) return false;
+			const keysA = Object.keys(a);
+			const keysB = Object.keys(b);
+			if (keysA.length !== keysB.length) return false;
+			for (const key of keysA) {
+				if (!Object.prototype.hasOwnProperty.call(b, key)) return false;
+				if (a[key] !== b[key]) return false;
+			}
+			return true;
+		}
+		__name$10(shallowEqual, "shallowEqual");
+		function isElementPreceding(a, b) {
+			return !!(b.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_PRECEDING);
+		}
+		__name$10(isElementPreceding, "isElementPreceding");
+		function isInDocumentOrder(dict) {
+			let previous;
+			for (const element of dict.keys()) {
+				if (previous) {
+					const position = previous.compareDocumentPosition(element);
+					if (!(position & Node.DOCUMENT_POSITION_DISCONNECTED) && position & Node.DOCUMENT_POSITION_PRECEDING) return false;
+				}
+				previous = element;
+			}
+			return true;
+		}
+		__name$10(isInDocumentOrder, "isInDocumentOrder");
+		function sortByDocumentPosition(a, b) {
+			return !a[1].element || !b[1].element ? 0 : isElementPreceding(a[1].element, b[1].element) ? -1 : 1;
+		}
+		__name$10(sortByDocumentPosition, "sortByDocumentPosition");
+		function getChildListObserver(callback) {
+			return new MutationObserver((mutationsList) => {
+				for (const mutation of mutationsList) if (mutation.type === "childList") {
+					callback();
+					return;
+				}
+			});
+		}
+		__name$10(getChildListObserver, "getChildListObserver");
+		// ../../node_modules/.pnpm/@radix-ui+react-id@1.1.4_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-id/dist/index.mjs
+		var __defProp$9 = Object.defineProperty;
+		var __name$9 = (target, value) => __defProp$9(target, "name", {
+			value,
+			configurable: true
+		});
+		var useReactId = react[" useId ".trim().toString()] || (() => void 0);
+		var count = 0;
+		function useId$2(deterministicId) {
+			const [id, setId] = react.useState(useReactId());
+			useLayoutEffect2(() => {
+				if (!deterministicId) setId((reactId) => reactId ?? String(count++));
+			}, [deterministicId]);
+			return deterministicId || (id ? `radix-${id}` : "");
+		}
+		__name$9(useId$2, "useId");
+		// src/client/shims/react-dom.ts
+		/**
+		* Narrow stand-in for `react-dom` inside the DSH client bundle.
+		*
+		* `@radix-ui/react-primitive` imports `react-dom` solely for `flushSync` when it
+		* dispatches a discrete custom event. The DSH host module table provides `react`
+		* and `react/jsx-runtime` but not `react-dom` (ADR-0005), and pulling the real
+		* DOM renderer into a classic script would both break the loader contract and
+		* need a document at module-evaluation time.
+		*
+		* Radix does not require React's batching semantics here: `flushSync` wraps a
+		* synchronous `dispatchEvent`, so invoking the callback directly is equivalent.
+		* This shim is wired into `build-client.mjs` by exact alias; `react-dom/client`
+		* used by the standalone preview is resolved normally and never reaches it.
+		* @module
+		*/
+		/** Run a synchronous callback immediately. */
+		function flushSync(callback) {
+			callback();
+		}
+		// ../../node_modules/.pnpm/@radix-ui+react-primitive@2.2.0_@types+react-dom@18.3.7_@types+react@18.3.31__@types+re_287b08646cf222d74794c4d70561c54c/node_modules/@radix-ui/react-primitive/dist/index.mjs
+		var __defProp$8 = Object.defineProperty;
+		var __name$8 = (target, value) => __defProp$8(target, "name", {
+			value,
+			configurable: true
+		});
+		var Primitive = [
+			"a",
+			"button",
+			"div",
+			"form",
+			"h2",
+			"h3",
+			"img",
+			"input",
+			"label",
+			"li",
+			"nav",
+			"ol",
+			"p",
+			"select",
+			"span",
+			"svg",
+			"ul"
+		].reduce((primitive, node) => {
+			const Slot = /* @__PURE__ */ createSlot(`Primitive.${node}`);
+			const Node = react.forwardRef((props, forwardedRef) => {
+				const { asChild, ...primitiveProps } = props;
+				const Comp = asChild ? Slot : node;
+				if (typeof window !== "undefined") window[Symbol.for("radix-ui")] = true;
+				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Comp, {
+					...primitiveProps,
+					ref: forwardedRef
+				});
+			});
+			Node.displayName = `Primitive.${node}`;
+			return {
+				...primitive,
+				[node]: Node
+			};
+		}, {});
+		function dispatchDiscreteCustomEvent(target, event) {
+			if (target) flushSync(() => target.dispatchEvent(event));
+		}
+		__name$8(dispatchDiscreteCustomEvent, "dispatchDiscreteCustomEvent");
+		// ../../node_modules/.pnpm/@radix-ui+react-use-callback-ref@1.1.5_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-callback-ref/dist/index.mjs
+		var __defProp$7 = Object.defineProperty;
+		var __name$7 = (target, value) => __defProp$7(target, "name", {
+			value,
+			configurable: true
+		});
+		var useReactInsertionEffect$1 = react[" useInsertionEffect ".trim().toString()];
+		function useCallbackRef(callback) {
+			const callbackRef = react.useRef(callback);
+			if (typeof useReactInsertionEffect$1 === "function") useReactInsertionEffect$1(() => {
+				callbackRef.current = callback;
+			});
+			else useLayoutEffect2(() => {
+				callbackRef.current = callback;
+			});
+			return react.useMemo(() => ((...args) => callbackRef.current?.(...args)), []);
+		}
+		__name$7(useCallbackRef, "useCallbackRef");
+		// ../../node_modules/.pnpm/@radix-ui+react-use-effect-event@0.0.5_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-effect-event/dist/index.mjs
+		var __defProp$6 = Object.defineProperty;
+		var __name$6 = (target, value) => __defProp$6(target, "name", {
+			value,
+			configurable: true
+		});
+		var useReactEffectEvent = react[" useEffectEvent ".trim().toString()];
+		var useReactInsertionEffect = react[" useInsertionEffect ".trim().toString()];
+		function useEffectEvent(callback) {
+			if (typeof useReactEffectEvent === "function") return useReactEffectEvent(callback);
+			const ref = react.useRef(() => {
+				throw new Error("Cannot call an event handler while rendering.");
+			});
+			if (typeof useReactInsertionEffect === "function") useReactInsertionEffect(() => {
+				ref.current = callback;
+			});
+			else useLayoutEffect2(() => {
+				ref.current = callback;
+			});
+			return react.useMemo(() => ((...args) => ref.current?.(...args)), []);
+		}
+		__name$6(useEffectEvent, "useEffectEvent");
+		// ../../node_modules/.pnpm/@radix-ui+react-use-controllable-state@1.3.0_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-controllable-state/dist/index.mjs
+		var __defProp$5 = Object.defineProperty;
+		var __name$5 = (target, value) => __defProp$5(target, "name", {
+			value,
+			configurable: true
+		});
+		var useInsertionEffect = react[" useInsertionEffect ".trim().toString()] || useLayoutEffect2;
+		function useControllableState({ prop, defaultProp, onChange = /* @__PURE__ */ __name$5(() => {}, "onChange"), caller }) {
+			const [uncontrolledProp, setUncontrolledProp, onChangeRef] = useUncontrolledState({
+				defaultProp,
+				onChange
+			});
+			const isControlled = prop !== void 0;
+			return [isControlled ? prop : uncontrolledProp, react.useCallback((nextValue) => {
+				if (isControlled) {
+					const value2 = isFunction(nextValue) ? nextValue(prop) : nextValue;
+					if (value2 !== prop) onChangeRef.current?.(value2);
+				} else setUncontrolledProp(nextValue);
+			}, [
+				isControlled,
+				prop,
+				setUncontrolledProp,
+				onChangeRef
+			])];
+		}
+		__name$5(useControllableState, "useControllableState");
+		function useUncontrolledState({ defaultProp, onChange }) {
+			const [value, setValue] = react.useState(defaultProp);
+			const prevValueRef = react.useRef(value);
+			const onChangeRef = react.useRef(onChange);
+			useInsertionEffect(() => {
+				onChangeRef.current = onChange;
+			}, [onChange]);
+			react.useEffect(() => {
+				if (prevValueRef.current !== value) {
+					onChangeRef.current?.(value);
+					prevValueRef.current = value;
+				}
+			}, [value, prevValueRef]);
+			return [
+				value,
+				setValue,
+				onChangeRef
+			];
+		}
+		__name$5(useUncontrolledState, "useUncontrolledState");
+		function isFunction(value) {
+			return typeof value === "function";
+		}
+		__name$5(isFunction, "isFunction");
+		var SYNC_STATE = Symbol("RADIX:SYNC_STATE");
+		function useControllableStateReducer(reducer, userArgs, initialArg, init) {
+			const { prop: controlledState, defaultProp, onChange: onChangeProp, caller } = userArgs;
+			const isControlled = controlledState !== void 0;
+			const onChange = useEffectEvent(onChangeProp);
+			const args = [{
+				...initialArg,
+				state: defaultProp
+			}];
+			if (init) args.push(init);
+			const [internalState, dispatch] = react.useReducer((state2, action) => {
+				if (action.type === SYNC_STATE) return {
+					...state2,
+					state: action.state
+				};
+				const next = reducer(state2, action);
+				if (isControlled && !Object.is(next.state, state2.state)) onChange(next.state);
+				return next;
+			}, ...args);
+			const uncontrolledState = internalState.state;
+			const prevValueRef = react.useRef(uncontrolledState);
+			react.useEffect(() => {
+				if (prevValueRef.current !== uncontrolledState) {
+					prevValueRef.current = uncontrolledState;
+					if (!isControlled) onChange(uncontrolledState);
+				}
+			}, [
+				uncontrolledState,
+				prevValueRef,
+				isControlled
+			]);
+			const state = react.useMemo(() => {
+				if (controlledState !== void 0) return {
+					...internalState,
+					state: controlledState
+				};
+				return internalState;
+			}, [internalState, controlledState]);
+			react.useEffect(() => {
+				if (isControlled && !Object.is(controlledState, internalState.state)) dispatch({
+					type: SYNC_STATE,
+					state: controlledState
+				});
+			}, [
+				controlledState,
+				internalState.state,
+				isControlled
+			]);
+			return [state, dispatch];
+		}
+		__name$5(useControllableStateReducer, "useControllableStateReducer");
+		// ../../node_modules/.pnpm/@radix-ui+react-direction@1.2.0_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-direction/dist/index.mjs
+		var __defProp$4 = Object.defineProperty;
+		var __name$4 = (target, value) => __defProp$4(target, "name", {
+			value,
+			configurable: true
+		});
+		var Direction$1 = {
+			LTR: "ltr",
+			RTL: "rtl"
+		};
+		var DirectionContext = react.createContext(void 0);
+		function useDirection(localDir) {
+			const globalDir = react.useContext(DirectionContext);
+			return localDir || globalDir || Direction$1.LTR;
+		}
+		__name$4(useDirection, "useDirection");
+		// ../../node_modules/.pnpm/@radix-ui+react-use-is-hydrated@0.1.3_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-is-hydrated/dist/index.mjs
+		var __defProp$3 = Object.defineProperty;
+		var __name$3 = (target, value) => __defProp$3(target, "name", {
+			value,
+			configurable: true
+		});
+		var _isHydrated = false;
+		function useIsHydrated() {
+			const [isHydrated, setIsHydrated] = react.useState(_isHydrated);
+			react.useEffect(() => {
+				if (!_isHydrated) {
+					_isHydrated = true;
+					setIsHydrated(true);
+				}
+			}, []);
+			return isHydrated;
+		}
+		__name$3(useIsHydrated, "useIsHydrated");
+		var useReactSyncExternalStore = react[" useSyncExternalStore ".trim().toString()];
+		function subscribe() {
+			return () => {};
+		}
+		__name$3(subscribe, "subscribe");
+		function useIsHydratedModern() {
+			return useReactSyncExternalStore(subscribe, () => true, () => false);
+		}
+		__name$3(useIsHydratedModern, "useIsHydratedModern");
+		var useIsHydrated2 = typeof useReactSyncExternalStore === "function" ? useIsHydratedModern : useIsHydrated;
+		// ../../node_modules/.pnpm/@radix-ui+react-roving-focus@1.2.1_@types+react-dom@18.3.7_@types+react@18.3.31__@types_92b11a6196ada4ce7bdd3831b1470c07/node_modules/@radix-ui/react-roving-focus/dist/index.mjs
+		var __defProp$2 = Object.defineProperty;
+		var __name$2 = (target, value) => __defProp$2(target, "name", {
+			value,
+			configurable: true
+		});
+		var ENTRY_FOCUS = "rovingFocusGroup.onEntryFocus";
+		var EVENT_OPTIONS = {
+			bubbles: false,
+			cancelable: true
+		};
+		var GROUP_NAME = "RovingFocusGroup";
+		var [Collection, useCollection, createCollectionScope] = /* @__PURE__ */ createCollection(GROUP_NAME);
+		var [createRovingFocusGroupContext, createRovingFocusGroupScope] = /* @__PURE__ */ createContextScope(GROUP_NAME, [createCollectionScope]);
+		var Orientation = {
+			Vertical: "vertical",
+			Horizontal: "horizontal"
+		};
+		var Direction = {
+			LTR: "ltr",
+			RTL: "rtl"
+		};
+		var [RovingFocusProvider, useRovingFocusContext] = createRovingFocusGroupContext(GROUP_NAME);
+		var RovingFocusGroup = /* @__PURE__ */ react.forwardRef(/* @__PURE__ */ __name$2(function RovingFocusGroup2(props, forwardedRef) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Collection.Provider, {
+				scope: props.__scopeRovingFocusGroup,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Collection.Slot, {
+					scope: props.__scopeRovingFocusGroup,
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RovingFocusGroupImpl, {
+						...props,
+						ref: forwardedRef
+					})
+				})
+			});
+		}, "RovingFocusGroup"));
+		var RovingFocusGroupImpl = /* @__PURE__ */ react.forwardRef(/* @__PURE__ */ __name$2(function RovingFocusGroupImpl2(props, forwardedRef) {
+			const { __scopeRovingFocusGroup, orientation, loop = false, dir, currentTabStopId: currentTabStopIdProp, defaultCurrentTabStopId, onCurrentTabStopIdChange, onEntryFocus, preventScrollOnEntryFocus = false, ...groupProps } = props;
+			const ref = react.useRef(null);
+			const composedRefs = useComposedRefs(forwardedRef, ref);
+			const direction = useDirection(dir);
+			const [currentTabStopId, setCurrentTabStopId] = useControllableState({
+				prop: currentTabStopIdProp,
+				defaultProp: defaultCurrentTabStopId ?? null,
+				onChange: onCurrentTabStopIdChange,
+				caller: GROUP_NAME
+			});
+			const [isTabbingBackOut, setIsTabbingBackOut] = react.useState(false);
+			const handleEntryFocus = useCallbackRef(onEntryFocus);
+			const getItems = useCollection(__scopeRovingFocusGroup);
+			const isClickFocusRef = react.useRef(false);
+			const [focusableItemsCount, setFocusableItemsCount] = react.useState(0);
+			react.useEffect(() => {
+				const node = ref.current;
+				if (node) {
+					node.addEventListener(ENTRY_FOCUS, handleEntryFocus);
+					return () => node.removeEventListener(ENTRY_FOCUS, handleEntryFocus);
+				}
+			}, [handleEntryFocus]);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RovingFocusProvider, {
+				scope: __scopeRovingFocusGroup,
+				orientation,
+				dir: direction,
+				loop,
+				currentTabStopId,
+				onItemFocus: react.useCallback((tabStopId) => setCurrentTabStopId(tabStopId), [setCurrentTabStopId]),
+				onItemShiftTab: react.useCallback(() => setIsTabbingBackOut(true), []),
+				onFocusableItemAdd: react.useCallback(() => setFocusableItemsCount((prevCount) => prevCount + 1), []),
+				onFocusableItemRemove: react.useCallback(() => setFocusableItemsCount((prevCount) => prevCount - 1), []),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Primitive.div, {
+					tabIndex: isTabbingBackOut || focusableItemsCount === 0 ? -1 : 0,
+					"data-orientation": orientation,
+					...groupProps,
+					ref: composedRefs,
+					style: {
+						outline: "none",
+						...props.style
+					},
+					onMouseDown: composeEventHandlers(props.onMouseDown, () => {
+						isClickFocusRef.current = true;
+					}),
+					onFocus: composeEventHandlers(props.onFocus, (event) => {
+						const isKeyboardFocus = !isClickFocusRef.current;
+						if (event.target === event.currentTarget && isKeyboardFocus && !isTabbingBackOut) {
+							const entryFocusEvent = new CustomEvent(ENTRY_FOCUS, EVENT_OPTIONS);
+							event.currentTarget.dispatchEvent(entryFocusEvent);
+							if (!entryFocusEvent.defaultPrevented) {
+								const items = getItems().filter((item) => item.focusable);
+								focusFirst([
+									items.find((item) => item.active),
+									items.find((item) => item.id === currentTabStopId),
+									...items
+								].filter(Boolean).map((item) => item.ref.current), preventScrollOnEntryFocus);
+							}
+						}
+						isClickFocusRef.current = false;
+					}),
+					onBlur: composeEventHandlers(props.onBlur, () => setIsTabbingBackOut(false))
+				})
+			});
+		}, "RovingFocusGroupImpl"));
+		var ITEM_NAME = "RovingFocusGroupItem";
+		var RovingFocusGroupItem = /* @__PURE__ */ react.forwardRef(/* @__PURE__ */ __name$2(function RovingFocusGroupItem2(props, forwardedRef) {
+			const { __scopeRovingFocusGroup, focusable = true, active = false, tabStopId, children, ...itemProps } = props;
+			const autoId = useId$2();
+			const id = tabStopId || autoId;
+			const context = useRovingFocusContext(ITEM_NAME, __scopeRovingFocusGroup);
+			const isCurrentTabStop = context.currentTabStopId === id;
+			const getItems = useCollection(__scopeRovingFocusGroup);
+			const { onFocusableItemAdd, onFocusableItemRemove, currentTabStopId } = context;
+			const isHydrated = useIsHydrated2();
+			useLayoutEffect2(() => {
+				if (!isHydrated || !focusable) return;
+				onFocusableItemAdd();
+				return () => onFocusableItemRemove();
+			}, [
+				isHydrated,
+				focusable,
+				onFocusableItemAdd,
+				onFocusableItemRemove
+			]);
+			react.useEffect(() => {
+				if (isHydrated || !focusable) return;
+				onFocusableItemAdd();
+				return () => onFocusableItemRemove();
+			}, [
+				isHydrated,
+				focusable,
+				onFocusableItemAdd,
+				onFocusableItemRemove
+			]);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Collection.ItemSlot, {
+				scope: __scopeRovingFocusGroup,
+				id,
+				focusable,
+				active,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Primitive.span, {
+					tabIndex: isCurrentTabStop ? 0 : -1,
+					"data-orientation": context.orientation,
+					...itemProps,
+					ref: forwardedRef,
+					onMouseDown: composeEventHandlers(props.onMouseDown, (event) => {
+						if (!focusable) event.preventDefault();
+						else context.onItemFocus(id);
+					}),
+					onFocus: composeEventHandlers(props.onFocus, () => context.onItemFocus(id)),
+					onKeyDown: composeEventHandlers(props.onKeyDown, (event) => {
+						if (event.key === "Tab" && event.shiftKey) {
+							context.onItemShiftTab();
+							return;
+						}
+						if (event.target !== event.currentTarget) return;
+						const focusIntent = getFocusIntent(event, context.orientation, context.dir);
+						if (focusIntent !== void 0) {
+							if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+							event.preventDefault();
+							let candidateNodes = getItems().filter((item) => item.focusable).map((item) => item.ref.current);
+							if (focusIntent === "last") candidateNodes.reverse();
+							else if (focusIntent === "prev" || focusIntent === "next") {
+								if (focusIntent === "prev") candidateNodes.reverse();
+								const currentIndex = candidateNodes.indexOf(event.currentTarget);
+								candidateNodes = context.loop ? wrapArray(candidateNodes, currentIndex + 1) : candidateNodes.slice(currentIndex + 1);
+							}
+							setTimeout(() => focusFirst(candidateNodes));
+						}
+					}),
+					children: typeof children === "function" ? children({
+						isCurrentTabStop,
+						hasTabStop: currentTabStopId != null
+					}) : children
+				})
+			});
+		}, "RovingFocusGroupItem"));
+		var MAP_KEY_TO_FOCUS_INTENT = {
+			ArrowLeft: "prev",
+			ArrowUp: "prev",
+			ArrowRight: "next",
+			ArrowDown: "next",
+			PageUp: "first",
+			Home: "first",
+			PageDown: "last",
+			End: "last"
+		};
+		function getDirectionAwareKey(key, dir) {
+			if (dir !== Direction.RTL) return key;
+			return key === "ArrowLeft" ? "ArrowRight" : key === "ArrowRight" ? "ArrowLeft" : key;
+		}
+		__name$2(getDirectionAwareKey, "getDirectionAwareKey");
+		function getFocusIntent(event, orientation, dir) {
+			const key = getDirectionAwareKey(event.key, dir);
+			if (orientation === Orientation.Vertical && ["ArrowLeft", "ArrowRight"].includes(key)) return;
+			if (orientation === Orientation.Horizontal && ["ArrowUp", "ArrowDown"].includes(key)) return;
+			return MAP_KEY_TO_FOCUS_INTENT[key];
+		}
+		__name$2(getFocusIntent, "getFocusIntent");
+		function focusFirst(candidates, preventScroll = false) {
+			const PREVIOUSLY_FOCUSED_ELEMENT = document.activeElement;
+			for (const candidate of candidates) {
+				if (candidate === PREVIOUSLY_FOCUSED_ELEMENT) return;
+				candidate.focus({ preventScroll });
+				if (document.activeElement !== PREVIOUSLY_FOCUSED_ELEMENT) return;
+			}
+		}
+		__name$2(focusFirst, "focusFirst");
+		function wrapArray(array, startIndex) {
+			return array.map((_, index) => array[(startIndex + index) % array.length]);
+		}
+		__name$2(wrapArray, "wrapArray");
+		// ../../node_modules/.pnpm/@radix-ui+react-presence@1.1.11_@types+react-dom@18.3.7_@types+react@18.3.31__@types+re_fae32a37301141d15ee78232699c545a/node_modules/@radix-ui/react-presence/dist/index.mjs
+		var __defProp$1 = Object.defineProperty;
+		var __name$1 = (target, value) => __defProp$1(target, "name", {
+			value,
+			configurable: true
+		});
+		function useStateMachine(initialState, machine) {
+			return react.useReducer((state, event) => {
+				return machine[state][event] ?? state;
+			}, initialState);
+		}
+		__name$1(useStateMachine, "useStateMachine");
+		var Presence = /* @__PURE__ */ __name$1((props) => {
+			const { present, children } = props;
+			const presence = usePresence(present);
+			const child = typeof children === "function" ? children({ present: presence.isPresent }) : react.Children.only(children);
+			const ref = useStableComposedRefs(presence.ref, getElementRef(child));
+			return typeof children === "function" || presence.isPresent ? react.cloneElement(child, { ref }) : null;
+		}, "Presence");
+		function usePresence(present) {
+			const [node, setNode] = react.useState();
+			const stylesRef = react.useRef(null);
+			const prevPresentRef = react.useRef(present);
+			const prevAnimationNameRef = react.useRef("none");
+			const mountAnimationNameRef = react.useRef(void 0);
+			const [state, send] = useStateMachine(present ? "mounted" : "unmounted", {
+				mounted: {
+					UNMOUNT: "unmounted",
+					ANIMATION_OUT: "unmountSuspended"
+				},
+				unmountSuspended: {
+					MOUNT: "mounted",
+					ANIMATION_END: "unmounted"
+				},
+				unmounted: { MOUNT: "mounted" }
+			});
+			react.useEffect(() => {
+				if (state === "mounted") {
+					prevAnimationNameRef.current = mountAnimationNameRef.current ?? getAnimationName(stylesRef.current);
+					mountAnimationNameRef.current = void 0;
+				} else prevAnimationNameRef.current = "none";
+			}, [state]);
+			useLayoutEffect2(() => {
+				const styles = stylesRef.current;
+				const wasPresent = prevPresentRef.current;
+				if (wasPresent !== present) {
+					const prevAnimationName = prevAnimationNameRef.current;
+					const currentAnimationName = getAnimationName(styles);
+					if (present) {
+						mountAnimationNameRef.current = currentAnimationName;
+						send("MOUNT");
+					} else if (currentAnimationName === "none" || styles?.display === "none") send("UNMOUNT");
+					else if (wasPresent && prevAnimationName !== currentAnimationName) send("ANIMATION_OUT");
+					else send("UNMOUNT");
+					prevPresentRef.current = present;
+				}
+			}, [present, send]);
+			useLayoutEffect2(() => {
+				if (node) {
+					let timeoutId;
+					const ownerWindow = node.ownerDocument.defaultView ?? window;
+					const handleAnimationEnd = /* @__PURE__ */ __name$1((event) => {
+						const isCurrentAnimation = getAnimationName(stylesRef.current).includes(CSS.escape(event.animationName));
+						if (event.target === node && isCurrentAnimation) {
+							send("ANIMATION_END");
+							if (!prevPresentRef.current) {
+								const currentFillMode = node.style.animationFillMode;
+								node.style.animationFillMode = "forwards";
+								timeoutId = ownerWindow.setTimeout(() => {
+									if (node.style.animationFillMode === "forwards") node.style.animationFillMode = currentFillMode;
+								});
+							}
+						}
+					}, "handleAnimationEnd");
+					const handleAnimationStart = /* @__PURE__ */ __name$1((event) => {
+						if (event.target === node) prevAnimationNameRef.current = getAnimationName(stylesRef.current);
+					}, "handleAnimationStart");
+					node.addEventListener("animationstart", handleAnimationStart);
+					node.addEventListener("animationcancel", handleAnimationEnd);
+					node.addEventListener("animationend", handleAnimationEnd);
+					return () => {
+						ownerWindow.clearTimeout(timeoutId);
+						node.removeEventListener("animationstart", handleAnimationStart);
+						node.removeEventListener("animationcancel", handleAnimationEnd);
+						node.removeEventListener("animationend", handleAnimationEnd);
+					};
+				} else send("ANIMATION_END");
+			}, [node, send]);
+			return {
+				isPresent: ["mounted", "unmountSuspended"].includes(state),
+				ref: react.useCallback((node2) => {
+					if (node2) {
+						const styles = getComputedStyle(node2);
+						stylesRef.current = styles;
+						mountAnimationNameRef.current = getAnimationName(styles);
+					} else stylesRef.current = null;
+					setNode(node2);
+				}, [])
+			};
+		}
+		__name$1(usePresence, "usePresence");
+		function setRef(ref, value) {
+			if (typeof ref === "function") return ref(value);
+			else if (ref !== null && ref !== void 0) ref.current = value;
+		}
+		__name$1(setRef, "setRef");
+		function useStableComposedRefs(...refs) {
+			const refsRef = react.useRef(refs);
+			refsRef.current = refs;
+			return react.useCallback((node) => {
+				const currentRefs = refsRef.current;
+				let hasCleanup = false;
+				const cleanups = currentRefs.map((ref) => {
+					const cleanup = setRef(ref, node);
+					if (!hasCleanup && typeof cleanup === "function") hasCleanup = true;
+					return cleanup;
+				});
+				if (hasCleanup) return () => {
+					for (let i = 0; i < cleanups.length; i++) {
+						const cleanup = cleanups[i];
+						if (typeof cleanup === "function") cleanup();
+						else setRef(currentRefs[i], null);
+					}
+				};
+			}, []);
+		}
+		__name$1(useStableComposedRefs, "useStableComposedRefs");
+		function getAnimationName(styles) {
+			return styles?.animationName || "none";
+		}
+		__name$1(getAnimationName, "getAnimationName");
+		function getElementRef(element) {
+			let getter = Object.getOwnPropertyDescriptor(element.props, "ref")?.get;
+			let mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
+			if (mayWarn) return element.ref;
+			getter = Object.getOwnPropertyDescriptor(element, "ref")?.get;
+			mayWarn = getter && "isReactWarning" in getter && getter.isReactWarning;
+			if (mayWarn) return element.props.ref;
+			return element.props.ref || element.ref;
+		}
+		__name$1(getElementRef, "getElementRef");
+		// ../../node_modules/.pnpm/@radix-ui+react-tabs@1.2.1_@types+react-dom@18.3.7_@types+react@18.3.31__@types+react@1_e7076d5563f1bab17bddd1ae6d6afc8d/node_modules/@radix-ui/react-tabs/dist/index.mjs
+		var __defProp = Object.defineProperty;
+		var __name = (target, value) => __defProp(target, "name", {
+			value,
+			configurable: true
+		});
+		var ActivationMode = {
+			Automatic: "automatic",
+			Manual: "manual"
+		};
+		var TABS_NAME = "Tabs";
+		var [createTabsContext, createTabsScope] = /* @__PURE__ */ createContextScope(TABS_NAME, [createRovingFocusGroupScope]);
+		var useRovingFocusGroupScope = createRovingFocusGroupScope();
+		var [TabsProvider, useTabsContext] = createTabsContext(TABS_NAME);
+		var Tabs = /* @__PURE__ */ react.forwardRef(/* @__PURE__ */ __name(function Tabs2(props, forwardedRef) {
+			const { __scopeTabs, value: valueProp, onValueChange, defaultValue, orientation = "horizontal", dir, activationMode = ActivationMode.Automatic, ...tabsProps } = props;
+			const direction = useDirection(dir);
+			const [value, setValue] = useControllableState({
+				prop: valueProp,
+				onChange: onValueChange,
+				defaultProp: defaultValue ?? "",
+				caller: TABS_NAME
+			});
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsProvider, {
+				scope: __scopeTabs,
+				baseId: useId$2(),
+				value,
+				onValueChange: setValue,
+				orientation,
+				dir: direction,
+				activationMode,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Primitive.div, {
+					dir: direction,
+					"data-orientation": orientation,
+					...tabsProps,
+					ref: forwardedRef
+				})
+			});
+		}, "Tabs"));
+		var TAB_LIST_NAME = "TabsList";
+		var TabsList = /* @__PURE__ */ react.forwardRef(/* @__PURE__ */ __name(function TabsList2(props, forwardedRef) {
+			const { __scopeTabs, loop = true, ...listProps } = props;
+			const context = useTabsContext(TAB_LIST_NAME, __scopeTabs);
+			const rovingFocusGroupScope = useRovingFocusGroupScope(__scopeTabs);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RovingFocusGroup, {
+				asChild: true,
+				...rovingFocusGroupScope,
+				orientation: context.orientation,
+				dir: context.dir,
+				loop,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Primitive.div, {
+					role: "tablist",
+					"aria-orientation": context.orientation,
+					...listProps,
+					ref: forwardedRef
+				})
+			});
+		}, "TabsList"));
+		var TRIGGER_NAME = "TabsTrigger";
+		var TabsTrigger = /* @__PURE__ */ react.forwardRef(/* @__PURE__ */ __name(function TabsTrigger2(props, forwardedRef) {
+			const { __scopeTabs, value, disabled = false, ...triggerProps } = props;
+			const context = useTabsContext(TRIGGER_NAME, __scopeTabs);
+			const rovingFocusGroupScope = useRovingFocusGroupScope(__scopeTabs);
+			const triggerId = makeTriggerId(context.baseId, value);
+			const contentId = makeContentId(context.baseId, value);
+			const isSelected = value === context.value;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RovingFocusGroupItem, {
+				asChild: true,
+				...rovingFocusGroupScope,
+				focusable: !disabled,
+				active: isSelected,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Primitive.button, {
+					type: "button",
+					role: "tab",
+					"aria-selected": isSelected,
+					"aria-controls": contentId,
+					"data-state": isSelected ? "active" : "inactive",
+					"data-disabled": disabled ? "" : void 0,
+					disabled,
+					id: triggerId,
+					...triggerProps,
+					ref: forwardedRef,
+					onMouseDown: composeEventHandlers(props.onMouseDown, (event) => {
+						if (!disabled && event.button === 0 && event.ctrlKey === false) {
+							event.currentTarget.focus();
+							context.onValueChange(value);
+						} else event.preventDefault();
+					}),
+					onKeyDown: composeEventHandlers(props.onKeyDown, (event) => {
+						if (disabled || event.target !== event.currentTarget) return;
+						if ([" ", "Enter"].includes(event.key)) context.onValueChange(value);
+					}),
+					onFocus: composeEventHandlers(props.onFocus, () => {
+						const isAutomaticActivation = context.activationMode !== ActivationMode.Manual;
+						if (!isSelected && !disabled && isAutomaticActivation) context.onValueChange(value);
+					})
+				})
+			});
+		}, "TabsTrigger"));
+		var CONTENT_NAME = "TabsContent";
+		var TabsContent = /* @__PURE__ */ react.forwardRef(/* @__PURE__ */ __name(function TabsContent2(props, forwardedRef) {
+			const { __scopeTabs, value, forceMount, children, ...contentProps } = props;
+			const context = useTabsContext(CONTENT_NAME, __scopeTabs);
+			const triggerId = makeTriggerId(context.baseId, value);
+			const contentId = makeContentId(context.baseId, value);
+			const isSelected = value === context.value;
+			const isMountAnimationPreventedRef = react.useRef(isSelected);
+			react.useEffect(() => {
+				const rAF = requestAnimationFrame(() => isMountAnimationPreventedRef.current = false);
+				return () => cancelAnimationFrame(rAF);
+			}, []);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Presence, {
+				present: forceMount || isSelected,
+				children: ({ present }) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Primitive.div, {
+					"data-state": isSelected ? "active" : "inactive",
+					"data-orientation": context.orientation,
+					role: "tabpanel",
+					"aria-labelledby": triggerId,
+					hidden: !present,
+					id: contentId,
+					tabIndex: 0,
+					...contentProps,
+					ref: forwardedRef,
+					style: {
+						...props.style,
+						animationDuration: isMountAnimationPreventedRef.current ? "0s" : void 0
+					},
+					children: present && children
+				})
+			});
+		}, "TabsContent"));
+		function makeTriggerId(baseId, value) {
+			return `${baseId}-trigger-${value}`;
+		}
+		__name(makeTriggerId, "makeTriggerId");
+		function makeContentId(baseId, value) {
+			return `${baseId}-content-${value}`;
+		}
+		__name(makeContentId, "makeContentId");
+		// src/client/im/community-avatar.tsx
+		function CommunityAvatarEditor({ origin, current }) {
+			const { t, commands } = useImApp();
+			const [source, setSource] = (0, react.useState)();
+			const [zoom, setZoom] = (0, react.useState)(100);
+			const [issue, setIssue] = (0, react.useState)("");
+			const input = (0, react.useRef)(null);
+			const canvas = (0, react.useRef)(null);
+			const selection = (0, react.useRef)(0);
+			const preview = source !== void 0;
+			(0, react.useEffect)(() => () => source?.close(), [source]);
+			(0, react.useEffect)(() => {
+				const context = canvas.current?.getContext("2d");
+				if (!source || !context) return;
+				const side = Math.min(source.height, source.width) * 100 / zoom;
+				context.clearRect(0, 0, 128, 128);
+				context.drawImage(source, (source.width - side) / 2, (source.height - side) / 2, side, side, 0, 0, 128, 128);
+			}, [source, zoom]);
+			const choose = async (file) => {
+				const request = ++selection.current;
+				setIssue("");
+				try {
+					if (!file.type.startsWith("image/") || file.size > 16777216) throw new Error();
+					const image = await createImageBitmap(file);
+					if (!input.current || request !== selection.current) {
+						image.close();
+						return;
+					}
+					setZoom(100);
+					setSource(image);
+				} catch {
+					if (input.current && request === selection.current) setIssue("Choose a supported picture under 16 MiB.");
+				}
+			};
+			const save = async () => {
+				const output = canvas.current?.toDataURL("image/png").split(",")[1];
+				if (!output) return;
+				if (await commands.submit({
+					action: "im.account.avatar",
+					origin,
+					image: output
+				})) setSource(void 0);
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+					type: "file",
+					accept: "image/png,image/jpeg,image/webp,image/gif,image/avif",
+					ref: input,
+					hidden: true,
+					onChange: (event) => {
+						const file = event.currentTarget.files?.[0];
+						if (file) choose(file);
+						event.currentTarget.value = "";
+					}
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+					icon: "image",
+					title: t("Choose and crop a photo"),
+					disabled: commands.busy,
+					onClick: () => input.current?.click()
+				}),
+				issue ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+					className: "dshc-im-discovery-error",
+					role: "alert",
+					children: t(issue)
+				}) : null,
+				preview ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-avatar-editor",
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("canvas", {
+							className: "dshc-im-avatar-editor__preview",
+							width: 128,
+							height: 128,
+							ref: canvas,
+							role: "img",
+							"aria-label": t("Crop preview")
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("label", {
+							className: "dshc-im-range",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("Zoom") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+								type: "range",
+								min: 100,
+								max: 300,
+								value: zoom,
+								onChange: (event) => setZoom(event.currentTarget.valueAsNumber)
+							})]
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							label: t("Save photo"),
+							disabled: commands.busy,
+							onClick: () => void save()
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+							label: t("Cancel"),
+							disabled: commands.busy,
+							onClick: () => setSource(void 0)
+						})
+					]
+				}) : current ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-im-pad",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						label: t("Remove photo"),
+						disabled: commands.busy,
+						onClick: () => void commands.submit({
+							action: "im.account.avatar",
+							origin,
+							image: null
+						})
+					})
+				}) : null
+			] });
+		}
 		// src/client/im/settings/edit-profile.tsx
-		/** Edit the public profile fields in the current client. */
-		function EditProfilePage() {
+		/** Edit the profile fields available from the current Host. */
+		function EditProfilePage({ origin }) {
+			const { state } = useImApp();
+			return state.features ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SiteProfiles, { initialOrigin: origin }, origin) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(LocalProfile, {});
+		}
+		function ProfilePreview({ name, avatarUrl, color, detail, bio }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-editprofile__preview",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-editprofile__identity",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+						name,
+						src: avatarUrl,
+						color,
+						size: "lg"
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-profilecard__identity",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h3", {
+							className: "dshc-im-profilecard__name",
+							children: name
+						}), detail ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-profilecard__meta",
+							children: detail
+						}) : null]
+					})]
+				}), bio ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+					className: "dshc-im-profilecard__bio",
+					children: bio
+				}) : null]
+			});
+		}
+		function SiteProfiles({ initialOrigin }) {
+			const { t, state, commands, ui } = useImApp();
+			const [tab, setTab] = (0, react.useState)(initialOrigin ? "community" : "main");
+			const communityTab = (0, react.useRef)(null);
+			const [selectedOrigin, setSelectedOrigin] = (0, react.useState)(initialOrigin);
+			const [drafts, setDrafts] = (0, react.useState)(() => /* @__PURE__ */ new Map());
+			const accounts = (state.discovery?.accounts ?? []).filter(({ signedIn }) => signedIn).sort((left, right) => left.origin.localeCompare(right.origin));
+			const primary = accounts[0];
+			const account = accounts.find(({ origin }) => origin === selectedOrigin) ?? primary;
+			const draftKey = JSON.stringify([account?.origin, account?.accountId]);
+			const name = drafts.get(draftKey) ?? account?.name ?? "";
+			const displayName = name.trim();
+			const canSave = account !== void 0 && displayName !== "" && displayName !== account.name && !commands.busy;
+			const saveName = async () => {
+				if (!account || !canSave) return;
+				if (!await commands.submit({
+					action: "im.account.profile",
+					origin: account.origin,
+					displayName
+				})) return;
+				setDrafts((current) => {
+					if (current.get(draftKey) !== name) return current;
+					const updated = new Map(current);
+					updated.delete(draftKey);
+					return updated;
+				});
+				ui.toast(t("Profile updated"));
+			};
+			const signIn = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+				icon: "profile",
+				title: t("No signed-in community sites"),
+				text: t("Sign in to a community site to edit your profile there."),
+				action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+					label: t("Community accounts"),
+					onClick: () => ui.push({
+						name: "settings",
+						page: "account"
+					})
+				})
+			});
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Tabs, {
+				value: tab,
+				onValueChange: setTab,
+				className: "dshc-im-editprofile",
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Screen, {
+					header: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+						title: t("Edit profile"),
+						onBack: ui.back,
+						actions: tab === "community" && account ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							label: t("Save"),
+							disabled: !canSave,
+							onClick: () => void saveName()
+						}) : void 0
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(TabsList, {
+						className: "dshc-im-editprofile__tabs",
+						"aria-label": t("Profile type"),
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsTrigger, {
+							value: "main",
+							className: "dshc-im-editprofile__tab",
+							children: t("Main profile")
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsTrigger, {
+							value: "community",
+							className: "dshc-im-editprofile__tab",
+							ref: communityTab,
+							children: t("Community profiles")
+						})]
+					})] }),
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsContent, {
+						value: "main",
+						children: primary ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-pane",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ProfilePreview, {
+								name: state.me.name,
+								avatarUrl: state.me.avatarUrl,
+								color: state.me.color,
+								detail: t("Profile from {site}", { site: addressHost(primary.origin) })
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "profile",
+								title: t("Edit community profile"),
+								chevron: true,
+								onClick: () => {
+									setSelectedOrigin(primary.origin);
+									setTab("community");
+									communityTab.current?.focus();
+								}
+							}) })]
+						}) : signIn
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabsContent, {
+						value: "community",
+						children: account ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-pane",
+							children: [
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SelectField, {
+									label: t("Community site"),
+									hideLabel: true,
+									dialogTitle: t("Choose a community site"),
+									searchPlaceholder: t("Search community sites"),
+									value: account.origin,
+									onChange: setSelectedOrigin,
+									options: accounts.map(({ origin }) => ({
+										id: origin,
+										title: addressHost(origin),
+										icon: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+											className: "dshc-im-row__tile",
+											children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+												name: "community",
+												size: 17
+											})
+										})
+									}))
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ProfilePreview, {
+									name: displayName || account.name || addressHost(account.origin),
+									avatarUrl: account.avatarUrl,
+									color: state.me.color
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+									label: t("Display name"),
+									value: name,
+									hint: t("Used in communities on this site."),
+									maxLength: 120,
+									onChange: (next) => setDrafts((current) => new Map(current).set(draftKey, next))
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityAvatarEditor, {
+									origin: account.origin,
+									current: account.avatarUrl
+								}, draftKey)] })
+							]
+						}) : signIn
+					})]
+				})
+			});
+		}
+		function LocalProfile() {
 			const { t, state, dispatch, ui } = useImApp();
 			const [name, setName] = (0, react.useState)(state.me.name);
 			const [username, setUsername] = (0, react.useState)(state.me.username);
 			const [bio, setBio] = (0, react.useState)(state.me.bio);
 			const trimmedName = name.trim();
+			const trimmedUsername = username.trim().replace(/^@/, "");
 			const save = () => {
 				if (trimmedName === "") return;
 				dispatch({
 					type: "set-profile",
 					draft: {
 						name: trimmedName,
-						username: username.trim().replace(/^@/, ""),
+						username: trimmedUsername,
 						bio: bio.trim()
 					}
 				});
@@ -15980,31 +18042,41 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					disabled: trimmedName === "",
 					onClick: save
 				}) }),
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
-					title: t("Public profile"),
-					children: [
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
-							label: t("Name"),
-							value: name,
-							onChange: setName,
-							maxLength: 64
-						}),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
-							label: t("Username"),
-							value: username,
-							onChange: setUsername,
-							hint: t("Letters, digits and underscores."),
-							maxLength: 32
-						}),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
-							label: t("Bio"),
-							value: bio,
-							onChange: setBio,
-							multiline: true,
-							maxLength: 160
-						})
-					]
-				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("This community client keeps profile edits in memory for the MVP.") })]
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ProfilePreview, {
+						name: trimmedName || state.me.name,
+						avatarUrl: state.me.avatarUrl,
+						color: state.me.color,
+						detail: trimmedUsername ? `@${trimmedUsername}` : void 0,
+						bio: bio.trim()
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						title: t("Public profile"),
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								label: t("Name"),
+								value: name,
+								onChange: setName,
+								maxLength: 64
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								label: t("Username"),
+								value: username,
+								onChange: setUsername,
+								hint: t("Letters, digits and underscores."),
+								maxLength: 32
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								label: t("Bio"),
+								value: bio,
+								onChange: setBio,
+								multiline: true,
+								maxLength: 160
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("This community client keeps profile edits in memory for the MVP.") })
+				]
 			});
 		}
 		// src/client/im/settings/account.tsx
@@ -16527,7 +18599,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		// src/client/im/settings-screen.tsx
 		/** One settings sub-page. */
-		function SettingsPageScreen({ page }) {
+		function SettingsPageScreen({ page, origin }) {
 			const { t, state, bootstrap } = useImApp();
 			if (page === "plugin") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsPageShell, {
 				title: t("Plugin settings"),
@@ -16549,14 +18621,13 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			if (state.features && [
 				"account",
 				"passkeys",
-				"devices",
-				"edit-profile"
+				"devices"
 			].includes(page)) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityAccountsScreen, {});
 			switch (page) {
 				case "account": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AccountPage, {});
 				case "avatar": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AvatarEditorPage, {});
 				case "passkeys": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PasskeysPage, {});
-				case "edit-profile": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EditProfilePage, {});
+				case "edit-profile": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EditProfilePage, { origin });
 				case "notifications": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(NotificationsPage, {});
 				case "privacy": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrivacyPage, {});
 				case "data": return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DataPage, {});
@@ -18110,7 +20181,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						filter: route.filter
 					});
 				}
-				if (route.name === "settings") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsPageScreen, { page: route.page });
+				if (route.name === "settings") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsPageScreen, {
+					page: route.page,
+					origin: route.page === "edit-profile" ? route.origin : void 0
+				});
 				if (route.name === "create") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CreateScreen, {
 					kind: route.kind,
 					folderId: route.folderId,
@@ -18201,7 +20275,11 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 								})]
 							})]
 						}),
-						sheet === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SheetHost, {
+						sheet === null ? null : "kind" in sheet ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SelectSheet, {
+							config: sheet,
+							t,
+							onClose: () => setSheet(null)
+						}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SheetHost, {
 							config: sheet,
 							t,
 							onClose: () => setSheet(null)
@@ -18807,7 +20885,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Community account ID": "站内账号 ID",
 			"Enter this code on the site to continue.": "请在所属站输入此短码继续。",
 			"Open site verification": "打开站点验证页",
-			"Profile on {site}": "{site} 上的资料",
 			"Add a passkey": "添加通行密钥",
 			"Replace recovery codes": "重新生成恢复码",
 			"Save these recovery codes offline. Each code can be used once.": "请离线保存恢复码。每个恢复码只能使用一次。",
@@ -19136,9 +21213,13 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Results jump straight to the message in its chat": "结果会直接跳到会话中的那条消息",
 			"No results": "没有结果",
 			"Nothing matches {query}.": "没有匹配“{query}”的内容。",
+			"Select an option": "请选择",
+			"Search options": "搜索选项",
+			"No matching options. Try a different search.": "没有匹配的选项，请换一个关键词。",
 			Settings: "设置",
 			Account: "账号",
 			"Edit profile": "编辑资料",
+			"Community sign-in and passkeys": "社区登录与通行密钥",
 			"Profile photo and passkeys": "头像和通行密钥",
 			Devices: "设备",
 			"This DSH session": "当前 DSH 会话",
@@ -19152,6 +21233,17 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			Language: "语言",
 			"Chat text size and wallpaper": "聊天字号和背景",
 			"Public profile": "公开资料",
+			"Profile type": "资料类型",
+			"Main profile": "主要资料",
+			"Community profiles": "社区资料",
+			"Profile from {site}": "资料来自 {site}",
+			"Edit community profile": "编辑此站点的资料",
+			"No signed-in community sites": "尚未登录社区站点",
+			"Sign in to a community site to edit your profile there.": "登录社区站点后即可编辑站内资料。",
+			"Choose a community site": "选择社区站点",
+			"Search community sites": "搜索社区站点",
+			"Display name": "显示名称",
+			"Used in communities on this site.": "用于此站点下的社区。",
 			"Avatar colour": "头像颜色",
 			"Choose and crop a photo": "选择图片并裁剪头像",
 			"Choose photo": "选择图片",

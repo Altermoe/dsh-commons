@@ -18,12 +18,14 @@ import { DISCOVERY_CSS } from './discovery.js';
 import { INFO_CSS } from './info.js';
 import { ONBOARDING_CSS } from './onboarding.js';
 import { OPS_CSS } from './ops.js';
+import { SELECT_CSS } from './select.js';
 import { SETTINGS_CSS } from './settings.js';
 import { SHELL_CSS } from './shell.js';
 
 /** Full IM stylesheet injected with the panel stylesheet. */
 export const IM_CSS = `${BASE_CSS}
 ${SHELL_CSS}
+${SELECT_CSS}
 ${CHATS_CSS}
 ${CAPABILITY_CSS}
 ${DISCOVERY_CSS}

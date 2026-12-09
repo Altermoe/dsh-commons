@@ -84,7 +84,8 @@ export type ImRoute =
   | { name: 'community-preview'; previewId: string }
   | { name: 'archived' }
   | { name: 'search'; mode: 'global' | 'chat'; chatId?: string; filter?: ImSearchFilter }
-  | { name: 'settings'; page: ImSettingsPage }
+  | { name: 'settings'; page: Exclude<ImSettingsPage, 'edit-profile'> }
+  | { name: 'settings'; page: 'edit-profile'; origin?: string }
   | { name: 'create'; kind: ImCreateKind; folderId?: string; communityId?: string }
   | { name: 'community-operations'; communityId: string }
   | { name: 'package-audit'; packageId: string }
@@ -114,13 +115,32 @@ export interface ImSheetItem {
   onSelect?: () => void;
 }
 
-/** Description of the sheet currently shown by the shell. */
-export interface ImSheetConfig {
+/** Description of the shell's action sheet. */
+export interface ImActionSheetConfig {
   title?: string;
   subtitle?: string;
   items: ImSheetItem[];
   cancelLabel?: string;
 }
+
+export interface ImSelectOption {
+  id: string;
+  title: string;
+  icon?: ReactNode;
+  keywords?: string;
+}
+
+export interface ImSelectSheetConfig {
+  kind: 'select';
+  title: string;
+  searchPlaceholder: string;
+  options: readonly ImSelectOption[];
+  value: string;
+  onChange: (id: string) => void;
+}
+
+/** Description of the sheet currently shown by the shell. */
+export type ImSheetConfig = ImActionSheetConfig | ImSelectSheetConfig;
 
 /** Request to open the full-screen media viewer. */
 export interface ImMediaRequest {

@@ -97,6 +97,30 @@ export const SETTINGS_CSS = `
   grid-column:1/-1;margin:0;font-size:13px;line-height:1.45;white-space:pre-wrap;
   color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;
 }
+.dshc-im-editprofile{display:flex;flex:1;flex-direction:column;min-height:0;min-width:0}
+.dshc-im-editprofile__tabs{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;flex:none;
+  padding:4px 12px 0;background:var(--dsw-alias-bg-base);
+  border-bottom:1px solid var(--dshc-im-hairline);
+}
+.dshc-im-editprofile__tab{
+  min-height:38px;padding:6px;border:0;border-bottom:2px solid transparent;border-radius:6px 6px 0 0;
+  background:transparent;color:var(--dsw-alias-label-secondary);
+  font:inherit;font-weight:600;overflow-wrap:anywhere;cursor:pointer;
+}
+.dshc-im-editprofile__tab:hover{background:var(--dshc-hover)}
+.dshc-im-editprofile__tab[aria-selected=true]{
+  border-bottom-color:var(--dshc-im-accent);color:var(--dshc-im-accent);
+}
+.dshc-im-editprofile__preview{
+  display:flex;flex-direction:column;gap:12px;margin:10px 12px 0;padding:22px 16px 16px;
+  border:1px solid var(--dshc-im-hairline);border-radius:16px;
+  background:linear-gradient(160deg,var(--dshc-active),var(--dshc-surface) 72%);
+}
+.dshc-im-editprofile__identity{display:flex;align-items:center;gap:12px;min-width:0}
+.dshc-im-editprofile__identity .dshc-im-profilecard__meta{
+  white-space:normal;overflow-wrap:anywhere;
+}
 .dshc-im-note{
   margin:0;padding:8px 16px;font-size:12px;line-height:1.45;
   color:var(--dsw-alias-label-tertiary);

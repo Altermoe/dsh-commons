@@ -44,11 +44,15 @@ export const IM_SETTINGS_ZH: Record<string, string> = {
   'Results jump straight to the message in its chat': '结果会直接跳到会话中的那条消息',
   'No results': '没有结果',
   'Nothing matches {query}.': '没有匹配“{query}”的内容。',
+  'Select an option': '请选择',
+  'Search options': '搜索选项',
+  'No matching options. Try a different search.': '没有匹配的选项，请换一个关键词。',
 
   // -- Settings root --------------------------------------------------------
   Settings: '设置',
   Account: '账号',
   'Edit profile': '编辑资料',
+  'Community sign-in and passkeys': '社区登录与通行密钥',
   'Profile photo and passkeys': '头像和通行密钥',
   Devices: '设备',
   'This DSH session': '当前 DSH 会话',
@@ -64,6 +68,17 @@ export const IM_SETTINGS_ZH: Record<string, string> = {
 
   // -- Profile and account --------------------------------------------------
   'Public profile': '公开资料',
+  'Profile type': '资料类型',
+  'Main profile': '主要资料',
+  'Community profiles': '社区资料',
+  'Profile from {site}': '资料来自 {site}',
+  'Edit community profile': '编辑此站点的资料',
+  'No signed-in community sites': '尚未登录社区站点',
+  'Sign in to a community site to edit your profile there.': '登录社区站点后即可编辑站内资料。',
+  'Choose a community site': '选择社区站点',
+  'Search community sites': '搜索社区站点',
+  'Display name': '显示名称',
+  'Used in communities on this site.': '用于此站点下的社区。',
   'Avatar colour': '头像颜色',
   'Choose and crop a photo': '选择图片并裁剪头像',
   'Choose photo': '选择图片',

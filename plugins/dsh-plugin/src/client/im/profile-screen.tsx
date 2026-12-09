@@ -68,7 +68,7 @@ export function ProfileScreen({ routes }: { routes: readonly ImRoute[] }): React
       icon: 'profile',
       tone: 'accent',
       title: t('Account'),
-      subtitle: t('Profile photo and passkeys'),
+      subtitle: t(live ? 'Community sign-in and passkeys' : 'Profile photo and passkeys'),
       page: 'account',
     },
     {

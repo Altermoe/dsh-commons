@@ -206,6 +206,11 @@ export function discoverySnapshot(
   const client = account?.clients.get(clientId);
   const origin = client?.site;
   return {
+    accounts: [...(client?.signedIn ?? [])].map((origin) => ({
+      origin,
+      signedIn: true,
+      operator: false,
+    })),
     sources: [...(account?.sources.values() ?? [])].map((source) => visibleSource(source, now)),
     recommendedSources: RECOMMENDED_SOURCES.filter(({ url }) => account?.sources.has(url) !== true),
     verified: Object.fromEntries(
