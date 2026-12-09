@@ -13,19 +13,25 @@ export function useImView<V extends View>(
   enabled: boolean,
   options?: { query?: string; anchor?: string },
 ) {
-  const { bootstrap } = useImApp();
+  const { bootstrap, recentHistory } = useImApp();
   const { query, anchor } = options ?? {};
-  const scope = JSON.stringify([bootstrap?.me.id, view, ref, query, anchor]);
+  const roomScope = recentHistory?.rooms.get(ref)?.scope;
+  const recentScope = enabled && view === 'messages' && !query && !anchor ? roomScope : undefined;
+  const cache = recentHistory?.cache;
+  const scope = JSON.stringify([bootstrap?.me.id, view, ref, query, anchor, recentScope]);
   const latest = useRef(0);
   const depth = useRef({ scope, pages: 1 });
   const [state, setState] = useState<{
     scope: string;
     page?: Page<V>;
     failure?: Failure;
+    confirmedFor?: typeof bootstrap;
     busy: boolean;
   }>();
   const current = enabled && state?.scope === scope ? state : undefined;
-  const cursor = current?.page?.next;
+  const cachedPage = recentScope ? (cache?.peek(recentScope) as Page<V> | undefined) : undefined;
+  const page = current?.page ?? (current?.failure ? undefined : cachedPage);
+  const cursor = page?.next;
 
   const load = useCallback(
     async (after?: string, refresh = false) => {
@@ -35,11 +41,19 @@ export function useImView<V extends View>(
       const sameRequest = () => serial === latest.current;
       setState((previous) => {
         const current = previous?.scope === scope ? previous : undefined;
-        const settled = current?.page !== undefined || current?.failure !== undefined;
-        return { ...current, scope, busy: !refresh || !settled };
+        const page =
+          current?.page ??
+          (recentScope && !current?.failure
+            ? (cache?.peek(recentScope) as Page<V> | undefined)
+            : undefined);
+        const settled = page !== undefined || current?.failure !== undefined;
+        return { ...current, scope, page, busy: !refresh || !settled };
       });
       try {
-        let page = await readImPage(view, ref, after, query, anchor);
+        let page =
+          recentScope && cache && bootstrap && !after
+            ? ((await cache.read(recentScope, ref, bootstrap)) as Page<V>)
+            : await readImPage(view, ref, after, query, anchor);
         if (!sameRequest()) return;
         let loaded = 1;
         // Polls and command read-backs revalidate the loaded range in order.
@@ -53,6 +67,7 @@ export function useImView<V extends View>(
         depth.current = { scope, pages: after ? pages + 1 : loaded };
         setState((previous) => ({
           scope,
+          confirmedFor: after ? previous?.confirmedFor : bootstrap,
           busy: false,
           page:
             after && previous?.scope === scope && previous.page
@@ -62,6 +77,7 @@ export function useImView<V extends View>(
       } catch (error) {
         if (!sameRequest()) return;
         const failure = failureOf(error);
+        if (roomScope && isResourceUnavailable(failure)) cache?.forget(roomScope);
         setState((previous) => {
           const current = previous?.scope === scope ? previous : undefined;
           if (isResourceUnavailable(failure)) return { scope, busy: false, failure };
@@ -70,7 +86,7 @@ export function useImView<V extends View>(
         });
       }
     },
-    [anchor, enabled, query, ref, scope, view],
+    [anchor, bootstrap, cache, enabled, query, recentScope, ref, roomScope, scope, view],
   );
 
   useEffect(() => {
@@ -89,9 +105,10 @@ export function useImView<V extends View>(
     };
   }, [bootstrap, enabled, load, query, scope]);
   return {
-    page: current?.page,
-    busy: enabled && (current === undefined || current.busy),
-    loading: enabled && current?.page === undefined && current?.failure === undefined,
+    page,
+    confirmed: !!current?.page && current.confirmedFor === bootstrap,
+    busy: enabled && (current?.busy ?? !page),
+    loading: enabled && page === undefined && current?.failure === undefined,
     failure: current?.failure,
     retry: () => void load(),
     more: cursor ? () => void load(cursor) : undefined,

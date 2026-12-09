@@ -31,7 +31,8 @@ type PendingCommand = {
 
 export function useImCommands(
   reloadStatus: () => Promise<StatusPayload | null>,
-  bootstrap?: ImBootstrap | null,
+  bootstrap: ImBootstrap | null | undefined,
+  invalidateHistory: (command: ImCommand) => void,
 ) {
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
@@ -53,14 +54,15 @@ export function useImCommands(
   }, []);
 
   const readBack = useCallback(
-    async (current: () => boolean) => {
+    async (current: () => boolean, committed?: ImCommand) => {
+      if (committed) invalidateHistory(committed);
       const status = await reloadStatus().catch(() => null);
       if (current()) {
         reloadPending.current = status?.community === undefined;
         setNeedsReload(reloadPending.current);
       }
     },
-    [reloadStatus],
+    [invalidateHistory, reloadStatus],
   );
 
   const submit = useCallback(
@@ -86,7 +88,7 @@ export function useImCommands(
       try {
         const receipt = await submitImCommand(intent, key);
         if (!current()) return null;
-        if (!reads.has(command.action)) await readBack(current);
+        if (!reads.has(command.action)) await readBack(current, command);
         return current() ? receipt : null;
       } catch (error) {
         if (current()) {
@@ -129,7 +131,7 @@ export function useImCommands(
         operation.current = null;
         if (current()) setChecking(false);
       }
-      await readBack(current);
+      await readBack(current, receipt ? saved?.command : undefined);
       saved?.resolve(saved.current() ? receipt : null);
     } finally {
       pending.current = false;

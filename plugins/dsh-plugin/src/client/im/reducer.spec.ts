@@ -136,7 +136,7 @@ describe('messages', () => {
     expect(imReducer(newer, { type: 'message-sent', chatId: 'room', draft: 'hey' })).toBe(newer);
   });
 
-  it('projects new unread messages and clears the count when read', () => {
+  it('keeps new messages unread until the receipt for the current snapshot arrives', () => {
     const before = imReducer(state(), { type: 'read', chatId: 'room' });
     const payload = withMessage(
       bootstrap(),
@@ -151,7 +151,9 @@ describe('messages', () => {
     payload.chats[0]!.unreadCount = 3;
     const after = imReducer(before, { type: 'snapshot', bootstrap: payload });
     expect(chatById(after, 'room')?.unreadCount).toBe(3);
-    const open = imReducer(after, { type: 'read', chatId: 'room' });
+    expect(imReducer(after, { type: 'read', chatId: 'room', expectedLastId: 'm1' })).toBe(after);
+    expect(imReducer(after, { type: 'read', chatId: 'room', expectedLastId: null })).toBe(after);
+    const open = imReducer(after, { type: 'read', chatId: 'room', expectedLastId: 'r1' });
     expect(chatById(open, 'room')?.unreadCount).toBe(0);
   });
 

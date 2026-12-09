@@ -265,3 +265,9 @@ Chromium 产物回归覆盖已登录站点筛选、按站点保存、账号页�
 在 DSH Web 0.2.3-alpha.4 的隔离 profile 中加载插件和测试快照。分栏中选中的社区行高 57 CSS px，四边内距均为 8 CSS px，标题下显示绿色圆点和「在线」。Chromium 产物回归覆盖 220、390、760 CSS px 三档宽度，以及宿主刷新失败时标签转为「状态未知」。[布局回归](../../plugins/dsh-plugin/tests/browser/panel-responsive.spec.mjs) · [状态回归](../../plugins/dsh-plugin/tests/browser/host-notifications.spec.mjs)
 
 在 Host 端到端测试中断开已登录站点的 HTTP 连接，同一有效会话只能读回社区标题、图标颜色和 ID。重新连通后恢复社区和会话。凭据到期、切换账号或移除站点后，Host 清除对应的离线标题。[Host 回归](../../tests/e2e/community-host.spec.ts)
+
+## 24. 2026-12-09 · 群组消息首屏
+
+在 DSH Web 0.2.3-alpha.4 的隔离 profile 中，用两个各有 8 条消息的群组测试往返。宿主列表快照中每群各有 1 条摘要。从另一群返回时，暂缓历史分页响应，连续 8 个绘制帧中，列表都包含原有 8 条气泡，首条气泡透明度为 1，首帧已对齐底部。放行分页响应后第 9 条消息追加到末尾，原有消息顺序保持。[宿主安装步骤](../guides/dsh-plugin.md#1-安装) · [消息分页缓存](../../plugins/dsh-plugin/src/client/im/recent-history.ts)
+
+Chromium 产物回归在历史响应暂停时采样进群首帧，覆盖冷读、预取完成后首次打开及切群重进。缓存落后于列表摘要时，收到新消息后才提交对应的已读回执。宿主返回 403 后再进群，已失效的气泡不会重新出现。[浏览器回归](../../plugins/dsh-plugin/tests/browser/panel-parity.spec.mjs) · [缓存竞态测试](../../plugins/dsh-plugin/src/client/im/recent-history.spec.ts)

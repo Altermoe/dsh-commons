@@ -8943,14 +8943,18 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		// src/client/im/use-view.ts
 		function useImView(view, ref, enabled, options) {
-			const { bootstrap } = useImApp();
+			const { bootstrap, recentHistory } = useImApp();
 			const { query, anchor } = options ?? {};
+			const roomScope = recentHistory?.rooms.get(ref)?.scope;
+			const recentScope = enabled && view === "messages" && !query && !anchor ? roomScope : void 0;
+			const cache = recentHistory?.cache;
 			const scope = JSON.stringify([
 				bootstrap?.me.id,
 				view,
 				ref,
 				query,
-				anchor
+				anchor,
+				recentScope
 			]);
 			const latest = (0, react.useRef)(0);
 			const depth = (0, react.useRef)({
@@ -8959,7 +8963,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 			const [state, setState] = (0, react.useState)();
 			const current = enabled && state?.scope === scope ? state : void 0;
-			const cursor = current?.page?.next;
+			const cachedPage = recentScope ? cache?.peek(recentScope) : void 0;
+			const page = current?.page ?? (current?.failure ? void 0 : cachedPage);
+			const cursor = page?.next;
 			const load = (0, react.useCallback)(async (after, refresh = false) => {
 				if (!enabled) return;
 				const serial = ++latest.current;
@@ -8967,15 +8973,17 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				const sameRequest = () => serial === latest.current;
 				setState((previous) => {
 					const current = previous?.scope === scope ? previous : void 0;
-					const settled = current?.page !== void 0 || current?.failure !== void 0;
+					const page = current?.page ?? (recentScope && !current?.failure ? cache?.peek(recentScope) : void 0);
+					const settled = page !== void 0 || current?.failure !== void 0;
 					return {
 						...current,
 						scope,
+						page,
 						busy: !refresh || !settled
 					};
 				});
 				try {
-					let page = await readImPage(view, ref, after, query, anchor);
+					let page = recentScope && cache && bootstrap && !after ? await cache.read(recentScope, ref, bootstrap) : await readImPage(view, ref, after, query, anchor);
 					if (!sameRequest()) return;
 					let loaded = 1;
 					while (!after && loaded < pages && page.next) {
@@ -8990,12 +8998,14 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					};
 					setState((previous) => ({
 						scope,
+						confirmedFor: after ? previous?.confirmedFor : bootstrap,
 						busy: false,
 						page: after && previous?.scope === scope && previous.page ? merge(previous.page, page) : page
 					}));
 				} catch (error) {
 					if (!sameRequest()) return;
 					const failure = failureOf(error);
+					if (roomScope && isResourceUnavailable(failure)) cache?.forget(roomScope);
 					setState((previous) => {
 						const current = previous?.scope === scope ? previous : void 0;
 						if (isResourceUnavailable(failure)) return {
@@ -9017,9 +9027,13 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}
 			}, [
 				anchor,
+				bootstrap,
+				cache,
 				enabled,
 				query,
+				recentScope,
 				ref,
+				roomScope,
 				scope,
 				view
 			]);
@@ -9048,9 +9062,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				scope
 			]);
 			return {
-				page: current?.page,
-				busy: enabled && (current === void 0 || current.busy),
-				loading: enabled && current?.page === void 0 && current?.failure === void 0,
+				page,
+				confirmed: !!current?.page && current.confirmedFor === bootstrap,
+				busy: enabled && (current?.busy ?? !page),
+				loading: enabled && page === void 0 && current?.failure === void 0,
 				failure: current?.failure,
 				retry: () => void load(),
 				more: cursor ? () => void load(cursor) : void 0
@@ -11486,7 +11501,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const enabled = !!room?.allowedActions && !app.bootstrap?.personal?.[chatId]?.hidden;
 			const anchor = enabled && room.anchoredHistory ? highlightMessageId : void 0;
 			const view = useImView("messages", chatId, enabled, { anchor });
-			const historyUnavailable = view.failure !== void 0 && isResourceUnavailable(view.failure);
+			const summaryId = app.bootstrap?.messages[chatId]?.at(-1)?.id;
+			const historyReady = !enabled || view.page !== void 0;
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ImAppContext.Provider, {
 				value: {
 					...app,
@@ -11496,7 +11512,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					chatId,
 					highlightMessageId,
 					focusedHistory: anchor !== void 0,
-					hideSummary: historyUnavailable || anchor !== void 0 && !view.page,
+					historyReady,
+					readReady: historyReady && (!enabled || view.confirmed || view.page?.items.at(-1)?.id === summaryId),
+					summaryId,
 					onFocusMessage: room?.anchoredHistory ? (messageId) => app.ui.replace({
 						name: "chat",
 						chatId,
@@ -11510,11 +11528,11 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				})
 			});
 		}
-		function ChatHistory({ chatId, highlightMessageId, focusedHistory, hideSummary, onFocusMessage, loadEarlier, loadingHistory, loading, error, retry }) {
+		function ChatHistory({ chatId, highlightMessageId, focusedHistory, historyReady, readReady, summaryId, onFocusMessage, loadEarlier, loadingHistory, loading, error, retry }) {
 			const app = useImApp();
 			const { t, state, dispatch, ui, commands } = app;
 			const chat = chatById(state, chatId);
-			const messages = hideSummary ? NO_MESSAGES : chatMessages(state, chatId);
+			const messages = historyReady ? chatMessages(state, chatId) : NO_MESSAGES;
 			const messageCount = messages.length;
 			const scrollRef = (0, react.useRef)(null);
 			const highlightTimer = (0, react.useRef)(null);
@@ -11523,18 +11541,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const lastCountRef = (0, react.useRef)(messageCount);
 			const lastMessageRef = (0, react.useRef)();
 			const atBottomRef = (0, react.useRef)(true);
-			const unreadAnchor = (0, react.useRef)({
-				chatId: "",
-				unread: 0
-			});
-			if (unreadAnchor.current.chatId !== chatId) {
-				const unread = chat === void 0 ? 0 : chatUnread(state, chat);
-				unreadAnchor.current = {
-					chatId,
-					messageId: messages.at(-1)?.id,
-					unread
-				};
-			}
+			const unread = chat ? chatUnread(state, chat) : 0;
+			const unreadAtOpen = (0, react.useRef)(unread);
+			const lastIdAtOpen = (0, react.useRef)(summaryId);
+			if (readReady && !focusedHistory && lastIdAtOpen.current === void 0) lastIdAtOpen.current = messages.at(-1)?.id ?? null;
 			const [selecting, setSelecting] = (0, react.useState)(false);
 			const [selected, setSelected] = (0, react.useState)(() => /* @__PURE__ */ new Set());
 			const selectedRef = (0, react.useRef)(selected);
@@ -11546,10 +11556,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const [highlightId, setHighlightId] = (0, react.useState)(null);
 			const readRef = (0, react.useRef)("");
 			const newest = messages.at(-1)?.id;
-			const unread = chat ? chatUnread(state, chat) : 0;
 			const joined = !!chat?.allowedActions;
 			(0, react.useEffect)(() => {
-				if (!joined || hideSummary || focusedHistory || !atBottom || unread === 0) return;
+				if (!joined || !readReady || focusedHistory || !atBottom || unread === 0) return;
 				const stamp = `${chatId}:${newest ?? ""}`;
 				if (readRef.current === stamp) return;
 				readRef.current = stamp;
@@ -11564,7 +11573,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					operation: "mark-read"
 				}).then(() => dispatch({
 					type: "read",
-					chatId
+					chatId,
+					expectedLastId: summaryId ?? null
 				})).catch(() => {
 					if (readRef.current === stamp) readRef.current = "";
 				});
@@ -11573,9 +11583,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				chatId,
 				dispatch,
 				focusedHistory,
-				hideSummary,
 				joined,
 				newest,
+				readReady,
+				summaryId,
 				unread
 			]);
 			const jumpPages = (0, react.useRef)(0);
@@ -11638,7 +11649,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				setEditingId(null);
 				scrollToBottom();
 			}, [chatId, scrollToBottom]);
-			(0, react.useEffect)(() => {
+			(0, react.useLayoutEffect)(() => {
 				const previousCount = lastCountRef.current;
 				const previousLast = lastMessageRef.current;
 				lastCountRef.current = messageCount;
@@ -11782,14 +11793,13 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			};
 			const logItems = (0, react.useMemo)(() => {
 				const items = [];
-				const anchor = unreadAnchor.current;
-				const lastAtOpen = messages.findIndex((message) => message.id === anchor.messageId);
-				const unreadIndex = Math.max(0, lastAtOpen + 1 - anchor.unread);
+				const lastAtOpen = messages.findIndex((message) => message.id === lastIdAtOpen.current);
+				const unreadIndex = Math.max(0, lastAtOpen + 1 - unreadAtOpen.current);
 				let previousDay = "";
 				for (let index = 0; index < messages.length; index += 1) {
 					const message = messages[index];
 					if (message === void 0) continue;
-					if (!focusedHistory && anchor.unread > 0 && lastAtOpen >= 0 && index === unreadIndex) items.push({
+					if (!focusedHistory && unreadAtOpen.current > 0 && lastAtOpen >= 0 && index === unreadIndex) items.push({
 						kind: "unread",
 						key: "unread"
 					});
@@ -13832,6 +13842,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				case "read":
 				case "mark-unread": {
 					if (!state.chats.some(({ id }) => id === action.chatId)) return state;
+					const lastId = state.messages[action.chatId]?.at(-1)?.id;
+					if (action.type === "read" && action.expectedLastId !== void 0 && action.expectedLastId !== (lastId ?? null)) return state;
 					const manuallyUnread = action.type === "mark-unread";
 					return {
 						...state,
@@ -13843,7 +13855,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						readOverrides: {
 							...state.readOverrides,
 							[action.chatId]: {
-								lastId: state.messages[action.chatId]?.at(-1)?.id,
+								lastId,
 								manuallyUnread
 							}
 						}
@@ -19558,6 +19570,136 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				})]
 			});
 		}
+		// src/client/im/recent-history.ts
+		const MAX_ROOMS = 24;
+		const PRELOAD_ROOMS = 4;
+		/** Only the newest page survives navigation. Older pages belong to the open reader. */
+		var RecentHistory = class {
+			entries = /* @__PURE__ */ new Map();
+			peek(scope) {
+				return this.entries.get(scope)?.page;
+			}
+			forget(scope) {
+				this.entries.delete(scope);
+			}
+			forgetRoom(ref) {
+				for (const [scope, entry] of this.entries) if (entry.ref === ref) this.forget(scope);
+			}
+			retain(scopes) {
+				const allowed = new Set(scopes);
+				for (const scope of this.entries.keys()) if (!allowed.has(scope)) this.forget(scope);
+			}
+			read(scope, ref, snapshot) {
+				const previous = this.entries.get(scope);
+				if (previous?.pending?.snapshot === snapshot) return previous.pending.request;
+				const entry = {
+					ref,
+					page: previous?.page
+				};
+				this.entries.delete(scope);
+				this.entries.set(scope, entry);
+				if (this.entries.size > MAX_ROOMS) {
+					const oldest = this.entries.keys().next().value;
+					if (oldest !== void 0) this.forget(oldest);
+				}
+				const request = readImPage("messages", ref).then((page) => {
+					entry.page = page;
+					entry.pending = void 0;
+					return page;
+				}, (error) => {
+					entry.pending = void 0;
+					if (isResourceUnavailable(failureOf(error))) entry.page = void 0;
+					throw error;
+				});
+				entry.pending = {
+					snapshot,
+					request
+				};
+				return request;
+			}
+		};
+		function readableRooms(snapshot, previous) {
+			const rooms = /* @__PURE__ */ new Map();
+			const active = [];
+			if (!snapshot) return {
+				rooms,
+				recent: []
+			};
+			for (const room of snapshot.chats) {
+				const personal = snapshot.personal?.[room.id];
+				if (!room.allowedActions || personal?.hidden || room.kind === "saved") continue;
+				const latest = snapshot.messages[room.id]?.at(-1);
+				const prior = previous?.get(room.id);
+				const visibility = JSON.stringify([!!latest, personal?.hiddenMessageIds]);
+				const consistent = prior && prior.visibility === visibility && (prior.lastId === latest?.id || prior.version === room.version && (prior.lastAt ?? "") <= (latest?.createdAt ?? ""));
+				const revision = prior && !consistent ? prior.revision + 1 : prior?.revision ?? 0;
+				const scope = JSON.stringify([room.id, revision]);
+				rooms.set(room.id, {
+					scope,
+					revision,
+					visibility,
+					version: room.version,
+					lastId: latest?.id,
+					lastAt: latest?.createdAt
+				});
+				if (latest && !personal?.archived && !room.archived && !room.sharedArchived) active.push({
+					ref: room.id,
+					scope,
+					at: latest.createdAt
+				});
+			}
+			active.sort((a, b) => b.at.localeCompare(a.at));
+			return {
+				rooms,
+				recent: active.slice(0, PRELOAD_ROOMS)
+			};
+		}
+		function useRecentHistory(snapshot, preload) {
+			const cache = (0, react.useMemo)(() => new RecentHistory(), [snapshot?.me.id]);
+			const previous = (0, react.useRef)();
+			const { rooms, recent } = (0, react.useMemo)(() => readableRooms(snapshot, previous.current), [snapshot]);
+			(0, react.useLayoutEffect)(() => {
+				previous.current = rooms;
+				cache.retain(Array.from(rooms.values(), (room) => room.scope));
+			}, [cache, rooms]);
+			(0, react.useEffect)(() => {
+				if (!preload || !snapshot) return;
+				let cancelled = false;
+				const warm = async () => {
+					for (const { ref, scope } of recent) {
+						if (cancelled || document.visibilityState !== "visible") return;
+						if (!cache.peek(scope)) await cache.read(scope, ref, snapshot).catch(() => void 0);
+					}
+				};
+				const timer = setTimeout(() => void warm(), 0);
+				return () => {
+					cancelled = true;
+					clearTimeout(timer);
+				};
+			}, [
+				cache,
+				preload,
+				recent,
+				snapshot
+			]);
+			const invalidate = (0, react.useCallback)((command) => {
+				if (command.action === "im.account.forget" || command.action === "im.account.revoke" || command.action === "im.community.leave") cache.retain([]);
+				else if (command.action === "im.messages.delete" || command.action === "im.messages.clear" || command.action === "im.members.leave" || command.action === "im.channel.delete" || command.action === "im.personal.update" && [
+					"hide",
+					"clear",
+					"hide-messages"
+				].includes(command.operation)) cache.forgetRoom(command.chatId);
+			}, [cache]);
+			return (0, react.useMemo)(() => ({
+				cache,
+				rooms,
+				invalidate
+			}), [
+				cache,
+				rooms,
+				invalidate
+			]);
+		}
 		// src/client/im/use-commands.ts
 		const versioned = /* @__PURE__ */ new Set([
 			"im.community.policy",
@@ -19576,7 +19718,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"im.account.recovery-codes",
 			"im.community.list-invites"
 		]);
-		function useImCommands(reloadStatus, bootstrap) {
+		function useImCommands(reloadStatus, bootstrap, invalidateHistory) {
 			const [busy, setBusy] = (0, react.useState)(false);
 			const [failure, setFailure] = (0, react.useState)(null);
 			const [needsReload, setNeedsReload] = (0, react.useState)(false);
@@ -19595,13 +19737,14 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					operation.current = null;
 				};
 			}, []);
-			const readBack = (0, react.useCallback)(async (current) => {
+			const readBack = (0, react.useCallback)(async (current, committed) => {
+				if (committed) invalidateHistory(committed);
 				const status = await reloadStatus().catch(() => null);
 				if (current()) {
 					reloadPending.current = status?.community === void 0;
 					setNeedsReload(reloadPending.current);
 				}
-			}, [reloadStatus]);
+			}, [invalidateHistory, reloadStatus]);
 			return {
 				busy,
 				failure,
@@ -19624,7 +19767,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					try {
 						const receipt = await submitImCommand(intent, key);
 						if (!current()) return null;
-						if (!reads.has(command.action)) await readBack(current);
+						if (!reads.has(command.action)) await readBack(current, command);
 						return current() ? receipt : null;
 					} catch (error) {
 						if (current()) {
@@ -19669,7 +19812,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							operation.current = null;
 							if (current()) setChecking(false);
 						}
-						await readBack(current);
+						await readBack(current, receipt ? saved?.command : void 0);
 						saved?.resolve(saved.current() ? receipt : null);
 					} finally {
 						pending.current = false;
@@ -19914,7 +20057,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					me
 				});
 			}, [bootstrap, me]);
-			const { busy, submit, failure, needsReload, checking, retry, dismiss } = useImCommands(reloadStatus, bootstrap);
 			const [stack, setStack] = (0, react.useState)(() => [tabRoute("chats")]);
 			const root = stack[0];
 			const tab = root?.name === "tabs" ? root.tab : "chats";
@@ -19945,6 +20087,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				notices
 			]);
 			const atRoot = route.name === "tabs";
+			const recentHistory = useRecentHistory(bootstrap, atRoot && tab === "chats");
+			const { busy, submit, failure, needsReload, checking, retry, dismiss } = useImCommands(reloadStatus, bootstrap, recentHistory.invalidate);
 			const section = SECTIONS[tab];
 			const SectionScreen = section.screen;
 			const contentRef = (0, react.useRef)(null);
@@ -20135,6 +20279,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					submit
 				},
 				bootstrap,
+				recentHistory,
 				ui,
 				capability,
 				guide,
@@ -20149,6 +20294,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				needsReload,
 				checking,
 				bootstrap,
+				recentHistory,
 				submit,
 				ui,
 				capability,

@@ -74,6 +74,7 @@ import {
 } from './ops/screen.js';
 import { SectionNavigation } from './pane-resize.js';
 import { EmptyState, TextButton } from './primitives.js';
+import { useRecentHistory } from './recent-history.js';
 import { useImCommands } from './use-commands.js';
 import { useLocalPreferences } from './use-local-preferences.js';
 import type { ImBootstrap, ImState } from './types.js';
@@ -296,10 +297,6 @@ export function ImApp({
   useLayoutEffect(() => {
     dispatch({ type: 'snapshot', bootstrap: bootstrap ?? null, me });
   }, [bootstrap, me]);
-  const { busy, submit, failure, needsReload, checking, retry, dismiss } = useImCommands(
-    reloadStatus,
-    bootstrap,
-  );
   const [stack, setStack] = useState<ImRoute[]>(() => [tabRoute('chats')]);
   const root = stack[0];
   const tab = root?.name === 'tabs' ? root.tab : 'chats';
@@ -331,6 +328,12 @@ export function ImApp({
     });
   }, [capability.catalog.phase, capability.status.phase, capability.tools.phase, notices]);
   const atRoot = route.name === 'tabs';
+  const recentHistory = useRecentHistory(bootstrap, atRoot && tab === 'chats');
+  const { busy, submit, failure, needsReload, checking, retry, dismiss } = useImCommands(
+    reloadStatus,
+    bootstrap,
+    recentHistory.invalidate,
+  );
   const section = SECTIONS[tab];
   const SectionScreen = section.screen;
   const contentRef = useRef<HTMLDivElement>(null);
@@ -522,6 +525,7 @@ export function ImApp({
       dispatch: dispatch as (action: ImAction) => void,
       commands: { busy: busy || needsReload || checking, submit },
       bootstrap,
+      recentHistory,
       ui,
       capability,
       guide,
@@ -537,6 +541,7 @@ export function ImApp({
       needsReload,
       checking,
       bootstrap,
+      recentHistory,
       submit,
       ui,
       capability,

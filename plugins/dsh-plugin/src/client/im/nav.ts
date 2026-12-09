@@ -35,6 +35,7 @@ import type {
 import type { ImAction } from './actions.js';
 import type { ImCommand, ImCommandReceipt } from './commands.js';
 import type { IconName } from './icons.js';
+import type { useRecentHistory } from './recent-history.js';
 import type { ImBootstrap, ImMedia, ImState } from './types.js';
 
 /** Top-level product navigation. */
@@ -203,6 +204,7 @@ export interface ImAppContextValue {
   t: Translate;
   state: ImState;
   bootstrap?: ImBootstrap | null;
+  recentHistory?: ReturnType<typeof useRecentHistory>;
   dispatch: (action: ImAction) => void;
   commands: { busy: boolean; submit: (command: ImCommand) => Promise<ImCommandReceipt | null> };
   ui: ImUi;

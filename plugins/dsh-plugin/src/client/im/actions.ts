@@ -7,7 +7,8 @@ export type ImAction =
   | { type: 'react'; chatId: string; messageId: string; emoji: string }
   | { type: 'vote'; pollId: string; optionId: string }
   | { type: 'set-draft'; chatId: string; text: string }
-  | { type: 'read' | 'mark-unread'; chatId: string }
+  | { type: 'read'; chatId: string; expectedLastId?: string | null }
+  | { type: 'mark-unread'; chatId: string }
   | { type: 'set-profile'; draft: ImProfileDraft }
   | { type: 'create-folder' | 'update-folder'; folder: ImFolder }
   | { type: 'delete-folder'; folderId: string }

@@ -11,7 +11,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
-import { isResourceUnavailable, submitImCommand } from '../api.js';
+import { submitImCommand } from '../api.js';
 import { SkeletonFeed } from '../components/skeleton.js';
 import type { ImSheetItem } from './nav.js';
 import type { MessageActionsEnv } from './chat/context-menu.js';
@@ -79,14 +79,19 @@ export function ChatScreen({ chatId, highlightMessageId }: ChatScreenProps): Rea
   const enabled = !!room?.allowedActions && !app.bootstrap?.personal?.[chatId]?.hidden;
   const anchor = enabled && room.anchoredHistory ? highlightMessageId : undefined;
   const view = useImView('messages', chatId, enabled, { anchor });
-  const historyUnavailable = view.failure !== undefined && isResourceUnavailable(view.failure);
+  const summaryId = app.bootstrap?.messages[chatId]?.at(-1)?.id;
+  const historyReady = !enabled || view.page !== undefined;
   return (
     <ImAppContext.Provider value={{ ...app, state: withView(app.state, view.page) }}>
       <ChatHistory
         chatId={chatId}
         highlightMessageId={highlightMessageId}
         focusedHistory={anchor !== undefined}
-        hideSummary={historyUnavailable || (anchor !== undefined && !view.page)}
+        historyReady={historyReady}
+        readReady={
+          historyReady && (!enabled || view.confirmed || view.page?.items.at(-1)?.id === summaryId)
+        }
+        summaryId={summaryId}
         onFocusMessage={
           room?.anchoredHistory
             ? (messageId) => app.ui.replace({ name: 'chat', chatId, messageId })
@@ -106,7 +111,9 @@ function ChatHistory({
   chatId,
   highlightMessageId,
   focusedHistory,
-  hideSummary,
+  historyReady,
+  readReady,
+  summaryId,
   onFocusMessage,
   loadEarlier,
   loadingHistory,
@@ -116,7 +123,9 @@ function ChatHistory({
 }: ChatScreenProps & {
   loadEarlier?: () => void;
   focusedHistory: boolean;
-  hideSummary: boolean;
+  historyReady: boolean;
+  readReady: boolean;
+  summaryId?: string;
   onFocusMessage?: (id: string | undefined) => void;
   loadingHistory: boolean;
   loading: boolean;
@@ -126,7 +135,7 @@ function ChatHistory({
   const app = useImApp();
   const { t, state, dispatch, ui, commands } = app;
   const chat = chatById(state, chatId);
-  const messages = hideSummary ? NO_MESSAGES : chatMessages(state, chatId);
+  const messages = historyReady ? chatMessages(state, chatId) : NO_MESSAGES;
   const messageCount = messages.length;
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -137,20 +146,13 @@ function ChatHistory({
   const lastMessageRef = useRef<string>();
   const atBottomRef = useRef(true);
 
-  // The unread divider is anchored at mount: the shell clears the counter as
-  // soon as the conversation opens, but the line should stay where the new
-  // messages were when the reader arrived.
-  const unreadAnchor = useRef<{ chatId: string; messageId?: string; unread: number }>({
-    chatId: '',
-    unread: 0,
-  });
-  if (unreadAnchor.current.chatId !== chatId) {
-    const unread = chat === undefined ? 0 : chatUnread(state, chat);
-    unreadAnchor.current = {
-      chatId,
-      messageId: messages.at(-1)?.id,
-      unread,
-    };
+  // Use the snapshot tail at entry so a cached or newly arrived page can't
+  // shift the unread divider. Older hosts can supply history without a summary.
+  const unread = chat ? chatUnread(state, chat) : 0;
+  const unreadAtOpen = useRef(unread);
+  const lastIdAtOpen = useRef<string | null | undefined>(summaryId);
+  if (readReady && !focusedHistory && lastIdAtOpen.current === undefined) {
+    lastIdAtOpen.current = messages.at(-1)?.id ?? null;
   }
 
   const [selecting, setSelecting] = useState(false);
@@ -164,10 +166,9 @@ function ChatHistory({
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const readRef = useRef('');
   const newest = messages.at(-1)?.id;
-  const unread = chat ? chatUnread(state, chat) : 0;
   const joined = !!chat?.allowedActions;
   useEffect(() => {
-    if (!joined || hideSummary || focusedHistory || !atBottom || unread === 0) return;
+    if (!joined || !readReady || focusedHistory || !atBottom || unread === 0) return;
     const stamp = `${chatId}:${newest ?? ''}`;
     if (readRef.current === stamp) return;
     readRef.current = stamp;
@@ -176,11 +177,11 @@ function ChatHistory({
         ? { action: 'im.personal.update', chatId, operation: 'read', messageId: newest }
         : { action: 'im.personal.update', chatId, operation: 'mark-read' },
     )
-      .then(() => dispatch({ type: 'read', chatId }))
+      .then(() => dispatch({ type: 'read', chatId, expectedLastId: summaryId ?? null }))
       .catch(() => {
         if (readRef.current === stamp) readRef.current = '';
       });
-  }, [atBottom, chatId, dispatch, focusedHistory, hideSummary, joined, newest, unread]);
+  }, [atBottom, chatId, dispatch, focusedHistory, joined, newest, readReady, summaryId, unread]);
   const jumpPages = useRef(0);
   useEffect(() => {
     jumpPages.current = 0;
@@ -257,7 +258,7 @@ function ChatHistory({
 
   // New messages follow the bottom while the reader is there; otherwise they
   // accumulate into the "jump to latest" counter.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const previousCount = lastCountRef.current;
     const previousLast = lastMessageRef.current;
     lastCountRef.current = messageCount;
@@ -390,14 +391,13 @@ function ChatHistory({
 
   const logItems = useMemo<ChatLogItem[]>(() => {
     const items: ChatLogItem[] = [];
-    const anchor = unreadAnchor.current;
-    const lastAtOpen = messages.findIndex((message) => message.id === anchor.messageId);
-    const unreadIndex = Math.max(0, lastAtOpen + 1 - anchor.unread);
+    const lastAtOpen = messages.findIndex((message) => message.id === lastIdAtOpen.current);
+    const unreadIndex = Math.max(0, lastAtOpen + 1 - unreadAtOpen.current);
     let previousDay = '';
     for (let index = 0; index < messages.length; index += 1) {
       const message = messages[index];
       if (message === undefined) continue;
-      if (!focusedHistory && anchor.unread > 0 && lastAtOpen >= 0 && index === unreadIndex) {
+      if (!focusedHistory && unreadAtOpen.current > 0 && lastAtOpen >= 0 && index === unreadIndex) {
         items.push({ kind: 'unread', key: 'unread' });
       }
       const day = dayKey(message.createdAt);

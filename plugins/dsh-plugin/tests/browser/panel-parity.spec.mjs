@@ -59,17 +59,19 @@ async function comparePanels(preview, artifact, selectors) {
   }).toPass({ timeout: 5_000 });
 }
 
-async function interceptHost(page, origin, responseFor) {
+async function interceptHost(
+  page,
+  origin,
+  responseFor,
+  state = initialState(() => CLOCK.valueOf()),
+) {
   const requests = [];
-  const transport = createMockTransport(
-    initialState(() => CLOCK.valueOf()),
-    {
-      scenario: 'ready',
-      contract: 'v1',
-      clientId: 'pv-client-home',
-      delayMs: 0,
-    },
-  );
+  const transport = createMockTransport(state, {
+    scenario: 'ready',
+    contract: 'v1',
+    clientId: 'pv-client-home',
+    delayMs: 0,
+  });
   await page.route('**/*', async (route) => {
     const request = route.request();
     const url = new URL(request.url());
@@ -90,6 +92,189 @@ async function interceptHost(page, origin, responseFor) {
 function pauseResponse() {
   return { started: Promise.withResolvers(), response: Promise.withResolvers() };
 }
+
+function isGeneralHistory(url) {
+  const params = new URL(url).searchParams;
+  return params.get('view') === 'messages' && params.get('ref') === 'chat-general';
+}
+
+async function expandIndieCommunity(panel) {
+  const community = panel
+    .locator('.dshc-im-chatrow--community')
+    .filter({ hasText: '独立开发者社区' });
+  await community.getByRole('button', { name: 'Expand community', exact: true }).click();
+}
+
+// Sample the first paint opportunity after navigation, before allowing the
+// history response through. An eventually-visible assertion can miss a flash.
+async function openAtFirstFrame(row) {
+  return row.evaluate((button) => {
+    button.click();
+    return new Promise((resolve) => {
+      function frame() {
+        const log = document.querySelector('[role="log"]');
+        if (!log) return requestAnimationFrame(frame);
+        resolve({
+          ids: Array.from(log.querySelectorAll('[data-message-id]'), (el) => el.dataset.messageId),
+          skeleton: log.querySelector('[role="status"]') !== null,
+          bottomGap: log.scrollHeight - log.clientHeight - log.scrollTop,
+        });
+      }
+      requestAnimationFrame(frame);
+    });
+  });
+}
+
+function bubbleIds(page) {
+  return page.items.filter((item) => item.content.type !== 'service').map((item) => item.id);
+}
+
+test('a cold group loads once and reopens at the latest bubbles while the read-back is pending', async ({
+  page,
+}) => {
+  const server = await serveArtifact({ withHost: false });
+  const state = initialState(() => CLOCK.valueOf());
+  const initial = pauseResponse();
+  const refresh = pauseResponse();
+  const receipts = [];
+  page.on('request', (request) => {
+    if (!new URL(request.url()).pathname.endsWith('/im/command')) return;
+    const command = request.postDataJSON();
+    if (command.chatId === 'chat-general' && ['read', 'mark-read'].includes(command.operation))
+      receipts.push(command);
+  });
+  let gate = initial;
+  try {
+    await interceptHost(
+      page,
+      server.origin,
+      async (url) => {
+        if (!isGeneralHistory(url)) return;
+        gate.started.resolve();
+        return gate.response.promise;
+      },
+      state,
+    );
+    await page.goto(server.origin);
+    const panel = page.locator('.dshc-root');
+    const general = panel.getByRole('button', { name: /^综合讨论/u });
+    const log = panel.getByRole('log', { name: 'Messages' });
+    const rows = log.locator('[data-message-id]');
+    await expandIndieCommunity(panel);
+    const firstFrame = await openAtFirstFrame(general);
+    expect(firstFrame.ids).toEqual([]);
+    expect(firstFrame.skeleton).toBe(true);
+    await initial.started.promise;
+    expect(receipts).toEqual([]);
+    const initialResponse = page.waitForResponse((response) => isGeneralHistory(response.url()));
+    initial.response.resolve();
+    const history = (await (await initialResponse).json()).community.page;
+    const ids = bubbleIds(history);
+    expect(ids.length).toBeGreaterThan(1);
+    await expect(rows).toHaveCount(ids.length);
+    await expect(log.getByText('Unread messages', { exact: true })).toBeVisible();
+    await expect(rows.last()).toBeInViewport();
+    await expect.poll(() => receipts.at(-1)?.messageId).toBe(ids.at(-1));
+
+    gate = refresh;
+    const back = panel.getByRole('button', { name: 'Back', exact: true });
+    await back.click();
+    await panel.getByRole('button', { name: /^求助答疑/u }).click();
+    await expect(log.locator('[data-message-id^="m-chat-help-"]').first()).toBeVisible();
+    await expect(log.locator('[data-message-id^="m-chat-general-"]')).toHaveCount(0);
+    await back.click();
+
+    const sender = createMockTransport(state, { identityId: 'u-tangguo', delayMs: 0 });
+    const text = 'New message while the group was closed';
+    const sent = await sender('im/command', {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'im.messages.send',
+        chatId: 'chat-general',
+        content: { type: 'text', text },
+      }),
+    });
+    expect(sent.ok).toBe(true);
+    const { id: incomingId } = await sent.json();
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect(general).toContainText(text);
+    await expect(general.getByLabel('1 unread', { exact: true })).toBeVisible();
+    const readsBeforeReopening = receipts.length;
+    const reopened = await openAtFirstFrame(general);
+    expect(reopened.ids).toEqual(ids);
+    expect(reopened.skeleton).toBe(false);
+    expect(Math.abs(reopened.bottomGap)).toBeLessThanOrEqual(1);
+    await refresh.started.promise;
+    expect(receipts).toHaveLength(readsBeforeReopening);
+    await expect(log.getByText('Unread messages', { exact: true })).toHaveCount(0);
+    const lastBubble = await rows.last().elementHandle();
+    refresh.response.resolve();
+    await expect(rows.last()).toContainText(text);
+    expect(await lastBubble.evaluate((el) => el.isConnected)).toBe(true);
+    await expect(log.locator('.dshc-im-chat__unread + [data-message-id]')).toHaveAttribute(
+      'data-message-id',
+      incomingId,
+    );
+    await expect
+      .poll(() => receipts.slice(readsBeforeReopening).map((r) => r.messageId))
+      .toEqual([incomingId]);
+  } finally {
+    initial.response.resolve();
+    refresh.response.resolve();
+    await server.close();
+  }
+});
+
+test('a prefetched group opens immediately and discards its bubbles after a forbidden refresh', async ({
+  page,
+}) => {
+  const server = await serveArtifact({ withHost: false });
+  const forbidden = pauseResponse();
+  const reopen = pauseResponse();
+  let gate = forbidden;
+  let served = false;
+  try {
+    await interceptHost(page, server.origin, async (url) => {
+      if (!isGeneralHistory(url)) return;
+      if (served) {
+        gate.started.resolve();
+        return gate.response.promise;
+      }
+      served = true;
+    });
+    const prefetched = page.waitForResponse((response) => isGeneralHistory(response.url()));
+    await page.goto(server.origin);
+    const panel = page.locator('.dshc-root');
+    await expandIndieCommunity(panel);
+    const ids = bubbleIds((await (await prefetched).json()).community.page);
+    expect(ids.length).toBeGreaterThan(1);
+    const general = panel.getByRole('button', { name: /^综合讨论/u });
+    const frame = await openAtFirstFrame(general);
+    expect(frame.ids).toEqual(ids);
+    expect(frame.skeleton).toBe(false);
+    expect(Math.abs(frame.bottomGap)).toBeLessThanOrEqual(1);
+    const log = panel.getByRole('log', { name: 'Messages' });
+    await forbidden.started.promise;
+    forbidden.response.resolve({
+      status: 403,
+      json: {
+        error: { code: 'IM_FORBIDDEN', message: 'You no longer have access to this group.' },
+      },
+    });
+    await expect(log.getByRole('alert')).toBeVisible();
+    await expect(log.locator('[data-message-id]')).toHaveCount(0);
+    gate = reopen;
+    await panel.getByRole('button', { name: 'Back', exact: true }).click();
+    const afterRevocation = await openAtFirstFrame(general);
+    expect(afterRevocation.ids).toEqual([]);
+    await reopen.started.promise;
+    await expect(log.locator('[data-message-id]')).toHaveCount(0);
+  } finally {
+    forbidden.response.resolve();
+    reopen.response.resolve();
+    await server.close();
+  }
+});
 
 test('chat search keeps a settled empty result visible during refresh', async ({ page }) => {
   const server = await serveArtifact({ withHost: false });

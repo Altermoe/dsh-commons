@@ -258,6 +258,13 @@ export function imReducer(state: ImState, action: ImAction): ImState {
     case 'read':
     case 'mark-unread': {
       if (!state.chats.some(({ id }) => id === action.chatId)) return state;
+      const lastId = state.messages[action.chatId]?.at(-1)?.id;
+      if (
+        action.type === 'read' &&
+        action.expectedLastId !== undefined &&
+        action.expectedLastId !== (lastId ?? null)
+      )
+        return state;
       const manuallyUnread = action.type === 'mark-unread';
       return {
         ...state,
@@ -266,7 +273,7 @@ export function imReducer(state: ImState, action: ImAction): ImState {
         ),
         readOverrides: {
           ...state.readOverrides,
-          [action.chatId]: { lastId: state.messages[action.chatId]?.at(-1)?.id, manuallyUnread },
+          [action.chatId]: { lastId, manuallyUnread },
         },
       };
     }
