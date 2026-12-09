@@ -64,9 +64,10 @@ export async function createPgHandle(connectionString: string): Promise<DbHandle
  * Embedded PostgreSQL (WASM). Same SQL engine, same constraint semantics as the
  * Docker image, no daemon required. Used by integration and e2e tests.
  */
-export async function createPgliteHandle(dataDir?: string): Promise<DbHandle> {
+export async function createPgliteHandle(dataDir?: string | Blob): Promise<DbHandle> {
   const { PGlite } = await import('@electric-sql/pglite');
-  const pglite = dataDir === undefined ? new PGlite() : new PGlite(dataDir);
+  const pglite =
+    typeof dataDir === 'string' ? new PGlite(dataDir) : new PGlite({ loadDataDir: dataDir });
   await pglite.waitReady;
   const db = drizzlePglite(pglite, { schema }) as unknown as Database;
   return {

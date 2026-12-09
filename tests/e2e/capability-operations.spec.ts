@@ -1,3 +1,4 @@
+import { generateNodeKeyPair, type NodeKeyPair } from '@dsh-commons/protocol';
 import { expect, it } from 'vitest';
 import {
   adminJson,
@@ -7,15 +8,12 @@ import {
   publishCapability,
   registerPeer,
   startNode,
-  type TestNode,
 } from './helpers.ts';
 
 it('counts concurrent invocations by signed issuer and capability, and audits quota failures', async () => {
-  const nodes: TestNode[] = [];
+  const [first, second] = await Promise.all([generateNodeKeyPair(), generateNodeKeyPair()]);
+  const target = await startNode({ DSH_INVOCATION_LIMIT_PER_MINUTE: '1' });
   try {
-    for (const config of [{ DSH_INVOCATION_LIMIT_PER_MINUTE: '1' }, {}, {}])
-      nodes.push(await startNode(config));
-    const [target, first, second] = nodes as [TestNode, TestNode, TestNode];
     for (const id of ['echo.one', 'echo.two']) {
       await publishCapability(target, manifestFor(id, 'echo', ['echo.read']));
       await createGrant(target, {
@@ -24,10 +22,9 @@ it('counts concurrent invocations by signed issuer and capability, and audits qu
         scopes: ['echo.read'],
       });
     }
-    for (const caller of [first, second])
-      await registerPeer(target, caller.identity, { endpoint: caller.baseUrl });
-    const invoke = (issuer: TestNode, capabilityId: string) =>
-      clientFor(issuer.identity, target).invoke({
+    for (const caller of [first, second]) await registerPeer(target, caller);
+    const invoke = (issuer: NodeKeyPair, capabilityId: string) =>
+      clientFor(issuer, target).invoke({
         capability: { id: capabilityId, version: '1.0.0' },
         subject: 'user:operator',
         scopes: ['echo.read'],
@@ -57,7 +54,7 @@ it('counts concurrent invocations by signed issuer and capability, and audits qu
       }),
     );
   } finally {
-    await Promise.all(nodes.map((node) => node.close()));
+    await target.close();
   }
 });
 

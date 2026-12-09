@@ -84,6 +84,7 @@ export default defineConfig({
           name: 'e2e',
           root: './tests/e2e',
           include: ['**/*.spec.ts'],
+          globalSetup: resolveLocal('./tests/e2e/setup.ts'),
           globals: true,
           environment: 'node',
           testTimeout: 30_000,

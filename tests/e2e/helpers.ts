@@ -1,3 +1,4 @@
+import { openAsBlob } from 'node:fs';
 import {
   generateNodeKeyPair,
   type CapabilityManifest,
@@ -8,6 +9,7 @@ import {
   type NodeKeyPair,
 } from '@dsh-commons/protocol';
 import { DshClient } from '@dsh-commons/sdk';
+import { inject } from 'vitest';
 import {
   createNodeApp,
   testConfig,
@@ -31,6 +33,7 @@ export async function startNode(overrides: Record<string, string> = {}): Promise
       DSH_PRIVATE_KEY_JWK: JSON.stringify(identity),
       ...overrides,
     }),
+    { pgliteTemplate: await openAsBlob(inject('pgliteTemplatePath')) },
   );
   return { ...node, identity };
 }

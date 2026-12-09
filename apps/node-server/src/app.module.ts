@@ -17,13 +17,13 @@ import { ProvidersModule } from './providers/providers.module.js';
 @Module({})
 export class AppModule {
   /** Every runtime (server, tests, CLI) supplies its own config; nothing is global state. */
-  static forRoot(config: AppConfig): DynamicModule {
+  static forRoot(config: AppConfig, pgliteTemplate?: Blob): DynamicModule {
     return {
       module: AppModule,
       controllers: config.iam ? [SubjectController] : [],
       imports: [
         AppConfigModule.forRoot(config),
-        DbModule,
+        DbModule.forRoot(pgliteTemplate),
         IdentityModule,
         ProvidersModule,
         CatalogModule,

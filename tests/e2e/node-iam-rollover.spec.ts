@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { apply } from '@dsh-commons/dsh-plugin';
-import { generateNodeKeyPair, signCanonical } from '@dsh-commons/protocol';
+import { generateNodeKeyPair, signCanonical, type NodeKeyPair } from '@dsh-commons/protocol';
 import { expect, it } from 'vitest';
 import { AuditService } from '../../apps/node-server/src/audit/audit.service.ts';
 import { FakeDsh } from '../../plugins/dsh-plugin/src/testing/fake-dsh.ts';
@@ -14,7 +14,6 @@ import {
   publishCapability,
   registerPeer,
   startNode,
-  type TestNode,
 } from './helpers.ts';
 
 const issuer = 'https://iam.example.test';
@@ -150,14 +149,14 @@ it('authenticates short-lived IAM operators and scopes subjects to their own gra
 });
 
 it('uses separate Ed25519 identities during rollover and removes expired peer trust', async () => {
-  const nodes: TestNode[] = [];
+  const [old, next] = await Promise.all([generateNodeKeyPair(), generateNodeKeyPair()]);
+  const oldEndpoint = 'http://127.0.0.1:1';
+  const server = await startNode();
   try {
-    for (let i = 0; i < 3; i++) nodes.push(await startNode());
-    const [server, old, next] = nodes as [TestNode, TestNode, TestNode];
     const id = 'echo.rollover';
     await publishCapability(server, manifestFor(id, 'echo', ['echo.read']));
     await createGrant(server, { subject: 'user:member', capabilityId: id, scopes: ['echo.read'] });
-    await registerPeer(server, old.identity, { endpoint: old.baseUrl });
+    await registerPeer(server, old, { endpoint: oldEndpoint });
     const rollover = await adminJson<{ retired: { validUntil: string } }>(
       server,
       `/v1/peers/${old.nodeId}/rollover`,
@@ -167,8 +166,8 @@ it('uses separate Ed25519 identities during rollover and removes expired peer tr
           replacement: {
             nodeId: next.nodeId,
             name: 'Replacement',
-            endpoint: next.baseUrl,
-            publicKeyJwk: next.identity.publicKeyJwk,
+            endpoint: 'http://127.0.0.1:2',
+            publicKeyJwk: next.publicKeyJwk,
             trustLevel: 'invoke',
           },
           oldValidUntil: new Date(Date.now() + 60_000).toISOString(),
@@ -176,8 +175,8 @@ it('uses separate Ed25519 identities during rollover and removes expired peer tr
       },
     );
     expect(Date.parse(rollover.retired.validUntil)).toBeGreaterThan(Date.now());
-    const invoke = (node: TestNode) =>
-      clientFor(node.identity, server).invoke({
+    const invoke = (identity: NodeKeyPair) =>
+      clientFor(identity, server).invoke({
         capability: { id, version: '1.0.0' },
         subject: 'user:member',
         scopes: ['echo.read'],
@@ -189,8 +188,8 @@ it('uses separate Ed25519 identities during rollover and removes expired peer tr
       body: JSON.stringify({
         nodeId: old.nodeId,
         name: 'Retired',
-        endpoint: old.baseUrl,
-        publicKeyJwk: old.identity.publicKeyJwk,
+        endpoint: oldEndpoint,
+        publicKeyJwk: old.publicKeyJwk,
         trustLevel: 'invoke',
         validUntil: new Date(Date.now() - 2_000).toISOString(),
       }),
@@ -198,6 +197,6 @@ it('uses separate Ed25519 identities during rollover and removes expired peer tr
     expect(await invoke(old)).toMatchObject({ ok: false, error: { code: 'UNKNOWN_ISSUER' } });
     expect((await invoke(next)).ok).toBe(true);
   } finally {
-    await Promise.all(nodes.map((node) => node.close()));
+    await server.close();
   }
 });

@@ -20,6 +20,8 @@ export interface CreateNodeOptions {
   listen?: boolean;
   /** Fixed port for local orchestration scripts; tests use an ephemeral port. */
   port?: number;
+  /** An empty PGlite data directory archive for an independent in-memory database. */
+  pgliteTemplate?: Blob;
 }
 
 /**
@@ -30,10 +32,10 @@ export async function createNodeApp(
   config: AppConfig,
   options: CreateNodeOptions = {},
 ): Promise<NodeInstance> {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule.forRoot(config), {
-    logger: false,
-    abortOnError: true,
-  });
+  const app = await NestFactory.create<NestExpressApplication>(
+    AppModule.forRoot(config, options.pgliteTemplate),
+    { logger: false, abortOnError: true },
+  );
   configureHttp(app, config);
   await app.init();
 
