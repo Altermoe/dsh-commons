@@ -17,15 +17,10 @@ export const IM_SETTINGS_ZH: Record<string, string> = {
   'No saved messages yet': '还没有收藏消息',
   'Forward a message to Saved Messages and it will appear here.':
     '把消息转发到收藏夹后会显示在这里。',
-  'No nodes configured': '未配置节点',
-  'Refresh to load the capability plane.': '刷新以加载能力平面。',
-  'Nodes are reported by the capability plane, not by the community payload.':
-    '节点信息来自能力平面，而不是社区载荷。',
   Discover: '发现',
   Endpoint: '端点',
   'Node id': '节点 id',
   Status: '状态',
-  'Last error': '最近错误',
 
   // -- Global search --------------------------------------------------------
   All: '全部',

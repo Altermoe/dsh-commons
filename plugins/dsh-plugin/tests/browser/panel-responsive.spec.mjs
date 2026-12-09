@@ -235,18 +235,25 @@ test('the shipped panel switches above 500 CSS pixels and preserves the open cha
   expect((await nav.boundingBox()).width).toBeCloseTo(railBox.width);
 
   await nav.getByRole('button', { name: 'Members' }).click();
-  await expect(list.getByRole('heading', { name: 'Members' })).toBeVisible();
+  await expect(list.getByRole('heading', { name: 'Members', exact: true })).toHaveCount(0);
+  await expect(
+    list.getByRole('banner').getByRole('searchbox', { name: 'Search members' }),
+  ).toBeVisible();
   await expect(saved).toHaveCount(0);
   await nav.getByRole('button', { name: 'Favorites' }).click();
+  const categories = list.getByRole('radiogroup', { name: 'Favorite categories' });
+  await expect(categories).toBeVisible();
+  await expect(list.getByRole('heading', { name: 'Favorites', exact: true })).toHaveCount(0);
   await list.getByRole('button', { name: /^Saved Messages/u }).click();
   await expect(composer).toBeVisible();
-  await expect(list.getByRole('heading', { name: 'Favorites' })).toBeVisible();
+  await expect(categories).toBeVisible();
 
   await nav.getByRole('button', { name: 'My profile' }).click();
-  await expect(list.getByRole('heading', { name: 'My profile' })).toBeVisible();
-  await list.getByRole('button', { name: /^About\b/u }).click();
+  const about = list.getByRole('button', { name: /^About\b/u });
+  await expect(list.getByRole('heading', { name: 'My profile', exact: true })).toHaveCount(0);
+  await about.click();
   await expect(main.getByRole('heading', { name: 'About' })).toBeVisible();
-  await expect(list.getByRole('heading', { name: 'My profile' })).toBeVisible();
+  await expect(about).toBeVisible();
 });
 
 test('favorites reopen saved messages, communities, channels, groups and users after a reload', async ({

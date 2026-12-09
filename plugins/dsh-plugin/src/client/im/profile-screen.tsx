@@ -26,7 +26,6 @@ import {
   ScreenHeader,
   Section,
   StatLine,
-  TabHeader,
   TextButton,
   VerifiedBadge,
 } from './primitives.js';
@@ -146,7 +145,7 @@ export function ProfileScreen({ routes }: { routes: readonly ImRoute[] }): React
   ];
 
   return (
-    <Screen header={<TabHeader title={t('My profile')} />}>
+    <Screen>
       <div className="dshc-im-pane dshc-im-profile-pane">
         {loadingProfile ? (
           <div className="dshc-im-profilecard" role="status">

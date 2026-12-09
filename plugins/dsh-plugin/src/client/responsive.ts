@@ -87,7 +87,6 @@ const MINI = `
 
   .dshc-root .dshc-im-tabhead{padding:6px 8px 4px;gap:6px}
   .dshc-root .dshc-im-section-nav{--dshc-im-nav-clearance:54px}
-  .dshc-root .dshc-im-tabhead__title{font-size:18px}
   .dshc-root .dshc-im-tabbar{gap:1px;margin-inline:6px;margin-bottom:8px;padding:3px;border-radius:18px}
   .dshc-root .dshc-im-tabbar__icon{width:28px;height:23px}
   .dshc-root .dshc-im-tabbar__item{font-size:9px}

@@ -107,14 +107,10 @@ window.__ModuleLoader__.load({
   display:flex;flex:none;flex-direction:column;gap:8px;padding:8px 12px 6px;
   background:var(--dsw-alias-bg-base);position:relative;z-index:4;
 }
-.dshc-im-tabhead__row{display:flex;align-items:center;gap:8px;min-height:34px}
-.dshc-im-tabhead__titles{display:flex;flex:1;min-width:0;flex-direction:column}
-.dshc-im-tabhead__title{font-size:21px;font-weight:700;line-height:1.15;letter-spacing:-0.01em}
-.dshc-im-tabhead__subtitle{
-  font-size:12px;color:var(--dsw-alias-label-tertiary);
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+.dshc-im-tabhead__row{
+  display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:34px;
 }
-.dshc-im-tabhead__actions{display:flex;flex:none;align-items:center;gap:2px}
+.dshc-im-tabhead__row>.dshc-im-search{flex:1;min-width:0}
 .dshc-im-favorite-filters .dshc-im-chips{flex-wrap:wrap}
 
 /* -- Avatars -------------------------------------------------------------- */
@@ -1792,9 +1788,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
   color:var(--dshc-im-accent);background:var(--dshc-surface);
 }
 .dshc-im-contactgroup .dshc-im-row+.dshc-im-row{border-top:1px solid var(--dshc-im-hairline)}
-.dshc-im-noderight{display:inline-flex;flex:none;align-items:center;gap:6px}
-.dshc-im-nodestate{font-size:11px;color:var(--dsw-alias-label-tertiary)}
-.dshc-im-nodestate--on{color:var(--dshc-im-success)}
 .dshc-im-emptywrap .dshc-im-empty{min-height:0;padding:20px 18px}
 .dshc-im-section__body>.dshc-im-empty{min-height:0;padding:20px 16px}
 
@@ -2127,7 +2120,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 
   .dshc-root .dshc-im-tabhead{padding:6px 8px 4px;gap:6px}
   .dshc-root .dshc-im-section-nav{--dshc-im-nav-clearance:54px}
-  .dshc-root .dshc-im-tabhead__title{font-size:18px}
   .dshc-root .dshc-im-tabbar{gap:1px;margin-inline:6px;margin-bottom:8px;padding:3px;border-radius:18px}
   .dshc-root .dshc-im-tabbar__icon{width:28px;height:23px}
   .dshc-root .dshc-im-tabbar__item{font-size:9px}
@@ -3795,31 +3787,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						children: actions
 					})
 				]
-			});
-		}
-		/** Root-tab header: app title, subtitle and actions, with a content strip below. */
-		function TabHeader({ title, subtitle, actions, children }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("header", {
-				className: "dshc-im-tabhead",
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-					className: "dshc-im-tabhead__row",
-					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-						className: "dshc-im-tabhead__titles",
-						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-im-tabhead__title",
-							role: "heading",
-							"aria-level": 2,
-							tabIndex: -1,
-							children: title
-						}), subtitle === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-im-tabhead__subtitle",
-							children: subtitle
-						})]
-					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-im-tabhead__actions",
-						children: actions
-					})]
-				}), children]
 			});
 		}
 		/** Settings row with a trailing switch. */
@@ -13256,22 +13223,19 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const [category, setCategory] = (0, react.useState)("messages");
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
 				className: "dshc-im-favorites",
-				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabHeader, {
-					title: t("Favorites"),
-					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-im-favorite-filters",
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChipRadios, {
-							label: t("Favorite categories"),
-							value: category,
-							options: categoryOrder.map((value) => ({
-								value,
-								label: t(categories[value].label)
-							})),
-							onChange: (value) => {
-								setCategory(value);
-								if (route.name !== "tabs") ui.reset("favorites");
-							}
-						})
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("header", {
+					className: "dshc-im-tabhead dshc-im-favorite-filters",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChipRadios, {
+						label: t("Favorite categories"),
+						value: category,
+						options: categoryOrder.map((value) => ({
+							value,
+							label: t(categories[value].label)
+						})),
+						onChange: (value) => {
+							setCategory(value);
+							if (route.name !== "tabs") ui.reset("favorites");
+						}
 					})
 				}),
 				children: category === "messages" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MessageFavorites, {}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EntityFavorites, { category })
@@ -14286,7 +14250,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 		}
 		// src/client/im/members-screen.tsx
-		/** Member directory and capability nodes. */
+		/** Member directory. */
 		/** One directory row: avatar with presence, name and handle. */
 		function MemberRow({ user }) {
 			const { t, ui } = useImApp();
@@ -14324,74 +14288,28 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const accounts = (state.discovery?.accounts ?? []).filter((account) => account.directoryRef);
 			const site = accounts.find((account) => account.origin === selectedSite) ?? accounts[0];
 			const directory = useImView("directory", site?.directoryRef ?? "", !!site, { query: query.trim().slice(0, 120) });
-			const loadingStatus = isInitialRequest(capability.status);
-			const loadingMembers = loadingStatus || directory.loading;
+			const loadingMembers = isInitialRequest(capability.status) || directory.loading;
 			const members = state.features ? directory.page?.items ?? [] : memberDirectory(state);
 			const sections = groupUsersByLetter(members);
-			const status = capability.status.data;
-			const nodes = capability.nodes.length > 0 ? capability.nodes : status?.node === void 0 ? [] : [{
-				...status.node,
-				local: true
-			}];
-			const nodeId = status?.identity?.nodeId;
-			const onlineLabel = (node) => node.online === true ? t("online") : node.online === false ? t("offline") : t("none");
-			const openNode = (node) => {
-				const items = [
-					{
-						id: "endpoint",
-						icon: "link",
-						label: t("Endpoint"),
-						hint: node.endpoint ?? t("not configured")
-					},
-					{
-						id: "node-id",
-						icon: "shield",
-						label: t("Node id"),
-						hint: (node.local ? nodeId : node.nodeId) ?? t("not configured")
-					},
-					{
-						id: "status",
-						icon: "info",
-						label: t("Status"),
-						hint: onlineLabel(node)
-					}
-				];
-				if (node.error !== void 0) items.push({
-					id: "error",
-					icon: "warning",
-					label: t("Last error"),
-					hint: node.error,
-					danger: true
-				});
-				items.push({
-					id: "refresh",
-					icon: "refresh",
-					label: t("Refresh"),
-					onSelect: () => capability.refresh()
-				});
-				ui.sheet({
-					title: node.name ?? node.alias,
-					subtitle: node.endpoint ?? t("not configured"),
-					items
-				});
-			};
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Screen, {
-				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabHeader, {
-					title: t("Members"),
-					actions: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
-						icon: "search",
-						label: t("Search"),
-						onClick: () => ui.push({
-							name: "search",
-							mode: "global"
-						})
-					}), canCreateRoom(state) ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
-						icon: "compose",
-						label: t("Create"),
-						onClick: () => ui.compose()
-					}) : null] })
-				}),
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [
+			const canCreate = canCreateRoom(state);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: site || canCreate ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("header", {
+					className: "dshc-im-tabhead",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-tabhead__row",
+						children: [site ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SearchField, {
+							value: query,
+							onChange: setQuery,
+							placeholder: t("Search members"),
+							maxLength: 120
+						}) : null, canCreate ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+							icon: "compose",
+							label: t("Create"),
+							onClick: () => ui.compose()
+						}) : null]
+					})
+				}) : void 0,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [
 					accounts.length > 1 && site ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SelectField, {
 						label: t("Community site"),
 						value: site.origin,
@@ -14400,15 +14318,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							title: addressHost(origin)
 						})),
 						onChange: selectSite
-					}) : null,
-					site ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-im-pad",
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SearchField, {
-							value: query,
-							onChange: setQuery,
-							placeholder: t("Search members"),
-							maxLength: 120
-						})
 					}) : null,
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PageFeedback, {
 						...directory,
@@ -14433,41 +14342,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						onClick: directory.more,
 						disabled: directory.busy
 					}) : null
-				] }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
-					title: t("Commons"),
-					children: loadingStatus ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, {
-						t,
-						count: 1
-					}) : nodes.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						className: "dshc-im-emptywrap",
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
-							icon: "community",
-							title: t("No nodes configured"),
-							text: t("Refresh to load the capability plane."),
-							action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-								label: t("Refresh"),
-								onClick: () => capability.refresh()
-							})
-						})
-					}) : nodes.map((node) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-						icon: node.local === true ? "shield" : "users",
-						tone: node.local === true ? "accent" : "success",
-						title: node.name ?? node.alias,
-						subtitle: `${node.alias} · ${node.endpoint ?? t("not configured")}`,
-						right: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-							className: "dshc-im-noderight",
-							children: [node.local === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-im-badge",
-								children: t("local")
-							}) : null, /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: node.online === true ? "dshc-im-nodestate dshc-im-nodestate--on" : "dshc-im-nodestate",
-								children: onlineLabel(node)
-							})]
-						}),
-						chevron: true,
-						onClick: () => openNode(node)
-					}, node.alias))
-				})]
+				] })
 			});
 		}
 		// src/community/preferences.ts
@@ -15848,115 +15723,112 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					page: "about"
 				}
 			];
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
-				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabHeader, { title: t("My profile") }),
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-					className: "dshc-im-pane dshc-im-profile-pane",
-					children: [
-						loadingProfile ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-							className: "dshc-im-profilecard",
-							role: "status",
-							children: [
-								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-									className: "dshc-u-sr",
-									children: t("Loading…")
-								}),
-								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
-									width: 54,
-									height: 54,
-									pill: true
-								}),
-								/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-									className: "dshc-u-skelbody",
-									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
-										width: "62%",
-										height: 14
-									}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
-										width: "40%",
-										height: 10
-									})]
-								})
-							]
-						}) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-							className: "dshc-im-profilecard",
-							children: [
-								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
-									name: me.name,
-									src: me.avatarUrl,
-									color: me.color,
-									size: "lg"
-								}),
-								/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-									className: "dshc-im-profilecard__identity",
-									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h2", {
-										className: "dshc-im-profilecard__name",
-										children: me.name
-									}), me.username === "" ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-										className: "dshc-im-profilecard__meta",
-										children: ["@", me.username]
-									})]
-								}),
-								bootstrap && (!live || state.discovery?.accounts?.some(({ signedIn }) => signedIn)) ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-									label: t("Edit profile"),
-									current: currentPage === "edit-profile",
-									onClick: () => ui.push({
-										name: "settings",
-										page: "edit-profile"
-									})
-								}) : null,
-								me.bio === "" ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-									className: "dshc-im-profilecard__bio",
-									children: me.bio
-								})
-							]
-						}),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilityLinks, { current: entry?.name }),
-						guide && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
-							title: t("Help"),
-							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-								className: "dshc-im-guide-focus",
-								icon: "info",
-								title: t("Beginner guide"),
-								current: entry?.name === "onboarding",
-								chevron: true,
-								onClick: () => ui.push({
-									name: "onboarding",
-									page: "start",
-									replay: true
-								})
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-pane dshc-im-profile-pane",
+				children: [
+					loadingProfile ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-profilecard",
+						role: "status",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-u-sr",
+								children: t("Loading…")
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+								width: 54,
+								height: 54,
+								pill: true
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "dshc-u-skelbody",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+									width: "62%",
+									height: 14
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBar, {
+									width: "40%",
+									height: 10
+								})]
 							})
-						}),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
-							title: t("Settings"),
-							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-								icon: "settings",
-								title: t("Plugin settings"),
-								current: currentPage === "plugin",
-								chevron: true,
+						]
+					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-profilecard",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+								name: me.name,
+								src: me.avatarUrl,
+								color: me.color,
+								size: "lg"
+							}),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "dshc-im-profilecard__identity",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h2", {
+									className: "dshc-im-profilecard__name",
+									children: me.name
+								}), me.username === "" ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+									className: "dshc-im-profilecard__meta",
+									children: ["@", me.username]
+								})]
+							}),
+							bootstrap && (!live || state.discovery?.accounts?.some(({ signedIn }) => signedIn)) ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+								label: t("Edit profile"),
+								current: currentPage === "edit-profile",
 								onClick: () => ui.push({
 									name: "settings",
-									page: "plugin"
+									page: "edit-profile"
 								})
-							}), entries.filter(({ page }) => {
-								if (page === "about" || page === "language") return true;
-								if (!bootstrap) return false;
-								return !live || page !== "privacy" && page !== "data" && page !== "stickers";
-							}).map((entry) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-								icon: entry.icon,
-								tone: entry.tone,
-								title: entry.title,
-								subtitle: entry.subtitle,
-								current: currentPage === entry.page,
-								chevron: true,
-								onClick: () => ui.push({
-									name: "settings",
-									page: entry.page
-								})
-							}, entry.id))]
+							}) : null,
+							me.bio === "" ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+								className: "dshc-im-profilecard__bio",
+								children: me.bio
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(CapabilityLinks, { current: entry?.name }),
+					guide && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Help"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							className: "dshc-im-guide-focus",
+							icon: "info",
+							title: t("Beginner guide"),
+							current: entry?.name === "onboarding",
+							chevron: true,
+							onClick: () => ui.push({
+								name: "onboarding",
+								page: "start",
+								replay: true
+							})
 						})
-					]
-				})
-			});
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						title: t("Settings"),
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "settings",
+							title: t("Plugin settings"),
+							current: currentPage === "plugin",
+							chevron: true,
+							onClick: () => ui.push({
+								name: "settings",
+								page: "plugin"
+							})
+						}), entries.filter(({ page }) => {
+							if (page === "about" || page === "language") return true;
+							if (!bootstrap) return false;
+							return !live || page !== "privacy" && page !== "data" && page !== "stickers";
+						}).map((entry) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: entry.icon,
+							tone: entry.tone,
+							title: entry.title,
+							subtitle: entry.subtitle,
+							current: currentPage === entry.page,
+							chevron: true,
+							onClick: () => ui.push({
+								name: "settings",
+								page: entry.page
+							})
+						}, entry.id))]
+					})
+				]
+			}) });
 		}
 		/** Other-user profile drill-in. */
 		function UserProfileScreen({ userId }) {
@@ -22316,14 +22188,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Group several chats under one hub": "把多个会话归入一个枢纽",
 			"No saved messages yet": "还没有收藏消息",
 			"Forward a message to Saved Messages and it will appear here.": "把消息转发到收藏夹后会显示在这里。",
-			"No nodes configured": "未配置节点",
-			"Refresh to load the capability plane.": "刷新以加载能力平面。",
-			"Nodes are reported by the capability plane, not by the community payload.": "节点信息来自能力平面，而不是社区载荷。",
 			Discover: "发现",
 			Endpoint: "端点",
 			"Node id": "节点 id",
 			Status: "状态",
-			"Last error": "最近错误",
 			All: "全部",
 			Messages: "消息",
 			Media: "媒体",

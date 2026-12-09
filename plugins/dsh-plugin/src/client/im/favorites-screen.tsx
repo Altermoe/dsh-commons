@@ -11,15 +11,7 @@ import {
   userById,
 } from './model.js';
 import type { ImRoute } from './nav.js';
-import {
-  ChipRadios,
-  EmptyState,
-  IconButton,
-  ListRow,
-  Screen,
-  Section,
-  TabHeader,
-} from './primitives.js';
+import { ChipRadios, EmptyState, IconButton, ListRow, Screen, Section } from './primitives.js';
 import type { ImFavorite, ImFavoriteKind } from './types.js';
 
 const categories = {
@@ -155,19 +147,17 @@ export function FavoritesScreen(): ReactNode {
     <Screen
       className="dshc-im-favorites"
       header={
-        <TabHeader title={t('Favorites')}>
-          <div className="dshc-im-favorite-filters">
-            <ChipRadios
-              label={t('Favorite categories')}
-              value={category}
-              options={categoryOrder.map((value) => ({ value, label: t(categories[value].label) }))}
-              onChange={(value) => {
-                setCategory(value);
-                if (route.name !== 'tabs') ui.reset('favorites');
-              }}
-            />
-          </div>
-        </TabHeader>
+        <header className="dshc-im-tabhead dshc-im-favorite-filters">
+          <ChipRadios
+            label={t('Favorite categories')}
+            value={category}
+            options={categoryOrder.map((value) => ({ value, label: t(categories[value].label) }))}
+            onChange={(value) => {
+              setCategory(value);
+              if (route.name !== 'tabs') ui.reset('favorites');
+            }}
+          />
+        </header>
       }
     >
       {category === 'messages' ? <MessageFavorites /> : <EntityFavorites category={category} />}

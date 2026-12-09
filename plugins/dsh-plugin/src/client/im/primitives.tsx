@@ -684,35 +684,6 @@ export function ScreenHeader({
   );
 }
 
-/** Props of `<TabHeader>`. */
-export interface TabHeaderProps {
-  title: string;
-  subtitle?: ReactNode;
-  actions?: ReactNode;
-  /** Additional controls below the title row. */
-  children?: ReactNode;
-}
-
-/** Root-tab header: app title, subtitle and actions, with a content strip below. */
-export function TabHeader({ title, subtitle, actions, children }: TabHeaderProps): ReactNode {
-  return (
-    <header className="dshc-im-tabhead">
-      <div className="dshc-im-tabhead__row">
-        <span className="dshc-im-tabhead__titles">
-          <span className="dshc-im-tabhead__title" role="heading" aria-level={2} tabIndex={-1}>
-            {title}
-          </span>
-          {subtitle === undefined ? null : (
-            <span className="dshc-im-tabhead__subtitle">{subtitle}</span>
-          )}
-        </span>
-        <span className="dshc-im-tabhead__actions">{actions}</span>
-      </div>
-      {children}
-    </header>
-  );
-}
-
 /** Props of `<ToggleRow>`. */
 export interface ToggleRowProps {
   title: string;

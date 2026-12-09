@@ -16,9 +16,6 @@ export const SETTINGS_CSS = `
   color:var(--dshc-im-accent);background:var(--dshc-surface);
 }
 .dshc-im-contactgroup .dshc-im-row+.dshc-im-row{border-top:1px solid var(--dshc-im-hairline)}
-.dshc-im-noderight{display:inline-flex;flex:none;align-items:center;gap:6px}
-.dshc-im-nodestate{font-size:11px;color:var(--dsw-alias-label-tertiary)}
-.dshc-im-nodestate--on{color:var(--dshc-im-success)}
 .dshc-im-emptywrap .dshc-im-empty{min-height:0;padding:20px 18px}
 .dshc-im-section__body>.dshc-im-empty{min-height:0;padding:20px 16px}
 

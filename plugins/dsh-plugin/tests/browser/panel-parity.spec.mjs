@@ -293,7 +293,7 @@ test('chat search keeps a settled empty result visible during refresh', async ({
   }
 });
 
-test('members and Commons keep their positions through a failed directory refresh', async ({
+test('member search and results keep their positions through a failed directory refresh', async ({
   page,
 }) => {
   const server = await serveArtifact({ withHost: false });
@@ -326,24 +326,22 @@ test('members and Commons keep their positions through a failed directory refres
     const panel = page.locator('.dshc-root');
     await panel.getByRole('button', { name: 'Members', exact: true }).press('Enter');
     const members = panel.locator('.dshc-im-screen');
-    const title = members.getByRole('heading', { name: 'Members', exact: true });
-    const subtitle = members.locator('.dshc-im-tabhead__subtitle');
+    const search = members.getByRole('banner').getByRole('searchbox', { name: 'Search members' });
     const empty = members.getByText('No members yet', { exact: true });
-    const commons = members.getByText('Commons', { exact: true });
     const skeleton = members.locator('.dshc-u-skelrow');
 
     await initial.started.promise;
-    await expect(title).toBeVisible();
+    await expect(search).toBeVisible();
     await expect(skeleton.first()).toBeVisible();
-    await expect(subtitle).toHaveCount(0);
+    await expect(members.getByRole('heading', { name: 'Members', exact: true })).toHaveCount(0);
+    await expect(members.getByRole('button', { name: 'Search', exact: true })).toHaveCount(0);
     await expect(empty).toHaveCount(0);
     initial.response.resolve();
     await expect(empty).toBeVisible();
-    await expect(subtitle).toHaveCount(0);
-    await expect(commons).toBeVisible();
-    const bounds = () =>
-      Promise.all([title.boundingBox(), empty.boundingBox(), commons.boundingBox()]);
+    await expect(members.getByText('Commons', { exact: true })).toHaveCount(0);
+    const bounds = () => Promise.all([search.boundingBox(), empty.boundingBox()]);
     const settled = await bounds();
+    expect(settled[0].y + settled[0].height).toBeLessThan(settled[1].y);
 
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
     await refresh.started.promise;
@@ -361,8 +359,19 @@ test('members and Commons keep their positions through a failed directory refres
     expect(await bounds()).toEqual(settled);
 
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-    await expect(members.getByRole('button', { name: /^江禾/u })).toBeVisible();
-    await expect(subtitle).toHaveCount(0);
+    const member = members.getByRole('button', { name: /^江禾/u });
+    const otherMember = members.getByRole('button', { name: /^唐果/u });
+    await expect(member).toBeVisible();
+    await expect(otherMember).toBeVisible();
+    await search.fill(' 江禾 ');
+    await expect(member).toBeVisible();
+    await expect(otherMember).toHaveCount(0);
+    await search.fill('no matching member');
+    await expect(members.getByText('No results', { exact: true })).toBeVisible();
+    await members.getByRole('button', { name: 'Clear search', exact: true }).click();
+    await expect(search).toHaveValue('');
+    await expect(search).toBeFocused();
+    await expect(otherMember).toBeVisible();
   } finally {
     initial.response.resolve();
     refresh.response.resolve();
@@ -378,6 +387,7 @@ const CASES = [
     more: 'More',
     back: 'Back',
     members: 'Members',
+    memberSearch: 'Search members',
     profile: 'My profile',
     search: 'Search',
     searchEntry: 'Search chats and recent messages',
@@ -395,6 +405,7 @@ const CASES = [
     more: '更多',
     back: '返回',
     members: '成员',
+    memberSearch: '搜索成员',
     profile: '我的',
     search: '搜索',
     searchEntry: '搜索会话和近期消息',
@@ -420,6 +431,7 @@ for (const scenario of CASES) {
       more,
       back,
       members,
+      memberSearch,
       profile,
       search,
       searchEntry,
@@ -602,7 +614,8 @@ for (const scenario of CASES) {
         await expect(trigger).toBeFocused();
         await panel.getByRole('button', { name: back, exact: true }).click();
         await panel.getByRole('button', { name: profile, exact: true }).press('Enter');
-        await expect(panel.getByRole('heading', { name: profile, exact: true })).toBeVisible();
+        await expect(panel.getByRole('heading', { name: profile, exact: true })).toHaveCount(0);
+        await expect(panel.locator('.dshc-im-profilecard__name')).toBeVisible();
       }
       await comparePanels(preview, artifact, [
         '.dshc-im-profilecard',
@@ -613,10 +626,12 @@ for (const scenario of CASES) {
 
       for (const panel of [preview, artifact]) {
         await panel.getByRole('button', { name: members, exact: true }).press('Enter');
+        await expect(panel.getByRole('searchbox', { name: memberSearch })).toBeVisible();
         await expect(panel.getByRole('button', { name: /^江禾/u })).toBeVisible();
       }
       await comparePanels(preview, artifact, [
         '.dshc-im-tabhead',
+        '.dshc-im-search__input',
         '.dshc-im-contactgroup .dshc-im-row',
         '.dshc-im-contactgroup .dshc-im-avatar',
       ]);

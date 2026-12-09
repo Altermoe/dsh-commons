@@ -71,14 +71,10 @@ export const BASE_CSS = `
   display:flex;flex:none;flex-direction:column;gap:8px;padding:8px 12px 6px;
   background:var(--dsw-alias-bg-base);position:relative;z-index:4;
 }
-.dshc-im-tabhead__row{display:flex;align-items:center;gap:8px;min-height:34px}
-.dshc-im-tabhead__titles{display:flex;flex:1;min-width:0;flex-direction:column}
-.dshc-im-tabhead__title{font-size:21px;font-weight:700;line-height:1.15;letter-spacing:-0.01em}
-.dshc-im-tabhead__subtitle{
-  font-size:12px;color:var(--dsw-alias-label-tertiary);
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+.dshc-im-tabhead__row{
+  display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:34px;
 }
-.dshc-im-tabhead__actions{display:flex;flex:none;align-items:center;gap:2px}
+.dshc-im-tabhead__row>.dshc-im-search{flex:1;min-width:0}
 .dshc-im-favorite-filters .dshc-im-chips{flex-wrap:wrap}
 
 /* -- Avatars -------------------------------------------------------------- */
