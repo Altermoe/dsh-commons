@@ -26,7 +26,7 @@ export const CHAT_CSS = `
 .dshc-im-chat__body{position:relative;display:flex;flex:1;min-height:0;flex-direction:column}
 .dshc-im-chat__scroll{
   position:relative;display:flex;flex:1;min-height:0;flex-direction:column;
-  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;overflow-anchor:none;scrollbar-width:thin;
   padding:6px 10px 14px;background-color:var(--dsw-alias-bg-base);
 }
 .dshc-im-app[data-wallpaper="dots"] .dshc-im-chat__scroll{
@@ -38,7 +38,10 @@ export const CHAT_CSS = `
     repeating-linear-gradient(0deg, var(--dsw-alias-border-l3) 0 1px, transparent 1px 24px),
     repeating-linear-gradient(90deg, var(--dsw-alias-border-l3) 0 1px, transparent 1px 24px);
 }
-.dshc-im-chat__log{display:flex;flex-direction:column;gap:2px;margin-top:auto;min-height:0}
+.dshc-im-chat__history-controls{flex:none}
+.dshc-im-chat__history-controls:has([role="alert"]){position:sticky;top:0;z-index:1;background:var(--dsw-alias-bg-base)}
+.dshc-im-chat__log{position:relative;flex:none;margin-top:auto}
+.dshc-im-chat__window{position:absolute;left:0;right:0;display:flex;flex-direction:column;gap:2px}
 
 /* -- Day / unread / service rows ------------------------------------------ */
 .dshc-im-chat__day{

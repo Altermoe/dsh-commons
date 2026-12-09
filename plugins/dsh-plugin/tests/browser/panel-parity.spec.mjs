@@ -580,6 +580,12 @@ for (const scenario of CASES) {
           return el.scrollHeight - el.clientHeight;
         });
         expect(scrollRange).toBeGreaterThan(0);
+        // The first trip to the top loads the fixture's earlier page and
+        // preserves its reading anchor. Start the drawer check at the actual beginning.
+        await expect(log.getByText('沈亦 创建了群组「综合讨论」', { exact: false })).toBeVisible();
+        await log.evaluate((el) => {
+          el.scrollTop = 0;
+        });
         await trigger.press('Enter');
         const file = drawer.getByRole('button', { name: actions[1], exact: true });
         await expect(file).toBeInViewport();

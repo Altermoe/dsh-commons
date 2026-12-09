@@ -32,6 +32,7 @@ export const IM_CHAT_ZH: Record<string, string> = {
   Messages: '消息',
   'Jump to latest': '跳到最新',
   'Jump to message': '跳到原消息',
+  'Could not load messages.': '消息加载失败。',
   'No messages here yet': '暂无消息',
   'Send a message to start the chat.': '发送消息开始聊天。',
 

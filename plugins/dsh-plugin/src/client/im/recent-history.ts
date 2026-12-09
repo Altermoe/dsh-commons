@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { failureOf, isResourceUnavailable, readImPage } from '../api.js';
+import { boundedMessagePage } from './history-window.js';
 import type { ImCommand } from './commands.js';
 import type { ImBootstrap, ImResourcePage } from './types.js';
 
@@ -16,6 +17,7 @@ const PRELOAD_ROOMS = 4;
 /** Only the newest page survives navigation. Older pages belong to the open reader. */
 export class RecentHistory {
   private readonly entries = new Map<string, Entry>();
+  revision = 0;
 
   peek(scope: string) {
     return this.entries.get(scope)?.page;
@@ -26,6 +28,7 @@ export class RecentHistory {
   }
 
   forgetRoom(ref: string) {
+    this.revision++;
     for (const [scope, entry] of this.entries) {
       if (entry.ref === ref) this.forget(scope);
     }
@@ -53,9 +56,9 @@ export class RecentHistory {
     }
     const request = readImPage('messages', ref).then(
       (page) => {
-        entry.page = page;
+        entry.page = boundedMessagePage(page);
         entry.pending = undefined;
-        return page;
+        return entry.page;
       },
       (error: unknown) => {
         entry.pending = undefined;
@@ -151,6 +154,7 @@ export function useRecentHistory(snapshot: ImBootstrap | null | undefined, prelo
         command.action === 'im.account.revoke' ||
         command.action === 'im.community.leave'
       ) {
+        cache.revision++;
         cache.retain([]);
       } else if (
         command.action === 'im.messages.delete' ||

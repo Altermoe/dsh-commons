@@ -277,3 +277,9 @@ Chromium 产物回归在历史响应暂停时采样进群首帧，覆盖冷读�
 在隔离的 DSH Web profile 中打开本机 PGlite 社区群组。点击「＋」后输入栏上移，工具区出现在下方。把文件插入两段文字之间，剪切后用 Ctrl+V 粘回，系统剪贴板可读到文件名与携带原件的 HTML。此时没有媒体上传请求。点击发送后观察到初始化、分片 PUT 和完成请求，群内收到一条带正文和附件的消息，下载的 34 字节与原件一致。Chromium 虚拟麦克风录制的 WAV 同样先进入草稿，发送后宿主读回音频并显示播放器。换房后草稿恢复、失败重试及窄屏布局另有离线 Chromium 回归。[输入面板与发送](../../plugins/dsh-plugin/src/client/im/composer.tsx) · [布局回归](../../plugins/dsh-plugin/tests/browser/panel-parity.spec.mjs) · [桌面验证缺口](gaps.md)
 
 在 Chromium 中复制 PNG、JPEG 和 WebP 时，图片应用可读取 PNG，草稿可从剪贴板取回原文件。拒绝剪贴板权限时，剪切会保留原件。键盘删除后撤销可恢复可解码的图片与相邻文字。[输入、剪贴板与录音回归](../../plugins/dsh-plugin/tests/browser/composer.spec.mjs)
+
+## 26. 2026-12-09 · 群聊历史虚拟滚动
+
+在 DSH Web 0.2.3-alpha.4 的隔离 profile 中，向本机 PGlite 社区的一个群发送 255 条不同行数的消息。进群时面板对齐第 255 条。向上滚动连续请求 8 页，每页加载完成时，DOM 中有 11 至 13 个消息气泡。到达第 1 条后，向下滚动可重新读取较新页。点击「跳到最新」回到第 255 条，再发送一条消息，面板保持贴底。[插件安装](../guides/dsh-plugin.md#1-安装) · [虚拟视口](../../plugins/dsh-plugin/src/client/im/chat/virtual-chat-log.tsx)
+
+打开会话的历史窗口最多保留 200 条消息，同时裁剪随消息页读入的用户和投票。反向翻页最多保留 32 个返回游标，超出该范围后仍可直接跳到最新。单测遍历 2,000 条消息检查上限，Chromium 产物测试检查变高消息翻页后的像素位置、返回最新与失败重试。[窗口逻辑与单测](../../plugins/dsh-plugin/src/client/im/history-window.spec.ts) · [产物回归](../../plugins/dsh-plugin/tests/browser/chat-history.spec.mjs)

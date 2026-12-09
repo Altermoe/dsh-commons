@@ -820,7 +820,7 @@ p.dshc-im-discovery-error{margin:0;padding:10px 14px;font-size:13px}
 .dshc-im-chat__body{position:relative;display:flex;flex:1;min-height:0;flex-direction:column}
 .dshc-im-chat__scroll{
   position:relative;display:flex;flex:1;min-height:0;flex-direction:column;
-  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;overflow-anchor:none;scrollbar-width:thin;
   padding:6px 10px 14px;background-color:var(--dsw-alias-bg-base);
 }
 .dshc-im-app[data-wallpaper="dots"] .dshc-im-chat__scroll{
@@ -832,7 +832,10 @@ p.dshc-im-discovery-error{margin:0;padding:10px 14px;font-size:13px}
     repeating-linear-gradient(0deg, var(--dsw-alias-border-l3) 0 1px, transparent 1px 24px),
     repeating-linear-gradient(90deg, var(--dsw-alias-border-l3) 0 1px, transparent 1px 24px);
 }
-.dshc-im-chat__log{display:flex;flex-direction:column;gap:2px;margin-top:auto;min-height:0}
+.dshc-im-chat__history-controls{flex:none}
+.dshc-im-chat__history-controls:has([role="alert"]){position:sticky;top:0;z-index:1;background:var(--dsw-alias-bg-base)}
+.dshc-im-chat__log{position:relative;flex:none;margin-top:auto}
+.dshc-im-chat__window{position:absolute;left:0;right:0;display:flex;flex-direction:column;gap:2px}
 
 /* -- Day / unread / service rows ------------------------------------------ */
 .dshc-im-chat__day{
@@ -10201,6 +10204,216 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				]
 			});
 		}
+		// src/client/im/chat/log-layout.ts
+		function logLayout(items, heights) {
+			const offsets = [0];
+			const indices = /* @__PURE__ */ new Map();
+			let height = 0;
+			for (const [index, item] of items.entries()) {
+				indices.set(item.key, index);
+				height += heights.get(item.key) ?? (item.kind === "message" ? 72 : 32);
+				offsets.push(height);
+			}
+			return {
+				offsets,
+				indices,
+				height
+			};
+		}
+		/** First row whose bottom is below the given offset, or the final row at the end. */
+		function rowAt(offsets, top) {
+			let low = 0;
+			let high = Math.max(0, offsets.length - 2);
+			while (low < high) {
+				const middle = Math.floor((low + high) / 2);
+				if (offsets[middle + 1] <= top) low = middle + 1;
+				else high = middle;
+			}
+			return low;
+		}
+		function logRange(offsets, top, viewportHeight) {
+			const count = offsets.length - 1;
+			if (count <= 40) return {
+				start: 0,
+				end: count
+			};
+			const overscan = 320;
+			return {
+				start: rowAt(offsets, top - overscan),
+				end: rowAt(offsets, top + viewportHeight + overscan) + 1
+			};
+		}
+		// src/client/im/chat/virtual-chat-log.tsx
+		/** Render just the visible slice, preserving a message and its offset while the timeline changes. */
+		function VirtualChatLog({ items, renderItem, handleRef, label, before, empty, onBottomChange, onVisibleMessage, onLoadEarlier, onLoadLater, hasLater = !!onLoadLater }) {
+			const viewport = (0, react.useRef)(null);
+			const log = (0, react.useRef)(null);
+			const windowRef = (0, react.useRef)(null);
+			const beforeRef = (0, react.useRef)(null);
+			const sizes = (0, react.useRef)(/* @__PURE__ */ new Map());
+			const width = (0, react.useRef)(0);
+			const [revision, setRevision] = (0, react.useState)(0);
+			const layout = (0, react.useMemo)(() => logLayout(items, sizes.current), [items, revision]);
+			const [range, setRange] = (0, react.useState)({
+				start: 0,
+				end: 0
+			});
+			const anchor = (0, react.useRef)(null);
+			const lastScroll = (0, react.useRef)(0);
+			const lastBottom = (0, react.useRef)(true);
+			const lastVisible = (0, react.useRef)({});
+			const pendingDirection = (0, react.useRef)();
+			const sync = (0, react.useCallback)((remember) => {
+				const box = viewport.current;
+				const list = log.current;
+				if (!box || !list || !box.clientHeight) return;
+				const top = box.scrollTop - list.offsetTop;
+				const next = logRange(layout.offsets, top, box.clientHeight);
+				setRange((old) => old.start === next.start && old.end === next.end ? old : next);
+				const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 56;
+				let first = rowAt(layout.offsets, top);
+				while (items[first] && items[first]?.kind !== "message") first++;
+				const key = items[first]?.key;
+				if (remember) anchor.current = atBottom && !hasLater || !key ? null : {
+					key,
+					inset: top - layout.offsets[first]
+				};
+				if (atBottom !== lastBottom.current) {
+					lastBottom.current = atBottom;
+					onBottomChange(atBottom);
+				}
+				let last = rowAt(layout.offsets, top + box.clientHeight - 1);
+				while (last > first && items[last]?.kind !== "message") last--;
+				const lastKey = items[last]?.key;
+				if (key && lastKey && (key !== lastVisible.current.first || lastKey !== lastVisible.current.last)) {
+					lastVisible.current = {
+						first: key,
+						last: lastKey
+					};
+					onVisibleMessage?.(key, lastKey);
+				}
+				lastScroll.current = box.scrollTop;
+			}, [
+				items,
+				layout,
+				hasLater,
+				onBottomChange,
+				onVisibleMessage
+			]);
+			const restore = (0, react.useCallback)(() => {
+				const box = viewport.current;
+				const list = log.current;
+				if (!box || !list) return;
+				const saved = anchor.current;
+				if (saved) {
+					const index = layout.indices.get(saved.key);
+					if (index !== void 0) box.scrollTop = list.offsetTop + layout.offsets[index] + saved.inset;
+				} else box.scrollTop = box.scrollHeight;
+				sync(!!saved && !layout.indices.has(saved.key));
+			}, [layout, sync]);
+			(0, react.useImperativeHandle)(handleRef, () => ({
+				scrollToBottom() {
+					anchor.current = null;
+					restore();
+				},
+				scrollToKey(key) {
+					if (!layout.indices.has(key)) return false;
+					anchor.current = {
+						key,
+						inset: -8
+					};
+					restore();
+					return true;
+				}
+			}), [layout, restore]);
+			(0, react.useLayoutEffect)(() => {
+				for (const key of sizes.current.keys()) if (!layout.indices.has(key)) sizes.current.delete(key);
+			}, [layout]);
+			(0, react.useLayoutEffect)(() => {
+				const box = viewport.current;
+				const visible = windowRef.current;
+				if (!box || !visible) return;
+				const measure = () => {
+					if (!box.clientWidth || !box.clientHeight) return;
+					let changed = false;
+					if (width.current !== box.clientWidth) {
+						sizes.current.clear();
+						width.current = box.clientWidth;
+						changed = true;
+					}
+					const gap = parseFloat(getComputedStyle(visible).rowGap) || 0;
+					for (const [index, element] of Array.from(visible.children).entries()) {
+						const item = items[range.start + index];
+						if (!item) continue;
+						const style = getComputedStyle(element);
+						const height = element.getBoundingClientRect().height + parseFloat(style.marginTop) + parseFloat(style.marginBottom) + gap;
+						if (sizes.current.get(item.key) !== height) {
+							sizes.current.set(item.key, height);
+							changed = true;
+						}
+					}
+					if (changed) setRevision((value) => value + 1);
+					restore();
+				};
+				measure();
+				const observer = new ResizeObserver(measure);
+				observer.observe(box);
+				if (beforeRef.current) observer.observe(beforeRef.current);
+				for (const row of visible.children) observer.observe(row);
+				return () => observer.disconnect();
+			}, [
+				items,
+				range,
+				restore
+			]);
+			const loadEdge = (0, react.useCallback)((edge) => {
+				pendingDirection.current = void 0;
+				const earlier = edge === "earlier";
+				const box = viewport.current;
+				if (!box) return;
+				const load = earlier ? onLoadEarlier : onLoadLater;
+				if ((earlier ? box.scrollTop : box.scrollHeight - box.scrollTop - box.clientHeight) > 160) return;
+				if (!load) {
+					pendingDirection.current = edge;
+					return;
+				}
+				load();
+			}, [onLoadEarlier, onLoadLater]);
+			(0, react.useEffect)(() => {
+				if (pendingDirection.current) loadEdge(pendingDirection.current);
+			}, [loadEdge]);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-chat__scroll",
+				ref: viewport,
+				role: "log",
+				"aria-label": label,
+				onScroll: () => {
+					const top = viewport.current?.scrollTop ?? 0;
+					if (lastScroll.current === top) return;
+					const earlier = top < lastScroll.current;
+					sync(true);
+					loadEdge(earlier ? "earlier" : "later");
+				},
+				onWheel: (event) => {
+					if (event.deltaY !== 0) loadEdge(event.deltaY < 0 ? "earlier" : "later");
+				},
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					ref: beforeRef,
+					className: "dshc-im-chat__history-controls",
+					children: before
+				}), items.length ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-im-chat__log",
+					ref: log,
+					style: { height: layout.height },
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-chat__window",
+						ref: windowRef,
+						style: { top: layout.offsets[range.start] ?? 0 },
+						children: items.slice(range.start, range.end).map(renderItem)
+					})
+				}) : empty]
+			});
+		}
 		// src/client/im/composer/draft.ts
 		const MAX_DRAFT_TEXT = 8e3;
 		function draftText(parts) {
@@ -11895,6 +12108,333 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				right: formatListTime(row.createdAt, t)
 			}, row.messageId)) });
 		}
+		function boundedMessagePage(page, items = page.items) {
+			const kept = [...new Map(items.map((item) => [item.id, item])).values()].slice(-200);
+			const users = /* @__PURE__ */ new Set();
+			const polls = {};
+			for (const item of kept) {
+				users.add(item.senderId);
+				if (item.content.type === "contact") users.add(item.content.userId);
+				if (item.content.type === "poll") {
+					const poll = page.polls?.[item.content.pollId];
+					if (poll) polls[poll.id] = poll;
+				}
+			}
+			const authors = new Map(page.users.filter((user) => users.has(user.id)).map((user) => [user.id, user]));
+			return {
+				...page,
+				items: kept,
+				users: [...authors.values()],
+				polls
+			};
+		}
+		function trim(segments, newer, loadingOlder) {
+			let count = segments.reduce((sum, segment) => sum + segment.page.items.length, 0);
+			while (count > 200 || segments.length > 200) {
+				const removed = loadingOlder ? segments.pop() : segments.shift();
+				if (loadingOlder) newer.push(removed.cursor);
+				count -= removed.page.items.length;
+			}
+			return {
+				segments,
+				newer: newer.slice(-32)
+			};
+		}
+		function prependHistory(window, segment) {
+			const ids = new Set(window.segments.flatMap(({ page }) => page.items.map((item) => item.id)));
+			const additions = segment.page.items.filter((item) => !ids.has(item.id));
+			const first = window.segments[0];
+			if (first && !additions.length) return {
+				...window,
+				segments: [{
+					...first,
+					page: {
+						...first.page,
+						next: void 0
+					}
+				}, ...window.segments.slice(1)]
+			};
+			const repeated = window.segments.some(({ cursor }) => cursor !== void 0 && cursor === segment.page.next);
+			const page = boundedMessagePage(segment.page, additions);
+			const older = {
+				...segment,
+				page: repeated ? {
+					...page,
+					next: void 0
+				} : page
+			};
+			return {
+				...window,
+				...trim([older, ...window.segments], [...window.newer], true)
+			};
+		}
+		/** Reconcile a fresh upper range against its lower neighbour. Real-time arrivals can move the seam. */
+		function joinNewer(older, fresh) {
+			const next = fresh.page.next;
+			const first = fresh.page.items[0];
+			if (!next || !first) return [fresh];
+			for (let index = older.length - 1; index >= 0; index--) {
+				const segment = older[index];
+				if (next === segment.cursor) return [...older.slice(0, index + 1), fresh];
+				const overlap = segment.page.items.findIndex((item) => item.id === first.id);
+				if (overlap !== -1) {
+					const prior = older.slice(0, index);
+					if (overlap > 0) prior.push({
+						...segment,
+						cursor: next,
+						page: boundedMessagePage(segment.page, segment.page.items.slice(0, overlap))
+					});
+					return [...prior, fresh];
+				}
+			}
+			return [fresh];
+		}
+		function appendHistory(window, segment) {
+			return {
+				...window,
+				...trim(joinNewer(window.segments, segment), window.newer.slice(0, -1), false)
+			};
+		}
+		function refreshHistory(window, fresh, preserveOldest = false) {
+			const index = window.segments.findIndex((segment) => segment.cursor === fresh.cursor);
+			if (index < 0) return window;
+			const previous = window.segments[index];
+			const older = window.segments.slice(0, index);
+			const lower = !preserveOldest && index === 0 || previous.page.next === fresh.page.next ? [...older, fresh] : joinNewer([...older, previous], fresh);
+			return {
+				...window,
+				...trim([...lower, ...window.segments.slice(index + 1)], [...window.newer], preserveOldest)
+			};
+		}
+		function historyPage({ segments }) {
+			const first = segments[0];
+			if (!first || segments.length === 1) return first?.page;
+			const pages = segments.map(({ page }) => page);
+			return boundedMessagePage({
+				...first.page,
+				items: pages.flatMap((page) => page.items),
+				users: [...new Map(pages.flatMap((page) => page.users).map((user) => [user.id, user])).values()],
+				polls: Object.assign({}, ...pages.map((page) => page.polls))
+			});
+		}
+		// src/client/im/use-chat-history.ts
+		function reader(cached) {
+			return {
+				window: {
+					segments: cached ? [{
+						page: cached,
+						revision: Symbol("prefetch")
+					}] : [],
+					newer: []
+				},
+				page: cached,
+				failedRevision: void 0,
+				serial: 0,
+				request: void 0,
+				failedAction: void 0,
+				failure: void 0,
+				visible: [],
+				atBottom: true
+			};
+		}
+		function visibleSegments(window, visible) {
+			const indices = visible.map((id) => window.segments.findIndex(({ page }) => page.items.some((item) => item.id === id))).filter((index) => index >= 0);
+			const segments = indices.length ? window.segments.slice(Math.min(...indices), Math.max(...indices) + 1) : [];
+			const tail = window.segments.at(-1);
+			if (tail && (!segments.length || tail.cursor === void 0) && !segments.includes(tail)) segments.push(tail);
+			return segments;
+		}
+		/** Recover the reader's visible range when arrivals move its first row outside the verified pages.
+		* Modern rooms can read at a message directly. Older hosts can bridge a bounded number of pages.
+		*/
+		async function recoverVisible(current, visible, fresh, anchored, read, active) {
+			const firstId = visible[0];
+			const lastId = visible.at(-1);
+			const target = current.segments.find(({ page }) => page.items.some((item) => item.id === lastId));
+			const focus = anchored ? target?.page.items.at(-1)?.id : void 0;
+			let window = {
+				focus,
+				segments: [focus ? await read(void 0, focus) : fresh],
+				newer: []
+			};
+			const budget = focus ? visibleSegments(current, visible).length + 1 : 8;
+			for (let count = 1; count < budget && active(); count++) {
+				const oldest = window.segments[0];
+				if (!oldest.page.next || window.segments.some(({ page }) => page.items.some((item) => item.id === firstId))) break;
+				window = prependHistory(window, await read(oldest.page.next, focus));
+			}
+			return window;
+		}
+		/** A recent room caches just its head. Each open reader owns its bounded history window. */
+		function useChatHistory(ref, enabled, anchor) {
+			const { bootstrap, recentHistory } = useImApp();
+			const cache = recentHistory?.cache;
+			const roomScope = recentHistory?.rooms.get(ref)?.scope;
+			const anchored = !!bootstrap?.chats.find((room) => room.id === ref)?.anchoredHistory;
+			const recentScope = enabled && !anchor ? roomScope : void 0;
+			const session = (0, react.useMemo)(() => reader(recentScope ? cache?.peek(recentScope) : void 0), [
+				anchor,
+				bootstrap?.me.id,
+				cache,
+				cache?.revision,
+				enabled,
+				recentScope,
+				ref,
+				roomScope
+			]);
+			const revision = (0, react.useMemo)(() => Symbol("snapshot"), [bootstrap]);
+			const [, redraw] = (0, react.useReducer)((revision) => revision + 1, 0);
+			const load = (0, react.useCallback)(async (action) => {
+				if (!enabled || !bootstrap) return;
+				if (session.request === action) return;
+				if (session.request && action !== "latest") {
+					if (session.request !== "refresh") return;
+				}
+				const current = session.window;
+				const oldest = current.segments[0];
+				const cursor = action === "older" ? oldest?.page.next : action === "newer" ? current.newer.at(-1) : void 0;
+				if (action === "older" && !cursor || action === "newer" && !current.newer.length) return;
+				const serial = ++session.serial;
+				let requestedFocus;
+				const read = async (cursor, focus = anchor) => {
+					requestedFocus = focus;
+					const page = recentScope && cache && !cursor && !focus ? await cache.read(recentScope, ref, bootstrap) : boundedMessagePage(await readImPage("messages", ref, cursor, void 0, focus));
+					return {
+						cursor,
+						revision,
+						page: page.items.length === 0 || cursor && page.next === cursor ? {
+							...page,
+							next: void 0
+						} : page
+					};
+				};
+				const fetchWindow = async () => {
+					let window;
+					if (action === "refresh" && current.segments.length > 0) {
+						window = current;
+						const checks = visibleSegments(current, session.visible);
+						for (const segment of checks) {
+							if (segment.revision === revision) continue;
+							const fresh = await read(segment.cursor, current.focus ?? anchor);
+							if (serial !== session.serial) return;
+							const preserveOldest = !session.atBottom && checks.includes(current.segments[0]);
+							window = refreshHistory(window, fresh, preserveOldest);
+							const firstVisible = session.visible[0];
+							if (!session.atBottom && !current.focus && !anchor && !segment.cursor && fresh.page.next && firstVisible && !window.segments.some(({ page, revision: checked }) => checked === revision && page.items.some((item) => item.id === firstVisible))) {
+								window = await recoverVisible(current, session.visible, fresh, anchored, read, () => serial === session.serial && !session.atBottom);
+								if (serial !== session.serial) return;
+								if (session.atBottom) window = {
+									segments: [fresh],
+									newer: []
+								};
+								break;
+							}
+						}
+					} else {
+						const segment = await read(cursor, action === "latest" ? anchor : current.focus ?? anchor);
+						if (serial !== session.serial) return;
+						if (action === "older") window = prependHistory(current, segment);
+						else if (action === "newer") window = appendHistory(current, segment);
+						else window = {
+							segments: [segment],
+							newer: []
+						};
+					}
+					return window;
+				};
+				session.request = action;
+				redraw();
+				try {
+					const window = await fetchWindow().catch(async (error) => {
+						const failure = failureOf(error);
+						if (serial !== session.serial || !requestedFocus || requestedFocus === anchor || failure.code !== "IM_NOT_FOUND" || failure.status === 401 || failure.status === 403) throw error;
+						return {
+							segments: [await read()],
+							newer: []
+						};
+					});
+					if (!window || serial !== session.serial) return;
+					session.window = window;
+					if (window !== current) session.page = historyPage(window);
+					if (action !== "refresh" || session.failedAction === "refresh" || !current.segments.length) {
+						session.failure = void 0;
+						session.failedAction = void 0;
+					}
+				} catch (error) {
+					if (serial !== session.serial) return;
+					session.failedRevision = revision;
+					const failure = failureOf(error);
+					if (isResourceUnavailable(failure)) {
+						if (roomScope) cache?.forget(roomScope);
+						session.window = {
+							segments: [],
+							newer: []
+						};
+						session.page = void 0;
+						session.failedAction = "latest";
+						session.failure = failure;
+					} else if (action !== "refresh" || !session.page) {
+						session.failedAction = action;
+						session.failure = failure;
+					}
+				} finally {
+					if (serial === session.serial) {
+						session.request = void 0;
+						redraw();
+					}
+				}
+			}, [
+				anchor,
+				anchored,
+				bootstrap,
+				cache,
+				enabled,
+				recentScope,
+				ref,
+				revision,
+				roomScope,
+				session
+			]);
+			(0, react.useLayoutEffect)(() => () => {
+				session.serial++;
+				session.request = void 0;
+			}, [session]);
+			const revalidate = (0, react.useCallback)(() => {
+				if (!session.request && session.failedRevision !== revision && (!session.page || visibleSegments(session.window, session.visible).some((segment) => segment.revision !== revision))) load("refresh");
+			}, [
+				load,
+				revision,
+				session
+			]);
+			(0, react.useEffect)(revalidate);
+			const onVisibleMessage = (0, react.useCallback)((first, last) => {
+				if (session.visible[0] === first && session.visible[1] === last) return;
+				session.visible = last ? [first, last] : [first];
+				revalidate();
+			}, [revalidate, session]);
+			const onBottomChange = (0, react.useCallback)((atBottom) => {
+				session.atBottom = atBottom;
+			}, [session]);
+			const older = (0, react.useCallback)(() => void load("older"), [load]);
+			const newer = (0, react.useCallback)(() => void load("newer"), [load]);
+			const latest = (0, react.useCallback)(() => void load("latest"), [load]);
+			const retry = (0, react.useCallback)(() => void load(session.failedAction ?? "refresh"), [load, session]);
+			const head = session.window.segments.at(-1);
+			return {
+				page: session.page,
+				confirmed: head?.revision === revision,
+				busy: enabled && !!session.request && (session.request !== "refresh" || !session.page),
+				loading: enabled && !session.page && !session.failure,
+				failure: session.failure,
+				retry,
+				more: session.page?.next ? older : void 0,
+				later: session.window.newer.length ? newer : void 0,
+				detached: !!session.window.focus || head?.cursor !== void 0,
+				latest,
+				onVisibleMessage,
+				onBottomChange
+			};
+		}
 		// src/client/im/chat-screen.tsx
 		/**
 		* One conversation: header, pinned message bar, message log and composer.
@@ -11913,45 +12453,41 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const room = app.bootstrap?.chats.find((chat) => chat.id === chatId);
 			const enabled = !!room?.allowedActions && !app.bootstrap?.personal?.[chatId]?.hidden;
 			const anchor = enabled && room.anchoredHistory ? highlightMessageId : void 0;
-			const view = useImView("messages", chatId, enabled, { anchor });
+			const view = useChatHistory(chatId, enabled, anchor);
+			const state = (0, react.useMemo)(() => withView(app.state, view.page), [app.state, view.page]);
 			const summaryId = app.bootstrap?.messages[chatId]?.at(-1)?.id;
 			const historyReady = !enabled || view.page !== void 0;
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ImAppContext.Provider, {
 				value: {
 					...app,
-					state: withView(app.state, view.page)
+					state
 				},
 				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatHistory, {
 					chatId,
 					highlightMessageId,
 					focusedHistory: anchor !== void 0,
 					historyReady,
-					readReady: historyReady && (!enabled || view.confirmed || view.page?.items.at(-1)?.id === summaryId),
+					readReady: historyReady && !view.detached && (!enabled || view.confirmed || view.page?.items.at(-1)?.id === summaryId),
 					summaryId,
 					onFocusMessage: room?.anchoredHistory ? (messageId) => app.ui.replace({
 						name: "chat",
 						chatId,
 						messageId
 					}) : void 0,
-					loadEarlier: view.more,
-					loadingHistory: view.loading,
-					loading: view.busy,
-					error: view.failure?.code,
-					retry: view.retry
+					history: view
 				})
 			});
 		}
-		function ChatHistory({ chatId, highlightMessageId, focusedHistory, historyReady, readReady, summaryId, onFocusMessage, loadEarlier, loadingHistory, loading, error, retry }) {
+		function ChatHistory({ chatId, highlightMessageId, focusedHistory, historyReady, readReady, summaryId, onFocusMessage, history }) {
+			const { more: loadEarlier, later: loadLater, detached, busy: loading } = history;
+			const error = history.failure?.code;
 			const app = useImApp();
 			const { t, state, dispatch, ui, commands } = app;
 			const chat = chatById(state, chatId);
 			const messages = historyReady ? chatMessages(state, chatId) : NO_MESSAGES;
 			const messageCount = messages.length;
-			const scrollRef = (0, react.useRef)(null);
+			const logRef = (0, react.useRef)(null);
 			const highlightTimer = (0, react.useRef)(null);
-			const countRef = (0, react.useRef)(messageCount);
-			countRef.current = messageCount;
-			const lastCountRef = (0, react.useRef)(messageCount);
 			const lastMessageRef = (0, react.useRef)();
 			const atBottomRef = (0, react.useRef)(true);
 			const unread = chat ? chatUnread(state, chat) : 0;
@@ -12007,50 +12543,19 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				jumpPages.current = 0;
 			}, [chatId, highlightMessageId]);
 			(0, react.useEffect)(() => {
-				if (focusedHistory || !highlightMessageId || !loadEarlier || loading || jumpPages.current >= 5 || messages.some((message) => message.id === highlightMessageId)) return;
+				if (focusedHistory || !highlightMessageId || !loadEarlier || loading || jumpPages.current >= 5 || error || messages.some((message) => message.id === highlightMessageId)) return;
 				jumpPages.current++;
 				loadEarlier();
 			}, [
+				error,
 				focusedHistory,
 				highlightMessageId,
 				loadEarlier,
 				loading,
 				messages
 			]);
-			const scrollToBottom = (0, react.useCallback)(() => {
-				const container = scrollRef.current;
-				if (container === null) return;
-				container.scrollTop = container.scrollHeight;
-				atBottomRef.current = true;
-				setAtBottom(true);
-				setMissed(0);
-			}, []);
-			const visibleChatId = chat?.id;
-			(0, react.useLayoutEffect)(() => {
-				const log = scrollRef.current;
-				if (!log || focusedHistory) return;
-				let previousHeight = log.clientHeight;
-				const observer = new ResizeObserver(() => {
-					const height = log.clientHeight;
-					if (height === previousHeight) return;
-					const previousBottom = Math.max(0, log.scrollHeight - previousHeight);
-					previousHeight = height;
-					if (Math.abs(previousBottom - log.scrollTop) <= 1) scrollToBottom();
-				});
-				observer.observe(log);
-				return () => observer.disconnect();
-			}, [
-				focusedHistory,
-				scrollToBottom,
-				visibleChatId
-			]);
 			const jumpToMessage = (0, react.useCallback)((messageId) => {
-				const container = scrollRef.current;
-				if (container === null) return false;
-				const selector = `[data-message-id="${CSS.escape(messageId)}"]`;
-				const target = container.querySelector(selector);
-				if (target === null) return false;
-				container.scrollTop += target.getBoundingClientRect().top - container.getBoundingClientRect().top - 8;
+				if (!logRef.current?.scrollToKey(messageId)) return false;
 				setHighlightId(messageId);
 				if (highlightTimer.current !== null) window.clearTimeout(highlightTimer.current);
 				highlightTimer.current = window.setTimeout(() => setHighlightId(null), 1800);
@@ -12059,54 +12564,37 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const focusMessage = (messageId) => {
 				if (!jumpToMessage(messageId)) onFocusMessage?.(messageId);
 			};
-			const handleScroll = (0, react.useCallback)(() => {
-				const container = scrollRef.current;
-				if (container === null) return;
-				const next = container.scrollHeight - container.scrollTop - container.clientHeight < 56;
+			const recordBottom = history.onBottomChange;
+			const handleBottomChange = (0, react.useCallback)((next) => {
 				atBottomRef.current = next;
+				recordBottom(next);
 				setAtBottom(next);
 				if (next) setMissed(0);
-			}, []);
+			}, [recordBottom]);
 			(0, react.useEffect)(() => () => {
 				if (highlightTimer.current !== null) window.clearTimeout(highlightTimer.current);
 			}, []);
 			(0, react.useLayoutEffect)(() => {
-				lastCountRef.current = countRef.current;
-				atBottomRef.current = true;
-				setAtBottom(true);
-				setMissed(0);
-				setSelecting(false);
-				setSelected(/* @__PURE__ */ new Set());
-				setReplyToId(null);
-				setEditingId(null);
-				scrollToBottom();
-			}, [chatId, scrollToBottom]);
-			(0, react.useLayoutEffect)(() => {
-				const previousCount = lastCountRef.current;
-				const previousLast = lastMessageRef.current;
-				lastCountRef.current = messageCount;
+				const previous = lastMessageRef.current;
 				lastMessageRef.current = newest;
-				if (messageCount === previousCount && newest === previousLast) return;
-				if (atBottomRef.current) scrollToBottom();
-				else if (!focusedHistory && newest !== previousLast && previousLast) {
-					const previousIndex = messages.findIndex((message) => message.id === previousLast);
-					if (previousIndex >= 0) setMissed((current) => current + (messageCount - previousIndex - 1));
-				}
+				if (atBottomRef.current || detached || focusedHistory || !previous || previous === newest) return;
+				const previousIndex = messages.findIndex((message) => message.id === previous);
+				if (previousIndex >= 0) setMissed((current) => current + (messageCount - previousIndex - 1));
 			}, [
+				detached,
 				focusedHistory,
 				messageCount,
 				messages,
-				newest,
-				scrollToBottom
+				newest
 			]);
+			const positioned = (0, react.useRef)();
 			(0, react.useLayoutEffect)(() => {
-				if (highlightMessageId === void 0) return;
-				jumpToMessage(highlightMessageId);
+				if (!highlightMessageId) positioned.current = void 0;
+				else if (positioned.current !== highlightMessageId && jumpToMessage(highlightMessageId)) positioned.current = highlightMessageId;
 			}, [
-				chatId,
 				highlightMessageId,
 				jumpToMessage,
-				messageCount
+				messages
 			]);
 			const replyTo = replyToId === null ? void 0 : messageById(state, chatId, replyToId);
 			const editing = editingId === null ? void 0 : messageById(state, chatId, editingId);
@@ -12171,6 +12659,11 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				if (actionsEnv !== null) openMessageActions(actionsEnv, message);
 			}, [actionsEnv]);
 			const selectedMessages = (0, react.useMemo)(() => messages.filter((message) => selected.has(message.id)), [messages, selected]);
+			(0, react.useEffect)(() => {
+				if (selectedMessages.length === selected.size) return;
+				setSelected(new Set(selectedMessages.map((message) => message.id)));
+				if (!selectedMessages.length) setSelecting(false);
+			}, [selected.size, selectedMessages]);
 			const copySelected = (0, react.useCallback)(() => {
 				if (selectedMessages.length === 0) return;
 				copyText(selectedMessages.map((message) => messageText(message, t)).join("\n\n")).then((ok) => {
@@ -12284,7 +12777,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const canManage = canManageChat(state, chat);
 			const showLatest = () => {
 				if (focusedHistory) onFocusMessage?.(void 0);
-				scrollToBottom();
+				else if (detached) history.latest();
+				logRef.current?.scrollToBottom();
 			};
 			const header = selecting ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SelectionBar, {
 				t,
@@ -12330,7 +12824,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				replyTo,
 				editing,
 				onClearContext: clearComposerContext,
-				onSent: focusedHistory ? showLatest : void 0,
+				onSent: focusedHistory || detached ? showLatest : void 0,
 				disabled: !writable,
 				disabledHint: composerHint
 			}, JSON.stringify([
@@ -12407,47 +12901,48 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 								})
 							}) : null]
 						}),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-							className: "dshc-im-chat__scroll",
-							ref: scrollRef,
-							onScroll: handleScroll,
-							role: "log",
-							"aria-label": t("Messages"),
-							children: [
-								error ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-									className: "dshc-im-pad",
-									role: "alert",
-									children: [
-										t(error),
-										" ",
-										/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-											label: t("Retry"),
-											onClick: retry
-										})
-									]
-								}) : null,
-								loadEarlier ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-									className: "dshc-im-pad",
-									children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-										label: t("Load earlier messages"),
-										disabled: loading,
-										onClick: loadEarlier
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(VirtualChatLog, {
+							handleRef: logRef,
+							items: logItems,
+							renderItem: renderLogItem,
+							label: t("Messages"),
+							onLoadEarlier: loading || error ? void 0 : loadEarlier,
+							onLoadLater: loading || error ? void 0 : loadLater,
+							hasLater: detached,
+							onBottomChange: handleBottomChange,
+							onVisibleMessage: history.onVisibleMessage,
+							before: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [error ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "dshc-im-pad",
+								role: "alert",
+								children: [
+									t("Could not load messages."),
+									" ",
+									t(error),
+									" ",
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+										label: t("Retry"),
+										onClick: history.retry,
+										disabled: loading
 									})
-								}) : null,
-								messageCount > 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-									className: "dshc-im-chat__log",
-									children: logItems.map(renderLogItem)
-								}) : loadingHistory ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, {
-									t,
-									count: 3
-								}) : error ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
-									icon: "chats",
-									title: t("No messages here yet"),
-									text: writable ? t("Send a message to start the chat.") : chat.myRole === void 0 ? t("Join this room to read its history.") : void 0
+								]
+							}) : null, !error && loadEarlier ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+								className: "dshc-im-pad",
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									label: t("Load earlier messages"),
+									disabled: loading,
+									onClick: loadEarlier
 								})
-							]
+							}) : null] }),
+							empty: history.loading ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, {
+								t,
+								count: 3
+							}) : error ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+								icon: "chats",
+								title: t("No messages here yet"),
+								text: writable ? t("Send a message to start the chat.") : chat.myRole === void 0 ? t("Join this room to read its history.") : void 0
+							})
 						}),
-						!focusedHistory && (atBottom || messageCount === 0) ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+						!detached && !focusedHistory && (atBottom || messageCount === 0) ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
 							type: "button",
 							className: "dshc-im-chat__jump",
 							onClick: showLatest,
@@ -20012,6 +20507,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		/** Only the newest page survives navigation. Older pages belong to the open reader. */
 		var RecentHistory = class {
 			entries = /* @__PURE__ */ new Map();
+			revision = 0;
 			peek(scope) {
 				return this.entries.get(scope)?.page;
 			}
@@ -20019,6 +20515,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				this.entries.delete(scope);
 			}
 			forgetRoom(ref) {
+				this.revision++;
 				for (const [scope, entry] of this.entries) if (entry.ref === ref) this.forget(scope);
 			}
 			retain(scopes) {
@@ -20039,9 +20536,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					if (oldest !== void 0) this.forget(oldest);
 				}
 				const request = readImPage("messages", ref).then((page) => {
-					entry.page = page;
+					entry.page = boundedMessagePage(page);
 					entry.pending = void 0;
-					return page;
+					return entry.page;
 				}, (error) => {
 					entry.pending = void 0;
 					if (isResourceUnavailable(failureOf(error))) entry.page = void 0;
@@ -20119,8 +20616,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				snapshot
 			]);
 			const invalidate = (0, react.useCallback)((command) => {
-				if (command.action === "im.account.forget" || command.action === "im.account.revoke" || command.action === "im.community.leave") cache.retain([]);
-				else if (command.action === "im.messages.delete" || command.action === "im.messages.clear" || command.action === "im.members.leave" || command.action === "im.channel.delete" || command.action === "im.personal.update" && [
+				if (command.action === "im.account.forget" || command.action === "im.account.revoke" || command.action === "im.community.leave") {
+					cache.revision++;
+					cache.retain([]);
+				} else if (command.action === "im.messages.delete" || command.action === "im.messages.clear" || command.action === "im.members.leave" || command.action === "im.channel.delete" || command.action === "im.personal.update" && [
 					"hide",
 					"clear",
 					"hide-messages"
@@ -21248,6 +21747,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			Messages: "消息",
 			"Jump to latest": "跳到最新",
 			"Jump to message": "跳到原消息",
+			"Could not load messages.": "消息加载失败。",
 			"No messages here yet": "暂无消息",
 			"Send a message to start the chat.": "发送消息开始聊天。",
 			"Message actions": "消息操作",

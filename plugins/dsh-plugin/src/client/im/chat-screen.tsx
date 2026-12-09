@@ -24,6 +24,7 @@ import {
 } from './chat/context-menu.js';
 import { MessageRow } from './chat/message-row.js';
 import { SelectionBar } from './chat/selection-bar.js';
+import { VirtualChatLog, type ChatLogHandle } from './chat/virtual-chat-log.js';
 import { Composer } from './composer.js';
 import { clearSharedHistoryItem, leaveRoomItem, personalChatItems } from './chats/sheets.js';
 import { chatFavoriteAction } from './favorite-actions.js';
@@ -55,7 +56,8 @@ import {
   VerifiedBadge,
 } from './primitives.js';
 import type { ImMessage } from './types.js';
-import { useImView, withView } from './use-view.js';
+import { useChatHistory } from './use-chat-history.js';
+import { withView } from './use-view.js';
 
 /** Props of the conversation screen. */
 export interface ChatScreenProps {
@@ -78,18 +80,21 @@ export function ChatScreen({ chatId, highlightMessageId }: ChatScreenProps): Rea
   const room = app.bootstrap?.chats.find((chat) => chat.id === chatId);
   const enabled = !!room?.allowedActions && !app.bootstrap?.personal?.[chatId]?.hidden;
   const anchor = enabled && room.anchoredHistory ? highlightMessageId : undefined;
-  const view = useImView('messages', chatId, enabled, { anchor });
+  const view = useChatHistory(chatId, enabled, anchor);
+  const state = useMemo(() => withView(app.state, view.page), [app.state, view.page]);
   const summaryId = app.bootstrap?.messages[chatId]?.at(-1)?.id;
   const historyReady = !enabled || view.page !== undefined;
   return (
-    <ImAppContext.Provider value={{ ...app, state: withView(app.state, view.page) }}>
+    <ImAppContext.Provider value={{ ...app, state }}>
       <ChatHistory
         chatId={chatId}
         highlightMessageId={highlightMessageId}
         focusedHistory={anchor !== undefined}
         historyReady={historyReady}
         readReady={
-          historyReady && (!enabled || view.confirmed || view.page?.items.at(-1)?.id === summaryId)
+          historyReady &&
+          !view.detached &&
+          (!enabled || view.confirmed || view.page?.items.at(-1)?.id === summaryId)
         }
         summaryId={summaryId}
         onFocusMessage={
@@ -97,11 +102,7 @@ export function ChatScreen({ chatId, highlightMessageId }: ChatScreenProps): Rea
             ? (messageId) => app.ui.replace({ name: 'chat', chatId, messageId })
             : undefined
         }
-        loadEarlier={view.more}
-        loadingHistory={view.loading}
-        loading={view.busy}
-        error={view.failure?.code}
-        retry={view.retry}
+        history={view}
       />
     </ImAppContext.Provider>
   );
@@ -115,34 +116,25 @@ function ChatHistory({
   readReady,
   summaryId,
   onFocusMessage,
-  loadEarlier,
-  loadingHistory,
-  loading,
-  error,
-  retry,
+  history,
 }: ChatScreenProps & {
-  loadEarlier?: () => void;
+  history: ReturnType<typeof useChatHistory>;
   focusedHistory: boolean;
   historyReady: boolean;
   readReady: boolean;
   summaryId?: string;
   onFocusMessage?: (id: string | undefined) => void;
-  loadingHistory: boolean;
-  loading: boolean;
-  error?: string;
-  retry: () => void;
 }): ReactNode {
+  const { more: loadEarlier, later: loadLater, detached, busy: loading } = history;
+  const error = history.failure?.code;
   const app = useImApp();
   const { t, state, dispatch, ui, commands } = app;
   const chat = chatById(state, chatId);
   const messages = historyReady ? chatMessages(state, chatId) : NO_MESSAGES;
   const messageCount = messages.length;
 
-  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const logRef = useRef<ChatLogHandle>(null);
   const highlightTimer = useRef<number | null>(null);
-  const countRef = useRef(messageCount);
-  countRef.current = messageCount;
-  const lastCountRef = useRef(messageCount);
   const lastMessageRef = useRef<string>();
   const atBottomRef = useRef(true);
 
@@ -193,48 +185,16 @@ function ChatHistory({
       !loadEarlier ||
       loading ||
       jumpPages.current >= 5 ||
+      error ||
       messages.some((message) => message.id === highlightMessageId)
     )
       return;
     jumpPages.current++;
     loadEarlier();
-  }, [focusedHistory, highlightMessageId, loadEarlier, loading, messages]);
-
-  const scrollToBottom = useCallback(() => {
-    const container = scrollRef.current;
-    if (container === null) return;
-    container.scrollTop = container.scrollHeight;
-    atBottomRef.current = true;
-    setAtBottom(true);
-    setMissed(0);
-  }, []);
-
-  // Opening the tools or growing the draft shortens the viewport under the
-  // reader. Keep its last line visible if it was pinned before the resize.
-  const visibleChatId = chat?.id;
-  useLayoutEffect(() => {
-    const log = scrollRef.current;
-    if (!log || focusedHistory) return;
-    let previousHeight = log.clientHeight;
-    const observer = new ResizeObserver(() => {
-      const height = log.clientHeight;
-      if (height === previousHeight) return;
-      const previousBottom = Math.max(0, log.scrollHeight - previousHeight);
-      previousHeight = height;
-      if (Math.abs(previousBottom - log.scrollTop) <= 1) scrollToBottom();
-    });
-    observer.observe(log);
-    return () => observer.disconnect();
-  }, [focusedHistory, scrollToBottom, visibleChatId]);
+  }, [error, focusedHistory, highlightMessageId, loadEarlier, loading, messages]);
 
   const jumpToMessage = useCallback((messageId: string) => {
-    const container = scrollRef.current;
-    if (container === null) return false;
-    const selector = `[data-message-id="${CSS.escape(messageId)}"]`;
-    const target = container.querySelector<HTMLElement>(selector);
-    if (target === null) return false;
-    container.scrollTop +=
-      target.getBoundingClientRect().top - container.getBoundingClientRect().top - 8;
+    if (!logRef.current?.scrollToKey(messageId)) return false;
     setHighlightId(messageId);
     if (highlightTimer.current !== null) window.clearTimeout(highlightTimer.current);
     highlightTimer.current = window.setTimeout(() => setHighlightId(null), 1800);
@@ -244,15 +204,16 @@ function ChatHistory({
     if (!jumpToMessage(messageId)) onFocusMessage?.(messageId);
   };
 
-  const handleScroll = useCallback(() => {
-    const container = scrollRef.current;
-    if (container === null) return;
-    const remaining = container.scrollHeight - container.scrollTop - container.clientHeight;
-    const next = remaining < 56;
-    atBottomRef.current = next;
-    setAtBottom(next);
-    if (next) setMissed(0);
-  }, []);
+  const recordBottom = history.onBottomChange;
+  const handleBottomChange = useCallback(
+    (next: boolean) => {
+      atBottomRef.current = next;
+      recordBottom(next);
+      setAtBottom(next);
+      if (next) setMissed(0);
+    },
+    [recordBottom],
+  );
 
   useEffect(
     () => () => {
@@ -261,39 +222,22 @@ function ChatHistory({
     [],
   );
 
-  // Opening another conversation resets the whole local UI of the screen.
   useLayoutEffect(() => {
-    lastCountRef.current = countRef.current;
-    atBottomRef.current = true;
-    setAtBottom(true);
-    setMissed(0);
-    setSelecting(false);
-    setSelected(new Set<string>());
-    setReplyToId(null);
-    setEditingId(null);
-    scrollToBottom();
-  }, [chatId, scrollToBottom]);
-
-  // New messages follow the bottom while the reader is there; otherwise they
-  // accumulate into the "jump to latest" counter.
-  useLayoutEffect(() => {
-    const previousCount = lastCountRef.current;
-    const previousLast = lastMessageRef.current;
-    lastCountRef.current = messageCount;
+    const previous = lastMessageRef.current;
     lastMessageRef.current = newest;
-    if (messageCount === previousCount && newest === previousLast) return;
-    if (atBottomRef.current) {
-      scrollToBottom();
-    } else if (!focusedHistory && newest !== previousLast && previousLast) {
-      const previousIndex = messages.findIndex((message) => message.id === previousLast);
-      if (previousIndex >= 0) setMissed((current) => current + (messageCount - previousIndex - 1));
-    }
-  }, [focusedHistory, messageCount, messages, newest, scrollToBottom]);
+    if (atBottomRef.current || detached || focusedHistory || !previous || previous === newest)
+      return;
+    const previousIndex = messages.findIndex((message) => message.id === previous);
+    if (previousIndex >= 0) setMissed((current) => current + (messageCount - previousIndex - 1));
+  }, [detached, focusedHistory, messageCount, messages, newest]);
 
+  const positioned = useRef<string>();
   useLayoutEffect(() => {
-    if (highlightMessageId === undefined) return;
-    jumpToMessage(highlightMessageId);
-  }, [chatId, highlightMessageId, jumpToMessage, messageCount]);
+    if (!highlightMessageId) positioned.current = undefined;
+    else if (positioned.current !== highlightMessageId && jumpToMessage(highlightMessageId)) {
+      positioned.current = highlightMessageId;
+    }
+  }, [highlightMessageId, jumpToMessage, messages]);
 
   const replyTo = replyToId === null ? undefined : messageById(state, chatId, replyToId);
   const editing = editingId === null ? undefined : messageById(state, chatId, editingId);
@@ -357,6 +301,13 @@ function ChatHistory({
     () => messages.filter((message) => selected.has(message.id)),
     [messages, selected],
   );
+
+  // Drop selections that left the resident window or are no longer readable.
+  useEffect(() => {
+    if (selectedMessages.length === selected.size) return;
+    setSelected(new Set(selectedMessages.map((message) => message.id)));
+    if (!selectedMessages.length) setSelecting(false);
+  }, [selected.size, selectedMessages]);
 
   const copySelected = useCallback(() => {
     if (selectedMessages.length === 0) return;
@@ -474,7 +425,8 @@ function ChatHistory({
   const canManage = canManageChat(state, chat);
   const showLatest = () => {
     if (focusedHistory) onFocusMessage?.(undefined);
-    scrollToBottom();
+    else if (detached) history.latest();
+    logRef.current?.scrollToBottom();
   };
 
   const header = selecting ? (
@@ -535,7 +487,7 @@ function ChatHistory({
         replyTo={replyTo}
         editing={editing}
         onClearContext={clearComposerContext}
-        onSent={focusedHistory ? showLatest : undefined}
+        onSent={focusedHistory || detached ? showLatest : undefined}
         disabled={!writable}
         disabledHint={composerHint}
       />
@@ -613,46 +565,54 @@ function ChatHistory({
             ) : null}
           </div>
         )}
-        <div
-          className="dshc-im-chat__scroll"
-          ref={scrollRef}
-          onScroll={handleScroll}
-          role="log"
-          aria-label={t('Messages')}
-        >
-          {error ? (
-            <div className="dshc-im-pad" role="alert">
-              {t(error)} <TextButton label={t('Retry')} onClick={retry} />
-            </div>
-          ) : null}
-          {loadEarlier ? (
-            <div className="dshc-im-pad">
-              <TextButton
-                label={t('Load earlier messages')}
-                disabled={loading}
-                onClick={loadEarlier}
+        <VirtualChatLog
+          handleRef={logRef}
+          items={logItems}
+          renderItem={renderLogItem}
+          label={t('Messages')}
+          onLoadEarlier={loading || error ? undefined : loadEarlier}
+          onLoadLater={loading || error ? undefined : loadLater}
+          hasLater={detached}
+          onBottomChange={handleBottomChange}
+          onVisibleMessage={history.onVisibleMessage}
+          before={
+            <>
+              {error ? (
+                <div className="dshc-im-pad" role="alert">
+                  {t('Could not load messages.')} {t(error)}{' '}
+                  <TextButton label={t('Retry')} onClick={history.retry} disabled={loading} />
+                </div>
+              ) : null}
+              {!error && loadEarlier ? (
+                <div className="dshc-im-pad">
+                  <TextButton
+                    label={t('Load earlier messages')}
+                    disabled={loading}
+                    onClick={loadEarlier}
+                  />
+                </div>
+              ) : null}
+            </>
+          }
+          empty={
+            history.loading ? (
+              <SkeletonFeed t={t} count={3} />
+            ) : error ? null : (
+              <EmptyState
+                icon="chats"
+                title={t('No messages here yet')}
+                text={
+                  writable
+                    ? t('Send a message to start the chat.')
+                    : chat.myRole === undefined
+                      ? t('Join this room to read its history.')
+                      : undefined
+                }
               />
-            </div>
-          ) : null}
-          {messageCount > 0 ? (
-            <div className="dshc-im-chat__log">{logItems.map(renderLogItem)}</div>
-          ) : loadingHistory ? (
-            <SkeletonFeed t={t} count={3} />
-          ) : error ? null : (
-            <EmptyState
-              icon="chats"
-              title={t('No messages here yet')}
-              text={
-                writable
-                  ? t('Send a message to start the chat.')
-                  : chat.myRole === undefined
-                    ? t('Join this room to read its history.')
-                    : undefined
-              }
-            />
-          )}
-        </div>
-        {!focusedHistory && (atBottom || messageCount === 0) ? null : (
+            )
+          }
+        />
+        {!detached && !focusedHistory && (atBottom || messageCount === 0) ? null : (
           <button
             type="button"
             className="dshc-im-chat__jump"
