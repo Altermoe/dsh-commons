@@ -4,7 +4,7 @@ type: index
 status: current
 audience: [user, operator, contributor, agent]
 owner: cyrene
-verified: 2026-12-07
+verified: 2026-12-09
 applies_to: 当前 main
 ---
 
@@ -16,6 +16,7 @@ applies_to: 当前 main
 
 | 我要…… | 读 | `type` |
 | --- | --- | --- |
+| 开发专属圈子的共同治理，了解投票换频道头像的首个样例 | [频道共同治理开发计划](plans/channel-governance.md) | plan |
 | 从零跑通一个节点（无 Docker） | [getting-started.md](getting-started.md) | tutorial |
 | 安装 DSH 插件、开发右侧面板 | [guides/dsh-plugin.md](guides/dsh-plugin.md) | guide |
 | 把能力目录发到 Matrix 房间 | [guides/matrix.md](guides/matrix.md) | guide |

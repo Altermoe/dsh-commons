@@ -1,182 +1,26 @@
 # DSH Commons
 
-> **A federated capability layer for independent DSH communities.**
-
 English · [简体中文](README.zh.md)
 
-------------------------------------------------------------------------
+DSH Commons gives independent communities a place of their own on DeepSeek Harness (DSH). Each circle chooses where to host its channels and whom to invite. A circle can run its own server without depending on a Commons-operated central server, global account, or public directory. The project focuses on **shared governance** so members can propose changes and decide them together under rules set by their channel owner. [Site identity and room ownership](docs/adr/0006-community-service-identity-and-rooms.md)
 
-## Overview
+## A channel the members govern together
 
-**DSH Commons** is an open capability protocol and reference
-implementation for DeepSeek Harness (DSH). It enables independently
-operated nodes to publish, discover, authorize, and invoke capabilities
-provided by DSH agents, remote tools, and knowledge services.
+The first planned example starts when a new model is released. A member proposes celebrating with a temporary channel avatar. Everyone eligible to vote can see the exact image and how long it would stay up. When voting closes, a majority in favor sends the proposal to the channel agent. The agent checks the proposal and image against the channel owner's rules. If they comply, it uses a restricted tool to apply the exact image members approved. The site restores the previous avatar when the celebration ends. Members can check the decision and its outcome. [Channel governance development plan](docs/plans/channel-governance.md)
 
-DSH Commons is not a centrally operated community platform. It provides
-a self-hostable, interoperable **capability plane**. Each operator
-controls their own node, data, keys, providers, and access policies.
-Nodes communicate directly when their configured trust and network
-policies permit it; no Commons-operated central service is required for
-node-to-node invocation.
+## What works today
 
-An underlying federated IM system provides messaging, membership, and
-channel interactions. Commons provides capability manifests, versions,
-node identity, trust, authorization, remote invocation, and audit
-metadata. The two are integrated through adapters rather than tightly
-coupled.
+- **Run a circle.** Operators can host a site, create communities and rooms, and share invitations. Members can sign in with a passkey, chat and vote in groups, and follow channel announcements. Each site checks room access and records who performed administrative actions. [Community verification](docs/evidence/p1-community-backend.md) · [Community service contract](specs/002-community-service/spec.md)
+- **Choose when to work with another node.** Independently operated nodes can establish trust and make signed, authorized calls directly. The receiving node checks the caller and the grant for each capability. Room membership, operator privileges, and cross-node grants are separate. The repository includes the protocol, reference node, DSH plugin, SDK, and adapters. [Two-node verification](docs/evidence/p0-verification.md) · [Architecture](docs/explanation/architecture.md)
 
-## Principles
+## Get started
 
--   **Operator autonomy:** anyone can run a Commons Node without
-    registering with the project maintainers.
--   **Federation:** independent nodes interoperate without sharing a
-    database or central account system.
--   **Capabilities first:** channels can serve as discovery and
-    discussion entry points for reusable services.
--   **Explicit authorization:** membership, peer trust, discovery, and
-    invocation grants are separate.
--   **Replaceable IM:** use adapters for existing federated messaging
-    systems instead of rebuilding an IM stack.
--   **Independent agents:** user-side and provider-side DSH instances
-    remain independently operated.
--   **Progressive validation:** prove secure invocation between two
-    independent nodes before building a full community experience.
-
-## Architecture
-
-The system has three logical planes:
-
-1.  **Agent Layer:** user-side DSH plugins, provider-side DSH agents,
-    tool registration, and session integration.
-2.  **Commons Capability Plane:** independently deployed node identity,
-    capability registry, trust and policy enforcement, invocation
-    gateway, provider management, and audit metadata.
-3.  **Federated IM Plane:** independently operated messaging servers
-    connected through their own federation protocol. Commons integrates
-    through an IM adapter.
-
-Public directories, hosted instances, recommendation services, and
-community portals may exist, but they are optional. They must not become
-mandatory dependencies for communication between already-known nodes.
-
-## Core concepts
-
--   **Commons Node:** an independently operated service with its own
-    data, keys, capabilities, and policies.
--   **Node Identity:** a stable identifier, endpoint, and public-key
-    information for a node.
--   **Peer / Trust Relationship:** an explicitly configured relationship
-    with a defined interaction scope.
--   **Capability Manifest:** a structured declaration of capability
-    identity, version, schemas, provider, and required scopes.
--   **Capability Release:** an immutable published version with
-    compatibility and integrity metadata.
--   **Provider:** the endpoint, worker, local tool, or DSH agent that
-    executes a capability.
--   **Capability Grant:** an authorization record for a subject,
-    capability, and scope.
--   **Invocation:** a remote call with request identity, status, result
-    summary, and audit metadata.
--   **IM Adapter:** an integration layer for a specific messaging
-    system.
--   **Directory:** an optional discovery index, not an authority that
-    controls publication or every invocation.
-
-## Invocation flow
-
-1.  A user-side DSH discovers a capability and its version through a
-    channel or trusted node.
-2.  The user reviews the publisher, required scopes, data requirements,
-    and side effects.
-3.  The user explicitly enables the capability and grants the required
-    permissions.
-4.  The caller sends an authenticated request containing the request ID,
-    target capability, version, subject, scopes, expiry, and input.
-5.  The target node validates the caller, request freshness, replay
-    protections, local authorization policy, and quotas.
-6.  The target node routes the request to its provider and handles
-    timeouts, idempotency, and errors.
-7.  A structured result is returned, while necessary invocation metadata
-    is audited locally.
-8.  The user-side DSH decides how to present the result and whether it
-    should be posted back to an IM channel.
-
-A node signature proves control of a signing key; it does not by itself
-prove that the asserted user is authorized. The target node must make
-its own authorization decision.
-
-## Security model
-
--   Default deny and least-privilege scopes.
--   Channel membership does not automatically grant capability access.
--   Peer trust, IM membership, and capability authorization remain
-    distinct.
--   Messages, manifests, skills, tool results, and agent outputs are
-    untrusted inputs.
--   Local files, environment variables, secrets, and private sessions
-    remain private by default.
--   Capability discovery never automatically installs or executes local
-    code.
--   Requests require expiry, unique identifiers, replay protections, and
-    appropriate rate limits.
--   Revocation, key rotation, audit retention, and failure semantics
-    must be specified and tested.
--   Nodes can reject peers and restrict inbound or outbound federation.
+- **Join a circle.** Install the DSH plugin, open Commons, and use the site address or invitation from your host. [Plugin guide](docs/guides/dsh-plugin.md)
+- **Host your circle.** Deploy the community node with PostgreSQL, Synapse, and media storage, then set up the first service package. [Self-hosting guide](docs/guides/community-docker.md)
+- **Work on Commons.** Run a local node and try a signed call between two nodes. [Getting started](docs/getting-started.md) · [Documentation map](docs/README.md)
 
 ## Roadmap
 
--   **P0 — Capability plane (done):** single-node invocation, two-node
-    interoperability, and IM discovery; see
-    [`docs/plans/archive/p0.md`](docs/plans/archive/p0.md) and
-    [`docs/evidence/p0-verification.md`](docs/evidence/p0-verification.md).
--   **P1 — Operable capability network (in progress):** the native DSH panel
-    connects to self-hosted community sites for discovery, Passkey sign-in,
-    rooms, and messaging. The capability plane supports quotas, signed catalog
-    pages, and overlapping peer identities during key rollover.
-    [Community verification](docs/evidence/p1-community-backend.md) ·
-    [Capability verification](tests/e2e/capability-operations.spec.ts).
--   **P2 — Federated collaboration:** controlled delegation, optional
-    directories, and more IM adapters.
+Commons is in pre-alpha. Plugin discovery and distribution belong in the DSH plugin store. The next Commons milestone is a working vote to change a channel's avatar on a self-hosted site, with a short video of the decision and its outcome for this introduction. [Governance milestones and acceptance criteria](docs/plans/channel-governance.md) · [DSH Desktop verification](docs/evidence/p1-dsh-desktop.md) · [Known gaps](docs/evidence/gaps.md)
 
-Architecture decisions are recorded in [`docs/adr/`](docs/adr/); the full
-documentation map is [`docs/README.md`](docs/README.md).
-
-## Non-goals
-
--   Rebuilding a complete IM server or requiring one central community.
--   Requiring a project-maintained global identity, directory, or
-    invocation gateway.
--   Replacing the DSH agent loop, model runtime, or plugin framework.
--   Granting all capabilities implicitly through membership or peer
-    trust.
--   Automatically installing or executing third-party local code.
--   Building complex billing or token economics during P0.
-
-## Project status
-
--   **Stage:** Pre-alpha — P0 capability plane implemented
-    (single node, two nodes, IM discovery); native DSH plugin and
-    right-side panel landed
--   **DSH integration:** `plugins/dsh-plugin` (native bundle) and
-    `packages/dsh-adapter`; see [`docs/guides/dsh-plugin.md`](docs/guides/dsh-plugin.md)
-    and [`ADR-0005`](docs/adr/0005-dsh-native-plugin-bundle.md)
--   **Verification:** [`docs/evidence/p0-verification.md`](docs/evidence/p0-verification.md);
-    community-IM UI preview in [`docs/evidence/p1-im-ui.md`](docs/evidence/p1-im-ui.md)
--   **Community backend:** self-host with [Docker Compose](docs/guides/community-docker.md).
-    The stack includes Synapse and uses RustFS unless an external S3 bucket is configured.
--   **Known gaps:** see the [gap list](docs/evidence/gaps.md) for release and
-    environment verification.
--   **Audience:** DSH users, independent operators, channel agents, and
-    capability providers
--   **Core deliverables:** open protocol, self-hostable Commons Node,
-    DSH plugins, SDK, and adapters
--   **Preferred stack:** TypeScript / Node.js
--   **IM strategy:** adapters for existing federated IM systems; Matrix
-    is the first candidate to validate
--   **License:** To be decided
-
-Protocol details, data models, IM selection, and DSH integration remain
-subject to validation. Before committing to the full implementation,
-verify the upstream DSH APIs and the two-node invocation flow, and
-record major choices in `docs/adr/`.
+License to be determined.

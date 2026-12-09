@@ -41,9 +41,10 @@ R4 的落点：文档里每条"已实现"都要有证据指针；拿不出证据
 
 | 项 | 风险 | 建议 / 去向 |
 | --- | --- | --- |
+| 成员提议为庆祝模型发布临时更换频道头像 | 现有群投票按当前成员资格汇总。截止结算、频道 Agent 按频道主设定的规则审核过半提案、调用受限工具换图并向成员公布回执，这条流程尚未实现 | 按[频道治理开发计划](../plans/channel-governance.md)实施，验收时用短视频记录从提案到换图和回执的全过程。[现有投票逻辑](../../apps/node-server/src/community/interactions.ts) · [现有房间更新](../../apps/node-server/src/community/worker.ts) |
 | 请求体加密 | 目标节点需要读取 provider 输入，当前传输保护由 TLS 提供 | 若需隔离目标节点与 provider，先确定新的密钥与执行边界。[调用契约](../../specs/001-cross-node-invocation/spec.md) |
 | Matrix E2EE、原生客户端与已有房间接管 | 社区端口支持 AS 创建的受管明文房间 | [站内身份与房间映射](../adr/0006-community-service-identity-and-rooms.md) |
-| 能力市场 UI、自动节点发现、多 IM 适配、Workflow | 非 P0/P1 MVP 范围 | 路线图见根 `README.md` |
+| 自动节点发现、多 IM 适配、Workflow | 早期联邦协作设想，超出首个治理样例的范围 | [早期调用范围](../../specs/001-cross-node-invocation/spec.md#6-非目标p0) · [当前路线图](../../README.zh.md#路线图) |
 | 贴纸、联系人卡、跨安装偏好同步 | 富内容扩展依赖素材和联系人可见性契约。当前草稿、收藏、文件夹和界面偏好按 DSH profile 保存 | [服务包设计](../plans/p1-service-package.md) §7 · [社区 Host 验收](p1-community-backend.md#2026-11-24) |
 | 通知发送、在线状态与账号隐私设置 | 真实面板提供消息摘要开关与站点账号管理。在线状态、社区通知与隐私操作需要相应的数据源和服务语义 | [个人页](../../plugins/dsh-plugin/src/client/im/profile-screen.tsx) · [服务包设计](../plans/p1-service-package.md) §7 |
 | 面板 P1 表单与导航交互 | 共用字段校验、表单反馈、剩余控件交互态、导航动效及媒体浮层焦点待实施 | [字段实测基线](p1-im-ui.md#12-面板交互与对比度基线) · [分批交付计划](../plans/panel-ux-accessibility.md) |
