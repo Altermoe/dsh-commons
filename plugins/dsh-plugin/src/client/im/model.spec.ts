@@ -238,7 +238,7 @@ describe('chat ordering and counters', () => {
     const s = state();
     expect(chatUnread(s, s.chats[0]!)).toBe(2);
     expect(chatUnread(s, s.chats[2]!)).toBe(1);
-    expect(totalUnread(s)).toBe(8);
+    expect(totalUnread(s)).toBe(6);
   });
 
   it('filters chats by folder kind and unread state', () => {
@@ -451,7 +451,6 @@ describe('communities and room membership projection', () => {
     const s = createImState(payload);
     const all = listRows(s, 'all');
     expect(all.map((row) => (row.kind === 'chat' ? row.chat.id : row.community.id))).toEqual([
-      'saved',
       'community-one',
       'empty',
     ]);
@@ -472,7 +471,7 @@ describe('communities and room membership projection', () => {
       'group-dev',
       'channel-news',
     ]);
-    expect(s.folders.map((folder) => folderUnread(s, folder))).toEqual([8, 8, 5, 1]);
+    expect(s.folders.map((folder) => folderUnread(s, folder))).toEqual([6, 6, 5, 1]);
     expect(archivedChats(s).map(({ id }) => id)).toEqual(['archived']);
     expect(communityForChat(s, 'group-dev')?.id).toBe('community-one');
     expect(communityForChat(s, 'saved')).toBeUndefined();

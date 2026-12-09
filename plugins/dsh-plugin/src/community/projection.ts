@@ -3,6 +3,8 @@ import type {
   ImAuditEntry,
   ImBootstrap,
   ImChat,
+  ImFavorite,
+  ImFavoriteKind,
   ImMessage,
   ImPoll,
   ImResourcePage,
@@ -18,7 +20,21 @@ export const SAVED = 'saved';
 export const MEDIA_PATH = '/api/dsh-commons/im/media';
 const AVATAR_PATH = '/api/dsh-commons/im/avatar';
 type Kind = 'package' | 'space' | 'room' | 'message' | 'account' | 'media';
-type Resource = { kind: Kind; id: string; origin: string; nodeId: string; accountId: string };
+const favoriteKinds = {
+  community: 'space',
+  channel: 'room',
+  group: 'room',
+  user: 'account',
+} as const satisfies Record<ImFavoriteKind, Kind>;
+type FavoriteDetails = Pick<ImFavorite, 'kind' | 'title'>;
+type Resource = {
+  kind: Kind;
+  id: string;
+  origin: string;
+  nodeId: string;
+  accountId: string;
+  favorite?: FavoriteDetails;
+};
 
 export class CommunityProjection {
   private readonly resources = new Map<string, Resource>();
@@ -31,7 +47,7 @@ export class CommunityProjection {
 
   constructor(private readonly sites: CommunitySites) {}
 
-  newRef(auth: VerifiedSession, kind: Kind, id: string) {
+  newRef(auth: VerifiedSession, kind: Kind, id: string, favorite?: FavoriteDetails) {
     const { origin, nodeId } = auth.site;
     const { accountId } = auth.session;
     const ref = sha256Hex(JSON.stringify([nodeId, origin, accountId, kind, id]));
@@ -39,7 +55,14 @@ export class CommunityProjection {
       const oldest = this.resources.keys().next().value;
       if (oldest) this.resources.delete(oldest);
     }
-    this.resources.set(ref, { kind, id, origin, nodeId, accountId });
+    this.resources.set(ref, {
+      kind,
+      id,
+      origin,
+      nodeId,
+      accountId,
+      favorite: favorite ?? this.resources.get(ref)?.favorite,
+    });
     return ref;
   }
 
@@ -47,6 +70,17 @@ export class CommunityProjection {
     const entry = this.resources.get(reference);
     if (!entry || entry.kind !== kind)
       throw new DshError('IM_NOT_FOUND', 'Community resource is no longer available');
+    return entry;
+  }
+
+  favoriteRef(reference: string, kind: ImFavoriteKind): Resource {
+    const entry = this.resources.get(reference);
+    if (!entry || entry.kind !== favoriteKinds[kind]) {
+      throw new DshError(
+        'IM_NOT_FOUND',
+        'This item is unavailable. Refresh the community and open it again.',
+      );
+    }
     return entry;
   }
 
@@ -73,8 +107,15 @@ export class CommunityProjection {
     return entry.id;
   }
 
-  private userId(auth: VerifiedSession, id: string) {
-    return id === auth.session.accountId ? this.me : this.newRef(auth, 'account', id);
+  private userId(auth: VerifiedSession, id: string, name?: string) {
+    return id === auth.session.accountId
+      ? this.me
+      : this.newRef(
+          auth,
+          'account',
+          id,
+          name === undefined ? undefined : { kind: 'user', title: name },
+        );
   }
 
   private avatar(auth: VerifiedSession, id: string) {
@@ -83,7 +124,7 @@ export class CommunityProjection {
 
   private user(auth: VerifiedSession, id: string, name: string, hasAvatar?: boolean): ImUser {
     return {
-      id: this.userId(auth, id),
+      id: this.userId(auth, id, name),
       name,
       color: COLOR,
       online: false,
@@ -179,7 +220,7 @@ export class CommunityProjection {
       }
     }
     if (this.sites.storage.canSignIn)
-      this.projectSaved(
+      this.projectCollections(
         data,
         view,
         ordered.map(({ auth }) => auth),
@@ -234,7 +275,7 @@ export class CommunityProjection {
     }
     const spaces = new Map<string, ImBootstrap['communities'][number]>();
     for (const space of communities) {
-      const id = this.newRef(auth, 'space', space.id);
+      const id = this.newRef(auth, 'space', space.id, { kind: 'community', title: space.title });
       this.joined.set(JSON.stringify([site.origin, site.nodeId, space.id]), id);
       const canManage = snapshot.operatorValid && space.canManage === true;
       const item = {
@@ -260,7 +301,7 @@ export class CommunityProjection {
     }
     for (const room of rooms) {
       if (room.communityId && !spaces.has(room.communityId)) continue;
-      const id = this.newRef(auth, 'room', room.id);
+      const id = this.newRef(auth, 'room', room.id, { kind: room.kind, title: room.title });
       const chat: ImChat = {
         id,
         kind: room.kind,
@@ -308,7 +349,7 @@ export class CommunityProjection {
     view.users = [...new Map(view.users.map((user) => [user.id, user])).values()];
   }
 
-  private projectSaved(data: HostData, view: ImBootstrap, active: VerifiedSession[]) {
+  private projectCollections(data: HostData, view: ImBootstrap, active: VerifiedSession[]) {
     const accounts = new Map(
       active.map((auth) => [
         JSON.stringify([auth.site.origin, auth.site.nodeId, auth.session.accountId]),
@@ -332,6 +373,18 @@ export class CommunityProjection {
           createdAt: item.createdAt,
           content: { type: 'text', text: item.text },
           attachments,
+        },
+      ];
+    });
+    view.favorites = data.favorites.toReversed().flatMap((item) => {
+      const auth = accounts.get(JSON.stringify([item.origin, item.nodeId, item.accountId]));
+      if (!auth) return [];
+      return [
+        {
+          id: this.newRef(auth, favoriteKinds[item.kind], item.id),
+          kind: item.kind,
+          title: item.title,
+          site: item.origin,
         },
       ];
     });

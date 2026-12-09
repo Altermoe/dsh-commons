@@ -2,6 +2,7 @@ import type { CatalogEntry } from '../../types.js';
 import type { ImCommand } from '../commands.js';
 import type { IconName } from '../icons.js';
 import { capabilityChatId } from '../capability-screens.js';
+import { chatFavoriteAction } from '../favorite-actions.js';
 import { canManageChat, chatTitle, chatUnread, lastMessage } from '../model.js';
 import type { ImAppContextValue, ImSheetItem } from '../nav.js';
 import type { ImChat } from '../types.js';
@@ -174,6 +175,8 @@ export function personalChatItems(app: ImAppContextValue, chat: ImChat): ImSheet
 
 export function openChatMenu(app: ImAppContextValue, chat: ImChat, trigger?: HTMLElement): void {
   const items = personalChatItems(app, chat);
+  const favorite = chatFavoriteAction(app, chat);
+  if (favorite) items.unshift(favorite);
   const leave = leaveRoomItem(app, chat);
   if (leave !== undefined) items.push(leave);
   if (items.length === 0) return;

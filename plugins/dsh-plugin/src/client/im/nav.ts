@@ -1,7 +1,7 @@
 /**
  * Navigation and injection contracts for the community-IM surface.
  *
- * The app is a small stack navigator: the three primary tabs are roots, and every
+ * The app is a small stack navigator: the primary tabs are roots, and every
  * drill-in screen (conversation, info, profile, community, settings, search…)
  * is a route pushed on top. The shell also owns sheets and media overlays.
  *
@@ -38,7 +38,7 @@ import type { IconName } from './icons.js';
 import type { ImBootstrap, ImMedia, ImState } from './types.js';
 
 /** Top-level product navigation. */
-export type ImTab = 'chats' | 'members' | 'profile';
+export type ImTab = 'chats' | 'members' | 'favorites' | 'profile';
 
 /** Detail tabs of a group/channel/community info page. */
 export type ImInfoTab = 'members' | 'media' | 'files' | 'links' | 'voice' | 'function';

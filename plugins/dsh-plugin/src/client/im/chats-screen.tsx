@@ -64,7 +64,9 @@ export function ChatsScreen(): ReactNode {
   const openDiscovery = (): void => ui.push({ name: 'discovery' });
 
   const markAllRead = async () => {
-    for (const chat of visibleChats(state).filter((chat) => chatUnread(state, chat) > 0)) {
+    for (const chat of visibleChats(state).filter(
+      (chat) => chat.kind !== 'saved' && chatUnread(state, chat) > 0,
+    )) {
       if (chat.allowedActions) {
         const receipt = await commands.submit({
           action: 'im.personal.update',

@@ -70,6 +70,7 @@ export type IconName =
   | 'heart'
   | 'eye'
   | 'star'
+  | 'star-outline'
   | 'warning'
   | 'refresh'
   | 'funnel'
@@ -80,6 +81,7 @@ export type IconName =
   | 'sparkle';
 
 /** Stroke paths of each icon. Filled icons use `fill="currentColor"` instead. */
+const STAR_PATH = ['m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z'];
 const PATHS: Record<IconName, readonly string[]> = {
   back: ['M15 5 8 12l7 7'],
   close: ['M6 6l12 12', 'M18 6 6 18'],
@@ -205,7 +207,8 @@ const PATHS: Record<IconName, readonly string[]> = {
   video: ['M3 6h12v12H3V6Z', 'm15 10 6-3v10l-6-3'],
   heart: ['M12 20s-8-4.8-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.2-8 10-8 10Z'],
   eye: ['M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z'],
-  star: ['m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z'],
+  star: STAR_PATH,
+  'star-outline': STAR_PATH,
   warning: ['M12 3 2.5 20h19L12 3Z', 'M12 9v5', 'M12 17h.01'],
   refresh: ['M20 11a8 8 0 1 0-2 5.5', 'M20 4v7h-7'],
   funnel: ['M3 5h18l-7 8v6l-4 2v-8L3 5Z'],

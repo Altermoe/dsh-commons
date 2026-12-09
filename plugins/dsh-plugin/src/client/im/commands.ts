@@ -1,4 +1,4 @@
-import type { ImContent, ImPoll, ImRoomKind } from './types.js';
+import type { ImContent, ImFavoriteKind, ImPoll, ImRoomKind } from './types.js';
 import type { ImDiscoveryErrorCode } from './discovery.js';
 
 export interface ImRoomDetails {
@@ -39,6 +39,7 @@ export type ImDiscoveryCommand =
 /** The panel-to-Host command contract. The Host binds the actor and site. */
 export type ImCommand =
   | ImDiscoveryCommand
+  | { action: 'im.favorites.update'; kind: ImFavoriteKind; targetId: string; selected: boolean }
   | {
       action:
         | 'im.account.sessions'

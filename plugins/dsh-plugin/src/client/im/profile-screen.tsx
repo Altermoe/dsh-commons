@@ -11,6 +11,7 @@ import { isInitialRequest } from '../api.js';
 import { SkeletonBar } from '../components/skeleton.js';
 import { CapabilityLinks } from './capability-screens.js';
 import { useImApp } from './context.js';
+import { FavoriteButton } from './favorite-actions.js';
 import { addressHost } from './discovery.js';
 import type { IconName } from './icons.js';
 import { mutualChats, presenceText, userById, visibleChats } from './model.js';
@@ -291,9 +292,14 @@ export function UserProfileScreen({ userId }: UserProfileScreenProps): ReactNode
           title={user.name}
           onBack={() => ui.back()}
           actions={
-            live ? undefined : (
-              <IconButton icon="more" label={t('More actions')} onClick={openMore} />
-            )
+            <>
+              {user.id === state.me.id ? null : (
+                <FavoriteButton kind="user" targetId={user.id} title={user.name} />
+              )}
+              {live ? null : (
+                <IconButton icon="more" label={t('More actions')} onClick={openMore} />
+              )}
+            </>
           }
         />
       }

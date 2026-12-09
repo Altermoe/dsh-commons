@@ -40,7 +40,7 @@ async function openPanel(page, width, height = 720) {
   url.search = new URLSearchParams({ width, height, session: 'preview-session' }).toString();
   await page.goto(url.href);
   const panel = page.locator('.dshc-root');
-  await expect(panel.getByRole('button', { name: /^Saved Messages/u })).toBeVisible();
+  await expect(panel.getByRole('button', { name: /^独立开发者社区/u })).toBeVisible();
   return panel;
 }
 
@@ -76,18 +76,22 @@ test('the host slot keeps a top inset and the full navigation button shows the c
   const panel = await openPanel(page, 390);
   const nav = panel.getByRole('navigation', { name: 'Main navigation' });
   const chats = nav.getByRole('button', { name: 'Chats', exact: true });
+  const favorites = nav.getByRole('button', { name: 'Favorites' });
   const profile = nav.getByRole('button', { name: 'My profile' });
   for (const width of [390, 760]) {
     await setWidth(page, width);
     await expect(nav.getByRole('button').nth(0)).toHaveAccessibleName('Chats');
     await expect(nav.getByRole('button').nth(1)).toHaveAccessibleName('Members');
-    await expect(nav.getByRole('button').nth(2)).toHaveAccessibleName('My profile');
+    await expect(nav.getByRole('button').nth(2)).toHaveAccessibleName('Favorites');
+    await expect(nav.getByRole('button').nth(3)).toHaveAccessibleName('My profile');
     const slot = await page.locator('#fixture').boundingBox();
     const app = await panel.locator('.dshc-im-app').boundingBox();
     expect(app.y - slot.y).toBeCloseTo(8);
     expect(app.y + app.height).toBeCloseTo(slot.y + slot.height);
     await chats.press('Enter');
     await expectSelectedButton(chats, profile);
+    await favorites.press('Enter');
+    await expectSelectedButton(favorites, chats);
     await profile.press('Enter');
     await expectSelectedButton(profile, chats);
   }
@@ -138,6 +142,7 @@ test('the shipped panel switches above 500 CSS pixels and preserves the open cha
   await setWidth(page, 500.5);
   await expect(separator).toBeVisible();
   await expect(nav).toBeVisible();
+  await nav.getByRole('button', { name: 'Favorites' }).click();
   await saved.click();
   const composer = main.getByRole('textbox', { name: 'Write a message' });
   await expect(composer).toBeVisible();
@@ -166,15 +171,91 @@ test('the shipped panel switches above 500 CSS pixels and preserves the open cha
 
   await nav.getByRole('button', { name: 'Members' }).click();
   await expect(list.getByRole('heading', { name: 'Members' })).toBeVisible();
+  await expect(saved).toHaveCount(0);
+  await nav.getByRole('button', { name: 'Favorites' }).click();
   await list.getByRole('button', { name: /^Saved Messages/u }).click();
   await expect(composer).toBeVisible();
-  await expect(list.getByRole('heading', { name: 'Members' })).toBeVisible();
+  await expect(list.getByRole('heading', { name: 'Favorites' })).toBeVisible();
 
   await nav.getByRole('button', { name: 'My profile' }).click();
   await expect(list.getByRole('heading', { name: 'My profile' })).toBeVisible();
   await list.getByRole('button', { name: /^About\b/u }).click();
   await expect(main.getByRole('heading', { name: 'About' })).toBeVisible();
   await expect(list.getByRole('heading', { name: 'My profile' })).toBeVisible();
+});
+
+test('favorites reopen saved messages, communities, channels, groups and users after a reload', async ({
+  page,
+}) => {
+  const panel = await openPanel(page, 760);
+  const list = panel.locator('.dshc-im-section-nav');
+  const main = panel.locator('.dshc-im-main');
+  const nav = panel.getByRole('navigation', { name: 'Main navigation' });
+  const back = main.getByRole('button', { name: 'Back', exact: true });
+  const dialog = panel.getByRole('dialog');
+
+  await expect(list.getByRole('button', { name: 'Saved Messages', exact: true })).toHaveCount(0);
+  await list.getByRole('button', { name: /^独立开发者社区/u }).click();
+  const communityStar = main.getByRole('button', { name: 'Favorite 独立开发者社区' });
+  await expect(communityStar).toHaveAttribute('aria-pressed', 'false');
+  await communityStar.click();
+  await expect(communityStar).toHaveAttribute('aria-pressed', 'true');
+
+  await main.getByRole('button', { name: /^社区公告/u }).click();
+  await main.getByRole('button', { name: 'More', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Add to favorites', exact: true }).click();
+  const text = '维护通知：本周四 10:00–10:15 服务维护，社区站点可能短暂不可用。';
+  await main
+    .getByRole('group', { name: 'Message actions' })
+    .filter({ hasText: text })
+    .click({ button: 'right' });
+  await dialog.getByRole('button', { name: 'Save message', exact: true }).click();
+  await expect(panel.getByText('Message saved', { exact: true })).toBeVisible();
+  await back.click();
+
+  await main.getByRole('button', { name: /^综合讨论/u }).click();
+  await main
+    .getByRole('banner')
+    .getByRole('button', { name: /^综合讨论/u })
+    .click();
+  const groupStar = main.getByRole('button', { name: 'Favorite 综合讨论' });
+  await groupStar.click();
+  await expect(groupStar).toHaveAttribute('aria-pressed', 'true');
+  await back.click();
+  await back.click();
+
+  await main.getByRole('button', { name: /^沈亦/u }).click();
+  const userStar = main.getByRole('button', { name: 'Favorite 沈亦' });
+  await userStar.click();
+  await expect(userStar).toHaveAttribute('aria-pressed', 'true');
+
+  await page.reload();
+  await nav.getByRole('button', { name: 'Favorites', exact: true }).click();
+  const categories = list.getByRole('radiogroup', { name: 'Favorite categories' });
+  await expect(categories.getByRole('radio', { name: 'Messages' })).toBeChecked();
+  await list.getByRole('button', { name: text, exact: true }).click();
+  await expect(main.getByRole('heading', { name: 'Saved Messages' })).toBeVisible();
+  await expect(main.getByText(text, { exact: true })).toBeVisible();
+
+  for (const [category, title] of [
+    ['Communities', '独立开发者社区'],
+    ['Channels', '社区公告'],
+    ['Groups', '综合讨论'],
+    ['Users', '沈亦'],
+  ]) {
+    await categories.getByRole('radio', { name: category, exact: true }).check();
+    await list.getByRole('button', { name: title, exact: true }).click();
+    await expect(main).toContainText(title);
+    if (category === 'Channels') {
+      await main.getByRole('button', { name: 'More', exact: true }).click();
+      await expect(dialog.getByRole('button', { name: 'Remove from favorites' })).toBeEnabled();
+      await dialog.getByRole('button', { name: 'Cancel' }).click();
+    }
+  }
+  await expect(userStar).toHaveAttribute('aria-pressed', 'true');
+  await list.getByRole('button', { name: 'Remove 沈亦 from favorites' }).click();
+  await expect(list.getByText('No favorite users')).toBeVisible();
+  await expect(userStar).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('pointer and keyboard resizing obey the sidebar limits', async ({ page }) => {
@@ -198,6 +279,7 @@ test('pointer and keyboard resizing obey the sidebar limits', async ({ page }) =
   expect(line.width).toBe(1);
   expect(line.left + line.width / 2).toBeCloseTo(separatorBox.width / 2);
 
+  await panel.getByRole('button', { name: 'Favorites', exact: true }).click();
   await sidebar.getByRole('button', { name: /^Saved Messages/u }).click();
   await expect(panel.getByRole('textbox', { name: 'Write a message' })).toBeVisible();
   const mainContent = await main.locator('.dshc-im-screen').boundingBox();

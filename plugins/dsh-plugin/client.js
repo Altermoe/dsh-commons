@@ -92,6 +92,7 @@ window.__ModuleLoader__.load({
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 .dshc-im-tabhead__actions{display:flex;flex:none;align-items:center;gap:2px}
+.dshc-im-favorite-filters .dshc-im-chips{flex-wrap:wrap}
 
 /* -- Avatars -------------------------------------------------------------- */
 .dshc-im-avatar{
@@ -194,6 +195,12 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
   color:var(--dsw-alias-label-tertiary);font-size:12px;
 }
 .dshc-im-row__chevron{display:inline-flex;flex:none;color:var(--dsw-alias-label-tertiary)}
+.dshc-im-favorite-row{display:flex;align-items:center;min-width:0;padding-inline-end:4px}
+.dshc-im-favorite-row>.dshc-im-row{flex:1;min-width:0}
+.dshc-im-favorite-row+.dshc-im-favorite-row{border-top:1px solid var(--dshc-im-hairline)}
+.dshc-im-favorites .dshc-im-row[aria-current=page]{
+  background:var(--dshc-active);color:var(--dshc-im-accent);
+}
 
 /* -- Sections ------------------------------------------------------------- */
 .dshc-im-section{display:flex;flex-direction:column;gap:6px;padding:10px 12px 2px}
@@ -364,7 +371,7 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
   background:var(--dshc-hover);
 }
 
-/* -- Bottom navigation: floating pill, three tabs ------------------------- */
+/* -- Bottom navigation --------------------------------------------------- */
 .dshc-im-tabbar{
   position:absolute;inset:auto 0 0;z-index:7;
   display:flex;flex:none;align-items:stretch;gap:2px;margin:0 12px 10px;
@@ -2760,6 +2767,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		// src/client/im/icons.tsx
 		/** Stroke paths of each icon. Filled icons use `fill="currentColor"` instead. */
+		const STAR_PATH = ["m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"];
 		const PATHS = {
 			back: ["M15 5 8 12l7 7"],
 			close: ["M6 6l12 12", "M18 6 6 18"],
@@ -2921,7 +2929,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			video: ["M3 6h12v12H3V6Z", "m15 10 6-3v10l-6-3"],
 			heart: ["M12 20s-8-4.8-8-10a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.2-8 10-8 10Z"],
 			eye: ["M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z", "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"],
-			star: ["m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"],
+			star: STAR_PATH,
+			"star-outline": STAR_PATH,
 			warning: [
 				"M12 3 2.5 20h19L12 3Z",
 				"M12 9v5",
@@ -3828,7 +3837,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		/** Total unread count across the non-archived chat list. */
 		function totalUnread(state) {
-			return visibleChats(state).filter((chat) => chat.archived !== true).reduce((sum, chat) => sum + chatUnread(state, chat), 0);
+			return visibleChats(state).filter((chat) => chat.kind !== "saved" && chat.archived !== true).reduce((sum, chat) => sum + chatUnread(state, chat), 0);
 		}
 		/** Total unread grouped by community, for the collapsed community row. */
 		function communityUnread(state, community) {
@@ -4341,19 +4350,20 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					label: chat.kind === "saved" ? t("Saved Messages") : chatTitle(chat),
 					hint: chatKindLabel(chat.kind, t),
 					disabled: commands.busy,
-					onSelect: () => {
-						commands.submit({
-							action: "im.messages.forward",
-							chatId: chat.id,
-							fromChatId: origin.id,
-							messageIds: messages.map((message) => message.id)
-						}).then((receipt) => {
-							if (receipt === null) return;
-							ui.toast(t("Forwarded"));
-							env.afterAction();
-						});
-					}
+					onSelect: () => forwardMessages(env, chat.id, messages, t("Forwarded"))
 				}))
+			});
+		}
+		function forwardMessages(env, chatId, messages, feedback) {
+			env.commands.submit({
+				action: "im.messages.forward",
+				chatId,
+				fromChatId: env.chat.id,
+				messageIds: messages.map((message) => message.id)
+			}).then((receipt) => {
+				if (!receipt) return;
+				env.ui.toast(feedback);
+				env.afterAction();
 			});
 		}
 		function openMessageActions(env, message) {
@@ -4388,6 +4398,14 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				icon: "reply",
 				label: t("Reply"),
 				onSelect: () => env.reply(message)
+			});
+			const saved = state.chats.find((target) => target.kind === "saved" && target.hidden !== true && canWriteChat(target));
+			if (saved && chat.kind !== "saved") items.push({
+				id: "favorite",
+				icon: "star-outline",
+				label: t("Save message"),
+				disabled: commands.busy,
+				onSelect: () => forwardMessages(env, saved.id, [message], t("Message saved"))
 			});
 			items.push({
 				id: "forward",
@@ -7645,6 +7663,42 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				})
 			});
 		}
+		// src/client/im/favorite-actions.tsx
+		function favoriteAction(app, kind, targetId) {
+			const { t, state, commands, ui } = app;
+			if (state.favorites === void 0) return void 0;
+			const selected = state.favorites.some((item) => item.kind === kind && item.id === targetId);
+			return {
+				id: "favorite",
+				icon: selected ? "star" : "star-outline",
+				label: t(selected ? "Remove from favorites" : "Add to favorites"),
+				checked: selected,
+				disabled: commands.busy,
+				onSelect: () => void commands.submit({
+					action: "im.favorites.update",
+					kind,
+					targetId,
+					selected: !selected
+				}).then((receipt) => {
+					if (receipt) ui.toast(t(selected ? "Removed from favorites" : "Added to favorites"));
+				})
+			};
+		}
+		function chatFavoriteAction(app, chat) {
+			return chat.kind === "saved" ? void 0 : favoriteAction(app, chat.kind, chat.id);
+		}
+		function FavoriteButton({ kind, targetId, title }) {
+			const app = useImApp();
+			const action = favoriteAction(app, kind, targetId);
+			if (!action) return null;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+				icon: action.checked ? "star" : "star-outline",
+				label: app.t("Favorite {name}", { name: title }),
+				active: action.checked,
+				disabled: action.disabled,
+				onClick: action.onSelect
+			});
+		}
 		// src/client/im/chats/sheets.ts
 		/** Open a confirmation sheet; the confirm item is styled as destructive. */
 		function confirmAction(app, options) {
@@ -7806,6 +7860,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		function openChatMenu(app, chat, trigger) {
 			const items = personalChatItems(app, chat);
+			const favorite = chatFavoriteAction(app, chat);
+			if (favorite) items.unshift(favorite);
 			const leave = leaveRoomItem(app, chat);
 			if (leave !== void 0) items.push(leave);
 			if (items.length === 0) return;
@@ -8060,7 +8116,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const open = () => openChat(app, chat);
 			const openMenu = (trigger) => openChatMenu(app, chat, trigger);
 			const { pressHandlers, consumeClick } = useLongPress(openMenu);
-			const hasMenu = !state.features || chat.kind === "saved" || chat.allowedActions !== void 0;
+			const hasMenu = !state.features || chat.kind === "saved" || chat.allowedActions !== void 0 || state.favorites !== void 0;
 			const avatarSize = variant === "sub" ? "sm" : "lg";
 			const avatar = chat.kind === "saved" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
 				name: title,
@@ -8235,7 +8291,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return state.folders.find((folder) => folder.id === folderId);
 		}
 		function matchesFolder(state, chat, folder) {
-			if (chat.archived === true) return false;
+			if (chat.kind === "saved" || chat.archived === true) return false;
 			return chatInFolder(state, chat, folder) || folder !== void 0 && folder.builtin !== true && chat.folderIds?.includes(folder.id) === true;
 		}
 		function listRows(state, folderId) {
@@ -8275,7 +8331,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return visibleChats(state).filter((chat) => matchesFolder(state, chat, folder)).reduce((sum, chat) => sum + chatUnread(state, chat), 0);
 		}
 		function archivedChats(state) {
-			return sortChats(state, visibleChats(state).filter((chat) => chat.archived === true));
+			return sortChats(state, visibleChats(state).filter((chat) => chat.kind !== "saved" && chat.archived === true));
 		}
 		// src/client/im/chats/folder-bar.tsx
 		/** Folder filter capsules plus the manage-folder action. */
@@ -8408,7 +8464,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 			const openDiscovery = () => ui.push({ name: "discovery" });
 			const markAllRead = async () => {
-				for (const chat of visibleChats(state).filter((chat) => chatUnread(state, chat) > 0)) if (chat.allowedActions) {
+				for (const chat of visibleChats(state).filter((chat) => chat.kind !== "saved" && chatUnread(state, chat) > 0)) if (chat.allowedActions) {
 					if (!await commands.submit({
 						action: "im.personal.update",
 						chatId: chat.id,
@@ -11385,6 +11441,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const openChatMenu = (event) => {
 				if (chat === void 0) return;
 				const items = [...personalChatItems(app, chat)];
+				const favorite = chatFavoriteAction(app, chat);
+				if (favorite) items.unshift(favorite);
 				if (chat.kind !== "saved") items.unshift({
 					id: "info",
 					icon: "info",
@@ -11706,7 +11764,12 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
 				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
 					title: t("Community"),
-					onBack: () => ui.back()
+					onBack: ui.back,
+					actions: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(FavoriteButton, {
+						kind: "community",
+						targetId: community.id,
+						title: community.title
+					})
 				}),
 				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 					className: "dshc-im-pane",
@@ -11807,6 +11870,162 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						}) : null
 					]
 				})
+			});
+		}
+		// src/client/im/favorites-screen.tsx
+		const categories = {
+			messages: {
+				label: "Messages",
+				icon: "saved",
+				empty: "No saved messages"
+			},
+			community: {
+				label: "Communities",
+				icon: "community",
+				empty: "No favorite communities"
+			},
+			channel: {
+				label: "Channels",
+				icon: "channel",
+				empty: "No favorite channels"
+			},
+			group: {
+				label: "Groups",
+				icon: "users",
+				empty: "No favorite groups"
+			},
+			user: {
+				label: "Users",
+				icon: "profile",
+				empty: "No favorite users"
+			}
+		};
+		const categoryOrder = [
+			"messages",
+			"community",
+			"channel",
+			"group",
+			"user"
+		];
+		function MessageFavorites() {
+			const { t, state, ui, route } = useImApp();
+			const saved = state.chats.find((chat) => chat.kind === "saved" && chat.hidden !== true);
+			if (!saved) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+				icon: "saved",
+				title: t("No saved messages")
+			});
+			const messages = chatMessages(state, saved.id);
+			const open = (messageId) => ui.push({
+				name: "chat",
+				chatId: saved.id,
+				messageId
+			});
+			const active = route.name === "chat" && route.chatId === saved.id;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+				icon: "saved",
+				title: t("Saved Messages"),
+				subtitle: t("{count} messages", { count: messages.length }),
+				current: active && route.messageId === void 0,
+				chevron: true,
+				onClick: () => open()
+			}) }), messages.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+				icon: "chats",
+				title: t("No saved messages"),
+				text: t("Save a message from its actions menu to find it here.")
+			}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: messages.toReversed().map((message) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+				title: excerptOf(message.content, t).trim() || message.attachments?.[0]?.name || t("Message"),
+				subtitle: formatListTime(message.createdAt, t),
+				current: active && route.messageId === message.id,
+				onClick: () => open(message.id)
+			}, message.id)) })] });
+		}
+		function FavoriteRow({ item }) {
+			const app = useImApp();
+			const { t, state, ui, route } = app;
+			let title = item.title;
+			let destination;
+			let current = false;
+			if (item.kind === "community") {
+				const community = communityById(state, item.id);
+				if (community) {
+					title = community.title;
+					destination = {
+						name: "community",
+						communityId: item.id
+					};
+					current = route.name === "community" && route.communityId === item.id;
+				}
+			} else if (item.kind === "user") {
+				title = userById(state, item.id)?.name ?? title;
+				destination = {
+					name: "user",
+					userId: item.id
+				};
+				current = route.name === "user" && route.userId === item.id;
+			} else {
+				const chat = chatById(state, item.id);
+				if (chat?.kind === item.kind) {
+					title = chat.title ?? title;
+					destination = {
+						name: "chat",
+						chatId: item.id
+					};
+					current = "chatId" in route && route.chatId === item.id;
+				}
+			}
+			const action = favoriteAction(app, item.kind, item.id);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-favorite-row",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+					title,
+					subtitle: destination ? addressHost(item.site) : t("Item unavailable"),
+					icon: categories[item.kind].icon,
+					current,
+					chevron: destination !== void 0,
+					onClick: destination && (() => ui.push(destination))
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+					icon: "close",
+					label: t("Remove {name} from favorites", { name: title }),
+					size: "sm",
+					disabled: action?.disabled,
+					onClick: action?.onSelect
+				})]
+			});
+		}
+		function EntityFavorites({ category }) {
+			const { t, state } = useImApp();
+			const items = state.favorites?.filter((item) => item.kind === category) ?? [];
+			const { icon, empty } = categories[category];
+			return items.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+				icon,
+				title: t(empty),
+				text: state.favorites === void 0 ? void 0 : t("Use the star on a community, chat details, or user profile to add it here.")
+			}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: items.map((item) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(FavoriteRow, { item }, item.id)) });
+		}
+		function FavoritesScreen() {
+			const { t, route, ui } = useImApp();
+			const [category, setCategory] = (0, react.useState)("messages");
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				className: "dshc-im-favorites",
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabHeader, {
+					title: t("Favorites"),
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-favorite-filters",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChipRadios, {
+							label: t("Favorite categories"),
+							value: category,
+							options: categoryOrder.map((value) => ({
+								value,
+								label: t(categories[value].label)
+							})),
+							onChange: (value) => {
+								setCategory(value);
+								if (route.name !== "tabs") ui.reset("favorites");
+							}
+						})
+					})
+				}),
+				children: category === "messages" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MessageFavorites, {}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EntityFavorites, { category })
 			});
 		}
 		// src/client/im/community-avatar.tsx
@@ -12987,7 +13206,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const loadingMembers = loadingStatus || directory.loading;
 			const members = state.features ? directory.page?.items ?? [] : memberDirectory(state);
 			const sections = groupUsersByLetter(members);
-			const savedChat = visibleChats(state).find((chat) => chat.kind === "saved");
 			const status = capability.status.data;
 			const nodes = capability.nodes.length > 0 ? capability.nodes : status?.node === void 0 ? [] : [{
 				...status.node,
@@ -13052,100 +13270,83 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						onClick: () => ui.compose()
 					}) : null] })
 				}),
-				children: [
-					savedChat === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
-						title: t("Saved Messages"),
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-							icon: "saved",
-							tone: "accent",
-							title: t("Saved Messages"),
-							subtitle: chatExcerpt(state, savedChat, t),
-							chevron: true,
-							onClick: () => ui.push({
-								name: "chat",
-								chatId: savedChat.id
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [
+					accounts.length > 1 && site ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SelectField, {
+						label: t("Community site"),
+						value: site.origin,
+						options: accounts.map(({ origin }) => ({
+							id: origin,
+							title: addressHost(origin)
+						})),
+						onChange: selectSite
+					}) : null,
+					site ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-pad",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SearchField, {
+							value: query,
+							onChange: setQuery,
+							placeholder: t("Search members"),
+							maxLength: 120
+						})
+					}) : null,
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PageFeedback, {
+						...directory,
+						busy: loadingMembers
+					}),
+					members.length === 0 ? loadingMembers || !directory.page && directory.failure ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-emptywrap",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+							icon: "contacts",
+							title: t(query.trim() ? "No results" : "No members yet"),
+							text: query.trim() ? void 0 : t("Members of your groups and channels appear here.")
+						})
+					}) : sections.map((section) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-contactgroup",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h4", {
+							className: "dshc-im-letter",
+							children: section.key
+						}), section.users.map((user) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MemberRow, { user }, user.id))]
+					}, section.key)),
+					directory.more ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						label: t("Load more members"),
+						onClick: directory.more,
+						disabled: directory.busy
+					}) : null
+				] }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+					title: t("Commons"),
+					children: loadingStatus ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, {
+						t,
+						count: 1
+					}) : nodes.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-emptywrap",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+							icon: "community",
+							title: t("No nodes configured"),
+							text: t("Refresh to load the capability plane."),
+							action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+								label: t("Refresh"),
+								onClick: () => capability.refresh()
 							})
 						})
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [
-						accounts.length > 1 && site ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SelectField, {
-							label: t("Community site"),
-							value: site.origin,
-							options: accounts.map(({ origin }) => ({
-								id: origin,
-								title: addressHost(origin)
-							})),
-							onChange: selectSite
-						}) : null,
-						site ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-							className: "dshc-im-pad",
-							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SearchField, {
-								value: query,
-								onChange: setQuery,
-								placeholder: t("Search members"),
-								maxLength: 120
-							})
-						}) : null,
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PageFeedback, {
-							...directory,
-							busy: loadingMembers
+					}) : nodes.map((node) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+						icon: node.local === true ? "shield" : "users",
+						tone: node.local === true ? "accent" : "success",
+						title: node.name ?? node.alias,
+						subtitle: `${node.alias} · ${node.endpoint ?? t("not configured")}`,
+						right: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+							className: "dshc-im-noderight",
+							children: [node.local === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "dshc-im-badge",
+								children: t("local")
+							}) : null, /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: node.online === true ? "dshc-im-nodestate dshc-im-nodestate--on" : "dshc-im-nodestate",
+								children: onlineLabel(node)
+							})]
 						}),
-						members.length === 0 ? loadingMembers || !directory.page && directory.failure ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-							className: "dshc-im-emptywrap",
-							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
-								icon: "contacts",
-								title: t(query.trim() ? "No results" : "No members yet"),
-								text: query.trim() ? void 0 : t("Members of your groups and channels appear here.")
-							})
-						}) : sections.map((section) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-							className: "dshc-im-contactgroup",
-							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h4", {
-								className: "dshc-im-letter",
-								children: section.key
-							}), section.users.map((user) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MemberRow, { user }, user.id))]
-						}, section.key)),
-						directory.more ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-							label: t("Load more members"),
-							onClick: directory.more,
-							disabled: directory.busy
-						}) : null
-					] }),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
-						title: t("Commons"),
-						children: loadingStatus ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, {
-							t,
-							count: 1
-						}) : nodes.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-							className: "dshc-im-emptywrap",
-							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
-								icon: "community",
-								title: t("No nodes configured"),
-								text: t("Refresh to load the capability plane."),
-								action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-									label: t("Refresh"),
-									onClick: () => capability.refresh()
-								})
-							})
-						}) : nodes.map((node) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-							icon: node.local === true ? "shield" : "users",
-							tone: node.local === true ? "accent" : "success",
-							title: node.name ?? node.alias,
-							subtitle: `${node.alias} · ${node.endpoint ?? t("not configured")}`,
-							right: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
-								className: "dshc-im-noderight",
-								children: [node.local === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-									className: "dshc-im-badge",
-									children: t("local")
-								}) : null, /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-									className: node.online === true ? "dshc-im-nodestate dshc-im-nodestate--on" : "dshc-im-nodestate",
-									children: onlineLabel(node)
-								})]
-							}),
-							chevron: true,
-							onClick: () => openNode(node)
-						}, node.alias))
-					})
-				]
+						chevron: true,
+						onClick: () => openNode(node)
+					}, node.alias))
+				})]
 			});
 		}
 		// src/community/preferences.ts
@@ -13269,6 +13470,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				audit: bootstrap?.audit ?? [],
 				discovery: bootstrap?.discovery,
 				features: bootstrap?.features,
+				favorites: bootstrap?.favorites,
 				drafts: Object.fromEntries(Object.entries(bootstrap?.local?.drafts ?? {}).filter(([id]) => roomsById.has(id))),
 				settings: {
 					...DEFAULT_SETTINGS,
@@ -13659,20 +13861,13 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		/** Chat-filter kinds offered by the folder form. */
 		function folderKindOptions(t) {
-			return [
-				{
-					kind: "group",
-					label: t("Groups")
-				},
-				{
-					kind: "channel",
-					label: t("Channels")
-				},
-				{
-					kind: "saved",
-					label: t("Saved Messages")
-				}
-			];
+			return [{
+				kind: "group",
+				label: t("Groups")
+			}, {
+				kind: "channel",
+				label: t("Channels")
+			}];
 		}
 		/** Folder create/edit: name, icon, kind filter and unread-only flag. */
 		function FolderCreatePage({ folderId }) {
@@ -13979,12 +14174,11 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			};
 			const { t, state, ui } = app;
 			const chat = chatById(state, chatId);
-			const header = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
-				title: t("Info"),
-				onBack: ui.back
-			});
 			if (chat === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
-				header,
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Info"),
+					onBack: ui.back
+				}),
 				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 					icon: "info",
 					title: t("This chat is no longer available.")
@@ -14025,7 +14219,15 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}
 			];
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
-				header,
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Info"),
+					onBack: ui.back,
+					actions: chat.kind === "saved" ? void 0 : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(FavoriteButton, {
+						kind: chat.kind,
+						targetId: chat.id,
+						title: chatTitle(chat)
+					})
+				}),
 				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 					className: "dshc-im-pane",
 					children: [
@@ -14693,11 +14895,15 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
 					title: user.name,
 					onBack: () => ui.back(),
-					actions: live ? void 0 : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
+					actions: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [user.id === state.me.id ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(FavoriteButton, {
+						kind: "user",
+						targetId: user.id,
+						title: user.name
+					}), live ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(IconButton, {
 						icon: "more",
 						label: t("More actions"),
 						onClick: openMore
-					})
+					})] })
 				}),
 				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 					className: "dshc-im-pane",
@@ -17446,6 +17652,12 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				label: "Members",
 				prompt: "Select a member"
 			},
+			favorites: {
+				screen: FavoritesScreen,
+				icon: "star",
+				label: "Favorites",
+				prompt: "Select a favorite"
+			},
 			profile: {
 				screen: ProfileScreen,
 				icon: "profile",
@@ -17972,6 +18184,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 									children: [
 										"chats",
 										"members",
+										"favorites",
 										"profile"
 									].map((id) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TabItem, {
 										tab: id,
@@ -18638,6 +18851,33 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			IM_NOT_FOUND: "社区资源已不可用。",
 			IM_MEDIA_TOO_LARGE: "附件超过可上传的大小。"
 		};
+		// src/client/im/locale/favorites.ts
+		const IM_FAVORITES_ZH = {
+			Favorites: "收藏",
+			"Select a favorite": "选择一项收藏",
+			"Favorite categories": "收藏分类",
+			Communities: "社区",
+			Users: "用户",
+			"No saved messages": "暂无收藏的消息",
+			"No favorite communities": "暂无收藏的社区",
+			"No favorite channels": "暂无收藏的频道",
+			"No favorite groups": "暂无收藏的群组",
+			"No favorite users": "暂无收藏的用户",
+			"Save a message from its actions menu to find it here.": "在消息的操作菜单中选择「收藏消息」。",
+			"Use the star on a community, chat details, or user profile to add it here.": "在社区、聊天详情或用户资料中点击星标即可收藏。",
+			"Favorite {name}": "收藏 {name}",
+			"Add to favorites": "加入收藏",
+			"Remove from favorites": "取消收藏",
+			"Remove {name} from favorites": "取消收藏 {name}",
+			"Added to favorites": "已收藏",
+			"Removed from favorites": "已取消收藏",
+			"Save message": "收藏消息",
+			"Message saved": "消息已收藏",
+			Message: "消息",
+			"Item unavailable": "暂时无法打开",
+			"This item is unavailable. Refresh the community and open it again.": "无法找到此条目。请刷新社区，再重新打开该条目。",
+			"Favorites are full. Remove a favorite and try again.": "收藏已满。请取消一项收藏后重试。"
+		};
 		// src/client/im/locale/host-notifications.ts
 		const IM_HOST_NOTIFICATIONS_ZH = {
 			"Notification center": "通知面板",
@@ -19224,6 +19464,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			...IM_SETTINGS_ZH,
 			...IM_OPS_ZH,
 			...IM_DISCOVERY_ZH,
+			...IM_FAVORITES_ZH,
 			...IM_HOST_NOTIFICATIONS_ZH
 		};
 		// src/client/onboarding/locale.ts

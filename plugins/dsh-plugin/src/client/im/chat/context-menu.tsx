@@ -106,22 +106,29 @@ export function openForwardTargets(env: MessageActionsEnv, messages: ImMessage[]
       label: chat.kind === 'saved' ? t('Saved Messages') : chatTitle(chat),
       hint: chatKindLabel(chat.kind, t),
       disabled: commands.busy,
-      onSelect: () => {
-        void commands
-          .submit({
-            action: 'im.messages.forward',
-            chatId: chat.id,
-            fromChatId: origin.id,
-            messageIds: messages.map((message) => message.id),
-          })
-          .then((receipt) => {
-            if (receipt === null) return;
-            ui.toast(t('Forwarded'));
-            env.afterAction();
-          });
-      },
+      onSelect: () => forwardMessages(env, chat.id, messages, t('Forwarded')),
     })),
   });
+}
+
+function forwardMessages(
+  env: MessageActionsEnv,
+  chatId: string,
+  messages: ImMessage[],
+  feedback: string,
+): void {
+  void env.commands
+    .submit({
+      action: 'im.messages.forward',
+      chatId,
+      fromChatId: env.chat.id,
+      messageIds: messages.map((message) => message.id),
+    })
+    .then((receipt) => {
+      if (!receipt) return;
+      env.ui.toast(feedback);
+      env.afterAction();
+    });
 }
 
 export function openMessageActions(env: MessageActionsEnv, message: ImMessage): void {
@@ -156,6 +163,18 @@ export function openMessageActions(env: MessageActionsEnv, message: ImMessage): 
       icon: 'reply',
       label: t('Reply'),
       onSelect: () => env.reply(message),
+    });
+  }
+  const saved = state.chats.find(
+    (target) => target.kind === 'saved' && target.hidden !== true && canWriteChat(target),
+  );
+  if (saved && chat.kind !== 'saved') {
+    items.push({
+      id: 'favorite',
+      icon: 'star-outline',
+      label: t('Save message'),
+      disabled: commands.busy,
+      onSelect: () => forwardMessages(env, saved.id, [message], t('Message saved')),
     });
   }
   items.push(

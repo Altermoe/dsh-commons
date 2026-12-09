@@ -138,6 +138,7 @@ for (const theme of ['light', 'dark']) {
     const searchFocus = await focusContrast(input.locator('xpath=..'));
     await input.press('Escape');
 
+    await panel.getByRole('button', { name: 'Favorites', exact: true }).click();
     await panel.getByRole('button', { name: /^Saved Messages/ }).click();
     const editor = panel.getByRole('textbox', { name: 'Write a message' });
     await editor.focus();
@@ -177,14 +178,14 @@ test('chat folders use native arrow selection and one tab stop at 220px', async 
   const folders = panel.getByRole('radiogroup', { name: '聊天文件夹' });
   const all = folders.getByRole('radio', { name: /^全部聊天/ });
   const unread = folders.getByRole('radio', { name: /^未读/ });
-  const saved = panel.getByRole('button', { name: /^收藏夹/ });
-  await expect(saved).toBeVisible();
+  const readCommunity = panel.getByRole('button', { name: /^AI 工具实验室/ });
+  await expect(readCommunity).toBeVisible();
   await all.focus();
   await page.keyboard.press('ArrowRight');
   await expect(unread).toBeFocused();
   await expect(unread).toBeChecked();
   await expect(all).not.toBeChecked();
-  await expect(saved).toHaveCount(0);
+  await expect(readCommunity).toHaveCount(0);
   await focusContrast(unread.locator('xpath=..'));
   const bounds = await folders.boundingBox();
   const selected = await unread.boundingBox();
@@ -197,7 +198,23 @@ test('chat folders use native arrow selection and one tab stop at 220px', async 
   await expect(unread).toBeFocused();
   await page.keyboard.press('ArrowLeft');
   await expect(all).toBeChecked();
-  await expect(saved).toBeVisible();
+  await expect(readCommunity).toBeVisible();
+
+  await expect(panel.getByRole('button', { name: /^收藏夹/ })).toHaveCount(0);
+  await panel.getByRole('button', { name: '收藏', exact: true }).press('Enter');
+  const categories = panel.getByRole('radiogroup', { name: '收藏分类' });
+  const messages = categories.getByRole('radio', { name: '消息' });
+  await expect(messages).toBeChecked();
+  await messages.focus();
+  for (const name of ['社区', '频道', '群组', '用户']) {
+    await page.keyboard.press('ArrowRight');
+    const category = categories.getByRole('radio', { name, exact: true });
+    await expect(category).toBeFocused();
+    await expect(category).toBeChecked();
+    await expect(panel.getByText(`暂无收藏的${name}`, { exact: true })).toBeVisible();
+  }
+
+  await panel.getByRole('button', { name: '聊天', exact: true }).click();
 
   await panel.getByRole('button', { name: '搜索会话和近期消息', exact: true }).click();
   const search = panel.getByRole('searchbox', { name: '搜索' });
@@ -225,7 +242,7 @@ test('More loops through enabled actions and returns focus on close', async ({ p
         node.name?.value === 'Main navigation',
     );
   };
-  await expect(panel.getByRole('button', { name: /^Saved Messages/ })).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Favorites', exact: true })).toBeVisible();
   expect(await navigationIsExposed()).toBe(true);
   await more.press('Enter');
   await expect(archived).toBeFocused();

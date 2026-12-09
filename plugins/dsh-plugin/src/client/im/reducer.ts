@@ -100,6 +100,7 @@ export function createImState(
     audit: bootstrap?.audit ?? [],
     discovery: bootstrap?.discovery,
     features: bootstrap?.features,
+    favorites: bootstrap?.favorites,
     drafts: Object.fromEntries(
       Object.entries(bootstrap?.local?.drafts ?? {}).filter(([id]) => roomsById.has(id)),
     ),

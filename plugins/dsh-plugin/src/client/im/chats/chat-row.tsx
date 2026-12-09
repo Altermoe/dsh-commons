@@ -75,7 +75,11 @@ export function ChatRow({ chat, variant = 'list' }: ChatRowProps): ReactNode {
   const open = (): void => openChat(app, chat);
   const openMenu = (trigger?: HTMLElement): void => openChatMenu(app, chat, trigger);
   const { pressHandlers, consumeClick } = useLongPress(openMenu);
-  const hasMenu = !state.features || chat.kind === 'saved' || chat.allowedActions !== undefined;
+  const hasMenu =
+    !state.features ||
+    chat.kind === 'saved' ||
+    chat.allowedActions !== undefined ||
+    state.favorites !== undefined;
   const avatarSize = variant === 'sub' ? 'sm' : 'lg';
   const avatar =
     chat.kind === 'saved' ? (

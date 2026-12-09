@@ -15,7 +15,9 @@ import { CommunityProjection, SAVED } from './projection.js';
 import { CommunitySites, type VerifiedSession } from './sites.js';
 import {
   CommunityStorage,
+  MAX_FAVORITES,
   MAX_SITES,
+  favoriteKindSchema,
   preferenceSchema,
   type HostData,
   type HostOperation,
@@ -47,6 +49,11 @@ const readPage = z.strictObject({
   anchor: ref.optional(),
 });
 const authMode = z.enum(['create', 'existing', 'operate', 'add-passkey', 'recover']);
+const favoriteChange = z.object({
+  kind: favoriteKindSchema,
+  targetId: ref,
+  selected: z.boolean(),
+});
 const success = (id?: string) => ({ ok: true as const, id });
 const uploadLimit = 512 * 1024;
 
@@ -106,6 +113,7 @@ export class CommunityBridge {
           data.sources.length > 0 ||
           data.operations.length > 0 ||
           data.saved.length > 0 ||
+          data.favorites.length > 0 ||
           data.preferences.some(
             ({ value }) =>
               Object.keys(value.drafts).length > 0 ||
@@ -138,6 +146,7 @@ export class CommunityBridge {
 
   private async local(data: HostData, request: UiCommand) {
     const { action } = request;
+    if (action === 'im.favorites.update') return this.updateFavorite(data, request);
     if (action === 'im.preferences.update') {
       const principal = parse(z.string().length(64), request['principal']);
       if (principal !== this.projection.principal)
@@ -210,6 +219,41 @@ export class CommunityBridge {
     return undefined;
   }
 
+  private async updateFavorite(data: HostData, request: UiCommand) {
+    const { kind, targetId, selected } = parse(favoriteChange, request);
+    const entry = this.projection.favoriteRef(targetId, kind);
+    await this.projection.auth(data, entry);
+    const { id, origin, nodeId, accountId, favorite } = entry;
+    const index = data.favorites.findIndex(
+      (item) =>
+        item.kind === kind &&
+        item.id === id &&
+        item.origin === origin &&
+        item.nodeId === nodeId &&
+        item.accountId === accountId,
+    );
+    if (selected === (index !== -1)) return success();
+    if (selected) {
+      if (favorite?.kind !== kind) {
+        throw new DshError(
+          'IM_NOT_FOUND',
+          'This item is unavailable. Refresh the community and open it again.',
+        );
+      }
+      if (data.favorites.length >= MAX_FAVORITES) {
+        throw new DshError(
+          'IM_RATE_LIMITED',
+          'Favorites are full. Remove a favorite and try again.',
+        );
+      }
+      data.favorites.push({ kind, id, origin, nodeId, accountId, title: favorite.title });
+    } else {
+      data.favorites.splice(index, 1);
+    }
+    await this.storage.save(data);
+    return success();
+  }
+
   private async account(data: HostData, request: UiCommand) {
     const origin = siteOrigin(parse(link, request['origin']));
     if (request.action === 'im.account.forget') {
@@ -217,6 +261,7 @@ export class CommunityBridge {
       data.sites = data.sites.filter((entry) => entry.origin !== origin);
       data.operations = data.operations.filter((entry) => entry.origin !== origin);
       data.saved = data.saved.filter((entry) => entry.origin !== origin);
+      data.favorites = data.favorites.filter((entry) => entry.origin !== origin);
       await this.storage.save(data);
       return success();
     }

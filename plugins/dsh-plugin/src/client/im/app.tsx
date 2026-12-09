@@ -31,6 +31,7 @@ import { ArchivedScreen, ChatsScreen } from './chats-screen.js';
 import { ChatSearchScreen } from './chat-search-screen.js';
 import { ChatScreen } from './chat-screen.js';
 import { CommunityScreen } from './community-screen.js';
+import { FavoritesScreen } from './favorites-screen.js';
 import {
   CommunityPreviewScreen,
   DiscoveryAddressScreen,
@@ -44,7 +45,7 @@ import { CommunityInvitesScreen } from './community-invites.js';
 import { MembersScreen } from './members-screen.js';
 import { createImState, imReducer } from './reducer.js';
 import { CreateScreen } from './create-screen.js';
-import { Icon } from './icons.js';
+import { Icon, type IconName } from './icons.js';
 import { hostNotices } from './host-notices.js';
 import { HostNoticeBanner, HostNotificationsScreen } from './host-notifications.js';
 import { InfoScreen } from './info-screen.js';
@@ -111,6 +112,12 @@ function tabRoute(tab: ImTab): ImRoute {
 const SECTIONS = {
   chats: { screen: ChatsScreen, icon: 'chats', label: 'Chats', prompt: 'Select a chat' },
   members: { screen: MembersScreen, icon: 'contacts', label: 'Members', prompt: 'Select a member' },
+  favorites: {
+    screen: FavoritesScreen,
+    icon: 'star',
+    label: 'Favorites',
+    prompt: 'Select a favorite',
+  },
   profile: {
     screen: ProfileScreen,
     icon: 'profile',
@@ -130,7 +137,7 @@ function TabItem({
 }: {
   tab: ImTab;
   label: string;
-  icon: 'chats' | 'contacts' | 'profile';
+  icon: IconName;
   active: boolean;
   badge?: number;
   onSelect: (tab: ImTab) => void;
@@ -676,7 +683,7 @@ export function ImApp({
               </div>
             </div>
             <nav className="dshc-im-tabbar" aria-label={t('Main navigation')}>
-              {(['chats', 'members', 'profile'] as const).map((id) => (
+              {(['chats', 'members', 'favorites', 'profile'] as const).map((id) => (
                 <TabItem
                   key={id}
                   tab={id}

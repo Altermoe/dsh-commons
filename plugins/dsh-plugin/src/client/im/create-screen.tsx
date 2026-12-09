@@ -173,7 +173,6 @@ function folderKindOptions(
   return [
     { kind: 'group', label: t('Groups') },
     { kind: 'channel', label: t('Channels') },
-    { kind: 'saved', label: t('Saved Messages') },
   ];
 }
 

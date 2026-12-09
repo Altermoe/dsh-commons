@@ -3,12 +3,17 @@ import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join } from 'node:path';
 import { CommonsPluginError, type CredentialStoreLike } from '@dsh-commons/dsh-adapter';
 import { DshError, nodeIdSchema, sha256Hex } from '@dsh-commons/protocol';
-import { communityIdSchema as id, isCommunityOrigin } from '@dsh-commons/protocol/community';
+import {
+  communityIdSchema as id,
+  communityNameSchema,
+  isCommunityOrigin,
+} from '@dsh-commons/protocol/community';
 import { z } from 'zod';
 import { attachment, indexEntry, session, type AccountSession } from './wire.js';
 
 export const MAX_SITES = 32;
 export const MAX_SOURCES = 16;
+export const MAX_FAVORITES = 500;
 const originSchema = z.string().max(2048).refine(isCommunityOrigin);
 const siteSchema = z.object({ origin: originSchema, nodeId: nodeIdSchema.optional() });
 const operationSchema = z.object({
@@ -38,6 +43,15 @@ const savedSchema = z.object({
   accountId: id.optional(),
   roomId: id.optional(),
   attachments: z.array(attachment).max(4).optional(),
+});
+export const favoriteKindSchema = z.enum(['community', 'channel', 'group', 'user']);
+const favoriteSchema = z.object({
+  kind: favoriteKindSchema,
+  id,
+  title: communityNameSchema,
+  origin: originSchema,
+  nodeId: nodeIdSchema,
+  accountId: id,
 });
 export const preferenceSchema = z.object({
   drafts: z
@@ -77,6 +91,7 @@ const dataSchema = z.object({
   sources: z.array(sourceSchema).max(MAX_SOURCES),
   operations: z.array(operationSchema).max(1_000),
   saved: z.array(savedSchema).max(500).default([]),
+  favorites: z.array(favoriteSchema).max(MAX_FAVORITES).default([]),
   preferences: z
     .array(z.object({ principal: z.string().length(64), value: preferenceSchema }))
     .max(8)
@@ -95,6 +110,7 @@ const emptyData = (): HostData => ({
   sources: [],
   operations: [],
   saved: [],
+  favorites: [],
   preferences: [],
 });
 

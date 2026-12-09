@@ -100,6 +100,14 @@ applies_to: 当前 main
 
 `POST /api/dsh-commons/onboarding` 沿用协议错误码。动作或检查点无效时返回 `BAD_REQUEST`（400）。Host 无 profile 存储时返回 `IM_FEATURE_UNAVAILABLE`（409）。进度文件读取或写入失败时返回 `IM_BACKEND_UNAVAILABLE`（503）。面板会保留本次进度，并提示下次打开可能需要重新开始。[Host 路由回归](../../tests/e2e/first-run-onboarding.spec.ts) · [浏览器回归](../../plugins/dsh-plugin/tests/browser/onboarding.spec.mjs)
 
+| 收藏操作错误码 | HTTP | 触发条件 | 处理方式 |
+| --- | --- | --- | --- |
+| `IM_INVALID_INPUT` | 400 | 收藏分类、条目标识或选中状态未通过校验 | 刷新 Commons，再从目标详情操作 |
+| `IM_NOT_FOUND` | 404 | 收藏目标不可用、分类不符或属于其他站点账号 | 刷新社区，确认登录账号后重新打开目标 |
+| `IM_RATE_LIMITED` | 429 | 当前 DSH profile 的条目收藏达到上限 | 取消一项收藏后重试 |
+
+收藏错误码适用于 Host 的 `im.favorites.update`。 [收藏写入](../../plugins/dsh-plugin/src/community/bridge.ts) · [Host 回归](../../tests/e2e/community-host.spec.ts)
+
 ### 2.3 社区 IM 预览错误码
 
 预览的 `POST im/command` 在写入前校验当前身份、作用域和输入。拒绝时保留原状态与审计。 [预览 transport 测试](../../plugins/dsh-plugin/src/client/mock/im-transport.spec.ts)

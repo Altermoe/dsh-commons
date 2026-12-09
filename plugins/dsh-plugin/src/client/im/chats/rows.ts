@@ -20,7 +20,7 @@ export function folderById(state: ImState, folderId: string): ImFolder | undefin
 }
 
 function matchesFolder(state: ImState, chat: ImChat, folder: ImFolder | undefined): boolean {
-  if (chat.archived === true) return false;
+  if (chat.kind === 'saved' || chat.archived === true) return false;
   return (
     chatInFolder(state, chat, folder) ||
     (folder !== undefined &&
@@ -72,6 +72,6 @@ export function folderUnread(state: ImState, folder: ImFolder): number {
 export function archivedChats(state: ImState): ImChat[] {
   return sortChats(
     state,
-    visibleChats(state).filter((chat) => chat.archived === true),
+    visibleChats(state).filter((chat) => chat.kind !== 'saved' && chat.archived === true),
   );
 }

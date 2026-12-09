@@ -3,7 +3,13 @@ import { advanceGuide, initialGuideProgress, type GuideUpdate } from '../../onbo
 import { communitySiteOrigin } from '../im/discovery.js';
 import type { ImCommunityAccount } from '../im/discovery.js';
 import { excerptOf } from '../im/model.js';
-import type { ImBootstrap, ImLocalPreferences, ImResourcePage, ImUser } from '../im/types.js';
+import type {
+  ImBootstrap,
+  ImFavorite,
+  ImLocalPreferences,
+  ImResourcePage,
+  ImUser,
+} from '../im/types.js';
 import { DISCOVERY_USER } from './discovery-fixtures.js';
 import { MockImError } from './im-error.js';
 import { createImPreviewMedia } from './im-media.js';
@@ -24,6 +30,7 @@ const ATTACHMENT = {
 /** Project the rich preview store onto the same bounded reads used by the Host. */
 export function createImPreview() {
   const preferences = new Map<string, ImLocalPreferences>();
+  const favorites = new Map<string, ImFavorite[]>();
   const guides = new Map<string, typeof initialGuideProgress>();
   const imported = new Map<string, Set<string>>();
 
@@ -117,6 +124,7 @@ export function createImPreview() {
         }),
       },
       features: { version: 1 },
+      favorites: favorites.get(`${client}:${me.id}`) ?? [],
       local: preferences.get(`${client}:${me.id}`) ?? {
         drafts: {},
         folders: seed.folders.filter(({ builtin }) => !builtin),
@@ -241,6 +249,40 @@ export function createImPreview() {
     },
     command(seed: ImBootstrap, client: string, body: Record<string, unknown>) {
       switch (body.action) {
+        case 'im.favorites.update': {
+          const { kind, targetId, selected } = body;
+          if (
+            (kind !== 'community' && kind !== 'channel' && kind !== 'group' && kind !== 'user') ||
+            typeof targetId !== 'string' ||
+            typeof selected !== 'boolean'
+          )
+            throw new MockImError('IM_INVALID_INPUT');
+          const key = `${client}:${seed.me.id}`;
+          const existing = favorites.get(key) ?? [];
+          const matches = (item: ImFavorite) => item.kind === kind && item.id === targetId;
+          if (!selected) {
+            favorites.set(
+              key,
+              existing.filter((item) => !matches(item)),
+            );
+            return { ok: true };
+          }
+          if (existing.some(matches)) return { ok: true };
+          const snapshot = full(seed, client);
+          const community = snapshot.communities.find(({ id }) => id === targetId);
+          const chat = snapshot.chats.find(
+            ({ id, kind: roomKind }) => id === targetId && roomKind === kind,
+          );
+          const user = snapshot.users.find(({ id }) => id === targetId && id !== seed.me.id);
+          const entry = kind === 'community' ? community : kind === 'user' ? user : chat;
+          if (!entry) throw new MockImError('IM_NOT_FOUND');
+          const title = 'name' in entry ? entry.name : (entry.title ?? targetId);
+          favorites.set(key, [
+            { kind, id: targetId, title, site: entry.site ?? SEED_SITE },
+            ...existing,
+          ]);
+          return { ok: true };
+        }
         case 'im.preferences.update':
           if (body.principal !== seed.me.id || !body.preferences)
             throw new MockImError('IM_INVALID_INPUT');

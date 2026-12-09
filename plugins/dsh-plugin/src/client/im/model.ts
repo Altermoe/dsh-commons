@@ -238,7 +238,7 @@ export function chatUnread(state: ImState, chat: ImChat): number {
 /** Total unread count across the non-archived chat list. */
 export function totalUnread(state: ImState): number {
   return visibleChats(state)
-    .filter((chat) => chat.archived !== true)
+    .filter((chat) => chat.kind !== 'saved' && chat.archived !== true)
     .reduce((sum, chat) => sum + chatUnread(state, chat), 0);
 }
 

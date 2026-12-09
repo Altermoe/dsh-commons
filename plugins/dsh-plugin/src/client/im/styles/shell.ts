@@ -35,7 +35,7 @@ export const SHELL_CSS = `
   background:var(--dshc-hover);
 }
 
-/* -- Bottom navigation: floating pill, three tabs ------------------------- */
+/* -- Bottom navigation --------------------------------------------------- */
 .dshc-im-tabbar{
   position:absolute;inset:auto 0 0;z-index:7;
   display:flex;flex:none;align-items:stretch;gap:2px;margin:0 12px 10px;

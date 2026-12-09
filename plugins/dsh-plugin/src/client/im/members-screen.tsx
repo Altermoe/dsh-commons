@@ -7,14 +7,7 @@ import { useImApp } from './context.js';
 import { addressHost } from './discovery.js';
 import type { ImSheetItem } from './nav.js';
 import type { ImUser } from './types.js';
-import {
-  canCreateRoom,
-  chatExcerpt,
-  groupUsersByLetter,
-  memberDirectory,
-  presenceText,
-  visibleChats,
-} from './model.js';
+import { canCreateRoom, groupUsersByLetter, memberDirectory, presenceText } from './model.js';
 import {
   Avatar,
   EmptyState,
@@ -69,7 +62,6 @@ export function MembersScreen(): ReactNode {
   const loadingMembers = loadingStatus || directory.loading;
   const members = state.features ? (directory.page?.items ?? []) : memberDirectory(state);
   const sections = groupUsersByLetter(members);
-  const savedChat = visibleChats(state).find((chat) => chat.kind === 'saved');
   const status = capability.status.data;
   const nodes: NodeHealth[] =
     capability.nodes.length > 0
@@ -144,18 +136,6 @@ export function MembersScreen(): ReactNode {
         />
       }
     >
-      {savedChat === undefined ? null : (
-        <Section title={t('Saved Messages')}>
-          <ListRow
-            icon="saved"
-            tone="accent"
-            title={t('Saved Messages')}
-            subtitle={chatExcerpt(state, savedChat, t)}
-            chevron
-            onClick={() => ui.push({ name: 'chat', chatId: savedChat.id })}
-          />
-        </Section>
-      )}
       <Section>
         {accounts.length > 1 && site ? (
           <SelectField

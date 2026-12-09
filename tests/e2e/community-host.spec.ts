@@ -146,7 +146,9 @@ async function approve(
         const account = (await view(host)).discovery!.accounts!.find(
           (item) => item.origin === site.origin,
         );
-        return mode === 'operate' ? account?.operator : account?.signedIn;
+        return (
+          !account?.verification && (mode === 'operate' ? account?.operator : account?.signedIn)
+        );
       },
       { timeout: 8_000 },
     )
@@ -539,6 +541,37 @@ it('bridges discovery, Passkeys, operations, media, and two installations withou
     expect(savedFile.name).toBe('notes.txt');
     expect(Buffer.from(await (await owner.callRoute(savedFile.url)).arrayBuffer())).toEqual(binary);
     expect((await second.callRoute(savedFile.url)).status).toBe(404);
+
+    const favorites = [
+      { kind: 'community', id: space, title: 'Observatory', site: b.origin },
+      { kind: 'channel', id: channel, title: 'Announcements', site: b.origin },
+      { kind: 'group', id: room, title: 'Discussion', site: b.origin },
+      { kind: 'user', id: known.id, title: 'Site member', site: b.origin },
+    ];
+    const updateFavorite = (host: FakeDsh, kind: string, targetId: string, selected = true) =>
+      command(host, { action: 'im.favorites.update', kind, targetId, selected });
+    const wrongKind = await updateFavorite(owner, 'group', channel);
+    expect(wrongKind.status).toBe(404);
+    expect(await wrongKind.json()).toMatchObject({ error: { code: 'IM_NOT_FOUND' } });
+    const invalidFavorite = await updateFavorite(owner, 'message', favorite.id);
+    expect(invalidFavorite.status).toBe(400);
+    expect(await invalidFavorite.json()).toMatchObject({ error: { code: 'IM_INVALID_INPUT' } });
+    await Promise.all(favorites.map(({ kind, id }) => good(updateFavorite(owner, kind, id))));
+    await good(updateFavorite(owner, 'channel', channel));
+    expect((await view(owner)).favorites).toHaveLength(favorites.length);
+    expect((await view(member)).favorites).toEqual([]);
+    expect((await updateFavorite(member, 'community', space)).status).toBe(404);
+
+    const reopened = await startHost(dirs[0]!);
+    const restored = await view(reopened);
+    expect(restored.favorites).toHaveLength(favorites.length);
+    expect(restored.favorites).toEqual(expect.arrayContaining(favorites));
+    expect(restored.messages['saved']![0]!.content).toEqual(favorite.content);
+    expect((await readPage(reopened, 'member', known.id)).user).toEqual(profile.user);
+    await good(updateFavorite(reopened, 'user', known.id, false));
+    await good(updateFavorite(reopened, 'user', known.id, false));
+    expect((await view(reopened)).favorites).toHaveLength(favorites.length - 1);
+
     await done(member, {
       action: 'im.messages.poll',
       chatId: memberRoom,
@@ -645,6 +678,16 @@ it('bridges discovery, Passkeys, operations, media, and two installations withou
         actorName: 'Host owner',
       }),
     );
+    expect((await view(reopened)).favorites).toContainEqual(favorites[1]);
+    await good(updateFavorite(reopened, 'channel', channel, false));
+    expect((await view(reopened)).favorites?.some(({ id }) => id === channel)).toBe(false);
+    await approve(reopened, participant, memberKey, 'existing');
+    const switched = await view(reopened);
+    expect(switched.me.name).toBe('Site member');
+    expect(switched.favorites).toEqual([]);
+    const staleAccount = await updateFavorite(reopened, 'community', space, false);
+    expect(staleAccount.status).toBe(404);
+    expect(await staleAccount.json()).toMatchObject({ error: { code: 'IM_NOT_FOUND' } });
   } finally {
     await setTimeout(0);
     await Promise.all(leaves.map((node) => node.close()));

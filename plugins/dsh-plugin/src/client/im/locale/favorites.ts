@@ -1,0 +1,28 @@
+export const IM_FAVORITES_ZH: Record<string, string> = {
+  Favorites: '收藏',
+  'Select a favorite': '选择一项收藏',
+  'Favorite categories': '收藏分类',
+  Communities: '社区',
+  Users: '用户',
+  'No saved messages': '暂无收藏的消息',
+  'No favorite communities': '暂无收藏的社区',
+  'No favorite channels': '暂无收藏的频道',
+  'No favorite groups': '暂无收藏的群组',
+  'No favorite users': '暂无收藏的用户',
+  'Save a message from its actions menu to find it here.': '在消息的操作菜单中选择「收藏消息」。',
+  'Use the star on a community, chat details, or user profile to add it here.':
+    '在社区、聊天详情或用户资料中点击星标即可收藏。',
+  'Favorite {name}': '收藏 {name}',
+  'Add to favorites': '加入收藏',
+  'Remove from favorites': '取消收藏',
+  'Remove {name} from favorites': '取消收藏 {name}',
+  'Added to favorites': '已收藏',
+  'Removed from favorites': '已取消收藏',
+  'Save message': '收藏消息',
+  'Message saved': '消息已收藏',
+  Message: '消息',
+  'Item unavailable': '暂时无法打开',
+  'This item is unavailable. Refresh the community and open it again.':
+    '无法找到此条目。请刷新社区，再重新打开该条目。',
+  'Favorites are full. Remove a favorite and try again.': '收藏已满。请取消一项收藏后重试。',
+};

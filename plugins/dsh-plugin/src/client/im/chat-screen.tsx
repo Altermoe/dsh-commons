@@ -26,6 +26,7 @@ import { MessageRow } from './chat/message-row.js';
 import { SelectionBar } from './chat/selection-bar.js';
 import { Composer } from './composer.js';
 import { clearSharedHistoryItem, leaveRoomItem, personalChatItems } from './chats/sheets.js';
+import { chatFavoriteAction } from './favorite-actions.js';
 import { JoinRoomButton } from './info/shared.js';
 import { ImAppContext, useImApp } from './context.js';
 import { Icon } from './icons.js';
@@ -359,6 +360,8 @@ function ChatHistory({
   const openChatMenu = (event: MouseEvent<HTMLButtonElement>): void => {
     if (chat === undefined) return;
     const items: ImSheetItem[] = [...personalChatItems(app, chat)];
+    const favorite = chatFavoriteAction(app, chat);
+    if (favorite) items.unshift(favorite);
     if (chat.kind !== 'saved') {
       items.unshift({
         id: 'info',

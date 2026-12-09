@@ -23,6 +23,15 @@ export type ImIsoTime = string;
 export type ImChatKind = 'group' | 'channel' | 'saved';
 export type ImRoomKind = Exclude<ImChatKind, 'saved'>;
 
+export type ImFavoriteKind = 'community' | ImRoomKind | 'user';
+
+export interface ImFavorite {
+  id: string;
+  kind: ImFavoriteKind;
+  title: string;
+  site: string;
+}
+
 /** Role of a member inside a chat or community. */
 export type ImRole = 'owner' | 'admin' | 'member';
 
@@ -345,6 +354,8 @@ export interface ImBootstrap {
   audit?: ImAuditEntry[];
   discovery?: ImDiscovery;
   features?: { version: 1 };
+  /** Available when the Host can persist favorites in this profile. */
+  favorites?: ImFavorite[];
   page?: ImResourcePage;
   local?: ImLocalPreferences;
 }

@@ -12,6 +12,7 @@ import type { ReactNode } from 'react';
 import { useImApp } from './context.js';
 import { useImView } from './use-view.js';
 import { addressHost } from './discovery.js';
+import { FavoriteButton } from './favorite-actions.js';
 import {
   communityById,
   communityChats,
@@ -95,7 +96,17 @@ export function CommunityScreen({ communityId }: CommunityScreenProps): ReactNod
   };
 
   return (
-    <Screen header={<ScreenHeader title={t('Community')} onBack={() => ui.back()} />}>
+    <Screen
+      header={
+        <ScreenHeader
+          title={t('Community')}
+          onBack={ui.back}
+          actions={
+            <FavoriteButton kind="community" targetId={community.id} title={community.title} />
+          }
+        />
+      }
+    >
       <div className="dshc-im-pane">
         <Hero
           name={community.title}

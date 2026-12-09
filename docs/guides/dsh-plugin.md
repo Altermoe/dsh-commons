@@ -150,6 +150,8 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 
 「成员」按站点浏览已加入房间里的成员，打开资料可进入共同群组或频道。「搜索会话和近期消息」查面板摘要，进入房间后可按正文或附件名搜索获权历史。房间信息页可播放音频或下载附件，收藏中的附件仍受原房间可见性约束。可上传媒体、且宿主授予麦克风权限时，群组可录制语音。服务包所属人可从「我的 → 账号 → 服务包 → 运营审计」回查已删除房间的记录。 [Host 回归](../../tests/e2e/community-host.spec.ts) · [面板录音](../../plugins/dsh-plugin/src/client/im/composer/recording.ts) · [包审计入口](../../plugins/dsh-plugin/src/client/im/community-accounts.tsx)
 
+主导航第三项「收藏」可按消息、社区、频道、群组、用户查看。打开社区、房间详情或用户资料后，点击星标即可收藏或取消收藏。消息操作菜单提供「收藏消息」，已有收藏消息可在「收藏 → 消息」打开。收藏保存在当前 DSH profile，社区相关条目随对应站点账号读取。 [浏览器回归](../../plugins/dsh-plugin/tests/browser/panel-responsive.spec.mjs) · [Host 回归](../../tests/e2e/community-host.spec.ts)
+
 在「高级设置」启用节点管理后，打开「我的 → 节点管理 → 添加节点」，填写名称、节点地址和该节点签发的管理凭证。使用 IAM 的节点选择 IAM 访问令牌，令牌须具备 `dsh.admin` 权限。宿主向该节点读取一次信任列表，验证通过后将连接保存在当前 DSH profile，令牌单独存入凭证服务。添加远端节点无需配置本机签名身份。[管理路由](../../plugins/dsh-plugin/src/routes.ts) · [双节点鉴权回归](../../tests/e2e/managed-nodes.spec.ts)
 
 从列表选择节点，即可管理该节点的访问授权、信任节点、调用记录和发布。返回列表可切换节点。需要改名、更新凭证或地址时，进入对应节点并点「编辑节点」。仅改名可留空令牌；变更地址或认证方式时，需输入目标节点的凭证。列表中的「本机节点」沿用插件设置中的地址与管理凭证。[管理面板](../../plugins/dsh-plugin/src/client/im/admin-screen.tsx) · [面板回归](../../plugins/dsh-plugin/tests/browser/managed-nodes.spec.mjs)

@@ -119,6 +119,7 @@ describe('verified capability channels without community data', () => {
     vi.stubGlobal('React', React);
     const first = renderToStaticMarkup(React.createElement(CommonsPanel, { t: app.t }));
     expect(first).toContain('aria-label="Main navigation"');
+    expect(first).toContain('aria-label="Favorites"');
     expect(first).toContain('aria-label="My profile"');
     expect(first).toContain('Loading…');
     expect(first).not.toContain('No available communities');
@@ -137,7 +138,7 @@ describe('verified capability channels without community data', () => {
     expect(empty).not.toContain('cordis.patch.yml');
   });
 
-  it('shows discovery alongside saved messages and verified tools when no Host supplies rooms', () => {
+  it('shows discovery and verified tools when saved messages are the only conversation', () => {
     const savedOnly = createImState();
     savedOnly.chats.push({ id: 'saved', kind: 'saved', color: '' });
     const html = renderChats({
@@ -149,7 +150,7 @@ describe('verified capability channels without community data', () => {
         status: { ...ready, data: { configured: true, community: savedOnly } },
       },
     });
-    expect(html).toContain('Saved Messages');
+    expect(html).not.toContain('Saved Messages');
     expect(html).toContain('echo.echo');
     expect(html).toContain('Discover communities');
     expect(html).not.toContain('entries dropped');

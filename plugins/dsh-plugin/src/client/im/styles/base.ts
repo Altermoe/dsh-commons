@@ -78,6 +78,7 @@ export const BASE_CSS = `
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 .dshc-im-tabhead__actions{display:flex;flex:none;align-items:center;gap:2px}
+.dshc-im-favorite-filters .dshc-im-chips{flex-wrap:wrap}
 
 /* -- Avatars -------------------------------------------------------------- */
 .dshc-im-avatar{
@@ -180,6 +181,12 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
   color:var(--dsw-alias-label-tertiary);font-size:12px;
 }
 .dshc-im-row__chevron{display:inline-flex;flex:none;color:var(--dsw-alias-label-tertiary)}
+.dshc-im-favorite-row{display:flex;align-items:center;min-width:0;padding-inline-end:4px}
+.dshc-im-favorite-row>.dshc-im-row{flex:1;min-width:0}
+.dshc-im-favorite-row+.dshc-im-favorite-row{border-top:1px solid var(--dshc-im-hairline)}
+.dshc-im-favorites .dshc-im-row[aria-current=page]{
+  background:var(--dshc-active);color:var(--dshc-im-accent);
+}
 
 /* -- Sections ------------------------------------------------------------- */
 .dshc-im-section{display:flex;flex-direction:column;gap:6px;padding:10px 12px 2px}
