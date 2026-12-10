@@ -35,7 +35,11 @@ import {
   parseDshCommonsConfig,
   redactedConfigSummary,
 } from '@dsh-commons/dsh-adapter';
-import { ManagedNodes, type ManagedNodeWrite } from './managed-nodes.js';
+import {
+  ManagedNodes,
+  type ManagedNodeConnection,
+  type ManagedNodeWrite,
+} from './managed-nodes.js';
 import { CommunityBridge } from './community/bridge.js';
 import { CommonsControl, createControlTool, type ControlHost } from './control.js';
 import { executeCommunityControl } from './control-community.js';
@@ -63,6 +67,7 @@ import {
   type ManagedNodeStatus,
   type ManagedNodeStatusRequest,
   type ManagedNodeTarget,
+  type NodeCredentialRequest,
   type NodeFeatureStatuses,
   type NodeFeatureSupport,
   type NodeSettingsRequest,
@@ -144,15 +149,20 @@ async function probeNodeFeature(read: () => Promise<unknown>): Promise<NodeFeatu
   }
 }
 
-function isNodeAdminRejected(error: unknown): boolean {
-  return (
-    error instanceof DshError &&
-    (error.code === 'UNAUTHENTICATED' ||
-      error.code === 'FORBIDDEN' ||
-      (error.code === 'BAD_REQUEST' &&
-        isRecord(error.details) &&
-        (error.details['status'] === 401 || error.details['status'] === 403)))
-  );
+function nodeAdminRejection(error: unknown) {
+  if (!(error instanceof DshError)) return undefined;
+  if (
+    error.code === 'UNAUTHENTICATED' ||
+    error.code === 'FORBIDDEN' ||
+    error.code === 'SCOPE_INSUFFICIENT'
+  ) {
+    return error.code;
+  }
+  if (error.code === 'BAD_REQUEST' && isRecord(error.details)) {
+    if (error.details['status'] === 401) return 'UNAUTHENTICATED';
+    if (error.details['status'] === 403) return 'FORBIDDEN';
+  }
+  return undefined;
 }
 
 /** Wrap a gateway value in the route envelope unless it is one already. */
@@ -644,31 +654,80 @@ class CommonsPluginHost implements RouteHost {
 
   async saveManagedNode(input: ManagedNodeWrite) {
     return this.managedNodes.save(input, async (connection) => {
-      const timeoutMs = this.runtime?.config.limits.timeoutMs;
       const nodeId =
         !connection.token || connection.nodeId
           ? (await this.verifiedNodeDescriptor(connection.endpoint, connection.nodeId)).nodeId
           : undefined;
-      if (!connection.token) return nodeId;
-      const admin = createAdminGateway({
-        ...connection,
-        token: connection.token,
-        timeoutMs,
-      });
-      try {
-        await admin.listPeers();
-      } catch (error) {
-        // Only the outcome of the probe belongs in the form, never an arbitrary
-        // upstream body returned in response to the newly supplied credential.
-        const code = error instanceof DshError ? error.code : 'INTERNAL_ERROR';
-        const message =
-          code === 'UNAUTHENTICATED' || code === 'FORBIDDEN'
-            ? 'The node denied administration. Ask its administrator to check the credential and its permissions, then enter it again.'
-            : 'Could not verify administration. Check the node address and ask its administrator whether the management API is available.';
-        throw new DshError(code, message);
-      }
+      if (connection.token)
+        await this.verifyNodeAdminCredential({ ...connection, token: connection.token });
       return nodeId;
     });
+  }
+
+  private async verifyNodeAdminCredential(connection: ManagedNodeConnection) {
+    const admin = createAdminGateway({
+      ...connection,
+      timeoutMs: this.runtime?.config.limits.timeoutMs,
+    });
+    try {
+      await admin.listPeers();
+    } catch (error) {
+      // Only the probe outcome belongs in the response. An upstream node can echo its credential.
+      const rejection = nodeAdminRejection(error);
+      const code = rejection ?? (error instanceof DshError ? error.code : 'INTERNAL_ERROR');
+      const message = rejection
+        ? 'The node denied administration. Ask its administrator to check the credential and its permissions, then enter it again.'
+        : 'Could not verify administration. Check the node address and ask its administrator whether the management API is available.';
+      throw new DshError(code, message);
+    }
+  }
+
+  async replaceNodeCredential({ target, token, auth }: NodeCredentialRequest) {
+    if ('id' in target) {
+      const node = await this.managedNodes.target(target.id, target.revision);
+      const next = await this.managedNodes.save(
+        {
+          id: node.id,
+          revision: node.revision,
+          name: node.name,
+          endpoint: node.endpoint,
+          auth: auth ?? node.auth,
+          token,
+        },
+        async (connection) => {
+          const { nodeId } = await this.verifiedNodeDescriptor(
+            connection.endpoint,
+            connection.nodeId,
+          );
+          await this.verifyNodeAdminCredential({ ...connection, token });
+          return nodeId;
+        },
+      );
+      return { target: { id: next.id, revision: next.revision } };
+    }
+
+    const runtime = this.requireRuntime();
+    const endpoint = this.localAdminEndpoint(target.localEndpoint);
+    if (!runtime.config.admin.enabled)
+      throw new CommonsPluginError(
+        'COMMONS_PLUGIN_ADMIN_DISABLED',
+        'Local node administration is disabled. Enable it in Plugin settings, then return here to replace the credential.',
+      );
+    const method = runtime.config.admin.auth ?? 'token';
+    if (auth !== undefined && auth !== method)
+      throw new DshError(
+        'BAD_REQUEST',
+        'Change the local node authentication method in Plugin settings, then enter the credential again.',
+      );
+    const { name } = await this.verifiedNodeDescriptor(endpoint);
+    await this.verifyNodeAdminCredential({ name, endpoint, auth: method, token });
+    if (this.disposed)
+      throw new CommonsPluginError(
+        'COMMONS_PLUGIN_SETTINGS_CONFLICT',
+        'Plugin settings changed while verifying the credential. Return to the node list and select the local node again.',
+      );
+    await this.writeSecret({ value: token });
+    return { target };
   }
 
   private async verifiedNodeDescriptor(endpoint: string, expected?: string) {
@@ -746,18 +805,27 @@ class CommonsPluginHost implements RouteHost {
     return endpoint;
   }
 
-  private async rootAdminGateway(endpoint: string, nodeId: string) {
+  /** An absent root credential returns undefined. A rejected root credential returns null. */
+  private async rootAdminGateway(
+    endpoint: string,
+    nodeId: string,
+    allowRoot = true,
+  ): Promise<AdminGateway | null | undefined> {
     const token = await this.managedNodes.rootCredential(endpoint, nodeId);
     if (!token) return undefined;
+    if (!allowRoot) return null;
     const timeoutMs = this.runtime?.config.limits.timeoutMs;
     const status = await this.verifiedRootStatus(
       createRootAdminGateway({ endpoint, timeoutMs }),
       nodeId,
       token,
-    );
-    return status.administrator
-      ? createAdminGateway({ name: 'Root', endpoint, timeoutMs, token, auth: 'token' })
-      : undefined;
+    ).catch((error: unknown) => {
+      if (nodeAdminRejection(error) || (error instanceof DshError && error.code === 'NOT_FOUND'))
+        return null;
+      throw error;
+    });
+    if (!status?.administrator) return status?.state === 'available' ? undefined : null;
+    return createAdminGateway({ name: 'Root', endpoint, timeoutMs, token, auth: 'token' });
   }
 
   private async managementGateway(
@@ -782,13 +850,14 @@ class CommonsPluginHost implements RouteHost {
         if (runtime.config.node?.endpoint === endpoint) configured = runtime.gateway.admin;
       }
     }
-    if (!allowRoot) return { root: false, gateway: configured };
-    const root = await this.rootAdminGateway(endpoint, nodeId).catch((error: unknown) => {
-      if (!configured || (error instanceof DshError && error.code === 'AUDIENCE_MISMATCH'))
-        throw error;
-      return undefined;
-    });
-    return { root: root !== undefined, gateway: root ?? configured };
+    const root = await this.rootAdminGateway(endpoint, nodeId, allowRoot).catch(
+      (error: unknown) => {
+        if (!configured || (error instanceof DshError && error.code === 'AUDIENCE_MISMATCH'))
+          throw error;
+        return undefined;
+      },
+    );
+    return { root: !!root, gateway: root ?? configured, credentialRejected: root === null };
   }
 
   private async managedNodeStatus(
@@ -822,8 +891,12 @@ class CommonsPluginHost implements RouteHost {
       if (!access.root && access.gateway) await access.gateway.listPeers();
       ({ root, gateway } = access);
       status.administrator = root || gateway !== undefined;
+      if (!status.administrator && access.credentialRejected) status.credentialRejected = true;
     } catch (error) {
-      if (isNodeAdminRejected(error)) status.administrator = false;
+      if (nodeAdminRejection(error)) {
+        status.administrator = false;
+        status.credentialRejected = true;
+      }
     }
 
     if (checkFeatures) {

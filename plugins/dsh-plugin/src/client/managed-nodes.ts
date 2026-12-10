@@ -37,22 +37,27 @@ type NodeFeatureSupport = 'supported' | 'unsupported' | 'unknown';
 export interface ManagedNodeStatus {
   target: ManagedNodeTarget;
   administrator?: boolean;
+  credentialRejected?: boolean;
   name?: string;
   serverVersion?: string;
   features?: Partial<Record<NodeServerFeature, NodeFeatureSupport>>;
+}
+
+export function sameManagedNodeTarget(
+  candidate: ManagedNodeTarget | undefined,
+  target: ManagedNodeTarget,
+): boolean {
+  if (!candidate || typeof candidate !== 'object') return false;
+  return 'id' in target
+    ? 'id' in candidate && candidate.id === target.id && candidate.revision === target.revision
+    : 'localEndpoint' in candidate && candidate.localEndpoint === target.localEndpoint;
 }
 
 export function findManagedNodeStatus(
   statuses: ManagedNodeStatus[] | null,
   target: ManagedNodeTarget,
 ): ManagedNodeStatus | undefined {
-  return statuses?.find((status) => {
-    const candidate = status?.target;
-    if (!candidate || typeof candidate !== 'object') return false;
-    return 'id' in target
-      ? 'id' in candidate && candidate.id === target.id && candidate.revision === target.revision
-      : 'localEndpoint' in candidate && candidate.localEndpoint === target.localEndpoint;
-  });
+  return statuses?.find((status) => sameManagedNodeTarget(status?.target, target));
 }
 
 export async function readManagedNodeStatuses(targets: ManagedNodeTarget[], checkFeatures = false) {
@@ -68,6 +73,8 @@ export async function readManagedNodeStatuses(targets: ManagedNodeTarget[], chec
         (status) =>
           status?.target &&
           (status.administrator === undefined || typeof status.administrator === 'boolean') &&
+          (status.credentialRejected === undefined ||
+            typeof status.credentialRejected === 'boolean') &&
           (status.name === undefined || typeof status.name === 'string') &&
           (status.serverVersion === undefined || typeof status.serverVersion === 'string') &&
           (status.features === undefined ||
@@ -85,6 +92,34 @@ export async function readManagedNodeStatuses(targets: ManagedNodeTarget[], chec
     nodes.push(...result.nodes);
   }
   return nodes;
+}
+
+export async function replaceManagedNodeCredential(
+  target: ManagedNodeTarget,
+  token: string,
+  auth?: ManagedNode['auth'],
+): Promise<ManagedNodeTarget> {
+  const result = await postJson<{ target?: ManagedNodeTarget } | null>('admin/nodes/credential', {
+    target,
+    token,
+    ...(auth === undefined ? {} : { auth }),
+  });
+  const confirmed = result?.target;
+  const matches =
+    confirmed &&
+    typeof confirmed === 'object' &&
+    ('id' in target
+      ? 'id' in confirmed &&
+        confirmed.id === target.id &&
+        typeof confirmed.revision === 'string' &&
+        confirmed.revision !== target.revision
+      : sameManagedNodeTarget(confirmed, target));
+  if (!matches) {
+    throw new Error(
+      'DSH could not confirm the credential replacement. Retry verification before submitting it again.',
+    );
+  }
+  return confirmed;
 }
 
 export async function requestNodeSettings(target: ManagedNodeTarget, update?: NodeSettingsPayload) {
@@ -161,7 +196,7 @@ export function nodeSettingsFailure(t: Translate, failure: Failure): Failure {
         'This address now points to a different node. Ask the person who runs it to confirm the correct address, then reopen the node from the list.',
       ),
     };
-  if (failure.status === 401 || failure.status === 403)
+  if (isNodeCredentialFailure(failure))
     return {
       ...failure,
       message: t(
@@ -183,6 +218,14 @@ export function nodeSettingsFailure(t: Translate, failure: Failure): Failure {
       ),
     };
   return managedNodeFailure(t, failure);
+}
+
+export function isNodeCredentialFailure(failure: Failure): boolean {
+  return (
+    failure.code === 'UNAUTHENTICATED' ||
+    failure.code === 'FORBIDDEN' ||
+    failure.code === 'SCOPE_INSUFFICIENT'
+  );
 }
 
 export function managedNodeFailure(t: Translate, failure: Failure, editing = false): Failure {

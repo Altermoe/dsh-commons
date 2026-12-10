@@ -150,6 +150,24 @@ export const IM_SHELL_ZH: Record<string, string> = {
     '节点拒绝了此次设置。请核对节点名称和各项限制后重试。',
   'The node denied administrator access. Return to the node list to check your access, or ask the node administrator to check your credential before retrying.':
     '节点拒绝了管理员访问。请返回节点列表确认访问权限，或联系节点管理员核对凭证后重试。',
+  'Return to node list': '返回节点列表',
+  'Reload node list': '重新加载节点列表',
+  'Credential verification failed': '凭证校验失败',
+  'Credential recovery for {node}': '{node} 的凭证恢复',
+  'Retry verification': '重试校验',
+  'Replace credential': '更换凭证',
+  'New management credential': '新管理凭证',
+  'Verify and save credential': '校验并保存凭证',
+  'Administrator access verified.': '管理员权限已验证。',
+  'Management credential saved.': '管理凭证已保存。',
+  'The node refused this profile’s credential. Retry verification or ask the node administrator for a replacement.':
+    '节点拒绝了当前 DSH 配置保存的凭证。请重试校验，或联系节点管理员获取新的凭证。',
+  'Could not verify this node’s credential. Check its connection, then retry verification.':
+    '无法校验此节点的凭证。请检查节点连接，然后重试校验。',
+  'DSH could not confirm the credential replacement. Retry verification before submitting it again.':
+    'DSH 无法确认凭证是否已更换。请先重试校验，再决定是否重新提交。',
+  'Local node administration is disabled. Enable it in Plugin settings, then return here to replace the credential.':
+    '本机节点管理未启用。请在插件设置里启用节点管理，再返回此处更换凭证。',
   'IAM access token': 'IAM 访问令牌',
   'No nodes have been added yet.': '尚未添加节点。',
   'This node list is read-only. Ask the DSH administrator to enable storage for node connections and credentials.':
@@ -207,7 +225,6 @@ export const IM_SHELL_ZH: Record<string, string> = {
     '节点拒绝了领取凭证。请从此节点的 Docker 容器日志中复制当前凭证，再粘贴重试。',
   'DSH could not confirm administrator access. Check the node status and try again.':
     'DSH 无法确认管理员权限。请返回节点列表重新打开此节点，再检查领取结果。',
-  'Set the token for the local node': '设置本机节点的管理令牌',
   Retry: '重试',
   'Request failed: {message}': '请求失败：{message}',
   Refresh: '刷新',

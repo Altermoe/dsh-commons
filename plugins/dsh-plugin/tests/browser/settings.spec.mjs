@@ -29,7 +29,6 @@ async function expectSettingsInset(detail, title) {
 
 const sharedPages = [
   ['Plugin settings', 'Plugin settings'],
-  ['Admin token', 'Admin token'],
   ['Appearance', 'Appearance'],
   ['Chat folders', 'Chat folders'],
   ['Language', 'Language'],
@@ -83,6 +82,7 @@ for (const { contract, width, kind, pages } of [
       const detail = panel.locator('.dshc-im-main');
       const back = button(detail, 'Back');
       await expect(button(menu, 'Account')).toBeVisible();
+      await expect(menu.getByRole('button', { name: /^Admin token/ })).toHaveCount(0);
       for (const [entry, title] of [...sharedPages, ...pages]) {
         await button(menu, entry).click();
         await expectSettingsInset(detail, title);

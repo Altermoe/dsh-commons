@@ -4,6 +4,7 @@ import { isInitialRequest, useRequest } from '../api.js';
 import { ErrorBlock } from '../components/primitives.js';
 import { SkeletonBlocks } from '../components/skeleton.js';
 import {
+  isNodeCredentialFailure,
   nodeSettingsFailure,
   requestNodeSettings,
   type ManagedNodeTarget,
@@ -14,15 +15,19 @@ import { PrimaryButton, Section, TextButton, TextField } from './primitives.js';
 export function NodeOperations({
   target,
   onNameChange,
+  onCredentialRejected,
 }: {
   target: ManagedNodeTarget;
   onNameChange: (name: string) => void;
+  onCredentialRejected: () => void;
 }): ReactNode {
   const { t, ui } = useImApp();
   const [current, setCurrent] = useState<NodeSettingsResponse>();
   const scope = current && JSON.stringify([current.nodeId, current.revision]);
   const [loading, load] = useRequest<NodeSettingsResponse>(true);
   const [saving, save] = useRequest<NodeSettingsResponse>(false, scope);
+  const failure = loading.error ?? saving.error;
+  const credentialRejected = failure !== null && isNodeCredentialFailure(failure);
   const conflicted = saving.error?.code === 'NODE_SETTINGS_CONFLICT';
   const busy = saving.phase === 'loading' || loading.phase === 'loading';
   const reload = useCallback(async () => {
@@ -38,7 +43,7 @@ export function NodeOperations({
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!current || busy || conflicted) return;
+    if (!current || busy || conflicted || credentialRejected) return;
     const values = new FormData(event.currentTarget);
     const name = values.get('displayName');
     if (typeof name !== 'string') return;
@@ -69,14 +74,16 @@ export function NodeOperations({
         <ErrorBlock
           t={t}
           failure={nodeSettingsFailure(t, loading.error)}
-          onRetry={() => void reload()}
+          onRetry={credentialRejected ? undefined : () => void reload()}
         />
+        {credentialRejected && (
+          <TextButton label={t('Return to node list')} onClick={onCredentialRejected} />
+        )}
       </div>
     );
   if (!current) return null;
 
   const { settings, uploadLimitBytes } = current;
-  const failure = loading.error ?? saving.error;
   const uploadLimit =
     uploadLimitBytes === undefined
       ? undefined
@@ -158,11 +165,14 @@ export function NodeOperations({
           </div>
         )}
         <div className="dshc-im-settings-actions">
+          {credentialRejected && (
+            <TextButton label={t('Return to node list')} onClick={onCredentialRejected} />
+          )}
           {conflicted && <TextButton label={t('Reload settings')} onClick={() => void reload()} />}
           <PrimaryButton
             type="submit"
             label={t(saving.phase === 'loading' ? 'Saving…' : 'Save settings')}
-            disabled={conflicted}
+            disabled={conflicted || credentialRejected}
           />
         </div>
       </fieldset>

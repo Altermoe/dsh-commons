@@ -97,7 +97,6 @@ import {
   CapabilityChatScreen,
   CapabilityInfoScreen,
   InvokeScreen,
-  SecretsScreen,
   ToolsScreen,
 } from './capability-screens.js';
 
@@ -733,7 +732,6 @@ export function ImApp({
     if (route.name === 'control') return <ControlScreen />;
     if (route.name === 'invoke') return <InvokeScreen />;
     if (route.name === 'admin') return <AdminScreen route={route} />;
-    if (route.name === 'secrets') return <SecretsScreen />;
     return <EmptyState icon={section.icon} title={t(section.prompt)} />;
   })();
 

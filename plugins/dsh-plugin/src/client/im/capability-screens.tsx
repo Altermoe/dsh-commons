@@ -14,7 +14,6 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { isInitialRequest } from '../api.js';
 import { ManifestInfo } from '../components/catalog.js';
-import { SecretsSection } from '../components/secrets.js';
 import { InvokeSection } from '../components/invoke.js';
 import { ErrorBlock } from '../components/primitives.js';
 import { SkeletonBlocks, SkeletonFeed } from '../components/skeleton.js';
@@ -34,7 +33,7 @@ import {
   ScreenHeader,
   Section,
 } from './primitives.js';
-import { InfoNote, SettingsPageShell } from './settings/shared.js';
+import { InfoNote } from './settings/shared.js';
 
 /** Chat id under which a verified catalog entry appears in the conversation list. */
 export function capabilityChatId(entry: CatalogEntry): string {
@@ -95,17 +94,6 @@ export function CapabilityLinks({ current }: { current?: ImRoute['name'] }): Rea
           current={current === 'admin'}
           chevron
           onClick={() => ui.push({ name: 'admin' })}
-        />
-      )}
-      {configured && (
-        <ListRow
-          icon="key"
-          tone="warn"
-          title={t('Admin token')}
-          subtitle={t('Set the token for the local node')}
-          current={current === 'secrets'}
-          chevron
-          onClick={() => ui.push({ name: 'secrets' })}
         />
       )}
       {controlAvailable && (
@@ -449,17 +437,5 @@ export function InvokeScreen(): ReactNode {
         </div>
       )}
     </Screen>
-  );
-}
-
-/** Credential settings for node management. */
-export function SecretsScreen(): ReactNode {
-  const { t, capability } = useImApp();
-  return (
-    <SettingsPageShell title={t('Admin token')}>
-      <Section>
-        <SecretsSection t={t} onChanged={() => capability.refresh()} />
-      </Section>
-    </SettingsPageShell>
   );
 }

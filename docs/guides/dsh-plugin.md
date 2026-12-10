@@ -156,6 +156,8 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 
 在节点详情以管理员身份修改节点名称、能力调用审计上限、审计留存天数、社区媒体单文件上传上限和聊天记录留存天数，再保存。设置保存在所选节点，客户端可在重新打开详情后读回。 [节点设置契约](../../specs/001-cross-node-invocation/spec.md#9-节点运维设置) · [留存范围与部署默认值](community-docker.md#调整节点运维设置)
 
+如果保存节点设置时节点拒绝了管理凭证，点「返回节点列表」。在标记「凭证校验失败」的节点下，可点「重试校验」重新检查现有凭证，或点「更换凭证」录入新凭证。DSH 会先向所选节点验证管理权限，再保存凭证。远端节点可选择管理令牌或 IAM。本机使用插件设置中的管理认证方式，如需切换方式或启用节点管理，请先打开「插件设置 → 高级设置」。验证通过后重新打开节点提交设置。 [恢复操作](../../plugins/dsh-plugin/src/client/im/admin-screen.tsx) · [浏览器回归](../../plugins/dsh-plugin/tests/browser/managed-nodes.spec.mjs)
+
 节点详情会先检查服务端版本和支持的功能。若领取 root 或节点运维设置置灰，请联系节点管理员按面板显示的最低版本升级服务器，然后重新检查。旧服务器上的已实现功能可通过只读检查继续使用。 [版本声明契约](../../specs/001-cross-node-invocation/spec.md#10-节点服务端版本与功能声明) · [部署升级步骤](community-docker.md#备份升级与恢复)
 
 批量部署也可在 profile 的 `cordis.patch.yml` 覆盖该行。
@@ -248,8 +250,7 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 | 频道 | 搜索所选节点的已验证目录；点行进入该频道的 IM 会话，从会话顶部进入频道详情，其中「功能」tab 展示 manifest（provider、scopes、输入 schema、生成的工具名）与本会话的启用/停用 |
 | 调用 peer 能力 | 选 peer 与能力，编辑 JSON 输入，可选幂等键，查看 status/code、requestId、尝试次数、耗时与输出 |
 | 本会话已启用的工具 | 只读目录工具与所有已启用的能力工具，均可停用 |
-| 节点管理 | 添加节点连接，查看认证类型，领取 root 管理员权限及保存节点运维设置。 |
-| 管理 token | 已配置/缺失状态 + 只写表单，token 值永不读回或显示 |
+| 节点管理 | 添加节点连接，领取 root 管理员权限，保存节点运维设置，重试或更换失效凭证。 |
 
 通知面板列出受影响的节点或站点及可执行的解决措施。展开「技术详情」可查看宿主返回的错误码、原始信息和诊断数据。签名或 manifest 校验失败时，通知面板会显示受影响的目录条目数。 [通知面板](../../plugins/dsh-plugin/src/client/im/host-notifications.tsx) · [产物回归](../../plugins/dsh-plugin/tests/browser/host-notifications.spec.mjs)
 
@@ -269,6 +270,8 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 | `POST /api/dsh-commons/invoke` | `{node, capabilityId, version, input, idempotencyKey?}` | 签名调用；本地节点别名会被拒绝 |
 | `GET /api/dsh-commons/admin/nodes` | — | 已保存的节点连接及列表可写状态 |
 | `POST /api/dsh-commons/admin/nodes` | `{id?, revision?, name, endpoint, auth?, token?}` | 校验节点并保存，编辑已有连接时须带原修订号。旧客户端可继续提交管理令牌。响应仅含连接元数据 |
+| `POST /api/dsh-commons/admin/nodes/status` | `{targets, checkFeatures?}` | 读取所选节点状态。已保存的凭证被拒绝且无可用管理凭证时，该节点返回 `credentialRejected: true` |
+| `POST /api/dsh-commons/admin/nodes/credential` | `{target: {id, revision} 或 {localEndpoint}, token, auth?}` | 验证并更换所选节点的管理凭证。远端可指定认证方式，本机使用插件配置的方式。成功返回 `{target}`，其中远端目标包含新的连接修订号 |
 | `POST /api/dsh-commons/admin/root` | `{action:'status'\|'claim', target:{id,revision}\|{localEndpoint}, setupCode?}` | 查询或领取所选节点的 root 权限。响应仅含节点身份和权限状态 |
 | `POST /api/dsh-commons/admin` | `{action:'grants.list'\|'grants.create'\|'grants.revoke'\|'peers.list'\|'peers.upsert'\|'peers.revoke'\|'audit.list'\|'catalog.publish'\|'catalog.retire'\|'im.publish', ...}` | 远端操作带 `target: {id, revision}`，本机操作带 `target: {localEndpoint}` 核对地址。旧客户端可省略目标以管理本机。此路由须启用 `admin.enabled` |
 | `GET\|POST /api/dsh-commons/secrets` | — / `{key,value}` | 管理 token 状态 / 写入或清除 |

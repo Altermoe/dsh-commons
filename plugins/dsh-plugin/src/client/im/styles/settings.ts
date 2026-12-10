@@ -144,6 +144,7 @@ export const SETTINGS_CSS = `
 }
 .dshc-im-settings-actions{display:flex;flex-wrap:wrap;gap:8px;padding:8px 14px 12px}
 .dshc-im-settings-actions>.dshc-im-button{flex:1 1 auto}
+.dshc-im-node-credential-actions+.dshc-im-row{border-top:1px solid var(--dshc-im-hairline)}
 .dshc-im-settings-slot .dshc-im-pad>.dshc-im-button--filled{width:100%}
 .dshc-im-colors{display:flex;flex-wrap:wrap;gap:10px;padding:6px 14px 12px}
 .dshc-im-color{

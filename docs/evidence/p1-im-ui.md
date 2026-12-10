@@ -321,3 +321,9 @@ Chromium 加载重建的插件产物，用两个真实 Nest 节点分别验证�
 真实 DSH Web 连接 WSL Docker 上尚无运维设置接口的旧节点时，详情显示最低版本 `0.1.0`，保存按钮置灰。页面未发出业务设置请求。用新镜像升级同一个节点后，同一 profile 重新检测能打开管理员表单，节点标识一致。新镜像的数据库、Matrix、媒体就绪检查和容器重启冒烟通过。 [部署步骤](../guides/community-docker.md#本机启动) · [Docker 冒烟](../../tests/support/community-docker-smoke.ts)
 
 离线回归覆盖服务端声明、两个旧接口的只读探测、访客凭证隔离、连接错误后的重试，以及重新检测恢复领取和编辑。 [描述符回归](../../tests/e2e/single-node.spec.ts) · [宿主检测回归](../../tests/e2e/managed-node-compatibility.spec.ts) · [浏览器回归](../../plugins/dsh-plugin/tests/browser/managed-nodes.spec.mjs) · [Desktop 验证缺口](gaps.md)
+
+## 33. 2026-12-10 · 节点管理凭证恢复
+
+在隔离的 DSH Web profile 加载重建的插件。「我的」里的独立令牌入口已移除，从插件设置写入本机令牌仍可打开节点设置。用相同地址、节点身份和数据库重启 PGlite 节点并更换令牌。用旧凭证保存节点设置时被拒绝，返回列表后可以重试校验。面板拒绝旧令牌并接受新令牌，重新打开设置后保存成功，节点描述符读回新名称。 [插件设置回归](../../plugins/dsh-plugin/tests/browser/settings.spec.mjs) · [Desktop 验证缺口](gaps.md)
+
+离线浏览器回归重启真实远端测试节点以更换令牌，覆盖同一列表中的其他节点继续保持管理员状态、失败的更换保留原连接和凭证，以及恢复后保存节点设置。Host 回归还覆盖本机凭证、IAM 权限和远端连接修订号。 [浏览器回归](../../plugins/dsh-plugin/tests/browser/managed-nodes.spec.mjs) · [Host 回归](../../tests/e2e/managed-nodes.spec.ts)

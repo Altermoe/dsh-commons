@@ -54,6 +54,7 @@ export interface RouteHost {
   readonly settings: PluginSettings;
   readonly managedNodes: ManagedNodes;
   saveManagedNode(input: ManagedNodeWrite): Promise<unknown>;
+  replaceNodeCredential(input: NodeCredentialRequest): Promise<{ target: ManagedNodeTarget }>;
   rootAdmin(input: RootAdminRequest): Promise<unknown>;
   managedNodeStatuses(input: ManagedNodeStatusRequest): Promise<{ nodes: ManagedNodeStatus[] }>;
   nodeSettings(input: NodeSettingsRequest): Promise<NodeSettingsResponse>;
@@ -198,6 +199,12 @@ const adminTargetSchema = z.union([
   z.strictObject({ localEndpoint: endpointSchema }),
 ]);
 export type ManagedNodeTarget = z.output<typeof adminTargetSchema>;
+const nodeCredentialSchema = z.strictObject({
+  target: adminTargetSchema,
+  token: z.string().trim().min(1).max(4096),
+  auth: z.enum(['token', 'iam']).optional(),
+});
+export type NodeCredentialRequest = z.output<typeof nodeCredentialSchema>;
 const nodeStatusesSchema = z.strictObject({
   targets: z.array(adminTargetSchema).min(1).max(32),
   checkFeatures: z.boolean().optional(),
@@ -209,6 +216,7 @@ export interface ManagedNodeStatus {
   target: ManagedNodeTarget;
   name?: string;
   administrator?: boolean;
+  credentialRejected?: boolean;
   serverVersion?: string;
   features?: NodeFeatureStatuses;
 }
@@ -523,6 +531,20 @@ function routeSpecs(host: RouteHost): RouteSpec[] {
             'Could not read the selected nodes. Return to the node list and try again.',
           );
         return jsonResponse(200, await host.managedNodeStatuses(parsed.data));
+      }),
+    },
+    {
+      path: `${ADMIN_PATH}/nodes/credential`,
+      methods: ['POST'],
+      fetch: guard(async (request) => {
+        const parsed = nodeCredentialSchema.safeParse(
+          await readJson(request).catch(() => undefined),
+        );
+        if (!parsed.success)
+          throw protocolBadRequest(
+            'Could not read the replacement credential. Return to the node list, select the node and enter a credential up to 4096 characters.',
+          );
+        return jsonResponse(200, await host.replaceNodeCredential(parsed.data));
       }),
     },
     {

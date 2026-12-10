@@ -145,6 +145,133 @@ test('shows each node role and saves management settings only for the administer
   }
 });
 
+test('recovers node settings access after a server rotates its management token', async ({
+  page,
+}) => {
+  const profileDir = await mkdtemp(join(tmpdir(), 'dsh-rotated-node-panel-'));
+  const oldToken = 'old-remote-admin-token';
+  const newToken = 'new-remote-admin-token';
+  const wrongToken = 'wrong-remote-admin-token';
+  const localToken = 'local-admin-token';
+  const api = '/api/dsh-commons';
+  const startRemote = (token, port) =>
+    createNodeApp(
+      testConfig({
+        DSH_NODE_NAME: 'Remote node',
+        DSH_KEY_FILE: join(profileDir, 'remote-key.json'),
+        DSH_PGLITE_DIR: join(profileDir, 'remote-database'),
+        DSH_ADMIN_TOKEN: token,
+      }),
+      { port },
+    );
+  let remote;
+  let local;
+  let server;
+  try {
+    remote = await startRemote(oldToken);
+    local = await createNodeApp(
+      testConfig({ DSH_NODE_NAME: 'Local node', DSH_ADMIN_TOKEN: localToken }),
+    );
+    const keyFile = join(profileDir, 'host-key.json');
+    await writeFile(keyFile, JSON.stringify(await generateNodeKeyPair()), { mode: 0o600 });
+    server = await serveArtifact({
+      profileDir,
+      config: {
+        identity: { keyFile },
+        node: { endpoint: local.baseUrl },
+        admin: { enabled: true },
+        community: { enabled: false },
+      },
+    });
+    const { host } = server;
+    const configured = await host.callJson(`${api}/secrets`, {
+      method: 'POST',
+      body: { value: localToken },
+    });
+    expect(configured.status).toBe(200);
+    const saved = await host.callJson(`${api}/admin/nodes`, {
+      method: 'POST',
+      body: { name: 'Remote node', endpoint: remote.baseUrl, token: oldToken },
+    });
+    expect(saved.status).toBe(200);
+
+    await page.goto(server.origin + '/?width=360');
+    const button = (name) => page.getByRole('button', { name, exact: true });
+    const localRow = button('Local node');
+    const remoteRow = button('Remote node');
+    const nodeName = page.getByLabel('Node name', { exact: true });
+    await button('My profile').click();
+    await page.getByRole('button', { name: /^Manage node/ }).click();
+    await expect(localRow).toHaveAccessibleDescription('Administrator');
+    await expect(remoteRow).toHaveAccessibleDescription('Administrator');
+    await remoteRow.click();
+    await expect(nodeName).toHaveValue('Remote node');
+    await nodeName.fill('Renamed remote node');
+
+    const { baseUrl, nodeId } = remote;
+    await remote.close();
+    remote = undefined;
+    remote = await startRemote(newToken, Number(new URL(baseUrl).port));
+    expect(remote.baseUrl).toBe(baseUrl);
+    expect(remote.nodeId).toBe(nodeId);
+    await expect
+      .poll(async () => (await fetch(`${baseUrl}/health`).catch(() => null))?.ok)
+      .toBe(true);
+
+    await button('Save settings').click();
+    await expect(page.getByRole('alert')).toContainText('UNAUTHENTICATED');
+    await button('Return to node list').click();
+    await expect(remoteRow).toHaveAccessibleDescription('Credential verification failed');
+    await expect(localRow).toHaveAccessibleDescription('Administrator');
+    const retry = page.waitForResponse(`**${api}/admin/nodes/status`);
+    await button('Retry verification').click();
+    const retryStatus = await (await retry).json();
+    expect(retryStatus.nodes).toEqual([
+      expect.objectContaining({
+        target: { id: saved.body.id, revision: saved.body.revision },
+        administrator: false,
+        credentialRejected: true,
+      }),
+    ]);
+    await expect(remoteRow).toHaveAccessibleDescription('Credential verification failed');
+
+    await button('Replace credential').click();
+    const credential = page.getByLabel('New management credential', { exact: true });
+    await expect(credential).toHaveAttribute('type', 'password');
+    await credential.fill(wrongToken);
+    const rejected = page.waitForResponse(`**${api}/admin/nodes/credential`);
+    await button('Verify and save credential').click();
+    const rejection = await rejected;
+    expect(rejection.status()).toBe(401);
+    expect(await rejection.text()).not.toContain(wrongToken);
+    await expect(page.getByRole('alert')).toContainText('UNAUTHENTICATED');
+    expect((await host.callJson(`${api}/admin/nodes`)).body.nodes).toEqual([saved.body]);
+    expect([...host.credentials.values.values()].sort()).toEqual([localToken, oldToken].sort());
+
+    await credential.fill(newToken);
+    await button('Verify and save credential').click();
+    await expect(remoteRow).toHaveAccessibleDescription('Administrator');
+    await expect(localRow).toHaveAccessibleDescription('Administrator');
+    await expect(button('Retry verification')).toHaveCount(0);
+    await expect(button('Replace credential')).toHaveCount(0);
+    await remoteRow.click();
+    await expect(nodeName).toHaveValue('Remote node');
+    await nodeName.fill('Renamed remote node');
+    await button('Save settings').click();
+    await expect(page.getByRole('heading', { name: 'Renamed remote node' })).toBeVisible();
+
+    const settings = await fetch(`${remote.baseUrl}/v1/admin/settings`, {
+      headers: { 'x-dsh-admin-token': newToken },
+    });
+    expect(settings.status).toBe(200);
+    expect((await settings.json()).settings.nodeName).toBe('Renamed remote node');
+  } finally {
+    await server?.close();
+    await Promise.all([local?.close(), remote?.close()]);
+    await rm(profileDir, { recursive: true, force: true });
+  }
+});
+
 test('disables unsupported node features and detects an upgrade before enabling them', async ({
   page,
 }) => {

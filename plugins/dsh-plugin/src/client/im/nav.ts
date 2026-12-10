@@ -103,8 +103,7 @@ export type ImRoute =
       selected?: 'local' | ManagedNode;
       writable?: boolean;
       edit?: true;
-    }
-  | { name: 'secrets' };
+    };
 
 /** One selectable row of a bottom action sheet. */
 export interface ImSheetItem {

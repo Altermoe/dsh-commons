@@ -106,6 +106,8 @@ AI 控制句柄复用本表的错误码。确认卡保存前检查 profile 修�
 
 添加节点时，地址重复或字段无效会返回 `BAD_REQUEST`。已有旧版管理连接保留原认证方式。通过旧接口更换地址或认证方式时，目标节点会用 `UNAUTHENTICATED` 或 `FORBIDDEN` 拒绝无效或权限不足的凭证，可请节点管理员确认令牌或 IAM 权限。 [注册表测试](../../plugins/dsh-plugin/src/managed-nodes.spec.ts) · [双节点鉴权回归](../../tests/e2e/managed-nodes.spec.ts)
 
+节点设置请求或更换凭证时遇到 `UNAUTHENTICATED` 或 `FORBIDDEN`，请返回节点列表重试校验，或向该节点的管理员获取有效的管理令牌或具有 `dsh.admin` 权限的 IAM 令牌。远端连接修订号变动时返回 `COMMONS_PLUGIN_SETTINGS_CONFLICT`，请刷新节点列表后再更换。 [节点管理 Host 路由](../../plugins/dsh-plugin/src/routes.ts) · [凭证更换回归](../../tests/e2e/managed-nodes.spec.ts)
+
 `POST /api/dsh-commons/onboarding` 沿用协议错误码。动作或检查点无效时返回 `BAD_REQUEST`（400）。Host 无 profile 存储时返回 `IM_FEATURE_UNAVAILABLE`（409）。进度文件读取或写入失败时返回 `IM_BACKEND_UNAVAILABLE`（503）。面板会保留本次进度，并提示下次打开可能需要重新开始。[Host 路由回归](../../tests/e2e/first-run-onboarding.spec.ts) · [浏览器回归](../../plugins/dsh-plugin/tests/browser/onboarding.spec.mjs)
 
 | 收藏操作错误码 | HTTP | 触发条件 | 处理方式 |

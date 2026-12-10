@@ -4,10 +4,13 @@ import { ErrorBlock } from '../components/primitives.js';
 import { SkeletonBlocks, SkeletonFeed } from '../components/skeleton.js';
 import {
   findManagedNodeStatus,
+  isNodeCredentialFailure,
   managedNodeFailure,
+  nodeSettingsFailure,
   readManagedNodes,
   readManagedNodeStatuses,
   requestRootAdmin,
+  sameManagedNodeTarget,
   validManagedNode,
   type ManagedNodeTarget,
 } from '../managed-nodes.js';
@@ -15,6 +18,7 @@ import type { Failure, ManagedNode, Translate } from '../types.js';
 import { useImApp } from './context.js';
 import { communitySiteOrigin } from './discovery.js';
 import type { ImRoute } from './nav.js';
+import { ManagedNodeRow } from './node-credential-actions.js';
 import { NodeFeatureUpgrade } from './node-feature-upgrade.js';
 import { NodeOperations } from './node-operations.js';
 import {
@@ -27,26 +31,15 @@ import {
 } from './primitives.js';
 import { InfoNote, SettingsPageShell } from './settings/shared.js';
 
-function nodeRole(t: Translate, administrator?: boolean): string | undefined {
-  return administrator === undefined ? undefined : t(administrator ? 'Administrator' : 'Guest');
-}
-
-function NodeAuthTag({
-  label,
-  administrator,
+function NodeList({
+  guideEndpoint,
+  rejectedTarget,
+  onVerified,
 }: {
-  label?: string;
-  administrator?: boolean;
+  guideEndpoint?: string;
+  rejectedTarget?: ManagedNodeTarget;
+  onVerified: (target: ManagedNodeTarget) => void;
 }): ReactNode {
-  if (!label) return null;
-  return (
-    <span className={administrator ? 'dshc-im-badge dshc-im-badge--accent' : 'dshc-im-badge'}>
-      {label}
-    </span>
-  );
-}
-
-function NodeList({ guideEndpoint }: { guideEndpoint?: string }): ReactNode {
   const { t, ui, capability } = useImApp();
   const localEndpoint = capability.status.data?.node?.endpoint;
   const [list, run] = useRequest<Awaited<ReturnType<typeof readManagedNodes>>>(true);
@@ -69,43 +62,30 @@ function NodeList({ guideEndpoint }: { guideEndpoint?: string }): ReactNode {
     if (list.data || list.error) void reloadStatuses();
   }, [list.data, list.error, reloadStatuses]);
 
-  const localStatus = local && findManagedNodeStatus(statuses.data, local);
-  const localRole = nodeRole(t, localStatus?.administrator);
   return (
     <SettingsPageShell title={t('Manage node')}>
       <Section title={t('Select a node')}>
         {local && (
-          <ListRow
-            title={localStatus?.name ?? t('Local node')}
-            subtitle={
-              localStatus?.name
-                ? `${t('Local node')} · ${local.localEndpoint}`
-                : local.localEndpoint
-            }
-            icon="devices"
-            right={<NodeAuthTag label={localRole} administrator={localStatus?.administrator} />}
-            ariaDescription={localRole}
-            chevron
-            onClick={() => ui.push({ name: 'admin', selected: 'local', guideEndpoint })}
+          <ManagedNodeRow
+            key={local.localEndpoint}
+            target={local}
+            status={findManagedNodeStatus(statuses.data, local)}
+            rejected={sameManagedNodeTarget(rejectedTarget, local)}
+            onOpen={() => ui.push({ name: 'admin', selected: 'local', guideEndpoint })}
+            onVerified={() => onVerified(local)}
+            onReplaced={() => capability.refresh()}
           />
         )}
         {list.data?.nodes.map((node) => {
-          const status = findManagedNodeStatus(statuses.data, node);
-          const role = nodeRole(t, status?.administrator);
+          const target = { id: node.id, revision: node.revision };
           return (
-            <ListRow
-              key={node.id}
-              title={status?.name ?? node.name}
-              subtitle={
-                status?.name && status.name !== node.name
-                  ? `${node.name} · ${node.endpoint}`
-                  : node.endpoint
-              }
-              icon="shield"
-              right={<NodeAuthTag label={role} administrator={status?.administrator} />}
-              ariaDescription={role}
-              chevron
-              onClick={() =>
+            <ManagedNodeRow
+              key={node.revision}
+              target={target}
+              node={node}
+              status={findManagedNodeStatus(statuses.data, target)}
+              rejected={sameManagedNodeTarget(rejectedTarget, target)}
+              onOpen={() =>
                 ui.push({
                   name: 'admin',
                   selected: node,
@@ -113,6 +93,12 @@ function NodeList({ guideEndpoint }: { guideEndpoint?: string }): ReactNode {
                   guideEndpoint,
                 })
               }
+              onVerified={() => onVerified(target)}
+              onReload={() => void run(readManagedNodes)}
+              onReplaced={() => {
+                onVerified(target);
+                void run(readManagedNodes);
+              }}
             />
           );
         })}
@@ -159,12 +145,16 @@ function NodeList({ guideEndpoint }: { guideEndpoint?: string }): ReactNode {
 function NodeEditor({
   node,
   guideEndpoint,
+  onCredentialRejected,
 }: {
   node?: ManagedNode;
   guideEndpoint?: string;
+  onCredentialRejected?: () => void;
 }): ReactNode {
   const { t, ui } = useImApp();
   const [saving, save] = useRequest<ManagedNode>();
+  const credentialRejected =
+    onCredentialRejected && saving.error && isNodeCredentialFailure(saving.error);
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (saving.phase === 'loading') return;
@@ -212,11 +202,21 @@ function NodeEditor({
             />
           </Section>
           {saving.error && (
-            <div className="dshc-im-pad">
-              <ErrorBlock t={t} failure={managedNodeFailure(t, saving.error, true)} />
+            <div className="dshc-im-pad" role="alert">
+              <ErrorBlock
+                t={t}
+                failure={
+                  credentialRejected
+                    ? nodeSettingsFailure(t, saving.error)
+                    : managedNodeFailure(t, saving.error, true)
+                }
+              />
             </div>
           )}
-          <div className="dshc-im-pad">
+          <div className="dshc-im-settings-actions">
+            {credentialRejected && (
+              <TextButton label={t('Return to node list')} onClick={onCredentialRejected} />
+            )}
             <PrimaryButton
               type="submit"
               label={t(saving.phase === 'loading' ? 'Saving…' : 'Save node')}
@@ -352,12 +352,14 @@ function NodeDetails({
   name,
   edit,
   finishGuide,
+  onCredentialRejected,
 }: {
   target: ManagedNodeTarget;
   endpoint: string;
   name: string;
   edit?: () => void;
   finishGuide: boolean;
+  onCredentialRejected: () => void;
 }): ReactNode {
   const { t, ui } = useImApp();
   const [status, load] = useRequest<Awaited<ReturnType<typeof readManagedNodeStatuses>>>(true);
@@ -393,6 +395,18 @@ function NodeDetails({
       }
       actions={edit && <TextButton label={t('Edit node')} onClick={edit} />}
     >
+      {active?.credentialRejected && !administrator && (
+        <>
+          <InfoNote role="alert">
+            {t(
+              'The node denied administrator access. Return to the node list to check your access, or ask the node administrator to check your credential before retrying.',
+            )}
+          </InfoNote>
+          <div className="dshc-im-settings-actions">
+            <TextButton label={t('Return to node list')} onClick={onCredentialRejected} />
+          </div>
+        </>
+      )}
       {waitingForAccess ? (
         <SkeletonBlocks t={t} count={1} />
       ) : status.error ? (
@@ -424,7 +438,11 @@ function NodeDetails({
           onCheck={() => void reload()}
         />
       ) : administrator ? (
-        <NodeOperations target={target} onNameChange={setSavedName} />
+        <NodeOperations
+          target={target}
+          onNameChange={setSavedName}
+          onCredentialRejected={onCredentialRejected}
+        />
       ) : (
         <RootAdmin target={target} onGranted={onGranted} />
       )}
@@ -439,6 +457,7 @@ function NodeDetails({
 
 export function AdminScreen({ route }: { route: Extract<ImRoute, { name: 'admin' }> }): ReactNode {
   const { t, ui, capability } = useImApp();
+  const [rejectedTarget, setRejectedTarget] = useState<ManagedNodeTarget>();
   const { selected, guideEndpoint } = route;
   const remote = selected === 'local' ? undefined : selected;
   const local = capability.status.data?.node;
@@ -452,9 +471,31 @@ export function AdminScreen({ route }: { route: Extract<ImRoute, { name: 'admin'
           : undefined,
     [endpoint, remote],
   );
+  const returnFromCredentialRejection = () => {
+    setRejectedTarget(target);
+    ui.back();
+  };
   if (route.edit)
-    return <NodeEditor key={remote?.id ?? 'new'} node={remote} guideEndpoint={guideEndpoint} />;
-  if (selected === undefined) return <NodeList guideEndpoint={guideEndpoint} />;
+    return (
+      <NodeEditor
+        key={remote?.id ?? 'new'}
+        node={remote}
+        guideEndpoint={guideEndpoint}
+        onCredentialRejected={remote ? returnFromCredentialRejection : undefined}
+      />
+    );
+  if (selected === undefined)
+    return (
+      <NodeList
+        guideEndpoint={guideEndpoint}
+        rejectedTarget={rejectedTarget}
+        onVerified={(verified) =>
+          setRejectedTarget((current) =>
+            sameManagedNodeTarget(current, verified) ? undefined : current,
+          )
+        }
+      />
+    );
   if (!endpoint || !target)
     return (
       <SettingsPageShell title={t('Local node')}>
@@ -473,6 +514,7 @@ export function AdminScreen({ route }: { route: Extract<ImRoute, { name: 'admin'
       endpoint={endpoint}
       name={remote?.name ?? t('Local node')}
       edit={edit}
+      onCredentialRejected={returnFromCredentialRejection}
       finishGuide={guideEndpoint !== undefined && communitySiteOrigin(endpoint) === guideEndpoint}
     />
   );

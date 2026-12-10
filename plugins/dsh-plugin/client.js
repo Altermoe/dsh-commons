@@ -2008,6 +2008,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 }
 .dshc-im-settings-actions{display:flex;flex-wrap:wrap;gap:8px;padding:8px 14px 12px}
 .dshc-im-settings-actions>.dshc-im-button{flex:1 1 auto}
+.dshc-im-node-credential-actions+.dshc-im-row{border-top:1px solid var(--dshc-im-hairline)}
 .dshc-im-settings-slot .dshc-im-pad>.dshc-im-button--filled{width:100%}
 .dshc-im-colors{display:flex;flex-wrap:wrap;gap:10px;padding:6px 14px 12px}
 .dshc-im-color{
@@ -6417,198 +6418,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				]
 			});
 		}
-		// src/client/im/settings/shared.tsx
-		/** Drill-in settings screen: back header, scrolling body, optional footer. */
-		function SettingsPageShell({ title, children, subtitle, actions, footer }) {
-			const { ui } = useImApp();
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
-				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
-					title,
-					subtitle,
-					actions,
-					onBack: ui.back
-				}),
-				footer,
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-					className: "dshc-im-pane dshc-im-settings-pane",
-					children
-				})
-			});
-		}
-		/** Muted explanatory paragraph used at the bottom of settings pages. */
-		function InfoNote({ children, role }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-				className: "dshc-im-note",
-				role,
-				children
-			});
-		}
-		/** Collapsible section row that keeps its form fields available for submission. */
-		function SettingsDisclosure({ title, children }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("details", {
-				className: "dshc-im-settings-disclosure",
-				onInvalid: (event) => {
-					event.currentTarget.open = true;
-				},
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("summary", {
-					className: "dshc-im-row",
-					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-im-settings-disclosure__title",
-						children: title
-					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-						className: "dshc-im-row__chevron",
-						"aria-hidden": "true",
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
-							name: "chevron-right",
-							size: 18
-						})
-					})]
-				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-					className: "dshc-im-settings-disclosure__body",
-					children
-				})]
-			});
-		}
-		/** Palette swatches for avatar/content colours; selection is a ring plus a check. */
-		function AvatarColorPicker({ value, onChange, label }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-				className: "dshc-im-colors",
-				role: "radiogroup",
-				"aria-label": label,
-				children: AVATAR_COLORS.map((color, index) => {
-					const selected = color === value;
-					return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
-						type: "button",
-						role: "radio",
-						"aria-checked": selected,
-						"aria-label": `${label} ${index + 1}`,
-						className: selected ? "dshc-im-color dshc-im-color--on" : "dshc-im-color",
-						style: { backgroundColor: color },
-						onClick: () => onChange(color),
-						children: selected ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-							className: "dshc-im-color__mark",
-							"aria-hidden": "true",
-							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
-								name: "check",
-								size: 13
-							})
-						}) : null
-					}, color);
-				})
-			});
-		}
-		/** Pinned footer row holding the primary action of a form page. */
-		function SettingsFooter({ children }) {
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-				className: "dshc-im-footer",
-				children
-			});
-		}
-		// src/client/components/secrets.tsx
-		/** Admin token status and one-way value write; the value itself never returns. */
-		function SecretsSection({ t, onChanged }) {
-			const [state, run] = useRequest(true);
-			const [value, setValue] = (0, react.useState)("");
-			const [busy, setBusy] = (0, react.useState)(false);
-			const [confirming, setConfirming] = (0, react.useState)(false);
-			const [notice, setNotice] = (0, react.useState)(null);
-			const load = (0, react.useCallback)(() => run(() => getJson("secrets")), [run]);
-			(0, react.useEffect)(() => {
-				load();
-			}, [load]);
-			const write = async (clearing) => {
-				if (busy || state.data?.writable !== true || !clearing && value.trim() === "") return;
-				setBusy(true);
-				setNotice(null);
-				try {
-					await postJson("secrets", {
-						key: state.data.key,
-						...clearing ? { clear: true } : { value }
-					});
-					setValue("");
-					setConfirming(false);
-					await load();
-					onChanged?.();
-					setNotice(t(clearing ? "Token cleared." : "Token saved."));
-				} catch (error) {
-					setNotice(t("Request failed: {message}", { message: failureOf(error).message }));
-				} finally {
-					setBusy(false);
-				}
-			};
-			const save = (event) => {
-				event.preventDefault();
-				write(false);
-			};
-			const data = state.data;
-			if (isInitialRequest(state)) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, {
-				t,
-				count: 1
-			});
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [state.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-				className: "dshc-im-pad",
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
-					t,
-					failure: state.error,
-					onRetry: load
-				})
-			}), data && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-					icon: "key",
-					title: t(data.configured === true ? "Token configured" : "Token missing")
-				}),
-				data.writable === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("form", {
-					onSubmit: save,
-					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
-						label: t("New admin token"),
-						type: "password",
-						autoComplete: "off",
-						value,
-						onChange: setValue,
-						hint: t("Ask the node administrator for a token, then save it in this DSH profile.")
-					}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						className: "dshc-im-settings-actions",
-						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
-							type: "submit",
-							label: t("Save token"),
-							disabled: busy || value.trim() === ""
-						}), data.configured === true && data.source !== "environment" && !confirming && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-							label: t("Remove token"),
-							tone: "danger",
-							onClick: () => setConfirming(true),
-							disabled: busy
-						})]
-					})]
-				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("This profile can only read token status. Set the token in the DSH host environment.") }),
-				confirming && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("Remove the saved admin token?") }), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-					className: "dshc-im-settings-actions",
-					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-						label: t("Cancel"),
-						onClick: () => setConfirming(false),
-						disabled: busy
-					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
-						label: t("Remove token"),
-						tone: "danger",
-						onClick: () => void write(true),
-						disabled: busy
-					})]
-				})] }),
-				notice === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, {
-					role: "status",
-					children: notice
-				}),
-				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(SettingsDisclosure, {
-					title: t("Token storage details"),
-					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
-						label: t("Configuration key"),
-						value: data.key ?? t("Not set")
-					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
-						label: t("Source"),
-						value: data.source ? t(data.source) : t("Not set")
-					})]
-				})
-			] })] });
-		}
 		// src/client/components/invoke.tsx
 		/** Capability option key. */
 		function capabilityKey(entry) {
@@ -6970,6 +6779,93 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				]
 			});
 		}
+		// src/client/im/settings/shared.tsx
+		/** Drill-in settings screen: back header, scrolling body, optional footer. */
+		function SettingsPageShell({ title, children, subtitle, actions, footer }) {
+			const { ui } = useImApp();
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title,
+					subtitle,
+					actions,
+					onBack: ui.back
+				}),
+				footer,
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-im-pane dshc-im-settings-pane",
+					children
+				})
+			});
+		}
+		/** Muted explanatory paragraph used at the bottom of settings pages. */
+		function InfoNote({ children, role }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+				className: "dshc-im-note",
+				role,
+				children
+			});
+		}
+		/** Collapsible section row that keeps its form fields available for submission. */
+		function SettingsDisclosure({ title, children }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("details", {
+				className: "dshc-im-settings-disclosure",
+				onInvalid: (event) => {
+					event.currentTarget.open = true;
+				},
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("summary", {
+					className: "dshc-im-row",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-settings-disclosure__title",
+						children: title
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "dshc-im-row__chevron",
+						"aria-hidden": "true",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+							name: "chevron-right",
+							size: 18
+						})
+					})]
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-im-settings-disclosure__body",
+					children
+				})]
+			});
+		}
+		/** Palette swatches for avatar/content colours; selection is a ring plus a check. */
+		function AvatarColorPicker({ value, onChange, label }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-im-colors",
+				role: "radiogroup",
+				"aria-label": label,
+				children: AVATAR_COLORS.map((color, index) => {
+					const selected = color === value;
+					return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+						type: "button",
+						role: "radio",
+						"aria-checked": selected,
+						"aria-label": `${label} ${index + 1}`,
+						className: selected ? "dshc-im-color dshc-im-color--on" : "dshc-im-color",
+						style: { backgroundColor: color },
+						onClick: () => onChange(color),
+						children: selected ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							className: "dshc-im-color__mark",
+							"aria-hidden": "true",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+								name: "check",
+								size: 13
+							})
+						}) : null
+					}, color);
+				})
+			});
+		}
+		/** Pinned footer row holding the primary action of a form page. */
+		function SettingsFooter({ children }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-im-footer",
+				children
+			});
+		}
 		// src/client/components/tools.tsx
 		/** List the tools available to the assistant in the current session. */
 		function ToolsSection() {
@@ -7091,15 +6987,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						current: current === "admin",
 						chevron: true,
 						onClick: () => ui.push({ name: "admin" })
-					}),
-					configured && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-						icon: "key",
-						tone: "warn",
-						title: t("Admin token"),
-						subtitle: t("Set the token for the local node"),
-						current: current === "secrets",
-						chevron: true,
-						onClick: () => ui.push({ name: "secrets" })
 					}),
 					controlAvailable && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
 						icon: "sparkle",
@@ -7471,17 +7358,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						peers
 					})
 				})
-			});
-		}
-		/** Credential settings for node management. */
-		function SecretsScreen() {
-			const { t, capability } = useImApp();
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsPageShell, {
-				title: t("Admin token"),
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SecretsSection, {
-					t,
-					onChanged: () => capability.refresh()
-				}) })
 			});
 		}
 		// src/client/im/favorite-actions.tsx
@@ -19877,6 +19753,111 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				] })]
 			});
 		}
+		// src/client/components/secrets.tsx
+		/** Admin token status and one-way value write; the value itself never returns. */
+		function SecretsSection({ t, onChanged }) {
+			const [state, run] = useRequest(true);
+			const [value, setValue] = (0, react.useState)("");
+			const [busy, setBusy] = (0, react.useState)(false);
+			const [confirming, setConfirming] = (0, react.useState)(false);
+			const [notice, setNotice] = (0, react.useState)(null);
+			const load = (0, react.useCallback)(() => run(() => getJson("secrets")), [run]);
+			(0, react.useEffect)(() => {
+				load();
+			}, [load]);
+			const write = async (clearing) => {
+				if (busy || state.data?.writable !== true || !clearing && value.trim() === "") return;
+				setBusy(true);
+				setNotice(null);
+				try {
+					await postJson("secrets", {
+						key: state.data.key,
+						...clearing ? { clear: true } : { value }
+					});
+					setValue("");
+					setConfirming(false);
+					await load();
+					onChanged?.();
+					setNotice(t(clearing ? "Token cleared." : "Token saved."));
+				} catch (error) {
+					setNotice(t("Request failed: {message}", { message: failureOf(error).message }));
+				} finally {
+					setBusy(false);
+				}
+			};
+			const save = (event) => {
+				event.preventDefault();
+				write(false);
+			};
+			const data = state.data;
+			if (isInitialRequest(state)) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, {
+				t,
+				count: 1
+			});
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [state.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-im-pad",
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+					t,
+					failure: state.error,
+					onRetry: load
+				})
+			}), data && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+					icon: "key",
+					title: t(data.configured === true ? "Token configured" : "Token missing")
+				}),
+				data.writable === true ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("form", {
+					onSubmit: save,
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+						label: t("New admin token"),
+						type: "password",
+						autoComplete: "off",
+						value,
+						onChange: setValue,
+						hint: t("Ask the node administrator for a token, then save it in this DSH profile.")
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-settings-actions",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							type: "submit",
+							label: t("Save token"),
+							disabled: busy || value.trim() === ""
+						}), data.configured === true && data.source !== "environment" && !confirming && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+							label: t("Remove token"),
+							tone: "danger",
+							onClick: () => setConfirming(true),
+							disabled: busy
+						})]
+					})]
+				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("This profile can only read token status. Set the token in the DSH host environment.") }),
+				confirming && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("Remove the saved admin token?") }), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-settings-actions",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						label: t("Cancel"),
+						onClick: () => setConfirming(false),
+						disabled: busy
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+						label: t("Remove token"),
+						tone: "danger",
+						onClick: () => void write(true),
+						disabled: busy
+					})]
+				})] }),
+				notice === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, {
+					role: "status",
+					children: notice
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(SettingsDisclosure, {
+					title: t("Token storage details"),
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
+						label: t("Configuration key"),
+						value: data.key ?? t("Not set")
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
+						label: t("Source"),
+						value: data.source ? t(data.source) : t("Not set")
+					})]
+				})
+			] })] });
+		}
 		// src/client/components/plugin-settings.tsx
 		async function readSettings() {
 			const result = await request("settings", { signal: AbortSignal.timeout(15e3) });
@@ -20295,12 +20276,12 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			if (!Array.isArray(result?.nodes) || !result.nodes.every(validManagedNode) || typeof result.writable !== "boolean") throw new Error("The host returned an incomplete node list. Reload the list.");
 			return result;
 		}
+		function sameManagedNodeTarget(candidate, target) {
+			if (!candidate || typeof candidate !== "object") return false;
+			return "id" in target ? "id" in candidate && candidate.id === target.id && candidate.revision === target.revision : "localEndpoint" in candidate && candidate.localEndpoint === target.localEndpoint;
+		}
 		function findManagedNodeStatus(statuses, target) {
-			return statuses?.find((status) => {
-				const candidate = status?.target;
-				if (!candidate || typeof candidate !== "object") return false;
-				return "id" in target ? "id" in candidate && candidate.id === target.id && candidate.revision === target.revision : "localEndpoint" in candidate && candidate.localEndpoint === target.localEndpoint;
-			});
+			return statuses?.find((status) => sameManagedNodeTarget(status?.target, target));
 		}
 		async function readManagedNodeStatuses(targets, checkFeatures = false) {
 			const nodes = [];
@@ -20309,10 +20290,19 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					targets: targets.slice(index, index + 32),
 					...checkFeatures ? { checkFeatures } : {}
 				});
-				if (!Array.isArray(result?.nodes) || !result.nodes.every((status) => status?.target && (status.administrator === void 0 || typeof status.administrator === "boolean") && (status.name === void 0 || typeof status.name === "string") && (status.serverVersion === void 0 || typeof status.serverVersion === "string") && (status.features === void 0 || status.features !== null && typeof status.features === "object" && !Array.isArray(status.features) && Object.values(status.features).every((support) => support === "supported" || support === "unsupported" || support === "unknown")))) throw new Error("The host returned incomplete node status. Reload the node details.");
+				if (!Array.isArray(result?.nodes) || !result.nodes.every((status) => status?.target && (status.administrator === void 0 || typeof status.administrator === "boolean") && (status.credentialRejected === void 0 || typeof status.credentialRejected === "boolean") && (status.name === void 0 || typeof status.name === "string") && (status.serverVersion === void 0 || typeof status.serverVersion === "string") && (status.features === void 0 || status.features !== null && typeof status.features === "object" && !Array.isArray(status.features) && Object.values(status.features).every((support) => support === "supported" || support === "unsupported" || support === "unknown")))) throw new Error("The host returned incomplete node status. Reload the node details.");
 				nodes.push(...result.nodes);
 			}
 			return nodes;
+		}
+		async function replaceManagedNodeCredential(target, token, auth) {
+			const confirmed = (await postJson("admin/nodes/credential", {
+				target,
+				token,
+				...auth === void 0 ? {} : { auth }
+			}))?.target;
+			if (!(confirmed && typeof confirmed === "object" && ("id" in target ? "id" in confirmed && confirmed.id === target.id && typeof confirmed.revision === "string" && confirmed.revision !== target.revision : sameManagedNodeTarget(confirmed, target)))) throw new Error("DSH could not confirm the credential replacement. Retry verification before submitting it again.");
+			return confirmed;
 		}
 		async function requestNodeSettings(target, update) {
 			const result = await postJson("admin/settings", update === void 0 ? {
@@ -20359,7 +20349,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				...failure,
 				message: t("This address now points to a different node. Ask the person who runs it to confirm the correct address, then reopen the node from the list.")
 			};
-			if (failure.status === 401 || failure.status === 403) return {
+			if (isNodeCredentialFailure(failure)) return {
 				...failure,
 				message: t("The node denied administrator access. Return to the node list to check your access, or ask the node administrator to check your credential before retrying.")
 			};
@@ -20373,6 +20363,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			};
 			return managedNodeFailure(t, failure);
 		}
+		function isNodeCredentialFailure(failure) {
+			return failure.code === "UNAUTHENTICATED" || failure.code === "FORBIDDEN" || failure.code === "SCOPE_INSUFFICIENT";
+		}
 		function managedNodeFailure(t, failure, editing = false) {
 			if (editing && failure.code === "BAD_REQUEST" && typeof failure.details === "object" && failure.details !== null && "issues" in failure.details && Array.isArray(failure.details.issues)) return {
 				...failure,
@@ -20383,6 +20376,164 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				...failure,
 				message: t(message)
 			};
+		}
+		// src/client/im/node-credential-actions.tsx
+		function CredentialForm({ target, auth, onSaved, onCancel, onReload }) {
+			const { t, ui } = useImApp();
+			const [saving, save] = useRequest();
+			const busy = saving.phase === "loading";
+			const submit = async (event) => {
+				event.preventDefault();
+				if (busy) return;
+				const form = event.currentTarget;
+				const fields = new FormData(form);
+				const token = fields.get("token");
+				const method = fields.get("auth");
+				if (typeof token !== "string" || !token.trim()) return;
+				if (method !== null && method !== "token" && method !== "iam") return;
+				const input = form.elements.namedItem("token");
+				if (input instanceof HTMLInputElement) input.value = "";
+				if (await save(() => replaceManagedNodeCredential(target, token.trim(), method ?? void 0))) onSaved();
+			};
+			const localDisabled = saving.error?.code === "COMMONS_PLUGIN_ADMIN_DISABLED";
+			const connectionChanged = saving.error?.code === "COMMONS_PLUGIN_SETTINGS_CONFLICT" || saving.error?.code === "COMMONS_PLUGIN_UNKNOWN_NODE";
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("form", {
+				onSubmit: (event) => void submit(event),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("fieldset", {
+					className: "dshc-im-commons-fields",
+					disabled: busy,
+					children: [
+						auth !== void 0 && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(NativeSelectField, {
+							label: t("Admin authentication"),
+							name: "auth",
+							defaultValue: auth,
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("option", {
+								value: "token",
+								children: t("Admin token")
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("option", {
+								value: "iam",
+								children: t("IAM access token")
+							})]
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+							label: t("New management credential"),
+							name: "token",
+							type: "password",
+							autoComplete: "off",
+							maxLength: 4096,
+							hint: t("Enter a credential issued for this node and authentication method."),
+							required: true
+						}),
+						saving.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-im-pad",
+							role: "alert",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+								t,
+								failure: managedNodeFailure(t, saving.error)
+							})
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-settings-actions",
+							children: [
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									label: t("Cancel"),
+									onClick: onCancel
+								}),
+								localDisabled && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									label: t("Plugin settings"),
+									onClick: () => ui.push({
+										name: "settings",
+										page: "plugin"
+									})
+								}),
+								connectionChanged && onReload && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									label: t("Reload node list"),
+									onClick: onReload
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+									type: "submit",
+									label: t(busy ? "Saving…" : "Verify and save credential")
+								})
+							]
+						})
+					]
+				})
+			});
+		}
+		function ManagedNodeRow({ target, node, status, rejected, onOpen, onVerified, onReplaced, onReload }) {
+			const { t, ui } = useImApp();
+			const [checking, check] = useRequest(true);
+			const [replacing, setReplacing] = (0, react.useState)(false);
+			const active = checking.data ?? status;
+			const administrator = active?.administrator;
+			const failed = active?.credentialRejected === true || rejected && !checking.data?.administrator;
+			const role = failed ? t("Credential verification failed") : administrator === void 0 ? void 0 : t(administrator ? "Administrator" : "Guest");
+			const name = node?.name ?? t("Local node");
+			const endpoint = "localEndpoint" in target ? target.localEndpoint : node?.endpoint;
+			const verify = async (announce = true) => {
+				if ((await check(async () => {
+					const observed = findManagedNodeStatus(await readManagedNodeStatuses([target]), target);
+					if (observed?.administrator === void 0) throw new Error("Could not verify this node’s credential. Check its connection, then retry verification.");
+					return observed;
+				}))?.administrator) {
+					onVerified();
+					if (announce) ui.toast(t("Administrator access verified."));
+				}
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+				title: active?.name ?? name,
+				subtitle: active?.name && (!node || active.name !== name) ? `${name} · ${endpoint}` : endpoint,
+				icon: node ? "shield" : "devices",
+				tone: failed ? "error" : "accent",
+				right: role && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+					className: administrator && !failed ? "dshc-im-badge dshc-im-badge--accent" : "dshc-im-badge",
+					children: role
+				}),
+				ariaDescription: role,
+				chevron: true,
+				onClick: onOpen
+			}), failed && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "dshc-im-node-credential-actions",
+				role: "group",
+				"aria-label": t("Credential recovery for {node}", { node: active?.name ?? name }),
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, {
+						role: "status",
+						children: t("The node refused this profile’s credential. Retry verification or ask the node administrator for a replacement.")
+					}),
+					checking.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-pad",
+						role: "alert",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+							t,
+							failure: managedNodeFailure(t, checking.error)
+						})
+					}),
+					replacing ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CredentialForm, {
+						target,
+						auth: node?.auth,
+						onSaved: () => {
+							setReplacing(false);
+							onReplaced();
+							ui.toast(t("Management credential saved."));
+							if (!node) verify(false);
+						},
+						onCancel: () => setReplacing(false),
+						onReload
+					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "dshc-im-settings-actions",
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+							label: t("Retry verification"),
+							disabled: checking.phase === "loading",
+							onClick: () => void verify()
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+							label: t("Replace credential"),
+							disabled: checking.phase === "loading",
+							onClick: () => setReplacing(true)
+						})]
+					})
+				]
+			})] });
 		}
 		// ../../packages/protocol/dist/node-features.js
 		const NODE_SERVER_FEATURES = {
@@ -20424,12 +20575,14 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 		}
 		// src/client/im/node-operations.tsx
-		function NodeOperations({ target, onNameChange }) {
+		function NodeOperations({ target, onNameChange, onCredentialRejected }) {
 			const { t, ui } = useImApp();
 			const [current, setCurrent] = (0, react.useState)();
 			const scope = current && JSON.stringify([current.nodeId, current.revision]);
 			const [loading, load] = useRequest(true);
 			const [saving, save] = useRequest(false, scope);
+			const failure = loading.error ?? saving.error;
+			const credentialRejected = failure !== null && isNodeCredentialFailure(failure);
 			const conflicted = saving.error?.code === "NODE_SETTINGS_CONFLICT";
 			const busy = saving.phase === "loading" || loading.phase === "loading";
 			const reload = (0, react.useCallback)(async () => {
@@ -20448,7 +20601,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			}, [reload]);
 			const submit = async (event) => {
 				event.preventDefault();
-				if (!current || busy || conflicted) return;
+				if (!current || busy || conflicted || credentialRejected) return;
 				const values = new FormData(event.currentTarget);
 				const name = values.get("displayName");
 				if (typeof name !== "string") return;
@@ -20473,18 +20626,20 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				t,
 				count: 3
 			});
-			if (loading.error && !current) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+			if (loading.error && !current) return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 				className: "dshc-im-pad",
 				role: "alert",
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
 					t,
 					failure: nodeSettingsFailure(t, loading.error),
-					onRetry: () => void reload()
-				})
+					onRetry: credentialRejected ? void 0 : () => void reload()
+				}), credentialRejected && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+					label: t("Return to node list"),
+					onClick: onCredentialRejected
+				})]
 			});
 			if (!current) return null;
 			const { settings, uploadLimitBytes } = current;
-			const failure = loading.error ?? saving.error;
 			const uploadLimit = uploadLimitBytes === void 0 ? void 0 : new Intl.NumberFormat(void 0, { maximumFractionDigits: 2 }).format(uploadLimitBytes / 1048576);
 			const uploadHint = t("Use 0 for the deployment limit. Choose a lower value to tighten the limit.");
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("form", {
@@ -20561,31 +20716,28 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						}),
 						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 							className: "dshc-im-settings-actions",
-							children: [conflicted && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-								label: t("Reload settings"),
-								onClick: () => void reload()
-							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
-								type: "submit",
-								label: t(saving.phase === "loading" ? "Saving…" : "Save settings"),
-								disabled: conflicted
-							})]
+							children: [
+								credentialRejected && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									label: t("Return to node list"),
+									onClick: onCredentialRejected
+								}),
+								conflicted && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									label: t("Reload settings"),
+									onClick: () => void reload()
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+									type: "submit",
+									label: t(saving.phase === "loading" ? "Saving…" : "Save settings"),
+									disabled: conflicted || credentialRejected
+								})
+							]
 						})
 					]
 				}, scope)
 			});
 		}
 		// src/client/im/admin-screen.tsx
-		function nodeRole(t, administrator) {
-			return administrator === void 0 ? void 0 : t(administrator ? "Administrator" : "Guest");
-		}
-		function NodeAuthTag({ label, administrator }) {
-			if (!label) return null;
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-				className: administrator ? "dshc-im-badge dshc-im-badge--accent" : "dshc-im-badge",
-				children: label
-			});
-		}
-		function NodeList({ guideEndpoint }) {
+		function NodeList({ guideEndpoint, rejectedTarget, onVerified }) {
 			const { t, ui, capability } = useImApp();
 			const localEndpoint = capability.status.data?.node?.endpoint;
 			const [list, run] = useRequest(true);
@@ -20609,49 +20761,46 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				list.error,
 				reloadStatuses
 			]);
-			const localStatus = local && findManagedNodeStatus(statuses.data, local);
-			const localRole = nodeRole(t, localStatus?.administrator);
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(SettingsPageShell, {
 				title: t("Manage node"),
 				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
 					title: t("Select a node"),
 					children: [
-						local && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-							title: localStatus?.name ?? t("Local node"),
-							subtitle: localStatus?.name ? `${t("Local node")} · ${local.localEndpoint}` : local.localEndpoint,
-							icon: "devices",
-							right: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(NodeAuthTag, {
-								label: localRole,
-								administrator: localStatus?.administrator
-							}),
-							ariaDescription: localRole,
-							chevron: true,
-							onClick: () => ui.push({
+						local && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ManagedNodeRow, {
+							target: local,
+							status: findManagedNodeStatus(statuses.data, local),
+							rejected: sameManagedNodeTarget(rejectedTarget, local),
+							onOpen: () => ui.push({
 								name: "admin",
 								selected: "local",
 								guideEndpoint
-							})
-						}),
+							}),
+							onVerified: () => onVerified(local),
+							onReplaced: () => capability.refresh()
+						}, local.localEndpoint),
 						list.data?.nodes.map((node) => {
-							const status = findManagedNodeStatus(statuses.data, node);
-							const role = nodeRole(t, status?.administrator);
-							return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-								title: status?.name ?? node.name,
-								subtitle: status?.name && status.name !== node.name ? `${node.name} · ${node.endpoint}` : node.endpoint,
-								icon: "shield",
-								right: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(NodeAuthTag, {
-									label: role,
-									administrator: status?.administrator
-								}),
-								ariaDescription: role,
-								chevron: true,
-								onClick: () => ui.push({
+							const target = {
+								id: node.id,
+								revision: node.revision
+							};
+							return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ManagedNodeRow, {
+								target,
+								node,
+								status: findManagedNodeStatus(statuses.data, target),
+								rejected: sameManagedNodeTarget(rejectedTarget, target),
+								onOpen: () => ui.push({
 									name: "admin",
 									selected: node,
 									writable: list.data?.writable,
 									guideEndpoint
-								})
-							}, node.id);
+								}),
+								onVerified: () => onVerified(target),
+								onReload: () => void run(readManagedNodes),
+								onReplaced: () => {
+									onVerified(target);
+									run(readManagedNodes);
+								}
+							}, node.revision);
 						}),
 						isInitialRequest(list) ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, {
 							t,
@@ -20681,9 +20830,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}) }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("This node list is read-only. Ask the DSH administrator to enable storage for node connections and credentials.") }))]
 			});
 		}
-		function NodeEditor({ node, guideEndpoint }) {
+		function NodeEditor({ node, guideEndpoint, onCredentialRejected }) {
 			const { t, ui } = useImApp();
 			const [saving, save] = useRequest();
+			const credentialRejected = onCredentialRejected && saving.error && isNodeCredentialFailure(saving.error);
 			const submit = async (event) => {
 				event.preventDefault();
 				if (saving.phase === "loading") return;
@@ -20738,18 +20888,22 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							})] }),
 							saving.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 								className: "dshc-im-pad",
+								role: "alert",
 								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
 									t,
-									failure: managedNodeFailure(t, saving.error, true)
+									failure: credentialRejected ? nodeSettingsFailure(t, saving.error) : managedNodeFailure(t, saving.error, true)
 								})
 							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-								className: "dshc-im-pad",
-								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "dshc-im-settings-actions",
+								children: [credentialRejected && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+									label: t("Return to node list"),
+									onClick: onCredentialRejected
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
 									type: "submit",
 									label: t(saving.phase === "loading" ? "Saving…" : "Save node"),
 									disabled: saving.phase === "loading"
-								})
+								})]
 							})
 						]
 					})
@@ -20850,7 +21004,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				})]
 			});
 		}
-		function NodeDetails({ target, endpoint, name, edit, finishGuide }) {
+		function NodeDetails({ target, endpoint, name, edit, finishGuide, onCredentialRejected }) {
 			const { t, ui } = useImApp();
 			const [status, load] = useRequest(true);
 			const [confirmedAdmin, setConfirmedAdmin] = (0, react.useState)(false);
@@ -20879,48 +21033,63 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					label: t("Edit node"),
 					onClick: edit
 				}),
-				children: [waitingForAccess ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
-					t,
-					count: 1
-				}) : status.error ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-					className: "dshc-im-pad",
-					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+				children: [
+					active?.credentialRejected && !administrator && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, {
+						role: "alert",
+						children: t("The node denied administrator access. Return to the node list to check your access, or ask the node administrator to check your credential before retrying.")
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-settings-actions",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+							label: t("Return to node list"),
+							onClick: onCredentialRejected
+						})
+					})] }),
+					waitingForAccess ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
 						t,
-						failure: managedNodeFailure(t, status.error),
-						onRetry: () => void reload()
+						count: 1
+					}) : status.error ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-pad",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+							t,
+							failure: managedNodeFailure(t, status.error),
+							onRetry: () => void reload()
+						})
+					}) : support === void 0 || support === "unknown" || active?.administrator === void 0 && !confirmedAdmin ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+						icon: "shield",
+						title: t("Could not check node features"),
+						text: t("Check the node address and connection, then retry. If the problem persists, ask the node administrator to verify the service and your credential."),
+						action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							label: t("Retry"),
+							onClick: () => void reload()
+						})
+					}) : support === "unsupported" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(NodeFeatureUpgrade, {
+						feature,
+						serverVersion: active?.serverVersion,
+						title: t(administrator ? "Node settings" : "Root administrator"),
+						action: t(administrator ? "Save settings" : "Claim root administrator"),
+						checking,
+						onCheck: () => void reload()
+					}) : administrator ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(NodeOperations, {
+						target,
+						onNameChange: setSavedName,
+						onCredentialRejected
+					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RootAdmin, {
+						target,
+						onGranted
+					}),
+					administrator && finishGuide && !waitingForAccess && !status.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "dshc-im-settings-actions",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+							label: t("Finish"),
+							onClick: () => ui.exitGuide()
+						})
 					})
-				}) : support === void 0 || support === "unknown" || active?.administrator === void 0 && !confirmedAdmin ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
-					icon: "shield",
-					title: t("Could not check node features"),
-					text: t("Check the node address and connection, then retry. If the problem persists, ask the node administrator to verify the service and your credential."),
-					action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
-						label: t("Retry"),
-						onClick: () => void reload()
-					})
-				}) : support === "unsupported" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(NodeFeatureUpgrade, {
-					feature,
-					serverVersion: active?.serverVersion,
-					title: t(administrator ? "Node settings" : "Root administrator"),
-					action: t(administrator ? "Save settings" : "Claim root administrator"),
-					checking,
-					onCheck: () => void reload()
-				}) : administrator ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(NodeOperations, {
-					target,
-					onNameChange: setSavedName
-				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RootAdmin, {
-					target,
-					onGranted
-				}), administrator && finishGuide && !waitingForAccess && !status.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-					className: "dshc-im-settings-actions",
-					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
-						label: t("Finish"),
-						onClick: () => ui.exitGuide()
-					})
-				})]
+				]
 			});
 		}
 		function AdminScreen({ route }) {
 			const { t, ui, capability } = useImApp();
+			const [rejectedTarget, setRejectedTarget] = (0, react.useState)();
 			const { selected, guideEndpoint } = route;
 			const remote = selected === "local" ? void 0 : selected;
 			const local = capability.status.data?.node;
@@ -20929,11 +21098,20 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				id: remote.id,
 				revision: remote.revision
 			} : endpoint ? { localEndpoint: endpoint } : void 0, [endpoint, remote]);
+			const returnFromCredentialRejection = () => {
+				setRejectedTarget(target);
+				ui.back();
+			};
 			if (route.edit) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(NodeEditor, {
 				node: remote,
-				guideEndpoint
+				guideEndpoint,
+				onCredentialRejected: remote ? returnFromCredentialRejection : void 0
 			}, remote?.id ?? "new");
-			if (selected === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(NodeList, { guideEndpoint });
+			if (selected === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(NodeList, {
+				guideEndpoint,
+				rejectedTarget,
+				onVerified: (verified) => setRejectedTarget((current) => sameManagedNodeTarget(current, verified) ? void 0 : current)
+			});
 			if (!endpoint || !target) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsPageShell, {
 				title: t("Local node"),
 				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
@@ -20951,6 +21129,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				endpoint,
 				name: remote?.name ?? t("Local node"),
 				edit,
+				onCredentialRejected: returnFromCredentialRejection,
 				finishGuide: guideEndpoint !== void 0 && communitySiteOrigin(endpoint) === guideEndpoint
 			}, JSON.stringify(remote ? [remote.id, remote.revision] : [endpoint, local?.nodeId]));
 		}
@@ -22478,7 +22657,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				if (route.name === "control") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ControlScreen, {});
 				if (route.name === "invoke") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InvokeScreen, {});
 				if (route.name === "admin") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminScreen, { route });
-				if (route.name === "secrets") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SecretsScreen, {});
 				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 					icon: section.icon,
 					title: t(section.prompt)
@@ -23984,6 +24162,20 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"This node does not support editing its settings. Ask the node administrator to upgrade Commons, then reopen the node.": "此节点暂不支持编辑设置。请联系节点管理员升级 Commons，然后重新打开此节点。",
 			"The node rejected these settings. Check the node name and allowed limits, then try again.": "节点拒绝了此次设置。请核对节点名称和各项限制后重试。",
 			"The node denied administrator access. Return to the node list to check your access, or ask the node administrator to check your credential before retrying.": "节点拒绝了管理员访问。请返回节点列表确认访问权限，或联系节点管理员核对凭证后重试。",
+			"Return to node list": "返回节点列表",
+			"Reload node list": "重新加载节点列表",
+			"Credential verification failed": "凭证校验失败",
+			"Credential recovery for {node}": "{node} 的凭证恢复",
+			"Retry verification": "重试校验",
+			"Replace credential": "更换凭证",
+			"New management credential": "新管理凭证",
+			"Verify and save credential": "校验并保存凭证",
+			"Administrator access verified.": "管理员权限已验证。",
+			"Management credential saved.": "管理凭证已保存。",
+			"The node refused this profile’s credential. Retry verification or ask the node administrator for a replacement.": "节点拒绝了当前 DSH 配置保存的凭证。请重试校验，或联系节点管理员获取新的凭证。",
+			"Could not verify this node’s credential. Check its connection, then retry verification.": "无法校验此节点的凭证。请检查节点连接，然后重试校验。",
+			"DSH could not confirm the credential replacement. Retry verification before submitting it again.": "DSH 无法确认凭证是否已更换。请先重试校验，再决定是否重新提交。",
+			"Local node administration is disabled. Enable it in Plugin settings, then return here to replace the credential.": "本机节点管理未启用。请在插件设置里启用节点管理，再返回此处更换凭证。",
 			"IAM access token": "IAM 访问令牌",
 			"No nodes have been added yet.": "尚未添加节点。",
 			"This node list is read-only. Ask the DSH administrator to enable storage for node connections and credentials.": "节点列表只读。要添加或编辑节点，请联系 DSH 管理员，为当前配置启用节点和凭证存储。",
@@ -24020,7 +24212,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"This address now points to a different node. Ask the person who runs it to confirm the correct address, then reopen the node from the list.": "此地址现在指向另一个节点。请联系节点部署者核对正确的地址，再从列表重新打开节点。",
 			"That setup code was rejected. Copy the current code from this node’s Docker logs and paste it again.": "节点拒绝了领取凭证。请从此节点的 Docker 容器日志中复制当前凭证，再粘贴重试。",
 			"DSH could not confirm administrator access. Check the node status and try again.": "DSH 无法确认管理员权限。请返回节点列表重新打开此节点，再检查领取结果。",
-			"Set the token for the local node": "设置本机节点的管理令牌",
 			Retry: "重试",
 			"Request failed: {message}": "请求失败：{message}",
 			Refresh: "刷新",
