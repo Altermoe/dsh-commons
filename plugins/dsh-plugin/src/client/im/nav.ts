@@ -76,6 +76,8 @@ export type ImRoute =
   | { name: 'info'; chatId: string; tab?: ImInfoTab }
   | { name: 'user'; userId: string }
   | { name: 'community'; communityId: string }
+  | { name: 'community-members'; communityId: string }
+  | { name: 'community-notifications'; communityId: string }
   | { name: 'notifications' }
   | { name: 'discovery' }
   | { name: 'discovery-address'; mode: 'link' | 'site'; address?: string }

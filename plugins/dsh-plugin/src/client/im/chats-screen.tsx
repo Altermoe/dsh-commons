@@ -21,10 +21,11 @@ import { ChatRow } from './chats/chat-row.js';
 import { CommunityRow } from './chats/community-row.js';
 import { FolderBar } from './chats/folder-bar.js';
 import { archivedChats, folderById, listRows } from './chats/rows.js';
+import { markChatsRead } from './chats/sheets.js';
 import { useImApp } from './context.js';
 import { hasJoinedCommunity } from './host-notices.js';
 import { Icon } from './icons.js';
-import { canCreateRoom, chatUnread, totalUnread, visibleChats } from './model.js';
+import { canCreateRoom, totalUnread, visibleChats } from './model.js';
 import {
   EmptyState,
   IconButton,
@@ -43,8 +44,8 @@ function showsCapabilityChannels(folder: ImFolder | undefined): boolean {
 
 /** Conversation list root tab (the app's default page). */
 export function ChatsScreen(): ReactNode {
-  const { t, state, dispatch, commands, ui, capability, guide, folderId, expandedCommunities } =
-    useImApp();
+  const app = useImApp();
+  const { t, state, commands, ui, capability, guide, folderId, expandedCommunities } = app;
   const folder = folderById(state, folderId);
   const rows = listRows(state, folderId);
   const offline =
@@ -64,19 +65,7 @@ export function ChatsScreen(): ReactNode {
   const openDiscovery = (): void => ui.push({ name: 'discovery' });
 
   const markAllRead = async () => {
-    for (const chat of visibleChats(state).filter(
-      (chat) => chat.kind !== 'saved' && chatUnread(state, chat) > 0,
-    )) {
-      if (chat.allowedActions) {
-        const receipt = await commands.submit({
-          action: 'im.personal.update',
-          chatId: chat.id,
-          operation: 'mark-read',
-        });
-        if (!receipt) return;
-      } else dispatch({ type: 'read', chatId: chat.id });
-    }
-    ui.toast(t('All chats marked as read'));
+    if (await markChatsRead(app, visibleChats(state))) ui.toast(t('All chats marked as read'));
   };
 
   const openOverflow = (event: MouseEvent<HTMLButtonElement>): void => {

@@ -23,6 +23,8 @@ export function pageIdentity(route: ImRoute): string {
     case 'user':
       return JSON.stringify([name, route.userId]);
     case 'community':
+    case 'community-members':
+    case 'community-notifications':
     case 'community-operations':
     case 'community-invites':
       return JSON.stringify([name, route.communityId]);

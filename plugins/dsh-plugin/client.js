@@ -1691,6 +1691,39 @@ a.dshc-im-file:hover .dshc-im-file__name{text-decoration:underline}
 .dshc-im-quick__btn--on{color:var(--dshc-im-accent)}
 .dshc-im-quick__label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* -- Community control panel ---------------------------------------------- */
+.dshc-im-community-panel{
+  container:dshc-community / inline-size;box-sizing:border-box;max-width:640px;
+  padding:16px 6px 20px;
+}
+.dshc-im-community-panel__overview{
+  display:flex;flex-direction:column;gap:10px;margin:0 12px 2px;padding:14px;
+  border:1px solid var(--dshc-im-hairline);border-radius:14px;background:var(--dshc-surface);
+}
+.dshc-im-community-panel__identity{display:flex;align-items:center;gap:12px;min-width:0}
+.dshc-im-community-panel__identity>.dshc-im-avatar{border-radius:16px}
+.dshc-im-community-panel__details{display:flex;flex-direction:column;gap:5px;min-width:0}
+.dshc-im-community-panel__name{
+  margin:0;font-size:19px;font-weight:700;line-height:1.2;text-wrap:balance;overflow-wrap:anywhere;
+}
+.dshc-im-community-panel__meta{
+  display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;
+  font-size:12px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;
+}
+.dshc-im-community-panel__description{
+  margin:0;font-size:13px;color:var(--dsw-alias-label-secondary);
+  white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.dshc-im-community-panel .dshc-im-quick{
+  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:10px 12px 4px;
+}
+.dshc-im-community-panel .dshc-im-quick__btn{
+  max-width:none;min-height:62px;justify-content:center;padding:8px 3px;
+  border:1px solid var(--dshc-im-hairline);color:var(--dshc-text);font-weight:500;
+}
+.dshc-im-community-panel .dshc-im-quick__btn>svg{color:var(--dshc-im-accent)}
+.dshc-im-community-panel .dshc-im-quick__label{white-space:normal;overflow-wrap:anywhere}
+
 /* -- People and conversation rows ----------------------------------------- */
 .dshc-im-list{
   display:flex;flex-direction:column;margin:0 12px;border-radius:14px;overflow:hidden;
@@ -2130,7 +2163,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		* @module
 		*/
 		const { compact, regular, wide, expanded } = PANEL_BREAKPOINTS;
-		/** Named container the panel root establishes; every query below targets it. */
+		/** Named container the panel root establishes for the panel bands. */
 		const CONTAINER = "dshc-panel";
 		/**
 		* `mini`: a floating pane (host minimum 220px) or a split half. Only the
@@ -2404,7 +2437,14 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
   .dshc-root .dshc-im-main .dshc-im-chat__header .dshc-im-header__identity{gap:4px}
   .dshc-root .dshc-im-main .dshc-im-header__title{font-size:14px}
 }
-`}\n`;
+`}\n
+@container dshc-community (inline-size < 316px){
+  .dshc-root .dshc-im-community-panel .dshc-im-quick:has(>.dshc-im-quick__btn:nth-child(3)){
+    grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .dshc-root .dshc-im-community-panel .dshc-im-quick__btn:nth-child(3):last-child{grid-column:1/-1}
+}
+\n`;
 		/**
 		* Full stylesheet injected once by the panel root.
 		*
@@ -7568,6 +7608,30 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				chatId: chat.id
 			});
 		}
+		/** Mark the supplied unread conversations as read using their existing storage. */
+		async function markChatsRead(app, chats) {
+			const { commands, dispatch, state } = app;
+			for (const chat of chats) {
+				if (chat.kind === "saved" || chatUnread(state, chat) === 0) continue;
+				if (chat.allowedActions) {
+					const last = lastMessage(state, chat.id);
+					if (!await commands.submit(last ? {
+						action: "im.personal.update",
+						chatId: chat.id,
+						operation: "read",
+						messageId: last.id
+					} : {
+						action: "im.personal.update",
+						chatId: chat.id,
+						operation: "mark-read"
+					})) return false;
+				} else dispatch({
+					type: "read",
+					chatId: chat.id
+				});
+			}
+			return true;
+		}
 		function personalCommand(app, command, message) {
 			app.commands.submit(command).then((receipt) => {
 				if (receipt !== null) app.ui.toast(message);
@@ -8312,7 +8376,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		/** Conversation list root tab (the app's default page). */
 		function ChatsScreen() {
-			const { t, state, dispatch, commands, ui, capability, guide, folderId, expandedCommunities } = useImApp();
+			const app = useImApp();
+			const { t, state, commands, ui, capability, guide, folderId, expandedCommunities } = app;
 			const folder = folderById(state, folderId);
 			const rows = listRows(state, folderId);
 			const offline = folder === void 0 || folder.id === "all" ? state.offlineCommunities ?? [] : [];
@@ -8328,17 +8393,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 			const openDiscovery = () => ui.push({ name: "discovery" });
 			const markAllRead = async () => {
-				for (const chat of visibleChats(state).filter((chat) => chat.kind !== "saved" && chatUnread(state, chat) > 0)) if (chat.allowedActions) {
-					if (!await commands.submit({
-						action: "im.personal.update",
-						chatId: chat.id,
-						operation: "mark-read"
-					})) return;
-				} else dispatch({
-					type: "read",
-					chatId: chat.id
-				});
-				ui.toast(t("All chats marked as read"));
+				if (await markChatsRead(app, visibleChats(state))) ui.toast(t("All chats marked as read"));
 			};
 			const openOverflow = (event) => {
 				ui.sheet({
@@ -12486,76 +12541,127 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 		}
 		// src/client/im/community-screen.tsx
-		/** Number of member previews shown before the "view all" row. */
-		const MEMBER_PREVIEW = 8;
-		/** Community drill-in. */
+		function personalChats(chats, live) {
+			return chats.filter((chat) => chat.kind !== "saved" && (!live || chat.allowedActions));
+		}
+		function CommunityUnavailable() {
+			const { t } = useImApp();
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+				icon: "community",
+				title: t("This community is not available."),
+				text: t("Go back to the chat list and reopen the community if it is still listed.")
+			});
+		}
+		/** Community overview and shortcuts to its controls. */
 		function CommunityScreen({ communityId }) {
-			const { t, state, commands, ui } = useImApp();
+			const app = useImApp();
+			const { t, state, commands, ui } = app;
 			const community = communityById(state, communityId);
-			const directory = useImView("members", communityId, community?.site !== void 0 && community.isMember);
+			const title = t("Community control panel");
 			if (community === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
 				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
-					title: t("Community"),
-					onBack: () => ui.back()
+					title,
+					onBack: ui.back
 				}),
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
-					icon: "community",
-					title: t("This community is not available."),
-					text: t("It may have been removed from this device.")
-				})
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityUnavailable, {})
 			});
 			const chats = communityChats(state, community).filter((chat) => chat.archived !== true);
-			const members = state.features ? directory.page?.items ?? [] : communityMembers(state, community);
+			const unread = communityUnread(state, community);
 			const joined = community.isMember;
+			const site = community.site;
 			const canChangeMembership = community.ownerId !== state.me.id;
-			const operations = communityOperations(state, community.id);
+			const canEditProfile = site !== void 0 && state.discovery?.accounts?.some((account) => account.origin === site && account.signedIn);
+			const operations = communityOperations(state, communityId);
+			const shortcuts = [];
+			if (!state.features || joined && site !== void 0) shortcuts.push({
+				id: "members",
+				icon: "users",
+				label: t("Members"),
+				onClick: () => ui.push({
+					name: "community-members",
+					communityId
+				})
+			});
+			if (personalChats(chats, !!state.features).length > 0) shortcuts.push({
+				id: "notifications",
+				icon: "bell",
+				label: t("Notifications"),
+				onClick: () => ui.push({
+					name: "community-notifications",
+					communityId
+				})
+			});
+			if (community.canManage && community.joinPolicy !== void 0) shortcuts.push({
+				id: "invitations",
+				icon: "add-user",
+				label: t("Invitations"),
+				onClick: () => ui.push({
+					name: "community-invites",
+					communityId
+				})
+			});
+			if (operations !== null) shortcuts.push({
+				id: "operations",
+				icon: "settings",
+				label: t("Channel operations"),
+				onClick: () => ui.push({
+					name: "community-operations",
+					communityId
+				})
+			});
 			const toggleMembership = async () => {
 				if (await commands.submit({
 					action: joined ? "im.community.leave" : "im.community.join",
-					communityId: community.id
+					communityId
 				}) !== null) ui.toast(joined ? t("Left the community") : t("Joined the community"));
 			};
-			const viewMember = (userId) => userId === state.me.id ? ui.reset("profile") : ui.push({
-				name: "user",
-				userId
-			});
-			const viewAllMembers = () => {
-				ui.sheet({
-					title: t("Members"),
-					subtitle: t("{count} members", { count: community.memberCount }),
-					items: members.map((member) => ({
-						id: member.id,
-						label: member.name,
-						hint: presenceText(member, t),
-						icon: "profile",
-						onSelect: () => viewMember(member.id)
-					}))
-				});
+			const markAllRead = async () => {
+				if (await markChatsRead(app, chats)) ui.toast(t("Community chats marked as read"));
 			};
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
 				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
-					title: t("Community"),
+					title,
 					onBack: ui.back,
 					actions: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(FavoriteButton, {
 						kind: "community",
-						targetId: community.id,
+						targetId: communityId,
 						title: community.title
 					})
 				}),
 				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-					className: "dshc-im-pane",
+					className: "dshc-im-pane dshc-im-community-panel",
 					children: [
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Hero, {
-							name: community.title,
-							color: community.color,
-							title: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: community.title }),
-							meta: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [community.site === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: addressHost(community.site) }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("{count} members", { count: community.memberCount }) })] }),
-							badges: joined ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-								className: "dshc-im-badge dshc-im-badge--accent",
-								children: t("Joined")
-							}) : void 0,
-							description: community.description
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-community-panel__overview",
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "dshc-im-community-panel__identity",
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Avatar, {
+									name: community.title,
+									color: community.color,
+									size: "lg"
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+									className: "dshc-im-community-panel__details",
+									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h3", {
+										className: "dshc-im-community-panel__name",
+										children: community.title
+									}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+										className: "dshc-im-community-panel__meta",
+										children: [
+											/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("{count} members", { count: community.memberCount }) }),
+											site === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: addressHost(site) }),
+											joined ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+												className: "dshc-im-badge dshc-im-badge--accent",
+												children: t("Joined")
+											}) : null
+										]
+									})]
+								})]
+							}), community.description ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+								className: "dshc-im-community-panel__description",
+								children: community.description
+							}) : null]
 						}),
+						shortcuts.length > 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(QuickActions, { actions: shortcuts }) : null,
 						canChangeMembership && !joined ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 							className: "dshc-im-pad",
 							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
@@ -12564,82 +12670,144 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 								onClick: () => void toggleMembership()
 							})
 						}) : null,
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
-							title: t("Community chats"),
-							children: chats.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-								className: "dshc-im-pad",
-								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
-									icon: "chats",
-									title: t("No chats in this community yet.")
-								})
-							}) : chats.map((chat) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatRow, { chat }, chat.id))
-						}),
-						community.canManage ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-							icon: "link",
-							title: t("Discovery and invitations"),
-							chevron: true,
-							onClick: () => ui.push({
-								name: "community-invites",
-								communityId
-							})
+						chats.length > 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+							icon: "checks",
+							title: t("Mark all as read"),
+							right: unread > 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(UnreadBadge, { count: unread }) : void 0,
+							disabled: commands.busy || unread === 0,
+							onClick: () => void markAllRead()
 						}) }) : null,
-						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
-							title: t("Members"),
-							children: [
-								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PageFeedback, {
-									...directory,
-									busy: directory.loading
-								}),
-								members.length === 0 ? directory.loading || directory.failure && !directory.page ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-									className: "dshc-im-emptyinline",
-									children: t("No members published for this community.")
-								}) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [(state.features ? members : members.slice(0, MEMBER_PREVIEW)).map((member) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PersonRow, {
-									user: member,
-									subtitle: presenceText(member, t),
-									onClick: () => viewMember(member.id)
-								}, member.id)), !state.features && members.length > MEMBER_PREVIEW ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
-									type: "button",
-									className: "dshc-im-morelink",
-									onClick: viewAllMembers,
-									children: t("View all members")
-								}) : null] }),
-								directory.more ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-									label: t("Load more members"),
-									onClick: directory.more,
-									disabled: directory.busy
-								}) : null
-							]
-						}),
-						operations !== null ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						operations?.canCreate ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
 							title: t("Community management"),
-							children: [operations.canCreate ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-								icon: "add",
-								title: t("Add chat"),
-								chevron: true,
-								onClick: () => ui.compose(community.id)
-							}) : null, /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-								icon: "settings",
-								title: t("Channel operations"),
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "users",
+								title: t("Create group"),
 								chevron: true,
 								onClick: () => ui.push({
-									name: "community-operations",
+									name: "create",
+									kind: "group",
+									communityId
+								})
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "channel",
+								title: t("Create channel"),
+								chevron: true,
+								onClick: () => ui.push({
+									name: "create",
+									kind: "channel",
 									communityId
 								})
 							})]
 						}) : null,
-						canChangeMembership && joined ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-							className: "dshc-im-pad",
-							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-								className: "dshc-im-guide__hint",
-								children: t("Leaving ends your membership and access to the community’s member-only rooms.")
-							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
-								label: t("Leave community"),
-								tone: "danger",
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+							title: t("Community chats"),
+							children: chats.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+								className: "dshc-im-emptyinline",
+								children: t("No chats in this community yet.")
+							}) : chats.map((chat) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatRow, { chat }, chat.id))
+						}),
+						joined && (canEditProfile || canChangeMembership) ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+							title: t("Membership"),
+							children: [canEditProfile ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "profile",
+								title: t("Edit community profile"),
+								chevron: true,
+								onClick: () => ui.push({
+									name: "settings",
+									page: "edit-profile",
+									origin: site
+								})
+							}) : null, canChangeMembership ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								icon: "back",
+								tone: "error",
+								title: t("Leave community"),
+								danger: true,
 								disabled: commands.busy,
-								onClick: () => void toggleMembership()
-							})]
+								onClick: () => confirmAction(app, {
+									title: t("Leave community"),
+									subtitle: t("Leaving ends your membership and access to the community’s member-only rooms."),
+									label: t("Leave community"),
+									icon: "back",
+									onConfirm: () => void toggleMembership()
+								})
+							}) : null]
 						}) : null
 					]
+				})
+			});
+		}
+		function CommunityMembersScreen({ communityId }) {
+			const { t, state, ui } = useImApp();
+			const community = communityById(state, communityId);
+			const live = !!state.features;
+			const directory = useImView("members", communityId, live && !!community?.site && community.isMember);
+			const members = !community ? [] : live ? directory.page?.items ?? [] : communityMembers(state, community);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Members"),
+					subtitle: community?.title,
+					onBack: ui.back
+				}),
+				children: community === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityUnavailable, {}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-im-pane",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+						title: t("{count} members", { count: community.memberCount }),
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PageFeedback, {
+								...directory,
+								busy: directory.loading
+							}),
+							members.map((member) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PersonRow, {
+								user: member,
+								subtitle: presenceText(member, t),
+								onClick: () => member.id === state.me.id ? ui.reset("profile") : ui.push({
+									name: "user",
+									userId: member.id
+								})
+							}, member.id)),
+							members.length === 0 && !directory.loading && !directory.failure ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+								className: "dshc-im-emptyinline",
+								children: t("No members published for this community.")
+							}) : null,
+							directory.more ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+								label: t("Load more members"),
+								onClick: directory.more,
+								disabled: directory.busy
+							}) : null
+						]
+					})
+				})
+			});
+		}
+		function CommunityNotificationsScreen({ communityId }) {
+			const { t, state, commands, ui } = useImApp();
+			const community = communityById(state, communityId);
+			const chats = community ? personalChats(communityChats(state, community).filter((chat) => chat.archived !== true), !!state.features) : [];
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Screen, {
+				header: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ScreenHeader, {
+					title: t("Community notifications"),
+					subtitle: community?.title,
+					onBack: ui.back
+				}),
+				children: community === void 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityUnavailable, {}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-im-pane",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: t("Mute chats"),
+						children: chats.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+							className: "dshc-im-emptyinline",
+							children: t("No joined chats to mute.")
+						}) : chats.map((chat) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ToggleRow, {
+							title: chatTitle(chat),
+							checked: chat.muted === true,
+							disabled: commands.busy,
+							onChange: (value) => void commands.submit({
+								action: "im.personal.update",
+								chatId: chat.id,
+								operation: "mute",
+								value
+							})
+						}, chat.id))
+					})
 				})
 			});
 		}
@@ -16247,6 +16415,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				case "operations": return JSON.stringify([name, route.chatId]);
 				case "user": return JSON.stringify([name, route.userId]);
 				case "community":
+				case "community-members":
+				case "community-notifications":
 				case "community-operations":
 				case "community-invites": return JSON.stringify([name, route.communityId]);
 				case "discovery-address": return JSON.stringify([name, route.mode]);
@@ -22372,6 +22542,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				if (route.name === "user") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(UserProfileScreen, { userId: route.userId });
 				if (route.name === "notifications") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(HostNotificationsScreen, { notices });
 				if (route.name === "community") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityScreen, { communityId: route.communityId });
+				if (route.name === "community-members") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityMembersScreen, { communityId: route.communityId });
+				if (route.name === "community-notifications") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityNotificationsScreen, { communityId: route.communityId });
 				if (route.name === "discovery") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DiscoveryScreen, {});
 				if (route.name === "discovery-address") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DiscoveryAddressScreen, {
 					mode: route.mode,
@@ -23389,11 +23561,15 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Blocked users, last seen": "黑名单、最后上线时间",
 			"Chat detail tabs": "会话详情标签页",
 			"Community chats": "社区会话",
+			"Community chats marked as read": "本社区的会话已标为已读",
+			"Community control panel": "社区控制面板",
 			"Community controls are in the hub.": "社区控制在社区枢纽中。",
 			"Community management": "社区管理",
+			"Community notifications": "社区通知",
 			"Community settings": "社区设置",
 			"Edit info": "编辑信息",
 			"Everyone is already a member.": "所有人都已在群里。",
+			"Go back to the chat list and reopen the community if it is still listed.": "请返回会话列表，若该社区仍在列表中，请重新打开。",
 			Hidden: "已隐藏",
 			Info: "信息",
 			"Interface language": "界面语言",
@@ -23407,15 +23583,19 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Joined the community": "已加入社区",
 			Language: "语言",
 			"Leave chat": "退出会话",
+			"Leaving ends your membership and access to the community’s member-only rooms.": "退出后将解除成员关系，并失去对本社区成员专属会话的访问权限。",
 			"Left the community": "已退出社区",
 			"Linked chats open in place.": "关联会话会在原位置打开。",
 			"Linked community": "关联社区",
 			"Member permissions": "成员权限",
+			Membership: "成员身份",
 			"More actions": "更多操作",
+			"Mute chats": "会话静音",
 			"Mute for {duration}": "静音 {duration}",
 			"Muted for {duration}": "已静音 {duration}",
 			"No chats in this community yet.": "该社区还没有会话。",
 			"No invite link is set for this chat.": "该会话未设置邀请链接。",
+			"No joined chats to mute.": "你还没有加入可静音的会话。",
 			"No members published for this chat.": "该会话没有公开成员。",
 			"No members published for this community.": "该社区没有公开成员。",
 			"No shared files yet.": "还没有分享文件。",

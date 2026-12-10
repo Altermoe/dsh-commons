@@ -296,6 +296,7 @@ test('favorites reopen saved messages, communities, channels, groups and users a
   await back.click();
   await back.click();
 
+  await main.getByRole('button', { name: 'Members', exact: true }).click();
   await main.getByRole('button', { name: /^沈亦/u }).click();
   const userStar = main.getByRole('button', { name: 'Favorite 沈亦' });
   await userStar.click();

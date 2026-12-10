@@ -37,6 +37,26 @@ export function openChat(app: ImAppContextValue, chat: ImChat): void {
   app.ui.push({ name: 'chat', chatId: chat.id });
 }
 
+/** Mark the supplied unread conversations as read using their existing storage. */
+export async function markChatsRead(app: ImAppContextValue, chats: readonly ImChat[]) {
+  const { commands, dispatch, state } = app;
+  for (const chat of chats) {
+    if (chat.kind === 'saved' || chatUnread(state, chat) === 0) continue;
+    if (chat.allowedActions) {
+      const last = lastMessage(state, chat.id);
+      const receipt = await commands.submit(
+        last
+          ? { action: 'im.personal.update', chatId: chat.id, operation: 'read', messageId: last.id }
+          : { action: 'im.personal.update', chatId: chat.id, operation: 'mark-read' },
+      );
+      if (!receipt) return false;
+    } else {
+      dispatch({ type: 'read', chatId: chat.id });
+    }
+  }
+  return true;
+}
+
 function personalCommand(app: ImAppContextValue, command: ImCommand, message: string) {
   void app.commands.submit(command).then((receipt) => {
     if (receipt !== null) app.ui.toast(message);

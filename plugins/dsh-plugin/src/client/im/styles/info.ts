@@ -45,6 +45,39 @@ export const INFO_CSS = `
 .dshc-im-quick__btn--on{color:var(--dshc-im-accent)}
 .dshc-im-quick__label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* -- Community control panel ---------------------------------------------- */
+.dshc-im-community-panel{
+  container:dshc-community / inline-size;box-sizing:border-box;max-width:640px;
+  padding:16px 6px 20px;
+}
+.dshc-im-community-panel__overview{
+  display:flex;flex-direction:column;gap:10px;margin:0 12px 2px;padding:14px;
+  border:1px solid var(--dshc-im-hairline);border-radius:14px;background:var(--dshc-surface);
+}
+.dshc-im-community-panel__identity{display:flex;align-items:center;gap:12px;min-width:0}
+.dshc-im-community-panel__identity>.dshc-im-avatar{border-radius:16px}
+.dshc-im-community-panel__details{display:flex;flex-direction:column;gap:5px;min-width:0}
+.dshc-im-community-panel__name{
+  margin:0;font-size:19px;font-weight:700;line-height:1.2;text-wrap:balance;overflow-wrap:anywhere;
+}
+.dshc-im-community-panel__meta{
+  display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;
+  font-size:12px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;
+}
+.dshc-im-community-panel__description{
+  margin:0;font-size:13px;color:var(--dsw-alias-label-secondary);
+  white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.dshc-im-community-panel .dshc-im-quick{
+  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:10px 12px 4px;
+}
+.dshc-im-community-panel .dshc-im-quick__btn{
+  max-width:none;min-height:62px;justify-content:center;padding:8px 3px;
+  border:1px solid var(--dshc-im-hairline);color:var(--dshc-text);font-weight:500;
+}
+.dshc-im-community-panel .dshc-im-quick__btn>svg{color:var(--dshc-im-accent)}
+.dshc-im-community-panel .dshc-im-quick__label{white-space:normal;overflow-wrap:anywhere}
+
 /* -- People and conversation rows ----------------------------------------- */
 .dshc-im-list{
   display:flex;flex-direction:column;margin:0 12px;border-radius:14px;overflow:hidden;

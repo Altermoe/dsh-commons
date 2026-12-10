@@ -30,7 +30,11 @@ import type { ImAction } from './actions.js';
 import { ArchivedScreen, ChatsScreen } from './chats-screen.js';
 import { ChatSearchScreen } from './chat-search-screen.js';
 import { ChatScreen } from './chat-screen.js';
-import { CommunityScreen } from './community-screen.js';
+import {
+  CommunityMembersScreen,
+  CommunityNotificationsScreen,
+  CommunityScreen,
+} from './community-screen.js';
 import { FavoritesScreen } from './favorites-screen.js';
 import {
   CommunityPreviewScreen,
@@ -665,6 +669,10 @@ export function ImApp({
     if (route.name === 'user') return <UserProfileScreen userId={route.userId} />;
     if (route.name === 'notifications') return <HostNotificationsScreen notices={notices} />;
     if (route.name === 'community') return <CommunityScreen communityId={route.communityId} />;
+    if (route.name === 'community-members')
+      return <CommunityMembersScreen communityId={route.communityId} />;
+    if (route.name === 'community-notifications')
+      return <CommunityNotificationsScreen communityId={route.communityId} />;
     if (route.name === 'discovery') return <DiscoveryScreen />;
     if (route.name === 'discovery-address')
       return <DiscoveryAddressScreen mode={route.mode} initialAddress={route.address} />;

@@ -17,11 +17,16 @@
  *     below 260px and the mini rule must win the cascade.
  * @module
  */
-import { PANEL_BREAKPOINTS, SECTION_NAV_WIDTH, SPLIT_LAYOUT_BREAKPOINT } from './layout.js';
+import {
+  COMMUNITY_SHORTCUT_ROW_WIDTH,
+  PANEL_BREAKPOINTS,
+  SECTION_NAV_WIDTH,
+  SPLIT_LAYOUT_BREAKPOINT,
+} from './layout.js';
 
 const { compact, regular, wide, expanded } = PANEL_BREAKPOINTS;
 
-/** Named container the panel root establishes; every query below targets it. */
+/** Named container the panel root establishes for the panel bands. */
 const CONTAINER = 'dshc-panel';
 
 /**
@@ -317,11 +322,20 @@ const SPLIT = `
 }
 `;
 
+const COMMUNITY = `
+@container dshc-community (inline-size < ${COMMUNITY_SHORTCUT_ROW_WIDTH}px){
+  .dshc-root .dshc-im-community-panel .dshc-im-quick:has(>.dshc-im-quick__btn:nth-child(3)){
+    grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .dshc-root .dshc-im-community-panel .dshc-im-quick__btn:nth-child(3):last-child{grid-column:1/-1}
+}
+`;
+
 /**
  * The responsive layer, ordered from base-side rules outward. `mini` follows
  * `compact` on purpose: both match under 260px and mini must refine it.
  */
-export const RESPONSIVE_CSS = `${COMPACT}\n${MINI}\n${WIDE}\n${EXPANDED}\n${SPLIT}\n`;
+export const RESPONSIVE_CSS = `${COMPACT}\n${MINI}\n${WIDE}\n${EXPANDED}\n${SPLIT}\n${COMMUNITY}\n`;
 
 /** Container name the panel root establishes and this layer queries. */
 export const PANEL_CONTAINER_NAME = CONTAINER;

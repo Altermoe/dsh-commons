@@ -297,3 +297,9 @@ Chromium 产物回归逐页检查社区账号和本地账号模式下的设置�
 会话搜索跳转到命中消息后仍保留草稿，同一会话内回到最新位置保持页面实例。全局搜索进入结果再返回时恢复关键词、筛选和结果按钮焦点。[搜索与草稿回归](../../plugins/dsh-plugin/tests/browser/panel-navigation.spec.mjs) · [导航壳](../../plugins/dsh-plugin/src/client/im/app.tsx)
 
 在 DSH Web 0.2.3-alpha.4 的隔离 profile 中用 Chromium 验证 460 CSS px 右栏。键盘从「聊天」切到「我的」，进入插件设置再返回，记录到相同的方向、时长和焦点。启用减少动态效果后重跑，页面直接显示终态，焦点顺序一致。未捕获的页面错误为零。[宿主安装步骤](../guides/dsh-plugin.md#1-安装) · [Desktop 验证缺口](gaps.md)
+
+## 29. 2026-12-10 · 社区控制面板
+
+在隔离的 DSH Web profile 中安装重建后的插件，连接本机 PGlite 社区站点。从聊天列表打开社区，核对成员目录、邀请、频道运营及创建频道时的社区预选，编辑资料时选中当前社区的站点。切换一个会话的静音后返回再进入，保存值仍在。将本社区两个各有一条未读的会话全部标为已读，另一社区的一条未读保留。[控制面板实现](../../plugins/dsh-plugin/src/client/im/community-screen.tsx) · [宿主安装步骤](../guides/dsh-plugin.md#1-安装)
+
+Chromium 离线回归覆盖快捷入口权限、两列与单行排列、键盘返回焦点、退出确认，以及批量已读和静音的作用范围。[浏览器回归](../../plugins/dsh-plugin/tests/browser/community-dashboard.spec.mjs) · [Desktop 验证缺口](gaps.md)

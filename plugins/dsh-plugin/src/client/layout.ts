@@ -39,6 +39,9 @@ export const PANEL_BREAKPOINTS = {
 /** Above this panel width, the section navigation and detail sit side by side. */
 export const SPLIT_LAYOUT_BREAKPOINT = 500;
 
+/** Minimum detail-pane content width for four community shortcuts on one row. */
+export const COMMUNITY_SHORTCUT_ROW_WIDTH = 316;
+
 /** Section navigation widths in CSS pixels, also capped at half the panel. */
 export const SECTION_NAV_WIDTH = { min: 144, initial: 220, max: 320 } as const;
 
