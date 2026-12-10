@@ -20331,6 +20331,49 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			].includes(result.state) || typeof result.administrator !== "boolean" || setupCode !== void 0 && result.administrator !== true) throw new Error("DSH could not confirm administrator access. Check the node status and try again.");
 			return result;
 		}
+		const NODE_COMMUNITY_OPERATOR_UNCONFIRMED = "The node could not confirm the community operator request. Reopen the community and try again.";
+		async function requestNodeCommunityOperators(input) {
+			const result = await postJson("admin/community-operators", input);
+			if (result === null) throw new Error(NODE_COMMUNITY_OPERATOR_UNCONFIRMED);
+			return result;
+		}
+		function readNodeCommunitySpaces(target, search = {}) {
+			return requestNodeCommunityOperators({
+				action: "spaces",
+				target,
+				...search
+			});
+		}
+		function readNodeCommunityMembers(target, communityId, search = {}) {
+			return requestNodeCommunityOperators({
+				action: "members",
+				target,
+				communityId,
+				...search
+			});
+		}
+		function grantNodeCommunityOperator(target, communityId, accountId) {
+			return requestNodeCommunityOperators({
+				action: "grant",
+				target,
+				communityId,
+				accountId
+			});
+		}
+		function nodeCommunityOperatorFailure(t, failure) {
+			if (failure.code === "AUDIENCE_MISMATCH" || isNodeCredentialFailure(failure)) return nodeSettingsFailure(t, failure);
+			const message = {
+				IM_NOT_FOUND: "The community member list changed. Search again and select a current member.",
+				IM_CONFLICT: "The node cannot grant operating permissions in this community. Ask the node administrator to check that its service package is active.",
+				NOT_FOUND: "This node does not offer community operator grants. Ask the node administrator to check that the community service is enabled and the node is up to date.",
+				IM_FEATURE_UNAVAILABLE: "This node does not offer community operator grants. Ask the node administrator to check that the community service is enabled and the node is up to date.",
+				INTERNAL_ERROR: NODE_COMMUNITY_OPERATOR_UNCONFIRMED
+			}[failure.code];
+			return message ? {
+				...failure,
+				message: t(message)
+			} : managedNodeFailure(t, failure);
+		}
 		const NODE_ERRORS = {
 			UNAUTHENTICATED: "The node rejected the credential. Ask its administrator to check the token and authentication method. IAM tokens need dsh.admin permission.",
 			SCOPE_INSUFFICIENT: "This credential lacks node management permission. Ask the node administrator for an admin token or an IAM token with dsh.admin permission.",
@@ -20376,6 +20419,221 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				...failure,
 				message: t(message)
 			};
+		}
+		// src/client/im/node-community-operators.tsx
+		function useDirectory(read) {
+			const [text, setText] = (0, react.useState)("");
+			const q = text.trim() || void 0;
+			const [state, run] = useRequest(true, q);
+			const search = (0, react.useCallback)((cursor, previous = []) => run(async () => {
+				const result = await read({
+					q,
+					cursor
+				});
+				return {
+					...result,
+					items: [...previous, ...result.items]
+				};
+			}), [
+				q,
+				read,
+				run
+			]);
+			(0, react.useEffect)(() => {
+				const timer = setTimeout(() => void search(), q ? 250 : 0);
+				return () => clearTimeout(timer);
+			}, [q, search]);
+			const { data } = state;
+			return {
+				text,
+				setText,
+				state,
+				reload: () => void search(),
+				loadMore: data?.next ? () => void search(data.next, data.items) : void 0,
+				replace(item) {
+					if (data) {
+						const items = data.items.map((entry) => entry.id === item.id ? item : entry);
+						run(async () => ({
+							...data,
+							items
+						}));
+					}
+				}
+			};
+		}
+		function DirectoryFailure({ failure, onRetry, onCredentialRejected }) {
+			const { t } = useImApp();
+			const rejected = isNodeCredentialFailure(failure);
+			const { code, message } = nodeCommunityOperatorFailure(t, failure);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(InfoNote, {
+				role: "alert",
+				children: [
+					code,
+					" · ",
+					message
+				]
+			}), rejected ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+				label: t("Return to node list"),
+				onClick: onCredentialRejected
+			}) : onRetry ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+				label: t("Retry"),
+				onClick: onRetry
+			}) : null] });
+		}
+		function Directory({ directory, label, empty, row, onCredentialRejected }) {
+			const { t } = useImApp();
+			const { state, reload, loadMore } = directory;
+			const failed = state.phase === "error";
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+					label,
+					value: directory.text,
+					onChange: directory.setText,
+					maxLength: 120,
+					autoComplete: "off"
+				}),
+				isInitialRequest(state) && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
+					t,
+					count: 1
+				}),
+				state.data?.items.map(row),
+				state.phase === "ready" && state.data?.items.length === 0 && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: empty }),
+				failed && state.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DirectoryFailure, {
+					failure: state.error,
+					onRetry: reload,
+					onCredentialRejected
+				}),
+				loadMore && !failed && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+					label: t("Load more"),
+					disabled: state.phase === "loading",
+					onClick: loadMore
+				})
+			] });
+		}
+		function CommunityPicker({ target, onSelect, onCredentialRejected }) {
+			const { t } = useImApp();
+			const directory = useDirectory((0, react.useCallback)((query) => readNodeCommunitySpaces(target, query), [target]));
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Directory, {
+				directory,
+				label: t("Search communities"),
+				empty: t("No matching communities on this node."),
+				onCredentialRejected,
+				row: (community) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+					title: community.title,
+					icon: "community",
+					chevron: true,
+					disabled: directory.state.phase !== "ready",
+					onClick: () => onSelect(community)
+				}, community.id)
+			});
+		}
+		const ROLE_LABELS = {
+			owner: "Owner",
+			admin: "Admin",
+			member: "Member"
+		};
+		function MemberPicker({ target, community, onChangeCommunity, onCredentialRejected }) {
+			const { t, ui } = useImApp();
+			const directory = useDirectory((0, react.useCallback)((query) => readNodeCommunityMembers(target, community.id, query), [target, community.id]));
+			const [grantRevision, setGrantRevision] = (0, react.useState)(0);
+			const [granting, grant] = useRequest(false, String(grantRevision));
+			const busy = granting.phase === "loading";
+			const credentialRejected = granting.error && isNodeCredentialFailure(granting.error);
+			const mounted = (0, react.useRef)(false);
+			(0, react.useLayoutEffect)(() => {
+				mounted.current = true;
+				return () => {
+					mounted.current = false;
+				};
+			}, []);
+			const authorize = (member) => {
+				const account = t("Account ending in {suffix}", { suffix: member.id.slice(-8) });
+				ui.sheet({
+					title: t("Grant community management"),
+					subtitle: t("Grant {member} ({account}) access to discovery settings and invitations for {community}?", {
+						member: member.displayName,
+						account,
+						community: community.title
+					}),
+					items: [{
+						id: "grant-community-management",
+						icon: "shield",
+						label: t("Grant access"),
+						onSelect: () => {
+							if (!mounted.current) {
+								ui.toast(t("The community selection changed. Choose the community and member again."));
+								return;
+							}
+							grant(() => grantNodeCommunityOperator(target, community.id, member.id)).then((authorized) => {
+								if (!authorized) return;
+								directory.replace(authorized);
+								ui.toast(t("Community management granted to {member}.", { member: authorized.displayName }));
+							});
+						}
+					}]
+				});
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("fieldset", {
+					className: "dshc-im-commons-fields",
+					disabled: busy || !!credentialRejected,
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+						title: community.title,
+						icon: "community",
+						right: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+							label: t("Change community"),
+							onClick: onChangeCommunity
+						})
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Directory, {
+						directory,
+						label: t("Search members by display name"),
+						empty: t("No active members match your search."),
+						onCredentialRejected,
+						row: (member) => {
+							const description = [
+								t(ROLE_LABELS[member.role]),
+								t("Account ending in {suffix}", { suffix: member.id.slice(-8) }),
+								...member.canManage ? [t("Already authorized")] : []
+							].join(" · ");
+							return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								title: member.displayName,
+								subtitle: description,
+								ariaDescription: description,
+								icon: member.canManage ? "shield" : "profile",
+								disabled: member.canManage || directory.state.phase !== "ready",
+								onClick: () => authorize(member)
+							}, member.id);
+						}
+					})]
+				}),
+				busy && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, {
+					role: "status",
+					children: t("Granting community management…")
+				}),
+				granting.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(DirectoryFailure, {
+					failure: granting.error,
+					onRetry: () => {
+						setGrantRevision((revision) => revision + 1);
+						directory.reload();
+					},
+					onCredentialRejected
+				})
+			] });
+		}
+		function NodeCommunityOperators(props) {
+			const { t } = useImApp();
+			const [community, setCommunity] = (0, react.useState)();
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+				title: t("Community operator grants"),
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("Grant an active member access to discovery settings and invitations for one community. The member must verify their Passkey in Community accounts.") }), community ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(MemberPicker, {
+					...props,
+					community,
+					onChangeCommunity: () => setCommunity(void 0)
+				}, community.id) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommunityPicker, {
+					...props,
+					onSelect: setCommunity
+				})]
+			});
 		}
 		// src/client/im/node-credential-actions.tsx
 		function CredentialForm({ target, auth, onSaved, onCancel, onReload }) {
@@ -20538,7 +20796,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		// ../../packages/protocol/dist/node-features.js
 		const NODE_SERVER_FEATURES = {
 			"node.root-admin": "0.1.0",
-			"node.settings": "0.1.0"
+			"node.settings": "0.1.0",
+			"community.operator-grants": "0.1.0"
 		};
 		const versionPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
 		function serverVersionAtLeast(current, required) {
@@ -21077,6 +21336,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						target,
 						onGranted
 					}),
+					administrator && !waitingForAccess && !status.error && active?.features?.["community.operator-grants"] === "supported" && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(NodeCommunityOperators, {
+						target,
+						onCredentialRejected
+					}),
 					administrator && finishGuide && !waitingForAccess && !status.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 						className: "dshc-im-settings-actions",
 						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
@@ -21093,6 +21356,11 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const { selected, guideEndpoint } = route;
 			const remote = selected === "local" ? void 0 : selected;
 			const local = capability.status.data?.node;
+			const [localIdentity, setLocalIdentity] = (0, react.useState)();
+			if (local?.nodeId && localIdentity?.nodeId !== local.nodeId) setLocalIdentity({
+				nodeId: local.nodeId,
+				key: localIdentity && local.nodeId
+			});
 			const endpoint = remote?.endpoint ?? local?.endpoint;
 			const target = (0, react.useMemo)(() => remote ? {
 				id: remote.id,
@@ -21131,7 +21399,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				edit,
 				onCredentialRejected: returnFromCredentialRejection,
 				finishGuide: guideEndpoint !== void 0 && communitySiteOrigin(endpoint) === guideEndpoint
-			}, JSON.stringify(remote ? [remote.id, remote.revision] : [endpoint, local?.nodeId]));
+			}, JSON.stringify(remote ? [remote.id, remote.revision] : [endpoint, localIdentity?.key]));
 		}
 		// src/client/im/ops/screen.tsx
 		const AUDIT_LABELS = {
@@ -24135,6 +24403,25 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Edit node": "编辑节点",
 			"Save node": "保存节点",
 			"Node settings": "节点设置",
+			"Community operator grants": "社区运营授权",
+			"Grant an active member access to discovery settings and invitations for one community. The member must verify their Passkey in Community accounts.": "允许一位当前成员管理指定社区的发现设置与邀请。成员须在「社区账号」验证通行密钥。",
+			"Search communities": "搜索社区",
+			"No matching communities on this node.": "此节点没有符合搜索条件的社区。",
+			"Change community": "更改社区",
+			"Search members by display name": "按显示名搜索成员",
+			"No active members match your search.": "没有符合搜索条件的当前成员。",
+			"Account ending in {suffix}": "账号 ID 尾号 {suffix}",
+			"Already authorized": "已获授权",
+			"Grant community management": "授予社区管理权限",
+			"Grant {member} ({account}) access to discovery settings and invitations for {community}?": "授予 {member}（{account}）管理「{community}」发现设置与邀请的权限？",
+			"Grant access": "授予权限",
+			"The community selection changed. Choose the community and member again.": "所选社区已变化。请重新选择社区和成员。",
+			"Granting community management…": "正在授予社区管理权限…",
+			"Community management granted to {member}.": "已向 {member} 授予社区管理权限。",
+			"The community member list changed. Search again and select a current member.": "社区成员列表已变化。请重新搜索并选择当前成员。",
+			"The node cannot grant operating permissions in this community. Ask the node administrator to check that its service package is active.": "节点无法为此社区授予运营权限。请联系节点管理员检查服务包是否处于启用状态。",
+			"This node does not offer community operator grants. Ask the node administrator to check that the community service is enabled and the node is up to date.": "该节点未提供社区运营授权。请联系节点管理员确认社区服务已启用且节点已更新。",
+			"The node could not confirm the community operator request. Reopen the community and try again.": "节点无法确认社区运营授权请求。请重新打开社区后重试。",
 			"Could not check node features": "无法检查节点功能",
 			"Check the node address and connection, then retry. If the problem persists, ask the node administrator to verify the service and your credential.": "请检查节点地址和连接后重试。如果问题持续，请联系节点管理员检查服务和你的凭证。",
 			"Check again": "重新检测",

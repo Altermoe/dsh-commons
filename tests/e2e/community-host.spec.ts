@@ -8,6 +8,8 @@ import { setTimeout } from 'node:timers/promises';
 import { crc32, deflateSync } from 'node:zlib';
 import { apply } from '@dsh-commons/dsh-plugin';
 import type {
+  CommunityAdminMember,
+  CommunityAdminSpaces,
   CommunityGovernance,
   CommunityGovernanceAgentGrant,
   CommunityGovernanceDetail,
@@ -25,6 +27,7 @@ import {
   type CommunityControlAction,
 } from '../../plugins/dsh-plugin/src/control-community.ts';
 import { FakeCredentialStore, FakeDsh } from '../../plugins/dsh-plugin/src/testing/fake-dsh.ts';
+import type { ManagedNode } from '../../plugins/dsh-plugin/src/managed-nodes.ts';
 import {
   communityBackends,
   matrixAs,
@@ -337,6 +340,101 @@ it('completes the control handle community handoffs and retries sample creation 
       endpoint.close(),
       matrix.close(),
       rm(profile, { recursive: true, force: true }),
+    ]);
+  }
+});
+
+it('grants community management through the selected node and an active member search', async () => {
+  const [endpoint, matrix] = await Promise.all([edge(), communityBackends()]);
+  const profileDir = await mkdtemp(join(tmpdir(), 'dsh-community-operator-'));
+  const host = new FakeDsh({ profileDir });
+  let node: TestNode | undefined;
+  try {
+    const { origin } = endpoint;
+    node = await startNode({
+      DSH_COMMUNITY_ENABLED: 'true',
+      DSH_PUBLIC_BASE_URL: origin,
+      DSH_COMMUNITY_MATRIX_URL: matrix.url,
+      DSH_COMMUNITY_MATRIX_SERVER: 'homeserver.local',
+      DSH_COMMUNITY_MATRIX_AS_TOKEN: matrixAs,
+      DSH_COMMUNITY_MATRIX_HS_TOKEN: matrixHs,
+      DSH_S3_ENDPOINT: matrix.url,
+      DSH_S3_BUCKET: 'media-fixture',
+      DSH_S3_ACCESS_KEY_ID: s3Access,
+      DSH_S3_SECRET_ACCESS_KEY: s3Secret,
+    });
+    endpoint.state.backend = node.baseUrl;
+    const owner = new SiteClient(origin);
+    const member = new SiteClient(origin);
+    const ownerKey = new VirtualPasskey();
+    const memberKey = new VirtualPasskey();
+    const { accountId: ownerId } = await owner.login(ownerKey, 'create', 'DSH', 'Host owner');
+    const { accountId: memberId } = await member.login(memberKey, 'create', 'DSH', 'Host member');
+    const packageId = await node.app
+      .get(CommunityDirectory)
+      .bootstrap('operator-grants', 'Test package', ownerId);
+    await owner.login(ownerKey, 'operate', 'DSH');
+    const communityId = await owner.run({
+      action: 'im.community.create',
+      title: 'Observatory',
+      packageId,
+      slug: 'observatory',
+    });
+    await owner.run({
+      action: 'im.community.policy',
+      communityId,
+      expectedVersion: 1,
+      listed: false,
+      joinPolicy: 'open',
+    });
+    await member.run({ action: 'im.community.join', communityId });
+
+    await apply(host.ctx, { community: { enabled: false } });
+    const add = (body: object) =>
+      host.callJson<ManagedNode>(ROOT + '/admin/nodes', { method: 'POST', body });
+    const initial = await add({ name: 'Observatory node', endpoint: origin });
+    expect(initial.status).toBe(200);
+    const operators = <T = unknown>({ id, revision }: ManagedNode, input: object) =>
+      host.callJson<T>(ROOT + '/admin/community-operators', {
+        method: 'POST',
+        body: { ...input, target: { id, revision } },
+      });
+    expect(await operators(initial.body, { action: 'spaces' })).toMatchObject({
+      status: 403,
+      body: { error: { code: 'FORBIDDEN' } },
+    });
+    const saved = await add({ ...initial.body, token: ADMIN_TOKEN, nodeId: undefined });
+    expect(saved.status).toBe(200);
+    expect(
+      await operators<CommunityAdminSpaces>(saved.body, { action: 'spaces', q: 'OBSERVATORY' }),
+    ).toEqual({ status: 200, body: { items: [{ title: 'Observatory', id: communityId }] } });
+    const row = { id: memberId, displayName: 'Host member', role: 'member', canManage: false };
+    expect(
+      await operators(saved.body, { action: 'members', communityId, q: 'Host member' }),
+    ).toEqual({ status: 200, body: { items: [row] } });
+    expect(
+      await operators<CommunityAdminMember>(saved.body, {
+        action: 'grant',
+        communityId,
+        accountId: memberId,
+      }),
+    ).toEqual({ status: 200, body: { ...row, role: 'admin', canManage: true } });
+    expect(await member.good('/v1/community/me')).toMatchObject({
+      operatorValid: false,
+      communities: { items: [{ id: communityId, canManage: false }] },
+    });
+    await member.login(memberKey, 'operate', 'DSH');
+    expect(await member.good('/v1/community/me')).toMatchObject({
+      operatorValid: true,
+      communities: { items: [{ id: communityId, canManage: true }] },
+    });
+  } finally {
+    host.dispose();
+    await node?.close();
+    await Promise.all([
+      endpoint.close(),
+      matrix.close(),
+      rm(profileDir, { recursive: true, force: true }),
     ]);
   }
 });

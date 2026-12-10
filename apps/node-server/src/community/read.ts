@@ -281,7 +281,7 @@ export class CommunityRead {
     const pos = this.position(scope, actor, page.cursor);
     const result = await rows<Space & { member_count: string }>(
       tx,
-      sql`SELECT s.*, p.state AS package_state, m.role, m.state AS member_state,
+      sql`SELECT s.*, p.state AS package_state, m.role, m.state AS member_state, m.node_operator_granted_at,
         (SELECT count(*) FROM community_space_members member
           WHERE member.space_id = s.id AND member.state = 'active') AS member_count
       FROM community_space_members m JOIN community_spaces s ON s.id = m.space_id

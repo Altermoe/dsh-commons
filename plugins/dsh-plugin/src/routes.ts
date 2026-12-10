@@ -15,6 +15,14 @@ import {
   type NodeServerFeature,
   type NodeSettingsResponse,
 } from '@dsh-commons/protocol';
+import {
+  communityAdminGrantSchema,
+  communityAdminSearchSchema,
+  communityIdSchema,
+  type CommunityAdminMember,
+  type CommunityAdminMembers,
+  type CommunityAdminSpaces,
+} from '@dsh-commons/protocol/community';
 import { z, ZodError } from 'zod';
 import type { CommunityBridge } from './community/bridge.js';
 import type { CommonsControl } from './control.js';
@@ -58,6 +66,9 @@ export interface RouteHost {
   rootAdmin(input: RootAdminRequest): Promise<unknown>;
   managedNodeStatuses(input: ManagedNodeStatusRequest): Promise<{ nodes: ManagedNodeStatus[] }>;
   nodeSettings(input: NodeSettingsRequest): Promise<NodeSettingsResponse>;
+  nodeCommunityOperators(
+    input: NodeCommunityOperatorRequest,
+  ): Promise<CommunityAdminMember | CommunityAdminMembers | CommunityAdminSpaces>;
   readonly onboarding: OnboardingStorage;
   onboardingEligible(): Promise<boolean>;
   diagnostics(): object;
@@ -227,6 +238,20 @@ const nodeSettingsBodySchema = z.discriminatedUnion('action', [
     .strict(),
 ]);
 export type NodeSettingsRequest = z.output<typeof nodeSettingsBodySchema>;
+const nodeCommunityOperatorSchema = z.discriminatedUnion('action', [
+  communityAdminSearchSchema.extend({ action: z.literal('spaces'), target: adminTargetSchema }),
+  communityAdminSearchSchema.extend({
+    action: z.literal('members'),
+    target: adminTargetSchema,
+    communityId: communityIdSchema,
+  }),
+  communityAdminGrantSchema.extend({
+    action: z.literal('grant'),
+    target: adminTargetSchema,
+    communityId: communityIdSchema,
+  }),
+]);
+export type NodeCommunityOperatorRequest = z.output<typeof nodeCommunityOperatorSchema>;
 
 // Older clients omit target. New clients identify the connection shown in the form.
 const adminCommand = z.strictObject({ target: adminTargetSchema.optional() });
@@ -559,6 +584,20 @@ function routeSpecs(host: RouteHost): RouteSpec[] {
             'Could not read the node settings request. Select the node again and check the name and numeric limits.',
           );
         return jsonResponse(200, await host.nodeSettings(parsed.data));
+      }),
+    },
+    {
+      path: `${ADMIN_PATH}/community-operators`,
+      methods: ['POST'],
+      fetch: guard(async (request) => {
+        const parsed = nodeCommunityOperatorSchema.safeParse(
+          await readJson(request).catch(() => undefined),
+        );
+        if (!parsed.success)
+          throw protocolBadRequest(
+            'Could not read the community operator request. Select the node and community again, then check the search or select a current member.',
+          );
+        return jsonResponse(200, await host.nodeCommunityOperators(parsed.data));
       }),
     },
   );

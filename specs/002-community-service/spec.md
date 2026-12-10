@@ -43,6 +43,18 @@ applies_to: dsh.community/1
 
 声明 `features.interactions` 的节点支持群投票和消息反应。`im.messages.poll` 提交问题、选项和投票设置。投票七天后关闭，`im.messages.vote` 提交从零开始的选项编号，空列表撤回本人的票。`im.messages.react` 用 `selected` 设置本人的表情状态。历史页可附计数及本账号的选择。房间与社区资格决定哪些成员的选择计入聚合。 [交互事务与聚合](../../apps/node-server/src/community/interactions.ts) · [跨账号验证](../../tests/e2e/community-host.spec.ts)
 
+## 节点管理员授予社区运营权限
+
+启用社区服务并声明 `community.operator-grants` 的节点提供以下接口。每次请求均校验节点管理凭证。
+
+| 接口 | 契约 |
+| --- | --- |
+| `GET /v1/community/admin/communities?q=&cursor=` | 按社区名称搜索，返回 `{items:[{id,title}],next?}`。 |
+| `GET /v1/community/admin/communities/{id}/members?q=&cursor=` | 按站内显示名搜索该社区的当前成员，返回 `{items:[{id,displayName,role,canManage}],next?}`。 |
+| `PUT /v1/community/admin/communities/{id}/operators` | 用 `{accountId}` 为该社区的在册成员授予运营权限，成功时返回该成员的条目。重复授权返回现有结果。 |
+
+列表搜索不区分大小写，沿用同一搜索词与上页的 `next` 继续读取。社区列表只包含启用的服务包里的社区。写入时再次确认成员资格和服务包状态。授权限于所选社区，并且随成员退出或被降为普通成员失效。成员通过所属站的 Passkey 运营验证后可管理该社区的发现策略与邀请。会话创建和房间操作继续校验自身的资源权限。 [查找与授权实现](../../apps/node-server/src/community/operator-grants.controller.ts) · [权限回归](../../tests/integration/community.spec.ts)
+
 ## 频道临时头像治理
 
 声明 `features.governance` 的节点提供频道治理。以下路径以 `/v1/community` 开头。成员访问每个接口时都须有站内会话、已确认的频道成员资格，频道所属社区还须有有效的社区成员资格。读取头像、规则、候选图片和回执均使用这一边界。房间摘要可附 `avatarVersion` 和 `hasAvatar`。[频道治理服务](../../apps/node-server/src/community/governance.ts) · [HTTP 回归](../../tests/integration/community-governance.spec.ts)

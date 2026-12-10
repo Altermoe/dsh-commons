@@ -18,6 +18,7 @@ import type { Failure, ManagedNode, Translate } from '../types.js';
 import { useImApp } from './context.js';
 import { communitySiteOrigin } from './discovery.js';
 import type { ImRoute } from './nav.js';
+import { NodeCommunityOperators } from './node-community-operators.js';
 import { ManagedNodeRow } from './node-credential-actions.js';
 import { NodeFeatureUpgrade } from './node-feature-upgrade.js';
 import { NodeOperations } from './node-operations.js';
@@ -446,6 +447,12 @@ function NodeDetails({
       ) : (
         <RootAdmin target={target} onGranted={onGranted} />
       )}
+      {administrator &&
+        !waitingForAccess &&
+        !status.error &&
+        active?.features?.['community.operator-grants'] === 'supported' && (
+          <NodeCommunityOperators target={target} onCredentialRejected={onCredentialRejected} />
+        )}
       {administrator && finishGuide && !waitingForAccess && !status.error && (
         <div className="dshc-im-settings-actions">
           <PrimaryButton label={t('Finish')} onClick={() => ui.exitGuide()} />
@@ -461,6 +468,11 @@ export function AdminScreen({ route }: { route: Extract<ImRoute, { name: 'admin'
   const { selected, guideEndpoint } = route;
   const remote = selected === 'local' ? undefined : selected;
   const local = capability.status.data?.node;
+  const [localIdentity, setLocalIdentity] = useState<{ nodeId: string; key?: string }>();
+  // The initial health probe resolves the node ID after the connection is already usable.
+  if (local?.nodeId && localIdentity?.nodeId !== local.nodeId) {
+    setLocalIdentity({ nodeId: local.nodeId, key: localIdentity && local.nodeId });
+  }
   const endpoint = remote?.endpoint ?? local?.endpoint;
   const target = useMemo(
     () =>
@@ -509,7 +521,7 @@ export function AdminScreen({ route }: { route: Extract<ImRoute, { name: 'admin'
   const edit = remote && route.writable ? () => ui.replace({ ...route, edit: true }) : undefined;
   return (
     <NodeDetails
-      key={JSON.stringify(remote ? [remote.id, remote.revision] : [endpoint, local?.nodeId])}
+      key={JSON.stringify(remote ? [remote.id, remote.revision] : [endpoint, localIdentity?.key])}
       target={target}
       endpoint={endpoint}
       name={remote?.name ?? t('Local node')}

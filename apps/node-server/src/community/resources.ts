@@ -25,6 +25,7 @@ export type Space = {
   version: number;
   role: Role | null;
   member_state: 'active' | 'banned' | 'left' | null;
+  node_operator_granted_at: Date | null;
 };
 export type Room = {
   id: string;
@@ -93,7 +94,7 @@ export async function hasScope(tx: Queryable, packageId: string, actor: string, 
 export async function getSpace(tx: Queryable, spaceId: string, actor?: string) {
   const space = await one<Space>(
     tx,
-    sql`SELECT s.*, p.state AS package_state, m.role, m.state AS member_state
+    sql`SELECT s.*, p.state AS package_state, m.role, m.state AS member_state, m.node_operator_granted_at
     FROM community_spaces s JOIN community_packages p ON p.id = s.package_id
     LEFT JOIN community_space_members m ON m.space_id = s.id AND m.account_id = ${actor ?? null}
     WHERE s.id = ${spaceId}`,
@@ -106,13 +107,19 @@ export async function manageSpace(tx: Queryable, space: Space, actor: string) {
   if (!(await canManageSpace(tx, space, actor))) throw forbidden();
 }
 
-export async function canManageSpace(tx: Queryable, space: Space, actor: string) {
-  const pack = await getPackage(tx, space.package_id);
-  if (pack.owner_id === actor && space.member_state !== 'banned') return true;
+export async function canManageSpace(
+  tx: Queryable,
+  space: Pick<Space, 'package_id' | 'role' | 'member_state' | 'node_operator_granted_at'>,
+  actor: string,
+  packageOwnerId?: string,
+) {
+  const owner = packageOwnerId ?? (await getPackage(tx, space.package_id)).owner_id;
+  if (owner === actor && space.member_state !== 'banned') return true;
   return (
     space.member_state === 'active' &&
-    space.role !== 'member' &&
-    (await hasScope(tx, space.package_id, actor, 'communities'))
+    (space.role === 'admin' || space.role === 'owner') &&
+    (Boolean(space.node_operator_granted_at) ||
+      (await hasScope(tx, space.package_id, actor, 'communities')))
   );
 }
 

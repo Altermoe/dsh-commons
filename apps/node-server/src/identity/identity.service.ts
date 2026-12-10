@@ -57,13 +57,15 @@ export class IdentityService implements OnModuleInit {
 
   descriptor(baseUrl: string, name = this.config.nodeName): NodeDescriptor {
     const root = baseUrl.replace(/\/$/, '');
+    const features: NodeServerFeature[] = [...serverFeatures];
+    if (this.config.community) features.push('community.operator-grants');
     return {
       protocolVersion: 'dsh.envelope/1',
       nodeId: this.nodeId,
       name,
       publicKey: this.publicKeyJwk,
       supportedProtocolVersions: ['dsh.envelope/1'],
-      server: { version: serverVersion, features: [...serverFeatures] },
+      server: { version: serverVersion, features },
       endpoints: {
         invocations: `${root}/v1/invocations`,
         catalog: `${root}/v1/catalog/capabilities`,

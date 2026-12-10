@@ -67,6 +67,7 @@ import {
   type ManagedNodeStatus,
   type ManagedNodeStatusRequest,
   type ManagedNodeTarget,
+  type NodeCommunityOperatorRequest,
   type NodeCredentialRequest,
   type NodeFeatureStatuses,
   type NodeFeatureSupport,
@@ -957,6 +958,38 @@ class CommonsPluginHost implements RouteHost {
     return input.action === 'read'
       ? gateway.readNodeSettings(nodeId)
       : gateway.writeNodeSettings({ nodeId, revision: input.revision, settings: input.settings });
+  }
+
+  async nodeCommunityOperators(input: NodeCommunityOperatorRequest) {
+    const { endpoint, nodeId: expected } = await this.managedNodeTarget(input.target);
+    const { nodeId, server } = await this.verifiedNodeDescriptor(endpoint, expected);
+    if (!server?.features.includes('community.operator-grants'))
+      throw new DshError(
+        'NOT_FOUND',
+        'This node does not offer community operator grants. Ask the node administrator to check that the community service is enabled and the node is up to date.',
+      );
+    const { gateway } = await this.managementGateway(
+      input.target,
+      endpoint,
+      nodeId,
+      server.features.includes('node.root-admin'),
+    );
+    if (!gateway)
+      throw new DshError(
+        'FORBIDDEN',
+        'This profile has no administrator access to the selected node. Claim root access in Node Management or ask its administrator for a credential.',
+      );
+    switch (input.action) {
+      case 'spaces':
+        return gateway.listCommunitySpaces({ q: input.q, cursor: input.cursor });
+      case 'members':
+        return gateway.listCommunityMembers(input.communityId, {
+          q: input.q,
+          cursor: input.cursor,
+        });
+      case 'grant':
+        return gateway.grantCommunityOperator(input.communityId, input.accountId);
+    }
   }
 
   private async adminFor(input: AdminRequest): Promise<AdminGateway> {

@@ -3,6 +3,12 @@ import type {
   NodeSettingsPayload,
   NodeSettingsResponse,
 } from '@dsh-commons/protocol';
+import type {
+  CommunityAdminMember,
+  CommunityAdminMembers,
+  CommunityAdminSearch,
+  CommunityAdminSpaces,
+} from '@dsh-commons/protocol/community';
 import type { NodeServerFeature } from '@dsh-commons/protocol/node-features';
 import { getJson, postJson } from './api.js';
 import type { Failure, ManagedNode, Translate } from './types.js';
@@ -162,6 +168,69 @@ export async function requestRootAdmin(target: ManagedNodeTarget, setupCode?: st
     );
   }
   return result;
+}
+
+const NODE_COMMUNITY_OPERATOR_UNCONFIRMED =
+  'The node could not confirm the community operator request. Reopen the community and try again.';
+
+async function requestNodeCommunityOperators<T>(input: object): Promise<T> {
+  const result = await postJson<T | null>('admin/community-operators', input);
+  if (result === null) throw new Error(NODE_COMMUNITY_OPERATOR_UNCONFIRMED);
+  return result;
+}
+
+export function readNodeCommunitySpaces(
+  target: ManagedNodeTarget,
+  search: CommunityAdminSearch = {},
+) {
+  return requestNodeCommunityOperators<CommunityAdminSpaces>({
+    action: 'spaces',
+    target,
+    ...search,
+  });
+}
+
+export function readNodeCommunityMembers(
+  target: ManagedNodeTarget,
+  communityId: string,
+  search: CommunityAdminSearch = {},
+) {
+  return requestNodeCommunityOperators<CommunityAdminMembers>({
+    action: 'members',
+    target,
+    communityId,
+    ...search,
+  });
+}
+
+export function grantNodeCommunityOperator(
+  target: ManagedNodeTarget,
+  communityId: string,
+  accountId: string,
+) {
+  return requestNodeCommunityOperators<CommunityAdminMember>({
+    action: 'grant',
+    target,
+    communityId,
+    accountId,
+  });
+}
+
+export function nodeCommunityOperatorFailure(t: Translate, failure: Failure): Failure {
+  if (failure.code === 'AUDIENCE_MISMATCH' || isNodeCredentialFailure(failure))
+    return nodeSettingsFailure(t, failure);
+  const messages: Record<string, string> = {
+    IM_NOT_FOUND: 'The community member list changed. Search again and select a current member.',
+    IM_CONFLICT:
+      'The node cannot grant operating permissions in this community. Ask the node administrator to check that its service package is active.',
+    NOT_FOUND:
+      'This node does not offer community operator grants. Ask the node administrator to check that the community service is enabled and the node is up to date.',
+    IM_FEATURE_UNAVAILABLE:
+      'This node does not offer community operator grants. Ask the node administrator to check that the community service is enabled and the node is up to date.',
+    INTERNAL_ERROR: NODE_COMMUNITY_OPERATOR_UNCONFIRMED,
+  };
+  const message = messages[failure.code];
+  return message ? { ...failure, message: t(message) } : managedNodeFailure(t, failure);
 }
 
 const NODE_ERRORS: Record<string, string> = {

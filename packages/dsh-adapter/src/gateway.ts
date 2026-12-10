@@ -24,12 +24,21 @@ import {
   type VerifiedCatalogEntry,
 } from '@dsh-commons/protocol';
 import {
+  communityAdminMemberSchema,
+  communityAdminMembersSchema,
+  communityAdminSpacesPath,
+  communityAdminSpacesSchema,
   communityPackageBootstrapPath,
   communityPackageBootstrapResultSchema,
   isCommunityOrigin,
+  type CommunityAdminMember,
+  type CommunityAdminMembers,
+  type CommunityAdminSearch,
+  type CommunityAdminSpaces,
   type communityPackageBootstrapSchema,
 } from '@dsh-commons/protocol/community';
 import { DshClient, type InvokeResult } from '@dsh-commons/sdk';
+import type { z } from 'zod';
 import type { NodeIdentity } from './config.js';
 import { CommonsPluginError } from './errors.js';
 import { scopesFor, subjectFor } from './policy.js';
@@ -42,6 +51,7 @@ const DEFAULT_TIMEOUT_MS = 15_000;
 const DESCRIPTOR_MAX_BYTES = 64 * 1024;
 const ROOT_STATUS_MAX_BYTES = 4 * 1024;
 const NODE_SETTINGS_MAX_BYTES = 8 * 1024;
+const COMMUNITY_ADMIN_MAX_BYTES = 64 * 1024;
 
 /** One target the plugin can reach. */
 export interface GatewayNode {
@@ -117,6 +127,12 @@ export interface AdminGateway {
   bootstrapCommunityPackage(
     input: ReturnType<typeof communityPackageBootstrapSchema.parse>,
   ): Promise<{ packageId: string }>;
+  listCommunitySpaces(search: CommunityAdminSearch): Promise<CommunityAdminSpaces>;
+  listCommunityMembers(
+    communityId: string,
+    search: CommunityAdminSearch,
+  ): Promise<CommunityAdminMembers>;
+  grantCommunityOperator(communityId: string, accountId: string): Promise<CommunityAdminMember>;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -326,8 +342,7 @@ function rootError(code: ErrorCode): DshError {
   );
 }
 
-function nodeSettingsError(error: unknown): Error {
-  if (error instanceof CommonsPluginError) return error;
+function nodeAdminErrorCode(error: unknown): ErrorCode {
   let code: ErrorCode = error instanceof DshError ? error.code : 'INTERNAL_ERROR';
   const details = error instanceof DshError ? error.details : undefined;
   if (code === 'BAD_REQUEST' && isRecord(details)) {
@@ -335,7 +350,13 @@ function nodeSettingsError(error: unknown): Error {
     if (details['status'] === 401) code = 'UNAUTHENTICATED';
     if (details['status'] === 403) code = 'FORBIDDEN';
   }
-  return nodeSettingsFailure(code);
+  return code;
+}
+
+function nodeSettingsError(error: unknown): Error {
+  return error instanceof CommonsPluginError
+    ? error
+    : nodeSettingsFailure(nodeAdminErrorCode(error));
 }
 
 function nodeSettingsFailure(code: ErrorCode): DshError {
@@ -361,6 +382,40 @@ function nodeSettingsFailure(code: ErrorCode): DshError {
     messages[code] ??
       'Could not manage the node settings. Ask the node administrator to check the service and try again.',
   );
+}
+
+const COMMUNITY_ADMIN_UNCONFIRMED =
+  'The node could not confirm the community operator request. Reopen the community and try again.';
+
+function communityAdminError(error: unknown): Error {
+  if (error instanceof CommonsPluginError) return error;
+  const code = nodeAdminErrorCode(error);
+  const messages: Partial<Record<ErrorCode, string>> = {
+    BAD_REQUEST:
+      'The request is invalid. Reopen the community and check the search before retrying.',
+    IM_INVALID_INPUT:
+      'The request is invalid. Reopen the community and check the search before retrying.',
+    IM_NOT_FOUND: 'The community member list changed. Search again and select a current member.',
+    IM_CONFLICT:
+      'The node cannot grant operating permissions in this community. Ask the node administrator to check that its service package is active.',
+    NOT_FOUND:
+      'This node does not offer community operator grants. Ask the node administrator to check that the community service is enabled and the node is up to date.',
+    IM_FEATURE_UNAVAILABLE:
+      'This node does not offer community operator grants. Ask the node administrator to check that the community service is enabled and the node is up to date.',
+    FORBIDDEN:
+      'The node denied administrator access. Ask the node administrator to check your credential and permissions.',
+    UNAUTHENTICATED:
+      'The node denied administrator access. Ask the node administrator to check your credential and permissions.',
+    PEER_UNREACHABLE: 'Could not contact the node. Check its address and try again.',
+  };
+  return new DshError(code, messages[code] ?? COMMUNITY_ADMIN_UNCONFIRMED);
+}
+
+function communityAdminQuery({ q, cursor }: CommunityAdminSearch): string {
+  const query = new URLSearchParams();
+  if (q) query.set('q', q);
+  if (cursor) query.set('cursor', cursor);
+  return query.size === 0 ? '' : '?' + query.toString();
 }
 
 /** Claim or check root access using only the selected node's address. */
@@ -490,6 +545,23 @@ export function createAdminGateway(options: {
     if (parsed.data.nodeId !== nodeId) throw nodeSettingsFailure('AUDIENCE_MISMATCH');
     return parsed.data;
   };
+  const communityAdmin = async <T>(
+    schema: z.ZodType<T>,
+    method: 'GET' | 'PUT',
+    path: string,
+    input?: { accountId: string },
+  ): Promise<T> => {
+    const response = await request(method, path, input, COMMUNITY_ADMIN_MAX_BYTES).catch(
+      (error: unknown) => {
+        throw communityAdminError(error);
+      },
+    );
+    const parsed = schema.safeParse(response);
+    if (!parsed.success) throw new DshError('PEER_UNREACHABLE', COMMUNITY_ADMIN_UNCONFIRMED);
+    return parsed.data;
+  };
+  const communityAdminSpace = (id: string) =>
+    communityAdminSpacesPath + '/' + encodeURIComponent(id);
   return {
     readNodeSettings: (nodeId) => settings(nodeId),
     writeNodeSettings: (input) => settings(input.nodeId, input),
@@ -497,6 +569,29 @@ export function createAdminGateway(options: {
       communityPackageBootstrapResultSchema.parse(
         await request('POST', communityPackageBootstrapPath, input),
       ),
+    listCommunitySpaces: (search) =>
+      communityAdmin(
+        communityAdminSpacesSchema,
+        'GET',
+        communityAdminSpacesPath + communityAdminQuery(search),
+      ),
+    listCommunityMembers: (communityId, search) =>
+      communityAdmin(
+        communityAdminMembersSchema,
+        'GET',
+        communityAdminSpace(communityId) + '/members' + communityAdminQuery(search),
+      ),
+    grantCommunityOperator: async (communityId, accountId) => {
+      const member = await communityAdmin(
+        communityAdminMemberSchema,
+        'PUT',
+        communityAdminSpace(communityId) + '/operators',
+        { accountId },
+      );
+      if (member.id !== accountId || !member.canManage)
+        throw new DshError('PEER_UNREACHABLE', COMMUNITY_ADMIN_UNCONFIRMED);
+      return member;
+    },
     listGrants: async (limit) =>
       arrayField(await request('GET', `/v1/grants?limit=${clampLimit(limit)}`), 'grants'),
     createGrant: async (input) =>

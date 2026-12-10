@@ -74,6 +74,7 @@ async function main() {
   ];
   const { packageId } = JSON.parse(compose(...bootstrap)) as { packageId: string };
   assert.equal((JSON.parse(compose(...bootstrap)) as { packageId: string }).packageId, packageId);
+  const adminHeaders = { 'x-dsh-admin-token': env.DSH_ADMIN_TOKEN ?? '' };
   const apiBootstrap = {
     method: 'POST',
     body: JSON.stringify({
@@ -87,7 +88,7 @@ async function main() {
   assert.equal((await site.raw(endpoint, apiBootstrap)).status, 401);
   const adminBootstrap = await site.raw(endpoint, {
     ...apiBootstrap,
-    headers: { ...apiBootstrap.headers, 'x-dsh-admin-token': env.DSH_ADMIN_TOKEN ?? '' },
+    headers: { ...apiBootstrap.headers, ...adminHeaders },
   });
   assert.equal(adminBootstrap.status, 200);
   assert.deepEqual(await adminBootstrap.json(), { packageId });
@@ -123,6 +124,29 @@ async function main() {
   );
   const [member, memberKey, outsider] =
     a.status === 200 ? [first, firstKey, second] : [second, secondKey, first];
+  const memberAccountId = member.session!.accountId;
+  const adminCommunities = `${path}/admin/communities`;
+  const adminMembers = `${adminCommunities}/${communityId}/members?q=member`;
+  const operatorGrant = `${adminCommunities}/${communityId}/operators`;
+  assert.ok(descriptor.server.features.includes('community.operator-grants'));
+  assert.equal((await member.raw(adminMembers)).status, 401);
+  const candidates = await site.raw(adminMembers, { headers: adminHeaders });
+  assert.equal(candidates.status, 200);
+  const { items } = await candidates.json();
+  assert.deepEqual(
+    items.map((item: { id: string }) => item.id),
+    [memberAccountId],
+  );
+  const grant = await site.raw(operatorGrant, {
+    method: 'PUT',
+    headers: { ...adminHeaders, 'content-type': 'application/json' },
+    body: JSON.stringify({ accountId: memberAccountId }),
+  });
+  assert.equal(grant.status, 200);
+  assert.equal((await grant.json()).canManage, true);
+  assert.equal((await member.me()).communities.items[0].canManage, false);
+  await member.login(memberKey, 'operate', 'Verify community operations');
+  assert.equal((await member.me()).communities.items[0].canManage, true);
   assert.equal(
     (await staff.good(`${path}/communities/${communityId}/invites`)).items.find(
       (item: { id: string }) => item.id === inviteId,
@@ -233,6 +257,9 @@ async function main() {
     );
     await eventually(() => site.good(path + '/ready'));
     assert.equal((await site.good('/.well-known/dsh-commons')).nodeId, descriptor.nodeId);
+    const operators = await site.raw(adminMembers, { headers: adminHeaders });
+    assert.equal(operators.status, 200);
+    assert.equal((await operators.json()).items[0].canManage, true);
     assert.ok(
       (await member.messages(channel)).items.some(
         (item: { id: string }) => item.id === announcementId,
@@ -248,7 +275,7 @@ async function main() {
       staffSession.accountId,
     );
     console.log(
-      'PASS node identity, sessions, Matrix mappings, audit and S3 media after container restart',
+      'PASS node identity, sessions, community operator grant, Matrix mappings, audit and S3 media after container restart',
     );
   }
   if (process.argv.includes('--restore')) {

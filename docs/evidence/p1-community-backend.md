@@ -88,3 +88,11 @@ WSL 内用临时设置运行 `init` 和 `config --services`，Compose 列出节�
 本机常用社区节点用部署脚本和本地 pnpm 缓存重建镜像。构建继续按锁文件安装依赖，并在镜像中编译服务端。重新部署后，三项就绪检查与 `--restart` 冒烟通过。重启后该节点仍可首次领取，容器日志包含领取位置和凭证。 [镜像构建](../../deploy/Community.Dockerfile) · [部署步骤](../guides/community-docker.md#本机启动)
 
 `pnpm test:coverage --maxWorkers=2` 的 666 项用例通过，整仓行覆盖率为 90.51%。 [CI 配置](../../.github/workflows/ci.yml) · [覆盖率配置](../../vitest.config.ts)
+
+## 2026-12-10 · 按成员授予社区运营权限
+
+用 WSL Ubuntu 的 Docker Engine 和本地 pnpm 缓存重建服务端镜像，在隔离项目中重新部署。社区就绪接口的数据库、Matrix 和媒体均返回 `ok`。冒烟脚本检查节点管理员搜索在册成员并授权，成员完成 Passkey 运营验证后取得管理权限，重启容器后仍能从成员列表读回该授权。 [Docker 冒烟脚本](../../tests/support/community-docker-smoke.ts)
+
+HTTP 回归还覆盖访客拒绝、同一服务包内的社区隔离、离开后重加及角色降级、无效成员、暂停的服务包和并发重试。 [HTTP 回归](../../tests/integration/community.spec.ts) · [授权契约](../../specs/002-community-service/spec.md#节点管理员授予社区运营权限)
+
+用同一镜像更新本机 `localhost:18090`，确认节点身份、已领取 root 状态及原有社区仍可读回，数据库、Matrix 和媒体均为 `ok`。 [升级步骤](../guides/community-docker.md#备份升级与恢复)

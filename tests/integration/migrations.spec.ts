@@ -20,6 +20,7 @@ const ids = [
   '0007_channel_governance',
   '0008_node_root_admin',
   '0009_node_settings',
+  '0010_community_operator_grants',
 ];
 
 beforeEach(async () => {
@@ -39,6 +40,7 @@ describe('migrations', () => {
 
   it('replays up -> down -> up', async () => {
     await migrateUp(database.handle);
+    expect(await migrateDown(database.handle)).toBe('0010_community_operator_grants');
     expect(await migrateDown(database.handle)).toBe('0009_node_settings');
     expect(await migrateDown(database.handle)).toBe('0008_node_root_admin');
     expect(await migrateDown(database.handle)).toBe('0007_channel_governance');
@@ -92,6 +94,7 @@ describe('migrations', () => {
     expect(
       await database.handle.query("SELECT request_hash FROM invocations WHERE request_id = 'old'"),
     ).toEqual([{ request_hash: 'hash' }]);
+    expect(await migrateDown(database.handle)).toBe('0010_community_operator_grants');
     expect(await migrateDown(database.handle)).toBe('0009_node_settings');
     expect(await migrateDown(database.handle)).toBe('0008_node_root_admin');
     expect(await migrateDown(database.handle)).toBe('0007_channel_governance');

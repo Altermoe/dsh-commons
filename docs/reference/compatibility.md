@@ -153,6 +153,8 @@ AI 控制句柄复用本表的错误码。确认卡保存前检查 profile 修�
 
 社区节点使用 `{error:{code,message,details?}}`。`IM_COMMUNITY_SIGN_IN_REQUIRED`、`IM_FORBIDDEN`、`IM_NOT_FOUND`、`IM_INVALID_INPUT`、`IM_CONFLICT`、`IM_ROOM_ARCHIVED`、`IM_SLOWMODE` 和已有邀请错误码的 HTTP 状态沿用前表。`IM_NOT_FOUND` 也用于当前账号无权读取的私有资源。慢速模式的 `details.seconds` 和 `Retry-After` 给出剩余秒数。[节点协议](../../specs/002-community-service/spec.md) · [HTTP 测试](../../tests/integration/community.spec.ts)
 
+节点管理员授权时，`IM_NOT_FOUND` 表示社区或在册成员已不可用，请重新读取名单。`IM_CONFLICT` 表示服务包暂停或退役，请联系节点管理员核对包状态。`IM_INVALID_INPUT` 表示搜索参数、分页或授权请求无效，请重新打开该节点后选择社区和成员。节点凭证错误沿用 `UNAUTHENTICATED` 和 `FORBIDDEN`。 [授权契约](../../specs/002-community-service/spec.md#节点管理员授予社区运营权限)
+
 频道治理沿用这些错误码。无效或被撤销的 Agent 凭证为 `IM_FORBIDDEN`，需要频道所属人重新签发。超出当前频道的提案为 `IM_NOT_FOUND`，应重新领取本频道任务。表决已关闭、头像版本不匹配或规则已变更为 `IM_CONFLICT`，应重新读取最新状态。无效期限为 `IM_INVALID_INPUT`，不合要求的 PNG 为 `IM_MEDIA_TYPE_UNSUPPORTED`。[治理契约](../../specs/002-community-service/spec.md#频道临时头像治理) · [治理回归](../../tests/integration/community-governance.spec.ts)
 
 | 错误码 | HTTP | 触发条件 |

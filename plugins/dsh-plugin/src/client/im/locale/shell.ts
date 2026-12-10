@@ -111,6 +111,32 @@ export const IM_SHELL_ZH: Record<string, string> = {
   'Edit node': '编辑节点',
   'Save node': '保存节点',
   'Node settings': '节点设置',
+  'Community operator grants': '社区运营授权',
+  'Grant an active member access to discovery settings and invitations for one community. The member must verify their Passkey in Community accounts.':
+    '允许一位当前成员管理指定社区的发现设置与邀请。成员须在「社区账号」验证通行密钥。',
+  'Search communities': '搜索社区',
+  'No matching communities on this node.': '此节点没有符合搜索条件的社区。',
+  'Change community': '更改社区',
+  'Search members by display name': '按显示名搜索成员',
+  'No active members match your search.': '没有符合搜索条件的当前成员。',
+  'Account ending in {suffix}': '账号 ID 尾号 {suffix}',
+  'Already authorized': '已获授权',
+  'Grant community management': '授予社区管理权限',
+  'Grant {member} ({account}) access to discovery settings and invitations for {community}?':
+    '授予 {member}（{account}）管理「{community}」发现设置与邀请的权限？',
+  'Grant access': '授予权限',
+  'The community selection changed. Choose the community and member again.':
+    '所选社区已变化。请重新选择社区和成员。',
+  'Granting community management…': '正在授予社区管理权限…',
+  'Community management granted to {member}.': '已向 {member} 授予社区管理权限。',
+  'The community member list changed. Search again and select a current member.':
+    '社区成员列表已变化。请重新搜索并选择当前成员。',
+  'The node cannot grant operating permissions in this community. Ask the node administrator to check that its service package is active.':
+    '节点无法为此社区授予运营权限。请联系节点管理员检查服务包是否处于启用状态。',
+  'This node does not offer community operator grants. Ask the node administrator to check that the community service is enabled and the node is up to date.':
+    '该节点未提供社区运营授权。请联系节点管理员确认社区服务已启用且节点已更新。',
+  'The node could not confirm the community operator request. Reopen the community and try again.':
+    '节点无法确认社区运营授权请求。请重新打开社区后重试。',
   'Could not check node features': '无法检查节点功能',
   'Check the node address and connection, then retry. If the problem persists, ask the node administrator to verify the service and your credential.':
     '请检查节点地址和连接后重试。如果问题持续，请联系节点管理员检查服务和你的凭证。',

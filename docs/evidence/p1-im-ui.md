@@ -327,3 +327,11 @@ Chromium 加载重建的插件产物，用两个真实 Nest 节点分别验证�
 在隔离的 DSH Web profile 加载重建的插件。「我的」里的独立令牌入口已移除，从插件设置写入本机令牌仍可打开节点设置。用相同地址、节点身份和数据库重启 PGlite 节点并更换令牌。用旧凭证保存节点设置时被拒绝，返回列表后可以重试校验。面板拒绝旧令牌并接受新令牌，重新打开设置后保存成功，节点描述符读回新名称。 [插件设置回归](../../plugins/dsh-plugin/tests/browser/settings.spec.mjs) · [Desktop 验证缺口](gaps.md)
 
 离线浏览器回归重启真实远端测试节点以更换令牌，覆盖同一列表中的其他节点继续保持管理员状态、失败的更换保留原连接和凭证，以及恢复后保存节点设置。Host 回归还覆盖本机凭证、IAM 权限和远端连接修订号。 [浏览器回归](../../plugins/dsh-plugin/tests/browser/managed-nodes.spec.mjs) · [Host 回归](../../tests/e2e/managed-nodes.spec.ts)
+
+## 34. 2026-12-10 · 社区运营授权
+
+Chromium 加载重建的插件产物并连接真实 Nest 测试节点。在节点详情搜索社区与已加入的成员，通过账号尾号区分同名成员，取消或确认授权。名单在节点健康状态回读时保留所选社区。成员在确认前离开时授权被拒绝，重新搜索可读回当前名单。在同一服务包的另一社区中，受权人仍按该社区原有权限显示。 [浏览器回归](../../plugins/dsh-plugin/tests/browser/community-operator-grants.spec.mjs) · [Host 回归](../../tests/e2e/community-host.spec.ts)
+
+真实 DSH Web 的隔离 profile 加载该产物，连接 WSL Docker 节点并领取 root。搜索并授权一位在册成员后，面板显示已获授权。该成员通过 Passkey 运营验证后可在所选社区创建邀请，另一个社区的同一动作返回 403。 [操作指南](../guides/dsh-plugin.md#2-配置) · [Docker 验收](p1-community-backend.md#2026-12-10--按成员授予社区运营权限) · [Desktop 验证缺口](gaps.md)
+
+Vitest 的 684 项用例通过，行覆盖率为 90.63%。浏览器首次跑完 62 项预览用例时，既有的批量已读用例超时，单独重跑两次均通过。6 项首次引导用例通过。 [覆盖率配置](../../vitest.config.ts) · [批量已读回归](../../plugins/dsh-plugin/tests/browser/community-dashboard.spec.mjs)

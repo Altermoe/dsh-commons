@@ -7,6 +7,10 @@ import {
   type NodeSettings,
 } from '@dsh-commons/protocol';
 import {
+  communityAdminMemberSchema,
+  communityAdminMembersSchema,
+  communityAdminSpacesPath,
+  communityAdminSpacesSchema,
   communityPackageBootstrapPath,
   communityPackageBootstrapResultSchema,
   verifyCommunityCard,
@@ -131,6 +135,172 @@ describe('community service over HTTP', () => {
     const malformed = await provision({ ...input, ownerAccountId: 'unknown' }, 'test-admin-token');
     expect(malformed.status).toBe(400);
     expect(await malformed.json()).toMatchObject({ error: { code: 'IM_INVALID_INPUT' } });
+  });
+
+  it('finds joined members and grants node-admin operating rights only in the selected community', async () => {
+    const [owner, member, outsider] = await Promise.all([
+      open('Operator grant owner', true),
+      open('Operator grant candidate'),
+      open('Operator grant outsider'),
+    ]);
+    const directory = node.app.get(CommunityDirectory);
+    const packageId = await directory.bootstrap(
+      'operator-grants',
+      'Operator grants',
+      owner.account.accountId,
+    );
+    const create = (slug: string, title: string) =>
+      owner.site.run({ action: 'im.community.create', packageId, slug, title });
+    const selected = await create('operator-grants-primary', 'Operator grants primary');
+    const sibling = await create('operator-grants-sibling', 'Operator grants sibling');
+    for (const communityId of [selected, sibling]) {
+      await owner.site.run({
+        action: 'im.community.policy',
+        communityId,
+        listed: false,
+        joinPolicy: 'open',
+        expectedVersion: 1,
+      });
+      await member.site.run({ action: 'im.community.join', communityId });
+    }
+    const apiPath = `${communityAdminSpacesPath}/${selected}`;
+    const list = `${apiPath}/members`;
+    const write = `${apiPath}/operators`;
+    const admin = async (path: string, accountId?: string) => {
+      const headers = new Headers({ 'x-dsh-admin-token': 'test-admin-token' });
+      if (accountId) headers.set('content-type', 'application/json');
+      const response = await publicClient.raw(path, {
+        headers,
+        method: accountId ? 'PUT' : 'GET',
+        body: accountId ? JSON.stringify({ accountId }) : undefined,
+      });
+      return {
+        status: response.status,
+        headers: response.headers,
+        body: (await response.json()) as unknown,
+      };
+    };
+    expect((await publicClient.good('/.well-known/dsh-commons')).server.features).toContain(
+      'community.operator-grants',
+    );
+    expect(await owner.site.request(list)).toMatchObject({
+      status: 401,
+      body: { error: { code: 'UNAUTHENTICATED' } },
+    });
+    expect(
+      await owner.site.request(write, {
+        method: 'PUT',
+        body: { accountId: member.account.accountId },
+      }),
+    ).toMatchObject({
+      status: 401,
+      body: { error: { code: 'UNAUTHENTICATED' } },
+    });
+    const searchSpaces = await admin(`${communityAdminSpacesPath}?q=GRANTS%20PRIMARY`);
+    expect(searchSpaces.status).toBe(200);
+    expect(communityAdminSpacesSchema.parse(searchSpaces.body).items).toEqual([
+      { id: selected, title: 'Operator grants primary' },
+    ]);
+    const match = await admin(`${list}?q=GRANT%20CANDIDATE`);
+    expect(match.headers.get('cache-control')).toBe('no-store');
+    expect(communityAdminMembersSchema.parse(match.body).items).toEqual([
+      {
+        id: member.account.accountId,
+        displayName: 'Operator grant candidate',
+        role: 'member',
+        canManage: false,
+      },
+    ]);
+    expect(communityAdminMembersSchema.parse((await admin(`${list}?q=%25`)).body).items).toEqual(
+      [],
+    );
+    expect(
+      communityAdminMembersSchema.parse((await admin(`${list}?q=outsider`)).body).items,
+    ).toEqual([]);
+    expect(await admin(write, outsider.account.accountId)).toMatchObject({
+      status: 404,
+      body: { error: { code: 'IM_NOT_FOUND' } },
+    });
+    expect(await admin(`${communityAdminSpacesPath}/${randomUUID()}/members`)).toMatchObject({
+      status: 404,
+      body: { error: { code: 'IM_NOT_FOUND' } },
+    });
+    expect(await admin(write, 'malformed')).toMatchObject({
+      status: 400,
+      body: { error: { code: 'IM_INVALID_INPUT' } },
+    });
+    const grantOwner = await admin(write, owner.account.accountId);
+    expect(communityAdminMemberSchema.parse(grantOwner.body)).toMatchObject({
+      role: 'owner',
+      canManage: true,
+    });
+    const grants = await Promise.all([
+      admin(write, member.account.accountId),
+      admin(write, member.account.accountId),
+    ]);
+    for (const grant of grants) {
+      expect(grant.status).toBe(200);
+      expect(communityAdminMemberSchema.parse(grant.body)).toMatchObject({
+        role: 'admin',
+        canManage: true,
+      });
+    }
+
+    const invites = (communityId: string) =>
+      member.site.request(`${api}/communities/${communityId}/invites`);
+    expect(await invites(selected)).toMatchObject({
+      status: 403,
+      body: { error: { code: 'IM_OPERATOR_REQUIRED' } },
+    });
+    await member.site.login(member.key, 'operate', label);
+    const permissions = (await member.site.me()).communities.items;
+    expect(permissions).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: selected, canManage: true, role: 'admin' }),
+        expect.objectContaining({ id: sibling, canManage: false, role: 'member' }),
+      ]),
+    );
+    expect((await member.site.me()).packages.items).toEqual([]);
+    expect((await invites(selected)).status).toBe(200);
+    expect((await invites(sibling)).status).toBe(403);
+    const issue = {
+      action: 'im.community.invite',
+      communityId: selected,
+      digest: digest(inviteCode()),
+      maxUses: 1,
+      expiresAt: expiry(),
+    };
+    expect((await member.site.command(issue)).status).toBe(200);
+    expect((await member.site.command({ ...issue, communityId: sibling })).status).toBe(403);
+
+    await owner.site.run({
+      action: 'im.community.role',
+      communityId: selected,
+      userId: member.account.accountId,
+      role: 'member',
+    });
+    expect((await invites(selected)).status).toBe(403);
+    expect((await admin(write, member.account.accountId)).status).toBe(200);
+    await member.site.run({ action: 'im.community.leave', communityId: selected });
+    expect(
+      communityAdminMembersSchema.parse((await admin(`${list}?q=candidate`)).body).items,
+    ).toEqual([]);
+    expect(await admin(write, member.account.accountId)).toMatchObject({
+      status: 404,
+      body: { error: { code: 'IM_NOT_FOUND' } },
+    });
+    await member.site.run({ action: 'im.community.join', communityId: selected });
+    expect((await invites(selected)).status).toBe(403);
+    await owner.site.run({
+      action: 'im.package.state',
+      packageId,
+      state: 'paused',
+      expectedVersion: 1,
+    });
+    expect(await admin(write, member.account.accountId)).toMatchObject({
+      status: 409,
+      body: { error: { code: 'IM_CONFLICT' } },
+    });
   });
 
   it('uses one-time, origin-bound passkey challenges, refresh rotation, step-up and device recovery', async () => {

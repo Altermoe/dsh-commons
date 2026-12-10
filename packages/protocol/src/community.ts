@@ -25,6 +25,31 @@ export const communityPackageBootstrapSchema = z.strictObject({
   ownerAccountId: communityIdSchema,
 });
 export const communityPackageBootstrapResultSchema = z.object({ packageId: communityIdSchema });
+export const communityAdminSpacesPath = '/v1/community/admin/communities';
+export const communityAdminSearchSchema = z.strictObject({
+  q: z.string().trim().max(120).refine(isCommunityText).optional(),
+  cursor: communityIdSchema.optional(),
+});
+export const communityAdminGrantSchema = z.strictObject({ accountId: communityIdSchema });
+export const communityAdminSpacesSchema = z.object({
+  items: z.array(z.object({ id: communityIdSchema, title: communityNameSchema })),
+  next: communityIdSchema.optional(),
+});
+export const communityAdminMemberSchema = z.object({
+  id: communityIdSchema,
+  displayName: communityNameSchema,
+  role: z.enum(['owner', 'admin', 'member']),
+  canManage: z.boolean(),
+});
+export const communityAdminMembersSchema = z.object({
+  items: z.array(communityAdminMemberSchema),
+  next: communityIdSchema.optional(),
+});
+
+export type CommunityAdminSearch = z.infer<typeof communityAdminSearchSchema>;
+export type CommunityAdminSpaces = z.infer<typeof communityAdminSpacesSchema>;
+export type CommunityAdminMember = z.infer<typeof communityAdminMemberSchema>;
+export type CommunityAdminMembers = z.infer<typeof communityAdminMembersSchema>;
 export const communityKindSchema = z.enum(['group', 'channel']);
 export const communityAttachmentKindSchema = z.enum(['image', 'audio', 'video', 'file']);
 

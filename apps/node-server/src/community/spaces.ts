@@ -267,7 +267,8 @@ export async function applySpace(
       if (
         !(await one(
           tx,
-          sql`UPDATE community_space_members SET role = ${command.role}
+          sql`UPDATE community_space_members SET role = ${command.role},
+            node_operator_granted_at = CASE WHEN ${command.role} = 'member' THEN NULL ELSE node_operator_granted_at END
         WHERE account_id = ${command.userId} AND space_id = ${space.id} AND state = 'active' AND role <> 'owner'
         RETURNING account_id`,
         ))
@@ -320,7 +321,7 @@ async function removeSpaceMember(
   }
   await tx.execute(sql`INSERT INTO community_space_members (space_id, account_id, role, state)
     VALUES (${space.id}, ${actor}, 'member', ${state})
-    ON CONFLICT (space_id, account_id) DO UPDATE SET state = EXCLUDED.state,
+    ON CONFLICT (space_id, account_id) DO UPDATE SET state = EXCLUDED.state, node_operator_granted_at = NULL,
       role = CASE WHEN community_space_members.role = 'owner' THEN 'owner' ELSE 'member' END`);
   await revokeRoomMembers(tx, sql`r.space_id = ${space.id} AND m.account_id = ${actor}`);
 }

@@ -177,5 +177,6 @@ applies_to: dsh.envelope/1
 | --- | --- |
 | `node.root-admin` | 节点 root 管理员领取 |
 | `node.settings` | 节点运维设置 |
+| `community.operator-grants` | [按社区查找在册成员并授予运营权限](../002-community-service/spec.md#节点管理员授予社区运营权限) |
 
 若节点提供 `server`，读取方按 `features` 判断是否可以使用相关功能。面板为未声明的功能展示其最低支持版本。旧节点若省略 `server`，读取方可用现有只读接口确认功能是否已实现。只读接口返回 404 或 405 时可判定该接口未提供。鉴权、网络或返回内容异常应保留为未确认状态。 [面板回归](../../plugins/dsh-plugin/tests/browser/managed-nodes.spec.mjs)
