@@ -340,7 +340,8 @@ export async function commitDeliveries(
     );
     await tx.execute(sql`INSERT INTO community_messages
       (id, room_id, matrix_event_id, author_id, text, reply_to_id, announcement, forwarded, deleted_at)
-      VALUES (${draft.id}, ${room.id}, ${eventId}, ${actor}, ${draft.text}, ${draft.reply?.id ?? null},
+      VALUES (${draft.id}, ${room.id}, ${eventId}, ${actor}, ${draft.text},
+        (SELECT id FROM community_messages WHERE id = ${draft.reply?.id ?? null}),
         ${!!draft.announcement}, ${!!draft.forwarded}, ${redacted ? new Date() : null})`);
     for (const mediaId of draft.mediaIds) {
       await tx.execute(

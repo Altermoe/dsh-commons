@@ -46,6 +46,12 @@ node deploy/community.mjs logs node
 
 没有领取提示时，确认节点是否已被领取或使用外部 IAM，并检查 `DSH_ROOT_ADMIN_CLAIM_ENABLED`。Docker 部署默认启用。已领取后，在原 DSH profile 中使用权限。原 profile 的凭证不可用时，部署人员可继续使用部署设置中的 `DSH_ADMIN_TOKEN` 管理节点。 [环境变量](../reference/configuration.md) · [管理鉴权](../../apps/node-server/src/common/admin-token.guard.ts)
 
+## 调整节点运维设置
+
+在「我的 → 节点管理」打开具有管理员权限的节点，保存后可立即读回。节点名称和审计保留时间在首次保存前分别采用 `DSH_NODE_NAME` 与 `DSH_AUDIT_RETENTION_DAYS`，上传设置为 0 时跟随 `DSH_S3_MAX_BYTES`。审计体积和聊天记录默认不限。通过 API 管理时，先读取当前节点标识和设置，再提交完整设置。 [接口与字段范围](../../specs/001-cross-node-invocation/spec.md#9-节点运维设置)
+
+审计清理按记录年龄和体积上限保留较新的能力调用记录。容器进程日志通过 Docker 日志配置管理。聊天留存适用于该节点所有社区房间，过期后由维护任务清理站内历史，并按 Matrix 同步队列撤回消息。已有备份按部署方的备份策略管理。 [审计维护](../../apps/node-server/src/audit/maintenance.ts) · [社区维护](../../apps/node-server/src/community/worker.ts)
+
 ## 开包并验证
 
 客户端调用 `POST /v1/community/auth/device`，以 `{"mode":"create","label":"我的 DSH"}` 开始开户。在返回的 `verificationUri` 打开站点页面，输入 `userCode`，填写显示名并登记 Passkey。客户端用 `deviceCode` 请求 `POST /v1/community/auth/token`，回包包含 `accountId` 和站内会话凭证。
@@ -124,7 +130,7 @@ node deploy/community.mjs matrix-registration .data/community/commons-as.yaml
 3. 升级执行 `node deploy/community.mjs up`。迁移容器成功退出后节点启动。检查三个健康入口和站内读写。代码回退前核对迁移状态与旧版兼容性，保留同一时间点的备份。
 4. 恢复时先在隔离部署准备 PostgreSQL 角色、数据库和卷。用 `pg_restore` 恢复两库，将节点私钥与 Synapse 文件恢复到原路径并保留读写权限，恢复媒体桶的原对象键。使用原规范 origin 和 AS 配置启动，并核对 `nodeId`、房间、媒体和审计。在旧实例关停后恢复对外流量。如果备份时间点无法确认凭证或邀请的消费状态，先撤销相应会话、恢复码和邀请，再开放相关入口。
 
-Node 维护能力调用配额和审计月分区。默认保留 90 天。运营方可按 `/v1/audit/invocations/export` 的游标导出记录，并通过 `DSH_AUDIT_RETENTION_DAYS` 配置留存期限。生产对端目录访问使用 `DSH_PEER_ALLOWED_ORIGINS`，私网站点另有明确的 origin 配置。 [环境变量](../reference/configuration.md) · [配额与审计验收](../../tests/e2e/capability-operations.spec.ts)
+Node 维护能力调用配额和审计月分区。默认保留 90 天。运营方可按 `/v1/audit/invocations/export` 的游标导出记录，并在[节点运维设置](#调整节点运维设置)调整留存期限。生产对端目录访问使用 `DSH_PEER_ALLOWED_ORIGINS`，私网站点另有明确的 origin 配置。 [环境变量](../reference/configuration.md) · [配额与审计验收](../../tests/e2e/capability-operations.spec.ts)
 
 节点换钥时，先核验新公钥和新节点标识。在接收侧使用 `POST /v1/peers/{oldNodeId}/rollover` 同时登记 `replacement` 并为旧身份设置 `oldValidUntil`。期限内可验证两份凭证。用 `node:<id>` 作为授权主体的部署还需给新主体签发 grant。各客户端切换到新身份后，旧 peer 到期自动退出信任。 [轮换与 IAM 用例](../../tests/e2e/node-iam-rollover.spec.ts)
 

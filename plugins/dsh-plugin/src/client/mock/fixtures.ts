@@ -10,6 +10,8 @@
  * the preview chrome.
  * @module
  */
+import type { NodeSettings } from '@dsh-commons/protocol';
+import type { ManagedNodeTarget } from '../managed-nodes.js';
 import type {
   CatalogEntry,
   DroppedEntry,
@@ -224,6 +226,7 @@ export interface MockState {
   tools: ToolEntry[];
   managedNodes: Map<string, ManagedNode[]>;
   rootOwners: Map<string, string>;
+  nodeSettings: Map<string, { settings: NodeSettings; revision: number }>;
   secretConfigured: boolean;
   invokes: number;
 }
@@ -243,6 +246,7 @@ export function initialState(clock: () => number = Date.now): MockState {
     ],
     managedNodes: new Map(),
     rootOwners: new Map(),
+    nodeSettings: new Map(),
     secretConfigured: true,
     invokes: 0,
   };
@@ -321,6 +325,12 @@ export function createMockTransport(
       ? DISCOVERY_USER
       : im?.defaultIdentity);
   const clientId = options.clientId ?? 'default';
+  const managedNode = (target?: ManagedNodeTarget) =>
+    target && 'id' in target
+      ? state.managedNodes
+          .get(clientId)
+          ?.find((entry) => entry.id === target.id && entry.revision === target.revision)
+      : NODES.find((entry) => entry.local && entry.endpoint === target?.localEndpoint);
   const preview = options.contract === 'v1' ? (state.imPreview ??= createImPreview()) : undefined;
   const delayMs = scenario === 'slow' ? 2_400 : (options.delayMs ?? 90);
   const wait = delayMs > 0 ? () => new Promise((resolve) => setTimeout(resolve, delayMs)) : null;
@@ -608,21 +618,56 @@ export function createMockTransport(
         );
         return reply(node);
       }
-      case 'admin/root': {
-        const target = body.target as
-          | Pick<ManagedNode, 'id' | 'revision'>
-          | { localEndpoint: string }
-          | undefined;
-        const node =
-          target && 'id' in target
-            ? state.managedNodes
-                .get(clientId)
-                ?.find((entry) => entry.id === target.id && entry.revision === target.revision)
-            : NODES.find((entry) => entry.local && entry.endpoint === target?.localEndpoint);
+      case 'admin/nodes/status': {
+        const targets = body.targets as ManagedNodeTarget[];
+        return reply({
+          nodes: targets.map((target) => {
+            const node = managedNode(target);
+            if (!node?.endpoint) return { target };
+            return {
+              target,
+              administrator: state.rootOwners.get(node.endpoint) === clientId,
+              name: state.nodeSettings.get(node.endpoint)?.settings.nodeName ?? node.name,
+            };
+          }),
+        });
+      }
+      case 'admin/root':
+      case 'admin/settings': {
+        const node = managedNode(body.target as ManagedNodeTarget | undefined);
         if (!node?.endpoint)
           return fail('COMMONS_PLUGIN_SETTINGS_CONFLICT', 'Select the node again.', 409);
         const nodeId = 'dsh:' + ('id' in node ? node.id : 'local').padEnd(43, '_');
         const owner = state.rootOwners.get(node.endpoint);
+        if (route === 'admin/settings') {
+          if (owner !== clientId)
+            return fail('UNAUTHENTICATED', 'Claim administrator access and try again.', 401);
+          let current = state.nodeSettings.get(node.endpoint) ?? {
+            settings: {
+              nodeName: node.name ?? 'Local node',
+              logMaxSizeMb: 0,
+              logRetentionDays: 90,
+              uploadMaxSizeMb: 0,
+              chatRetentionDays: 0,
+            },
+            revision: 0,
+          };
+          if (body.action === 'write') {
+            if (body.nodeId !== nodeId)
+              return fail('AUDIENCE_MISMATCH', 'Select the node again to check its address.', 409);
+            if (JSON.stringify(body.settings) !== JSON.stringify(current.settings)) {
+              if (body.revision !== current.revision)
+                return fail('NODE_SETTINGS_CONFLICT', 'Reload the latest settings.', 409);
+              current = { settings: body.settings as NodeSettings, revision: current.revision + 1 };
+              state.nodeSettings.set(node.endpoint, current);
+            }
+          }
+          return reply({
+            nodeId,
+            ...current,
+            uploadLimitBytes: 8 * 1024 * 1024,
+          });
+        }
         if (body.action === 'claim' && owner !== clientId) {
           if (owner)
             return fail(

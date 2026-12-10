@@ -105,10 +105,40 @@ export const IM_SHELL_ZH: Record<string, string> = {
   'Manage node': '节点管理',
   'Add a node or claim administrator access': '添加节点或领取管理员权限',
   'Select a node': '选择节点',
+  Guest: '访客',
+  Administrator: '管理员',
   'Add node': '添加节点',
   'Edit node': '编辑节点',
   'Save node': '保存节点',
   'Node name': '节点名称',
+  'Connection name': '连接名称',
+  'Basic information': '基本信息',
+  'Capability audit logs': '能力调用审计日志',
+  'Log size limit (MiB)': '日志体积限制（MiB）',
+  'Log retention (days)': '日志保留时间（天）',
+  'File upload limit (MiB)': '上传文件体积限制（MiB）',
+  'Chat history retention (days)': '聊天记录保留时间（天）',
+  'Use 0 for no size limit. Maintenance removes the oldest entries first.':
+    '填 0 表示不限制体积。定期清理时会优先删除最早的日志。',
+  'Use 0 for no expiry.': '填 0 表示永久保留。',
+  'Use 0 for the deployment limit. Choose a lower value to tighten the limit.':
+    '填 0 使用部署上限。自定义值只能降低该上限。',
+  '{hint} Current effective limit: {limit} MiB.': '{hint} 当前生效上限为 {limit} MiB。',
+  'Use 0 to keep messages indefinitely. Maintenance deletes older messages from all community rooms on this node.':
+    '填 0 表示永久保留。定期清理会删除本节点所有社区房间中超过保留期限的消息。',
+  'Node settings saved.': '节点设置已保存。',
+  'The node settings changed since you opened this page. Reload the latest settings to discard your draft, then apply your changes again.':
+    '此页面打开后，节点设置已被修改。请重新加载最新设置以丢弃当前草稿，再重新填写并保存。',
+  'The host returned incomplete node status. Reload the node details.':
+    'DSH 宿主返回的节点状态不完整。请重新打开节点。',
+  'DSH could not confirm the node settings. Reopen the node and check its settings.':
+    'DSH 无法确认节点设置。请重新打开节点并核对当前设置。',
+  'This node does not support editing its settings. Ask the node administrator to upgrade Commons, then reopen the node.':
+    '此节点暂不支持编辑设置。请联系节点管理员升级 Commons，然后重新打开此节点。',
+  'The node rejected these settings. Check the node name and allowed limits, then try again.':
+    '节点拒绝了此次设置。请核对节点名称和各项限制后重试。',
+  'The node denied administrator access. Return to the node list to check your access, or ask the node administrator to check your credential before retrying.':
+    '节点拒绝了管理员访问。请返回节点列表确认访问权限，或联系节点管理员核对凭证后重试。',
   'IAM access token': 'IAM 访问令牌',
   'No nodes have been added yet.': '尚未添加节点。',
   'This node list is read-only. Ask the DSH administrator to enable storage for node connections and credentials.':
@@ -149,8 +179,6 @@ export const IM_SHELL_ZH: Record<string, string> = {
   'If you run this node, open its Docker container logs. Copy the root setup code and paste it below.':
     '如果此节点由你部署，请打开它的 Docker 容器日志，复制领取凭证并粘贴到下方。',
   'You are the root administrator': '你已成为 root 管理员',
-  'This DSH profile has full administrator access to this node.':
-    '当前 DSH 配置已获得此节点的完整管理权限。',
   'Root access has already been claimed': '此节点的 root 管理员权限已被领取',
   'Open this node in the DSH profile that claimed access, or ask the person who runs the node to help you regain access.':
     '请用领取权限时的 DSH 配置打开此节点，或联系节点部署者协助恢复访问。',

@@ -152,7 +152,9 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 
 主导航第三项「收藏」可按消息、社区、频道、群组、用户查看。打开社区、房间详情或用户资料后，点击星标即可收藏或取消收藏。消息操作菜单提供「收藏消息」，已有收藏消息可在「收藏 → 消息」打开。收藏保存在当前 DSH profile，社区相关条目随对应站点账号读取。 [浏览器回归](../../plugins/dsh-plugin/tests/browser/panel-responsive.spec.mjs) · [Host 回归](../../tests/e2e/community-host.spec.ts)
 
-打开「我的 → 节点管理 → 添加节点」，填写名称和地址。DSH 检查节点身份并保存连接。列表中的「本机节点」来自插件设置。选择节点后，将部署日志里的代码粘贴到「领取凭证」，再点击「领取 root 管理员」。面板会显示当前 DSH profile 是否已取得权限，管理凭证由 DSH 凭证服务保存。远端节点领取时用 HTTPS，本机回环地址可以用 HTTP。 [部署日志指引](community-docker.md#领取节点-root-管理员) · [面板回归](../../plugins/dsh-plugin/tests/browser/managed-nodes.spec.mjs)
+打开「我的 → 节点管理 → 添加节点」，填写名称和地址。DSH 检查节点身份并保存连接。列表中的本机连接来自插件设置。节点可访问时，列表会根据当前 DSH profile 在该节点的权限显示「访客」或「管理员」。选择可领取的访客节点，将部署日志里的代码粘贴到「领取凭证」，再点击「领取 root 管理员」。管理凭证由 DSH 凭证服务保存。远端节点使用 HTTPS，本机回环地址可以用 HTTP。 [部署日志指引](community-docker.md#领取节点-root-管理员) · [面板回归](../../plugins/dsh-plugin/tests/browser/managed-nodes.spec.mjs)
+
+在节点详情以管理员身份修改节点名称、能力调用审计上限、审计留存天数、社区媒体单文件上传上限和聊天记录留存天数，再保存。设置保存在所选节点，客户端可在重新打开详情后读回。 [节点设置契约](../../specs/001-cross-node-invocation/spec.md#9-节点运维设置) · [留存范围与部署默认值](community-docker.md#调整节点运维设置)
 
 批量部署也可在 profile 的 `cordis.patch.yml` 覆盖该行。
 
@@ -244,7 +246,7 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 | 频道 | 搜索所选节点的已验证目录；点行进入该频道的 IM 会话，从会话顶部进入频道详情，其中「功能」tab 展示 manifest（provider、scopes、输入 schema、生成的工具名）与本会话的启用/停用 |
 | 调用 peer 能力 | 选 peer 与能力，编辑 JSON 输入，可选幂等键，查看 status/code、requestId、尝试次数、耗时与输出 |
 | 本会话已启用的工具 | 只读目录工具与所有已启用的能力工具，均可停用 |
-| 节点管理 | 添加节点连接，为所选节点领取 root 管理员权限。 |
+| 节点管理 | 添加节点连接，查看认证类型，领取 root 管理员权限及保存节点运维设置。 |
 | 管理 token | 已配置/缺失状态 + 只写表单，token 值永不读回或显示 |
 
 通知面板列出受影响的节点或站点及可执行的解决措施。展开「技术详情」可查看宿主返回的错误码、原始信息和诊断数据。签名或 manifest 校验失败时，通知面板会显示受影响的目录条目数。 [通知面板](../../plugins/dsh-plugin/src/client/im/host-notifications.tsx) · [产物回归](../../plugins/dsh-plugin/tests/browser/host-notifications.spec.mjs)

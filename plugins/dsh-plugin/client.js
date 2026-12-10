@@ -3574,7 +3574,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 		}
 		/** One settings/contact row; renders a button only when it is actionable. */
-		function ListRow({ title, subtitle, icon, emoji, tone = "accent", right, onClick, chevron = false, current, danger = false, className, disabled = false }) {
+		function ListRow({ title, subtitle, icon, emoji, tone = "accent", right, ariaDescription, onClick, chevron = false, current, danger = false, className, disabled = false }) {
 			const classes = ["dshc-im-row"];
 			if (danger) classes.push("dshc-im-row--danger");
 			if (className !== void 0) classes.push(className);
@@ -3620,6 +3620,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				onClick,
 				disabled,
 				"aria-label": typeof title === "string" ? title : void 0,
+				"aria-description": ariaDescription,
 				"aria-current": current ? "page" : void 0,
 				children: content
 			});
@@ -20294,6 +20295,34 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			if (!Array.isArray(result?.nodes) || !result.nodes.every(validManagedNode) || typeof result.writable !== "boolean") throw new Error("The host returned an incomplete node list. Reload the list.");
 			return result;
 		}
+		function findManagedNodeStatus(statuses, target) {
+			return statuses?.find((status) => {
+				const candidate = status?.target;
+				if (!candidate || typeof candidate !== "object") return false;
+				return "id" in target ? "id" in candidate && candidate.id === target.id && candidate.revision === target.revision : "localEndpoint" in candidate && candidate.localEndpoint === target.localEndpoint;
+			});
+		}
+		async function readManagedNodeStatuses(targets) {
+			const nodes = [];
+			for (let index = 0; index < targets.length; index += 32) {
+				const result = await postJson("admin/nodes/status", { targets: targets.slice(index, index + 32) });
+				if (!Array.isArray(result?.nodes) || !result.nodes.every((status) => status?.target && (status.administrator === void 0 || typeof status.administrator === "boolean") && (status.name === void 0 || typeof status.name === "string"))) throw new Error("The host returned incomplete node status. Reload the node details.");
+				nodes.push(...result.nodes);
+			}
+			return nodes;
+		}
+		async function requestNodeSettings(target, update) {
+			const result = await postJson("admin/settings", update === void 0 ? {
+				action: "read",
+				target
+			} : {
+				action: "write",
+				target,
+				...update
+			});
+			if (typeof result?.nodeId !== "string" || update !== void 0 && result.nodeId !== update.nodeId || !Number.isSafeInteger(result.revision) || result.revision < 0 || typeof result.settings?.nodeName !== "string" || !Number.isSafeInteger(result.settings.logMaxSizeMb) || !Number.isSafeInteger(result.settings.logRetentionDays) || !Number.isSafeInteger(result.settings.uploadMaxSizeMb) || !Number.isSafeInteger(result.settings.chatRetentionDays) || result.uploadLimitBytes !== void 0 && !Number.isSafeInteger(result.uploadLimitBytes)) throw new Error("DSH could not confirm the node settings. Reopen the node and check its settings.");
+			return result;
+		}
 		async function requestRootAdmin(target, setupCode) {
 			const result = await postJson("admin/root", {
 				target,
@@ -20318,6 +20347,29 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			COMMONS_PLUGIN_CREDENTIALS_UNAVAILABLE: "The node credential is unavailable. Ask the DSH profile administrator to check credential storage, then enter the credential again.",
 			PEER_UNREACHABLE: "Could not reach this node. Check its address and ask the node administrator to verify connectivity from DSH."
 		};
+		function nodeSettingsFailure(t, failure) {
+			if (failure.code === "NODE_SETTINGS_CONFLICT") return {
+				...failure,
+				message: t("The node settings changed since you opened this page. Reload the latest settings to discard your draft, then apply your changes again.")
+			};
+			if (failure.code === "AUDIENCE_MISMATCH") return {
+				...failure,
+				message: t("This address now points to a different node. Ask the person who runs it to confirm the correct address, then reopen the node from the list.")
+			};
+			if (failure.status === 401 || failure.status === 403) return {
+				...failure,
+				message: t("The node denied administrator access. Return to the node list to check your access, or ask the node administrator to check your credential before retrying.")
+			};
+			if (failure.code === "NOT_FOUND") return {
+				...failure,
+				message: t("This node does not support editing its settings. Ask the node administrator to upgrade Commons, then reopen the node.")
+			};
+			if (failure.code === "BAD_REQUEST") return {
+				...failure,
+				message: t("The node rejected these settings. Check the node name and allowed limits, then try again.")
+			};
+			return managedNodeFailure(t, failure);
+		}
 		function managedNodeFailure(t, failure, editing = false) {
 			if (editing && failure.code === "BAD_REQUEST" && typeof failure.details === "object" && failure.details !== null && "issues" in failure.details && Array.isArray(failure.details.issues)) return {
 				...failure,
@@ -20329,23 +20381,208 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				message: t(message)
 			};
 		}
+		// src/client/im/node-operations.tsx
+		function NodeOperations({ target, onNameChange }) {
+			const { t, ui } = useImApp();
+			const [current, setCurrent] = (0, react.useState)();
+			const scope = current && JSON.stringify([current.nodeId, current.revision]);
+			const [loading, load] = useRequest(true);
+			const [saving, save] = useRequest(false, scope);
+			const conflicted = saving.error?.code === "NODE_SETTINGS_CONFLICT";
+			const busy = saving.phase === "loading" || loading.phase === "loading";
+			const reload = (0, react.useCallback)(async () => {
+				const result = await load(() => requestNodeSettings(target));
+				if (result) {
+					setCurrent(result);
+					onNameChange(result.settings.nodeName);
+				}
+			}, [
+				load,
+				onNameChange,
+				target
+			]);
+			(0, react.useEffect)(() => {
+				reload();
+			}, [reload]);
+			const submit = async (event) => {
+				event.preventDefault();
+				if (!current || busy || conflicted) return;
+				const values = new FormData(event.currentTarget);
+				const name = values.get("displayName");
+				if (typeof name !== "string") return;
+				const result = await save(() => requestNodeSettings(target, {
+					nodeId: current.nodeId,
+					revision: current.revision,
+					settings: {
+						nodeName: name.trim(),
+						logMaxSizeMb: Number(values.get("logMaxSizeMb")),
+						logRetentionDays: Number(values.get("logRetentionDays")),
+						uploadMaxSizeMb: Number(values.get("uploadMaxSizeMb")),
+						chatRetentionDays: Number(values.get("chatRetentionDays"))
+					}
+				}));
+				if (result) {
+					setCurrent(result);
+					onNameChange(result.settings.nodeName);
+					ui.toast(t("Node settings saved."));
+				}
+			};
+			if (isInitialRequest(loading)) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
+				t,
+				count: 3
+			});
+			if (loading.error && !current) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				className: "dshc-im-pad",
+				role: "alert",
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+					t,
+					failure: nodeSettingsFailure(t, loading.error),
+					onRetry: () => void reload()
+				})
+			});
+			if (!current) return null;
+			const { settings, uploadLimitBytes } = current;
+			const failure = loading.error ?? saving.error;
+			const uploadLimit = uploadLimitBytes === void 0 ? void 0 : new Intl.NumberFormat(void 0, { maximumFractionDigits: 2 }).format(uploadLimitBytes / 1048576);
+			const uploadHint = t("Use 0 for the deployment limit. Choose a lower value to tighten the limit.");
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("form", {
+				onSubmit: (event) => void submit(event),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("fieldset", {
+					className: "dshc-im-commons-fields",
+					disabled: busy,
+					children: [
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+							title: t("Basic information"),
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								label: t("Node name"),
+								name: "displayName",
+								defaultValue: settings.nodeName,
+								maxLength: 120,
+								pattern: ".*\\S.*",
+								required: true
+							})
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+							title: t("Capability audit logs"),
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								label: t("Log size limit (MiB)"),
+								name: "logMaxSizeMb",
+								type: "number",
+								min: 0,
+								max: 102400,
+								defaultValue: settings.logMaxSizeMb,
+								hint: t("Use 0 for no size limit. Maintenance removes the oldest entries first."),
+								required: true
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								label: t("Log retention (days)"),
+								name: "logRetentionDays",
+								type: "number",
+								min: 0,
+								max: 3650,
+								defaultValue: settings.logRetentionDays,
+								hint: t("Use 0 for no expiry."),
+								required: true
+							})]
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+							title: t("Community"),
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								label: t("File upload limit (MiB)"),
+								name: "uploadMaxSizeMb",
+								type: "number",
+								min: 0,
+								max: 64,
+								defaultValue: settings.uploadMaxSizeMb,
+								hint: uploadLimit === void 0 ? uploadHint : t("{hint} Current effective limit: {limit} MiB.", {
+									hint: uploadHint,
+									limit: uploadLimit
+								}),
+								required: true
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								label: t("Chat history retention (days)"),
+								name: "chatRetentionDays",
+								type: "number",
+								min: 0,
+								max: 3650,
+								defaultValue: settings.chatRetentionDays,
+								hint: t("Use 0 to keep messages indefinitely. Maintenance deletes older messages from all community rooms on this node."),
+								required: true
+							})]
+						}),
+						failure && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "dshc-im-pad",
+							role: "alert",
+							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+								t,
+								failure: nodeSettingsFailure(t, failure)
+							})
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							className: "dshc-im-settings-actions",
+							children: [conflicted && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+								label: t("Reload settings"),
+								onClick: () => void reload()
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+								type: "submit",
+								label: t(saving.phase === "loading" ? "Saving…" : "Save settings"),
+								disabled: conflicted
+							})]
+						})
+					]
+				}, scope)
+			});
+		}
 		// src/client/im/admin-screen.tsx
+		function nodeRole(t, administrator) {
+			return administrator === void 0 ? void 0 : t(administrator ? "Administrator" : "Guest");
+		}
+		function NodeAuthTag({ label, administrator }) {
+			if (!label) return null;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+				className: administrator ? "dshc-im-badge dshc-im-badge--accent" : "dshc-im-badge",
+				children: label
+			});
+		}
 		function NodeList({ guideEndpoint }) {
 			const { t, ui, capability } = useImApp();
-			const local = capability.status.data?.node;
+			const localEndpoint = capability.status.data?.node?.endpoint;
 			const [list, run] = useRequest(true);
+			const [statuses, runStatuses] = useRequest();
 			(0, react.useEffect)(() => {
 				run(readManagedNodes);
 			}, [run]);
+			const local = (0, react.useMemo)(() => localEndpoint ? { localEndpoint } : void 0, [localEndpoint]);
+			const reloadStatuses = (0, react.useCallback)(() => runStatuses(() => readManagedNodeStatuses([...local ? [local] : [], ...list.data?.nodes.map(({ id, revision }) => ({
+				id,
+				revision
+			})) ?? []])), [
+				list.data,
+				local,
+				runStatuses
+			]);
+			(0, react.useEffect)(() => {
+				if (list.data || list.error) reloadStatuses();
+			}, [
+				list.data,
+				list.error,
+				reloadStatuses
+			]);
+			const localStatus = local && findManagedNodeStatus(statuses.data, local);
+			const localRole = nodeRole(t, localStatus?.administrator);
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(SettingsPageShell, {
 				title: t("Manage node"),
 				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
 					title: t("Select a node"),
 					children: [
 						local && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-							title: t("Local node"),
-							subtitle: local.endpoint,
+							title: localStatus?.name ?? t("Local node"),
+							subtitle: localStatus?.name ? `${t("Local node")} · ${local.localEndpoint}` : local.localEndpoint,
 							icon: "devices",
+							right: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(NodeAuthTag, {
+								label: localRole,
+								administrator: localStatus?.administrator
+							}),
+							ariaDescription: localRole,
 							chevron: true,
 							onClick: () => ui.push({
 								name: "admin",
@@ -20353,18 +20590,27 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 								guideEndpoint
 							})
 						}),
-						list.data?.nodes.map((node) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-							title: node.name,
-							subtitle: node.endpoint,
-							icon: "shield",
-							chevron: true,
-							onClick: () => ui.push({
-								name: "admin",
-								selected: node,
-								writable: list.data?.writable,
-								guideEndpoint
-							})
-						}, node.id)),
+						list.data?.nodes.map((node) => {
+							const status = findManagedNodeStatus(statuses.data, node);
+							const role = nodeRole(t, status?.administrator);
+							return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
+								title: status?.name ?? node.name,
+								subtitle: status?.name && status.name !== node.name ? `${node.name} · ${node.endpoint}` : node.endpoint,
+								icon: "shield",
+								right: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(NodeAuthTag, {
+									label: role,
+									administrator: status?.administrator
+								}),
+								ariaDescription: role,
+								chevron: true,
+								onClick: () => ui.push({
+									name: "admin",
+									selected: node,
+									writable: list.data?.writable,
+									guideEndpoint
+								})
+							}, node.id);
+						}),
 						isInitialRequest(list) ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, {
 							t,
 							count: 2
@@ -20373,6 +20619,11 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							t,
 							failure: managedNodeFailure(t, list.error),
 							onRetry: () => void run(readManagedNodes)
+						}),
+						statuses.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+							t,
+							failure: managedNodeFailure(t, statuses.error),
+							onRetry: () => void reloadStatuses()
 						}),
 						list.data && !local && list.data.nodes.length === 0 && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("No nodes have been added yet.") })
 					]
@@ -20429,7 +20680,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						disabled: saving.phase === "loading",
 						children: [
 							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
-								label: t("Node name"),
+								label: t("Connection name"),
 								name: "name",
 								maxLength: 120,
 								defaultValue: node?.name,
@@ -20474,11 +20725,17 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			if (claiming && (failure.status === 401 || failure.code === "BAD_REQUEST")) return t("That setup code was rejected. Copy the current code from this node’s Docker logs and paste it again.");
 			return managedNodeFailure(t, failure).message;
 		}
-		function RootAdmin({ target, finishGuide }) {
+		function RootAdmin({ target, onGranted }) {
 			const { t, ui } = useImApp();
 			const [status, loadStatus] = useRequest(true);
 			const [claim, runClaim] = useRequest();
-			const reload = (0, react.useCallback)(() => loadStatus(() => requestRootAdmin(target)), [loadStatus, target]);
+			const reload = (0, react.useCallback)(async () => {
+				if ((await loadStatus(() => requestRootAdmin(target)))?.administrator) onGranted();
+			}, [
+				loadStatus,
+				onGranted,
+				target
+			]);
 			(0, react.useEffect)(() => {
 				reload();
 			}, [reload]);
@@ -20489,7 +20746,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				const value = new FormData(form).get("setupCode");
 				if (typeof value !== "string") return;
 				form.reset();
-				await runClaim(() => requestRootAdmin(target, value.trim()));
+				if ((await runClaim(() => requestRootAdmin(target, value.trim())))?.administrator) {
+					ui.toast(t("You are the root administrator"));
+					onGranted();
+				}
 			};
 			if (isInitialRequest(status)) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
 				t,
@@ -20504,15 +20764,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					onClick: () => void reload()
 				})
 			});
-			if (claim.data?.administrator || status.data?.administrator) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
-				icon: "check",
-				title: t("You are the root administrator"),
-				text: t("This DSH profile has full administrator access to this node."),
-				action: finishGuide ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
-					label: t("Finish"),
-					onClick: () => ui.exitGuide()
-				}) : void 0
-			});
+			if (claim.data?.administrator || status.data?.administrator) return null;
 			if (status.data?.state === "claimed") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 				icon: "shield",
 				title: t("Root access has already been claimed"),
@@ -20556,6 +20808,50 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				})]
 			});
 		}
+		function NodeDetails({ target, endpoint, name, edit, finishGuide }) {
+			const { t, ui } = useImApp();
+			const [status, load] = useRequest();
+			const [confirmedAdmin, setConfirmedAdmin] = (0, react.useState)(false);
+			const [savedName, setSavedName] = (0, react.useState)();
+			const reload = (0, react.useCallback)(() => load(() => readManagedNodeStatuses([target])), [load, target]);
+			(0, react.useEffect)(() => {
+				reload();
+			}, [reload]);
+			const active = findManagedNodeStatus(status.data, target);
+			const administrator = confirmedAdmin || active?.administrator === true;
+			const onGranted = (0, react.useCallback)(() => setConfirmedAdmin(true), []);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsPageShell, {
+				title: savedName ?? active?.name ?? name,
+				subtitle: endpoint,
+				actions: edit && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+					label: t("Edit node"),
+					onClick: edit
+				}),
+				children: isInitialRequest(status) ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
+					t,
+					count: 1
+				}) : status.error ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-im-pad",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
+						t,
+						failure: managedNodeFailure(t, status.error),
+						onRetry: () => void reload()
+					})
+				}) : administrator ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(NodeOperations, {
+					target,
+					onNameChange: setSavedName
+				}), finishGuide && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "dshc-im-settings-actions",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+						label: t("Finish"),
+						onClick: () => ui.exitGuide()
+					})
+				})] }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RootAdmin, {
+					target,
+					onGranted
+				})
+			});
+		}
 		function AdminScreen({ route }) {
 			const { t, ui, capability } = useImApp();
 			const { selected, guideEndpoint } = route;
@@ -20571,29 +20867,25 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				guideEndpoint
 			}, remote?.id ?? "new");
 			if (selected === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(NodeList, { guideEndpoint });
-			const edit = selected === "local" ? () => ui.push({
-				name: "settings",
-				page: "plugin"
-			}) : route.writable ? () => ui.replace({
-				...route,
-				edit: true
-			}) : void 0;
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsPageShell, {
-				title: remote?.name ?? t("Local node"),
-				subtitle: endpoint,
-				actions: edit && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-					label: t(selected === "local" ? "Plugin settings" : "Edit node"),
-					onClick: edit
-				}),
-				children: !endpoint || !target ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+			if (!endpoint || !target) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsPageShell, {
+				title: t("Local node"),
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 					icon: "devices",
 					title: t("No local node is configured"),
 					text: t("Open plugin settings and enter the local node address.")
-				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RootAdmin, {
-					target,
-					finishGuide: guideEndpoint !== void 0 && communitySiteOrigin(endpoint) === guideEndpoint
-				}, JSON.stringify(remote ? [remote.id, remote.revision] : [endpoint, local?.nodeId]))
+				})
 			});
+			const edit = remote && route.writable ? () => ui.replace({
+				...route,
+				edit: true
+			}) : void 0;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(NodeDetails, {
+				target,
+				endpoint,
+				name: remote?.name ?? t("Local node"),
+				edit,
+				finishGuide: guideEndpoint !== void 0 && communitySiteOrigin(endpoint) === guideEndpoint
+			}, JSON.stringify(remote ? [remote.id, remote.revision] : [endpoint, local?.nodeId]));
 		}
 		// src/client/im/ops/screen.tsx
 		const AUDIT_LABELS = {
@@ -23592,10 +23884,31 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Manage node": "节点管理",
 			"Add a node or claim administrator access": "添加节点或领取管理员权限",
 			"Select a node": "选择节点",
+			Guest: "访客",
+			Administrator: "管理员",
 			"Add node": "添加节点",
 			"Edit node": "编辑节点",
 			"Save node": "保存节点",
 			"Node name": "节点名称",
+			"Connection name": "连接名称",
+			"Basic information": "基本信息",
+			"Capability audit logs": "能力调用审计日志",
+			"Log size limit (MiB)": "日志体积限制（MiB）",
+			"Log retention (days)": "日志保留时间（天）",
+			"File upload limit (MiB)": "上传文件体积限制（MiB）",
+			"Chat history retention (days)": "聊天记录保留时间（天）",
+			"Use 0 for no size limit. Maintenance removes the oldest entries first.": "填 0 表示不限制体积。定期清理时会优先删除最早的日志。",
+			"Use 0 for no expiry.": "填 0 表示永久保留。",
+			"Use 0 for the deployment limit. Choose a lower value to tighten the limit.": "填 0 使用部署上限。自定义值只能降低该上限。",
+			"{hint} Current effective limit: {limit} MiB.": "{hint} 当前生效上限为 {limit} MiB。",
+			"Use 0 to keep messages indefinitely. Maintenance deletes older messages from all community rooms on this node.": "填 0 表示永久保留。定期清理会删除本节点所有社区房间中超过保留期限的消息。",
+			"Node settings saved.": "节点设置已保存。",
+			"The node settings changed since you opened this page. Reload the latest settings to discard your draft, then apply your changes again.": "此页面打开后，节点设置已被修改。请重新加载最新设置以丢弃当前草稿，再重新填写并保存。",
+			"The host returned incomplete node status. Reload the node details.": "DSH 宿主返回的节点状态不完整。请重新打开节点。",
+			"DSH could not confirm the node settings. Reopen the node and check its settings.": "DSH 无法确认节点设置。请重新打开节点并核对当前设置。",
+			"This node does not support editing its settings. Ask the node administrator to upgrade Commons, then reopen the node.": "此节点暂不支持编辑设置。请联系节点管理员升级 Commons，然后重新打开此节点。",
+			"The node rejected these settings. Check the node name and allowed limits, then try again.": "节点拒绝了此次设置。请核对节点名称和各项限制后重试。",
+			"The node denied administrator access. Return to the node list to check your access, or ask the node administrator to check your credential before retrying.": "节点拒绝了管理员访问。请返回节点列表确认访问权限，或联系节点管理员核对凭证后重试。",
 			"IAM access token": "IAM 访问令牌",
 			"No nodes have been added yet.": "尚未添加节点。",
 			"This node list is read-only. Ask the DSH administrator to enable storage for node connections and credentials.": "节点列表只读。要添加或编辑节点，请联系 DSH 管理员，为当前配置启用节点和凭证存储。",
@@ -23622,7 +23935,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Claiming…": "正在领取…",
 			"If you run this node, open its Docker container logs. Copy the root setup code and paste it below.": "如果此节点由你部署，请打开它的 Docker 容器日志，复制领取凭证并粘贴到下方。",
 			"You are the root administrator": "你已成为 root 管理员",
-			"This DSH profile has full administrator access to this node.": "当前 DSH 配置已获得此节点的完整管理权限。",
 			"Root access has already been claimed": "此节点的 root 管理员权限已被领取",
 			"Open this node in the DSH profile that claimed access, or ask the person who runs the node to help you regain access.": "请用领取权限时的 DSH 配置打开此节点，或联系节点部署者协助恢复访问。",
 			"Root access is unavailable": "此节点暂时无法领取 root 管理员权限",

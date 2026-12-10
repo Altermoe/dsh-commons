@@ -6,18 +6,21 @@ import { Inject } from '@nestjs/common';
 import { APP_CONFIG } from '../common/tokens.js';
 import type { NodeDescriptor } from '@dsh-commons/protocol';
 import { IdentityService } from './identity.service.js';
+import { NodeSettingsService } from './node-settings.service.js';
 
 @ApiTags('identity')
 @Controller()
 export class IdentityController {
   constructor(
     private readonly identity: IdentityService,
+    private readonly settings: NodeSettingsService,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
   @Get('.well-known/dsh-commons')
-  descriptor(@Req() request: Request): NodeDescriptor {
-    return this.identity.descriptor(this.baseUrl(request));
+  async descriptor(@Req() request: Request): Promise<NodeDescriptor> {
+    const { settings } = await this.settings.read();
+    return this.identity.descriptor(this.baseUrl(request), settings.nodeName);
   }
 
   private baseUrl(request: Request): string {

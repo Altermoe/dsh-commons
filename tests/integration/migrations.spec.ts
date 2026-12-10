@@ -19,6 +19,7 @@ const ids = [
   '0006_community_interactions',
   '0007_channel_governance',
   '0008_node_root_admin',
+  '0009_node_settings',
 ];
 
 beforeEach(async () => {
@@ -38,6 +39,7 @@ describe('migrations', () => {
 
   it('replays up -> down -> up', async () => {
     await migrateUp(database.handle);
+    expect(await migrateDown(database.handle)).toBe('0009_node_settings');
     expect(await migrateDown(database.handle)).toBe('0008_node_root_admin');
     expect(await migrateDown(database.handle)).toBe('0007_channel_governance');
     expect(await migrateDown(database.handle)).toBe('0006_community_interactions');
@@ -56,7 +58,7 @@ describe('migrations', () => {
       `SELECT table_name FROM information_schema.tables
        WHERE table_schema = 'public' AND table_name IN (
          'capabilities', 'grants', 'invocations', 'community_rooms',
-         'community_governance_proposals', 'community_room_avatars', 'node_root_admins'
+         'community_governance_proposals', 'community_room_avatars', 'node_root_admins', 'node_settings'
        )
        ORDER BY table_name`,
     );
@@ -68,6 +70,7 @@ describe('migrations', () => {
       'grants',
       'invocations',
       'node_root_admins',
+      'node_settings',
     ]);
   });
 
@@ -89,6 +92,7 @@ describe('migrations', () => {
     expect(
       await database.handle.query("SELECT request_hash FROM invocations WHERE request_id = 'old'"),
     ).toEqual([{ request_hash: 'hash' }]);
+    expect(await migrateDown(database.handle)).toBe('0009_node_settings');
     expect(await migrateDown(database.handle)).toBe('0008_node_root_admin');
     expect(await migrateDown(database.handle)).toBe('0007_channel_governance');
     expect(await migrateDown(database.handle)).toBe('0006_community_interactions');

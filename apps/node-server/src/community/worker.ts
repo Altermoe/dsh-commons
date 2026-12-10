@@ -8,11 +8,13 @@ import {
 } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { DbService } from '../db/db.service.js';
+import { NodeSettingsService } from '../identity/node-settings.service.js';
 import { CommunityAuth } from './auth.js';
 import { CommunityMatrix } from './matrix.js';
 import { CommunityMedia } from './media.js';
 import { type Operation } from './operations.js';
 import { audit, forRoom, getRoom, queueRedaction, type Room } from './resources.js';
+import { pruneChatHistory } from './retention.js';
 import {
   cancelRoomWork,
   confirmMember,
@@ -45,12 +47,14 @@ export class CommunityWorker implements OnApplicationBootstrap, OnModuleDestroy 
   private timer?: ReturnType<typeof setInterval>;
   private running?: Promise<void>;
   private maintenanceAfter = 0;
+  private chatPruneAfter = 0;
 
   constructor(
     private readonly database: DbService,
     private readonly auth: CommunityAuth,
     private readonly matrix: CommunityMatrix,
     private readonly media: CommunityMedia,
+    private readonly settings: NodeSettingsService,
   ) {}
 
   private get db() {
@@ -81,6 +85,10 @@ export class CommunityWorker implements OnApplicationBootstrap, OnModuleDestroy 
     if (next) await this.dispatch(next);
     await this.remove();
     await this.redact();
+    if (Date.now() >= this.chatPruneAfter) {
+      this.chatPruneAfter = Date.now() + 60_000;
+      if (await pruneChatHistory(this.db, this.settings)) this.chatPruneAfter = Date.now() + 1_000;
+    }
     if (Date.now() >= this.maintenanceAfter) {
       this.maintenanceAfter = Date.now() + 60_000;
       await this.auth.prune();
@@ -294,7 +302,7 @@ export class CommunityWorker implements OnApplicationBootstrap, OnModuleDestroy 
         await audit(tx, actor, operation.command.action, forRoom(room), operation.id);
       }
       await tx.execute(sql`UPDATE community_operations SET state = 'succeeded', lease_id = NULL,
-        leased_until = NULL, context = NULL, command = command - 'text'
+        leased_until = NULL, context = NULL, command = command - 'text' - 'poll'
         WHERE actor_id = ${actor} AND id = ${operation.id}`);
       await tx.execute(
         sql`DELETE FROM community_pending_media WHERE actor_id = ${actor} AND operation_id = ${operation.id}`,
@@ -318,7 +326,7 @@ export class CommunityWorker implements OnApplicationBootstrap, OnModuleDestroy 
     for (const item of confirmed)
       if (item.event_id) await queueRedaction(tx, item.room_id, item.event_id);
     await tx.execute(sql`UPDATE community_operations SET state = 'failed', lease_id = NULL, leased_until = NULL,
-      context = NULL, command = command - 'text', error = ${JSON.stringify(error.toBody().error)}::jsonb
+      context = NULL, command = command - 'text' - 'poll', error = ${JSON.stringify(error.toBody().error)}::jsonb
       WHERE actor_id = ${operation.actor_id} AND id = ${operation.id}`);
     await tx.execute(sql`DELETE FROM community_pending_media WHERE actor_id = ${operation.actor_id}
       AND operation_id = ${operation.id}`);

@@ -7,6 +7,7 @@ import {
   nodeRootCredentialSchema,
   nodeRootSetupCodeSchema,
   signCanonical,
+  type NodeSettingsResponse,
 } from '@dsh-commons/protocol';
 import { expect, it } from 'vitest';
 import type { ManagedNode } from '../../plugins/dsh-plugin/src/managed-nodes.ts';
@@ -17,6 +18,10 @@ import { ADMIN_TOKEN, startNode, type TestNode } from './helpers.ts';
 const adminPath = '/api/dsh-commons/admin';
 const nodesPath = adminPath + '/nodes';
 const rootPath = adminPath + '/root';
+const statusPath = nodesPath + '/status';
+const settingsPath = adminPath + '/settings';
+
+const targetFor = ({ id, revision }: ManagedNode) => ({ id, revision });
 
 it('manages two nodes using their own credentials across edits and Host reloads', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'dsh-managed-nodes-'));
@@ -71,6 +76,58 @@ it('manages two nodes using their own credentials across edits and Host reloads'
     expect([a.status, b.status]).toEqual([200, 200]);
     for (const { body } of [a, b])
       expect(Object.keys(body).sort()).toEqual(['auth', 'endpoint', 'id', 'name', 'revision']);
+    const targets = [targetFor(a.body), targetFor(b.body)];
+    expect(await host.callJson(statusPath, { method: 'POST', body: { targets } })).toMatchObject({
+      status: 200,
+      body: { nodes: targets.map((target) => ({ target, administrator: true })) },
+    });
+    const readSettings = (node: ManagedNode) =>
+      host.callJson<NodeSettingsResponse>(settingsPath, {
+        method: 'POST',
+        body: { action: 'read', target: targetFor(node) },
+      });
+    const alpha = await readSettings(a.body);
+    const beta = await readSettings(b.body);
+    expect(alpha.status).toBe(200);
+    expect(beta.status).toBe(200);
+    expect(alpha.body.nodeId).toBe(first.nodeId);
+    expect(beta.body.nodeId).toBe(second.nodeId);
+    const betaSettings = { ...beta.body.settings, nodeName: 'Beta operations node' };
+    const updateBeta = (nodeId: string, settings = betaSettings) =>
+      host.callJson(settingsPath, {
+        method: 'POST',
+        body: {
+          action: 'write',
+          target: targetFor(b.body),
+          nodeId,
+          revision: beta.body.revision,
+          settings,
+        },
+      });
+    expect(await updateBeta(first.nodeId)).toMatchObject({
+      status: 401,
+      body: { error: { code: 'AUDIENCE_MISMATCH' } },
+    });
+    expect(await updateBeta(second.nodeId)).toMatchObject({
+      status: 200,
+      body: { nodeId: second.nodeId, revision: beta.body.revision + 1, settings: betaSettings },
+    });
+    expect(
+      await updateBeta(second.nodeId, { ...betaSettings, chatRetentionDays: 1 }),
+    ).toMatchObject({
+      status: 409,
+      body: { error: { code: 'NODE_SETTINGS_CONFLICT' } },
+    });
+    expect(await readSettings(a.body)).toEqual(alpha);
+    expect(await host.callJson(statusPath, { method: 'POST', body: { targets } })).toMatchObject({
+      status: 200,
+      body: {
+        nodes: [
+          { target: targets[0], administrator: true },
+          { target: targets[1], administrator: true, name: betaSettings.nodeName },
+        ],
+      },
+    });
     const operate = (node: ManagedNode, body: object) =>
       host.callJson(adminPath, {
         method: 'POST',
@@ -107,6 +164,10 @@ it('manages two nodes using their own credentials across edits and Host reloads'
       status: 409,
       body: { error: { code: 'COMMONS_PLUGIN_SETTINGS_CONFLICT' } },
     });
+    expect(await readSettings(b.body)).toMatchObject({
+      status: 409,
+      body: { error: { code: 'COMMONS_PLUGIN_SETTINGS_CONFLICT' } },
+    });
 
     host.dispose();
     host = new FakeDsh({ profileDir: directory, credentials });
@@ -118,6 +179,10 @@ it('manages two nodes using their own credentials across edits and Host reloads'
     expect(await operate(renamed.body, { action: 'grants.list' })).toMatchObject({
       status: 200,
       body: { grants: [{ subject: 'user:beta-only' }] },
+    });
+    expect(await readSettings(renamed.body)).toMatchObject({
+      status: 200,
+      body: { nodeId: second.nodeId, settings: betaSettings },
     });
   } finally {
     host.dispose();
@@ -171,6 +236,23 @@ it('adds nodes without permissions and saves the first root claim in the claimin
     });
     const available = { nodeId: node.nodeId, state: 'available', administrator: false };
     expect(await root(owner, added)).toEqual({ status: 200, body: available });
+    const access = (
+      host: FakeDsh,
+      target: { id: string; revision: string } | { localEndpoint: string },
+    ) => host.callJson(statusPath, { method: 'POST', body: { targets: [target] } });
+    const settings = (host: FakeDsh, node: ManagedNode) =>
+      host.callJson(settingsPath, {
+        method: 'POST',
+        body: { action: 'read', target: targetFor(node) },
+      });
+    expect(await access(owner, targetFor(added))).toMatchObject({
+      status: 200,
+      body: { nodes: [{ administrator: false }] },
+    });
+    expect(await settings(owner, added)).toMatchObject({
+      status: 403,
+      body: { error: { code: 'FORBIDDEN' } },
+    });
     const setupCode = nodeRootSetupCodeSchema.parse(
       logs
         .find((log) => log.includes('领取凭证'))
@@ -184,6 +266,18 @@ it('adds nodes without permissions and saves the first root claim in the claimin
     expect(await root(owner, added)).toEqual({ status: 200, body: available });
     const claimed = { nodeId: node.nodeId, state: 'claimed', administrator: true };
     expect(await root(owner, added, setupCode)).toEqual({ status: 200, body: claimed });
+    expect(await access(owner, targetFor(added))).toMatchObject({
+      status: 200,
+      body: { nodes: [{ administrator: true }] },
+    });
+    expect(await settings(owner, added)).toMatchObject({
+      status: 200,
+      body: { nodeId: node.nodeId },
+    });
+    expect(await access(other, targetFor(otherNode))).toMatchObject({
+      status: 200,
+      body: { nodes: [{ administrator: false }] },
+    });
     expect(await root(other, otherNode)).toEqual({
       status: 200,
       body: { ...claimed, administrator: false },
@@ -207,6 +301,10 @@ it('adds nodes without permissions and saves the first root claim in the claimin
       admin: { enabled: true },
     });
     expect(await root(owner, added)).toEqual({ status: 200, body: claimed });
+    expect(await access(owner, { localEndpoint: node.baseUrl })).toMatchObject({
+      status: 200,
+      body: { nodes: [{ administrator: true }] },
+    });
     expect(
       await owner.callJson(rootPath, {
         method: 'POST',

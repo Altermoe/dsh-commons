@@ -1,6 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, beforeAll, afterAll, it } from 'vitest';
-import { generateNodeKeyPair } from '@dsh-commons/protocol';
+import {
+  generateNodeKeyPair,
+  nodeSettingsPath,
+  nodeSettingsResponseSchema,
+  type NodeSettings,
+} from '@dsh-commons/protocol';
 import {
   communityPackageBootstrapPath,
   communityPackageBootstrapResultSchema,
@@ -10,6 +15,8 @@ import { DB_HANDLE } from '../../apps/node-server/src/common/tokens.ts';
 import type { DbHandle } from '../../apps/node-server/src/db/db.service.ts';
 import { CommunityDirectory } from '../../apps/node-server/src/community/spaces.ts';
 import { CommunityMedia } from '../../apps/node-server/src/community/media.ts';
+import { pruneChatHistory } from '../../apps/node-server/src/community/retention.ts';
+import { NodeSettingsService } from '../../apps/node-server/src/identity/node-settings.service.ts';
 import {
   createNodeApp,
   testConfig,
@@ -895,6 +902,140 @@ describe('community service over HTTP', () => {
     expect(
       await db.query('SELECT id FROM community_uploads WHERE id IN ($1, $2)', [fileId, badMedia]),
     ).toEqual([]);
+  });
+
+  it('enforces edited upload and chat retention policies without disrupting active uploads or newer messages', async () => {
+    const owner = await open('Retention owner', true);
+    const directory = node.app.get(CommunityDirectory);
+    const packageId = await directory.bootstrap(
+      'node-retention',
+      'Retention',
+      owner.account.accountId,
+    );
+    const roomId = await owner.site.run({
+      action: 'im.channel.create',
+      packageId,
+      title: 'Retention',
+      kind: 'group',
+      isPublic: false,
+    });
+    const manage = (settings?: NodeSettings, revision = 0) =>
+      publicClient.raw(nodeSettingsPath, {
+        method: settings ? 'PUT' : 'GET',
+        headers: { 'content-type': 'application/json', 'x-dsh-admin-token': 'test-admin-token' },
+        body: settings ? JSON.stringify({ nodeId: node.nodeId, revision, settings }) : undefined,
+      });
+    const initial = nodeSettingsResponseSchema.parse(await (await manage()).json());
+    expect(initial.uploadLimitBytes).toBe(20 * 1024 * 1024);
+    const start = (input: unknown) =>
+      owner.site.request(`${api}/rooms/${roomId}/media`, { method: 'POST', body: input });
+    const admission = {
+      uploadId: randomUUID(),
+      name: 'large.txt',
+      kind: 'file',
+      size: 2 * 1024 * 1024,
+    };
+    expect((await start(admission)).status).toBe(200);
+    let latestRevision = initial.revision;
+    try {
+      const updated = nodeSettingsResponseSchema.parse(
+        await (
+          await manage(
+            { ...initial.settings, uploadMaxSizeMb: 1, chatRetentionDays: 1 },
+            latestRevision,
+          )
+        ).json(),
+      );
+      latestRevision = updated.revision;
+      expect(updated.uploadLimitBytes).toBe(1024 * 1024);
+      expect((await start(admission)).status).toBe(200);
+      const rejected = await start({ ...admission, uploadId: randomUUID() });
+      expect(rejected.status).toBe(413);
+      expect(rejected.body).toMatchObject({
+        error: { code: 'IM_MEDIA_TOO_LARGE', details: { maxBytes: 1024 * 1024 } },
+      });
+      const original = await owner.site.run({
+        action: 'im.messages.send',
+        chatId: roomId,
+        text: 'Expired',
+      });
+      await owner.site.run({
+        action: 'im.messages.edit',
+        chatId: roomId,
+        messageId: original,
+        text: 'Edited',
+      });
+      await owner.site.run({
+        action: 'im.messages.pin',
+        chatId: roomId,
+        messageId: original,
+        expectedVersion: 1,
+      });
+      const reply = await owner.site.run({
+        action: 'im.messages.send',
+        chatId: roomId,
+        replyToId: original,
+        text: 'Keep me',
+      });
+      const uploadId = await owner.site.upload(roomId, png, 'image', 'expiring.png');
+      const attachment = await owner.site.run({
+        action: 'im.messages.send',
+        chatId: roomId,
+        mediaIds: [uploadId],
+      });
+      const pollKey = randomUUID();
+      const poll = await owner.site.run(
+        {
+          action: 'im.messages.poll',
+          chatId: roomId,
+          poll: {
+            question: 'Expired poll?',
+            options: ['Yes', 'No'],
+            multiple: false,
+            anonymous: false,
+          },
+        },
+        pollKey,
+      );
+      await owner.site.run({
+        action: 'im.personal.update',
+        chatId: roomId,
+        change: { operation: 'hide-messages', messageIds: [poll] },
+      });
+
+      const database = node.app.get<DbHandle>(DB_HANDLE);
+      await database.query(
+        `UPDATE community_messages SET created_at = now() - interval '2 days' WHERE id IN ($1, $2, $3)`,
+        [original, attachment, poll],
+      );
+      await database.query(
+        `UPDATE community_uploads SET expires_at = now() - interval '1 second' WHERE id = $1`,
+        [uploadId],
+      );
+      const redactions = backend.controls.redactions;
+      await pruneChatHistory(database.db, node.app.get(NodeSettingsService));
+      expect((await owner.site.messages(roomId)).items).toMatchObject([
+        { id: reply, replyToId: null },
+      ]);
+      expect((await owner.site.room(roomId)).pinnedMessageId).toBeNull();
+      expect(
+        await database.query('SELECT id FROM community_messages WHERE room_id = $1', [roomId]),
+      ).toEqual([{ id: reply }]);
+      expect(await owner.site.waitOperation(pollKey)).toBe(poll);
+      expect(
+        await database.query(
+          "SELECT command ? 'poll' AS payload FROM community_operations WHERE id = $1",
+          [pollKey],
+        ),
+      ).toEqual([{ payload: false }]);
+      await node.app.get(CommunityMedia).prune();
+      expect([...backend.objects.keys()].some((key) => key.endsWith(uploadId))).toBe(false);
+      await expect
+        .poll(() => backend.controls.redactions, { timeout: 6_000 })
+        .toBeGreaterThanOrEqual(redactions + 4);
+    } finally {
+      expect((await manage(initial.settings, latestRevision)).status).toBe(200);
+    }
   });
 
   it('allows existing members to exit a paused package and retains package ownership history after transfer and retirement', async () => {

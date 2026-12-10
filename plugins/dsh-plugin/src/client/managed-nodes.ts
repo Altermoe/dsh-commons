@@ -1,4 +1,8 @@
-import type { NodeRootAdminStatus } from '@dsh-commons/protocol';
+import type {
+  NodeRootAdminStatus,
+  NodeSettingsPayload,
+  NodeSettingsResponse,
+} from '@dsh-commons/protocol';
 import { getJson, postJson } from './api.js';
 import type { Failure, ManagedNode, Translate } from './types.js';
 
@@ -26,6 +30,71 @@ export async function readManagedNodes() {
 }
 
 export type ManagedNodeTarget = Pick<ManagedNode, 'id' | 'revision'> | { localEndpoint: string };
+
+export interface ManagedNodeStatus {
+  target: ManagedNodeTarget;
+  administrator?: boolean;
+  name?: string;
+}
+
+export function findManagedNodeStatus(
+  statuses: ManagedNodeStatus[] | null,
+  target: ManagedNodeTarget,
+): ManagedNodeStatus | undefined {
+  return statuses?.find((status) => {
+    const candidate = status?.target;
+    if (!candidate || typeof candidate !== 'object') return false;
+    return 'id' in target
+      ? 'id' in candidate && candidate.id === target.id && candidate.revision === target.revision
+      : 'localEndpoint' in candidate && candidate.localEndpoint === target.localEndpoint;
+  });
+}
+
+export async function readManagedNodeStatuses(targets: ManagedNodeTarget[]) {
+  const nodes: ManagedNodeStatus[] = [];
+  for (let index = 0; index < targets.length; index += 32) {
+    const result = await postJson<{ nodes: ManagedNodeStatus[] } | null>('admin/nodes/status', {
+      targets: targets.slice(index, index + 32),
+    });
+    if (
+      !Array.isArray(result?.nodes) ||
+      !result.nodes.every(
+        (status) =>
+          status?.target &&
+          (status.administrator === undefined || typeof status.administrator === 'boolean') &&
+          (status.name === undefined || typeof status.name === 'string'),
+      )
+    ) {
+      throw new Error('The host returned incomplete node status. Reload the node details.');
+    }
+    nodes.push(...result.nodes);
+  }
+  return nodes;
+}
+
+export async function requestNodeSettings(target: ManagedNodeTarget, update?: NodeSettingsPayload) {
+  const result = await postJson<NodeSettingsResponse | null>(
+    'admin/settings',
+    update === undefined ? { action: 'read', target } : { action: 'write', target, ...update },
+  );
+  if (
+    typeof result?.nodeId !== 'string' ||
+    (update !== undefined && result.nodeId !== update.nodeId) ||
+    !Number.isSafeInteger(result.revision) ||
+    result.revision < 0 ||
+    typeof result.settings?.nodeName !== 'string' ||
+    !Number.isSafeInteger(result.settings.logMaxSizeMb) ||
+    !Number.isSafeInteger(result.settings.logRetentionDays) ||
+    !Number.isSafeInteger(result.settings.uploadMaxSizeMb) ||
+    !Number.isSafeInteger(result.settings.chatRetentionDays) ||
+    (result.uploadLimitBytes !== undefined && !Number.isSafeInteger(result.uploadLimitBytes))
+  ) {
+    throw new Error(
+      'DSH could not confirm the node settings. Reopen the node and check its settings.',
+    );
+  }
+  return result;
+}
 
 export async function requestRootAdmin(target: ManagedNodeTarget, setupCode?: string) {
   const result = await postJson<NodeRootAdminStatus | null>('admin/root', {
@@ -61,6 +130,45 @@ const NODE_ERRORS: Record<string, string> = {
   PEER_UNREACHABLE:
     'Could not reach this node. Check its address and ask the node administrator to verify connectivity from DSH.',
 };
+
+export function nodeSettingsFailure(t: Translate, failure: Failure): Failure {
+  if (failure.code === 'NODE_SETTINGS_CONFLICT')
+    return {
+      ...failure,
+      message: t(
+        'The node settings changed since you opened this page. Reload the latest settings to discard your draft, then apply your changes again.',
+      ),
+    };
+  if (failure.code === 'AUDIENCE_MISMATCH')
+    return {
+      ...failure,
+      message: t(
+        'This address now points to a different node. Ask the person who runs it to confirm the correct address, then reopen the node from the list.',
+      ),
+    };
+  if (failure.status === 401 || failure.status === 403)
+    return {
+      ...failure,
+      message: t(
+        'The node denied administrator access. Return to the node list to check your access, or ask the node administrator to check your credential before retrying.',
+      ),
+    };
+  if (failure.code === 'NOT_FOUND')
+    return {
+      ...failure,
+      message: t(
+        'This node does not support editing its settings. Ask the node administrator to upgrade Commons, then reopen the node.',
+      ),
+    };
+  if (failure.code === 'BAD_REQUEST')
+    return {
+      ...failure,
+      message: t(
+        'The node rejected these settings. Check the node name and allowed limits, then try again.',
+      ),
+    };
+  return managedNodeFailure(t, failure);
+}
 
 export function managedNodeFailure(t: Translate, failure: Failure, editing = false): Failure {
   if (

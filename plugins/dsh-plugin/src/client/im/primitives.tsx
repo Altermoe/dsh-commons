@@ -196,6 +196,7 @@ export interface ListRowProps {
   tone?: RowTone;
   /** Right-aligned value, e.g. a switch, a timestamp, or a chevron. */
   right?: ReactNode;
+  ariaDescription?: string;
   onClick?: () => void;
   chevron?: boolean;
   current?: boolean;
@@ -213,6 +214,7 @@ export function ListRow({
   emoji,
   tone = 'accent',
   right,
+  ariaDescription,
   onClick,
   chevron = false,
   current,
@@ -252,6 +254,7 @@ export function ListRow({
       onClick={onClick}
       disabled={disabled}
       aria-label={typeof title === 'string' ? title : undefined}
+      aria-description={ariaDescription}
       aria-current={current ? 'page' : undefined}
     >
       {content}
@@ -476,6 +479,9 @@ export interface TextFieldProps {
   multiline?: boolean;
   hint?: string;
   maxLength?: number;
+  pattern?: string;
+  min?: number;
+  max?: number;
 }
 
 /** Labelled text input/textarea used by the profile and creation forms. */

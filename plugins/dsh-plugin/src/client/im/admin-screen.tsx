@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { isInitialRequest, postJson, useRequest } from '../api.js';
 import { ErrorBlock } from '../components/primitives.js';
 import { SkeletonBlocks, SkeletonFeed } from '../components/skeleton.js';
 import {
+  findManagedNodeStatus,
   managedNodeFailure,
   readManagedNodes,
+  readManagedNodeStatuses,
   requestRootAdmin,
   validManagedNode,
   type ManagedNodeTarget,
@@ -13,6 +15,7 @@ import type { Failure, ManagedNode, Translate } from '../types.js';
 import { useImApp } from './context.js';
 import { communitySiteOrigin } from './discovery.js';
 import type { ImRoute } from './nav.js';
+import { NodeOperations } from './node-operations.js';
 import {
   EmptyState,
   ListRow,
@@ -23,48 +26,108 @@ import {
 } from './primitives.js';
 import { InfoNote, SettingsPageShell } from './settings/shared.js';
 
+function nodeRole(t: Translate, administrator?: boolean): string | undefined {
+  return administrator === undefined ? undefined : t(administrator ? 'Administrator' : 'Guest');
+}
+
+function NodeAuthTag({
+  label,
+  administrator,
+}: {
+  label?: string;
+  administrator?: boolean;
+}): ReactNode {
+  if (!label) return null;
+  return (
+    <span className={administrator ? 'dshc-im-badge dshc-im-badge--accent' : 'dshc-im-badge'}>
+      {label}
+    </span>
+  );
+}
+
 function NodeList({ guideEndpoint }: { guideEndpoint?: string }): ReactNode {
   const { t, ui, capability } = useImApp();
-  const local = capability.status.data?.node;
+  const localEndpoint = capability.status.data?.node?.endpoint;
   const [list, run] = useRequest<Awaited<ReturnType<typeof readManagedNodes>>>(true);
+  const [statuses, runStatuses] = useRequest<Awaited<ReturnType<typeof readManagedNodeStatuses>>>();
   useEffect(() => {
     void run(readManagedNodes);
   }, [run]);
+  const local = useMemo(() => (localEndpoint ? { localEndpoint } : undefined), [localEndpoint]);
+  const reloadStatuses = useCallback(
+    () =>
+      runStatuses(() =>
+        readManagedNodeStatuses([
+          ...(local ? [local] : []),
+          ...(list.data?.nodes.map(({ id, revision }) => ({ id, revision })) ?? []),
+        ]),
+      ),
+    [list.data, local, runStatuses],
+  );
+  useEffect(() => {
+    if (list.data || list.error) void reloadStatuses();
+  }, [list.data, list.error, reloadStatuses]);
+
+  const localStatus = local && findManagedNodeStatus(statuses.data, local);
+  const localRole = nodeRole(t, localStatus?.administrator);
   return (
     <SettingsPageShell title={t('Manage node')}>
       <Section title={t('Select a node')}>
         {local && (
           <ListRow
-            title={t('Local node')}
-            subtitle={local.endpoint}
+            title={localStatus?.name ?? t('Local node')}
+            subtitle={
+              localStatus?.name
+                ? `${t('Local node')} · ${local.localEndpoint}`
+                : local.localEndpoint
+            }
             icon="devices"
+            right={<NodeAuthTag label={localRole} administrator={localStatus?.administrator} />}
+            ariaDescription={localRole}
             chevron
             onClick={() => ui.push({ name: 'admin', selected: 'local', guideEndpoint })}
           />
         )}
-        {list.data?.nodes.map((node) => (
-          <ListRow
-            key={node.id}
-            title={node.name}
-            subtitle={node.endpoint}
-            icon="shield"
-            chevron
-            onClick={() =>
-              ui.push({
-                name: 'admin',
-                selected: node,
-                writable: list.data?.writable,
-                guideEndpoint,
-              })
-            }
-          />
-        ))}
+        {list.data?.nodes.map((node) => {
+          const status = findManagedNodeStatus(statuses.data, node);
+          const role = nodeRole(t, status?.administrator);
+          return (
+            <ListRow
+              key={node.id}
+              title={status?.name ?? node.name}
+              subtitle={
+                status?.name && status.name !== node.name
+                  ? `${node.name} · ${node.endpoint}`
+                  : node.endpoint
+              }
+              icon="shield"
+              right={<NodeAuthTag label={role} administrator={status?.administrator} />}
+              ariaDescription={role}
+              chevron
+              onClick={() =>
+                ui.push({
+                  name: 'admin',
+                  selected: node,
+                  writable: list.data?.writable,
+                  guideEndpoint,
+                })
+              }
+            />
+          );
+        })}
         {isInitialRequest(list) ? <SkeletonFeed t={t} count={2} /> : null}
         {list.error && (
           <ErrorBlock
             t={t}
             failure={managedNodeFailure(t, list.error)}
             onRetry={() => void run(readManagedNodes)}
+          />
+        )}
+        {statuses.error && (
+          <ErrorBlock
+            t={t}
+            failure={managedNodeFailure(t, statuses.error)}
+            onRetry={() => void reloadStatuses()}
           />
         )}
         {list.data && !local && list.data.nodes.length === 0 && (
@@ -131,7 +194,7 @@ function NodeEditor({
         <fieldset className="dshc-im-commons-fields" disabled={saving.phase === 'loading'}>
           <Section>
             <TextField
-              label={t('Node name')}
+              label={t('Connection name')}
               name="name"
               maxLength={120}
               defaultValue={node?.name}
@@ -194,18 +257,18 @@ function rootAdminMessage(t: Translate, failure: Failure, claiming = false): str
 
 function RootAdmin({
   target,
-  finishGuide,
+  onGranted,
 }: {
   target: ManagedNodeTarget;
-  finishGuide: boolean;
+  onGranted: () => void;
 }): ReactNode {
   const { t, ui } = useImApp();
   const [status, loadStatus] = useRequest<Awaited<ReturnType<typeof requestRootAdmin>>>(true);
   const [claim, runClaim] = useRequest<Awaited<ReturnType<typeof requestRootAdmin>>>();
-  const reload = useCallback(
-    () => loadStatus(() => requestRootAdmin(target)),
-    [loadStatus, target],
-  );
+  const reload = useCallback(async () => {
+    const result = await loadStatus(() => requestRootAdmin(target));
+    if (result?.administrator) onGranted();
+  }, [loadStatus, onGranted, target]);
   useEffect(() => {
     void reload();
   }, [reload]);
@@ -216,7 +279,11 @@ function RootAdmin({
     const value = new FormData(form).get('setupCode');
     if (typeof value !== 'string') return;
     form.reset();
-    await runClaim(() => requestRootAdmin(target, value.trim()));
+    const result = await runClaim(() => requestRootAdmin(target, value.trim()));
+    if (result?.administrator) {
+      ui.toast(t('You are the root administrator'));
+      onGranted();
+    }
   };
 
   if (isInitialRequest(status)) return <SkeletonBlocks t={t} count={1} />;
@@ -230,20 +297,7 @@ function RootAdmin({
       />
     );
   }
-  if (claim.data?.administrator || status.data?.administrator) {
-    return (
-      <EmptyState
-        icon="check"
-        title={t('You are the root administrator')}
-        text={t('This DSH profile has full administrator access to this node.')}
-        action={
-          finishGuide ? (
-            <PrimaryButton label={t('Finish')} onClick={() => ui.exitGuide()} />
-          ) : undefined
-        }
-      />
-    );
-  }
+  if (claim.data?.administrator || status.data?.administrator) return null;
   if (status.data?.state === 'claimed') {
     return (
       <EmptyState
@@ -291,6 +345,63 @@ function RootAdmin({
   );
 }
 
+function NodeDetails({
+  target,
+  endpoint,
+  name,
+  edit,
+  finishGuide,
+}: {
+  target: ManagedNodeTarget;
+  endpoint: string;
+  name: string;
+  edit?: () => void;
+  finishGuide: boolean;
+}): ReactNode {
+  const { t, ui } = useImApp();
+  const [status, load] = useRequest<Awaited<ReturnType<typeof readManagedNodeStatuses>>>();
+  const [confirmedAdmin, setConfirmedAdmin] = useState(false);
+  const [savedName, setSavedName] = useState<string>();
+  const reload = useCallback(() => load(() => readManagedNodeStatuses([target])), [load, target]);
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+
+  const active = findManagedNodeStatus(status.data, target);
+  const administrator = confirmedAdmin || active?.administrator === true;
+  const onGranted = useCallback(() => setConfirmedAdmin(true), []);
+  return (
+    <SettingsPageShell
+      title={savedName ?? active?.name ?? name}
+      subtitle={endpoint}
+      actions={edit && <TextButton label={t('Edit node')} onClick={edit} />}
+    >
+      {isInitialRequest(status) ? (
+        <SkeletonBlocks t={t} count={1} />
+      ) : status.error ? (
+        <div className="dshc-im-pad">
+          <ErrorBlock
+            t={t}
+            failure={managedNodeFailure(t, status.error)}
+            onRetry={() => void reload()}
+          />
+        </div>
+      ) : administrator ? (
+        <>
+          <NodeOperations target={target} onNameChange={setSavedName} />
+          {finishGuide && (
+            <div className="dshc-im-settings-actions">
+              <PrimaryButton label={t('Finish')} onClick={() => ui.exitGuide()} />
+            </div>
+          )}
+        </>
+      ) : (
+        <RootAdmin target={target} onGranted={onGranted} />
+      )}
+    </SettingsPageShell>
+  );
+}
+
 export function AdminScreen({ route }: { route: Extract<ImRoute, { name: 'admin' }> }): ReactNode {
   const { t, ui, capability } = useImApp();
   const { selected, guideEndpoint } = route;
@@ -309,40 +420,25 @@ export function AdminScreen({ route }: { route: Extract<ImRoute, { name: 'admin'
   if (route.edit)
     return <NodeEditor key={remote?.id ?? 'new'} node={remote} guideEndpoint={guideEndpoint} />;
   if (selected === undefined) return <NodeList guideEndpoint={guideEndpoint} />;
-  const edit =
-    selected === 'local'
-      ? () => ui.push({ name: 'settings', page: 'plugin' })
-      : route.writable
-        ? () => ui.replace({ ...route, edit: true })
-        : undefined;
-  return (
-    <SettingsPageShell
-      title={remote?.name ?? t('Local node')}
-      subtitle={endpoint}
-      actions={
-        edit && (
-          <TextButton
-            label={t(selected === 'local' ? 'Plugin settings' : 'Edit node')}
-            onClick={edit}
-          />
-        )
-      }
-    >
-      {!endpoint || !target ? (
+  if (!endpoint || !target)
+    return (
+      <SettingsPageShell title={t('Local node')}>
         <EmptyState
           icon="devices"
           title={t('No local node is configured')}
           text={t('Open plugin settings and enter the local node address.')}
         />
-      ) : (
-        <RootAdmin
-          key={JSON.stringify(remote ? [remote.id, remote.revision] : [endpoint, local?.nodeId])}
-          target={target}
-          finishGuide={
-            guideEndpoint !== undefined && communitySiteOrigin(endpoint) === guideEndpoint
-          }
-        />
-      )}
-    </SettingsPageShell>
+      </SettingsPageShell>
+    );
+  const edit = remote && route.writable ? () => ui.replace({ ...route, edit: true }) : undefined;
+  return (
+    <NodeDetails
+      key={JSON.stringify(remote ? [remote.id, remote.revision] : [endpoint, local?.nodeId])}
+      target={target}
+      endpoint={endpoint}
+      name={remote?.name ?? t('Local node')}
+      edit={edit}
+      finishGuide={guideEndpoint !== undefined && communitySiteOrigin(endpoint) === guideEndpoint}
+    />
   );
 }

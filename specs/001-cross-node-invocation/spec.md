@@ -156,3 +156,15 @@ applies_to: dsh.envelope/1
 - `POST /v1/admin/root` 接受 `{nodeId,setupCode,credential}`，成功后返回当前状态。部署日志提供 `dsh-setup-` 开头的领取凭证，客户端生成并事先保存 `dsh-root-` 开头的管理凭证。两种前缀都跟随 32 字节的无填充 base64url 编码。远端客户端通过 HTTPS 传输凭证，本地回环可用 HTTP。
 - 节点只登记首个有效领取提交的管理凭证摘要。原提交可用相同凭证重试。其他客户端无法用同一领取凭证覆盖管理员。节点管理接口接受已登记的凭证，既有令牌和 IAM 按部署配置鉴权。启用 IAM 的节点返回 `unavailable`。
 - `NODE_ROOT_ALREADY_CLAIMED` 表示已登记其他 root 凭证。`NODE_ROOT_CLAIM_UNAVAILABLE` 表示部署不提供领取。`UNAUTHENTICATED` 表示领取凭证无效。`AUDIENCE_MISMATCH` 表示请求指定了其他节点。 [HTTP 回归](../../tests/e2e/node-root-admin.spec.ts)
+
+## 9. 节点运维设置
+
+`GET /v1/admin/settings` 读取当前设置。`PUT /v1/admin/settings` 接受 `{nodeId,revision,settings}`，根据读取时的修订号完整替换该节点的设置。两个接口都沿用节点管理鉴权，成功返回 `{nodeId,revision,settings,uploadLimitBytes?}`，并声明 `Cache-Control: no-store`。`uploadLimitBytes` 在社区媒体存储已配置时给出实际单文件字节上限。修订号不符时返回 `NODE_SETTINGS_CONFLICT`，请重新读取并核对最新设置。`nodeId` 与本节点不一致时返回 `AUDIENCE_MISMATCH`。字段校验失败返回 `BAD_REQUEST`。 [设置 schema](../../packages/protocol/src/node-settings.ts)
+
+| `settings` 字段 | 取值 | 生效范围 |
+| --- | --- | --- |
+| `nodeName` | 去除首尾空白后 1–120 字符 | `/.well-known/dsh-commons` 的显示名称，节点标识保持稳定 |
+| `logMaxSizeMb` | 0–102400 整数，单位 MiB | 能力调用审计序列化记录的体积。超过上限时定期清理最旧记录，0 表示不限 |
+| `logRetentionDays` | 0–3650 整数，单位天 | 能力调用审计的留存期限，0 表示不限 |
+| `uploadMaxSizeMb` | 0–64 整数，单位 MiB | 新社区媒体上传的单文件上限，最高为部署的字节上限，0 表示使用部署上限 |
+| `chatRetentionDays` | 0–3650 整数，单位天 | 社区消息的留存期限。过期消息定期清理并向 Matrix 排队提交撤回，0 表示不限 |

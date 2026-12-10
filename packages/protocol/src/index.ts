@@ -5,5 +5,6 @@ export * from './errors.js';
 export * from './json.js';
 export * from './manifest.js';
 export * from './node-root-admin.js';
+export * from './node-settings.js';
 export * from './signing.js';
 export * from './version.js';

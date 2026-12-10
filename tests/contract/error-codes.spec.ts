@@ -52,6 +52,7 @@ describe('error code contract', () => {
         'INVOCATION_RATE_LIMITED',
         'NODE_ROOT_ALREADY_CLAIMED',
         'NODE_ROOT_CLAIM_UNAVAILABLE',
+        'NODE_SETTINGS_CONFLICT',
         'NOT_FOUND',
         'NO_GRANT',
         'PEER_TRUST_INSUFFICIENT',

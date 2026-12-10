@@ -309,3 +309,9 @@ Chromium 离线回归覆盖快捷入口权限、两列与单行排列、键盘�
 Chromium 加载重建的插件产物，用两个真实 Nest 节点分别验证保存连接和领取。仅填名称与地址即可添加节点。粘贴另一个节点的凭证会收到操作提示，改用所选节点的凭证后显示管理员状态。改名与刷新后仍能读回状态，切换到另一个节点会显示自己的领取页面。预览 59 项、首次引导 6 项通过。 [节点管理回归](../../plugins/dsh-plugin/tests/browser/managed-nodes.spec.mjs) · [引导回归](../../plugins/dsh-plugin/tests/browser/onboarding.spec.mjs) · [Desktop 验证缺口](gaps.md)
 
 在真实 DSH Web 的隔离 profile 中链接重建后的插件，通过右栏添加 WSL Docker 上的独立节点。检查领取页及旧页签的移除，从实际容器日志复制凭证并领取。刷新宿主页后重新打开该节点，面板读回 root 管理员状态。 [安装步骤](../guides/dsh-plugin.md#1-安装) · [部署日志指引](../guides/community-docker.md#领取节点-root-管理员)
+
+## 31. 2026-12-10 · 节点运维设置
+
+在 DSH Web 隔离 profile 中加载重建的客户端，连接 WSL Docker 的独立节点。节点列表显示访客，从部署日志领取 root 后显示管理员，详情标题栏移除插件设置入口。保存节点名称及四项日志和社区参数后，公开描述符读回新名称，节点标识一致。刷新宿主页和重启 Docker 节点后均可读回设置。数据库、Matrix、媒体就绪检查均返回 `ok`，Docker 冒烟脚本通过容器重启回归。 [客户端回归](../../plugins/dsh-plugin/tests/browser/managed-nodes.spec.mjs) · [部署步骤](../guides/community-docker.md#本机启动) · [Docker 冒烟](../../tests/support/community-docker-smoke.ts)
+
+离线回归覆盖跨节点权限隔离、配置令牌和 IAM、两个管理员提交同一修订号、上传上限、日志体积与时长和聊天过期清理。浏览器收到并发冲突时保留草稿，管理员可以重新读取当前设置。 [多节点鉴权](../../tests/e2e/managed-nodes.spec.ts) · [节点设置回归](../../tests/e2e/node-root-admin.spec.ts) · [社区留存和上传](../../tests/integration/community.spec.ts) · [日志审计](../../tests/integration/audit.spec.ts) · [Desktop 验证缺口](gaps.md)

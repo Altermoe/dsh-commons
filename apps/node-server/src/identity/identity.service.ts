@@ -48,12 +48,12 @@ export class IdentityService implements OnModuleInit {
     return this.keyPair.privateKeyJwk;
   }
 
-  descriptor(baseUrl: string): NodeDescriptor {
+  descriptor(baseUrl: string, name = this.config.nodeName): NodeDescriptor {
     const root = baseUrl.replace(/\/$/, '');
     return {
       protocolVersion: 'dsh.envelope/1',
       nodeId: this.nodeId,
-      name: this.config.nodeName,
+      name,
       publicKey: this.publicKeyJwk,
       supportedProtocolVersions: ['dsh.envelope/1'],
       endpoints: {

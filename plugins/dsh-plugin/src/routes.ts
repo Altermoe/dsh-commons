@@ -9,7 +9,11 @@
  */
 import { errorResponse, normalizePluginError } from '@dsh-commons/dsh-adapter';
 import type { ConnectionLike, PluginContextLike } from '@dsh-commons/dsh-adapter';
-import { nodeRootSetupCodeSchema } from '@dsh-commons/protocol';
+import {
+  nodeRootSetupCodeSchema,
+  nodeSettingsPayloadSchema,
+  type NodeSettingsResponse,
+} from '@dsh-commons/protocol';
 import { z, ZodError } from 'zod';
 import type { CommunityBridge } from './community/bridge.js';
 import type { CommonsControl } from './control.js';
@@ -50,6 +54,8 @@ export interface RouteHost {
   readonly managedNodes: ManagedNodes;
   saveManagedNode(input: ManagedNodeWrite): Promise<unknown>;
   rootAdmin(input: RootAdminRequest): Promise<unknown>;
+  managedNodeStatuses(targets: ManagedNodeTarget[]): Promise<unknown>;
+  nodeSettings(input: NodeSettingsRequest): Promise<NodeSettingsResponse>;
   readonly onboarding: OnboardingStorage;
   onboardingEligible(): Promise<boolean>;
   diagnostics(): object;
@@ -190,6 +196,18 @@ const adminTargetSchema = z.union([
   z.strictObject({ id: z.uuid(), revision: z.uuid() }),
   z.strictObject({ localEndpoint: endpointSchema }),
 ]);
+export type ManagedNodeTarget = z.output<typeof adminTargetSchema>;
+const nodeStatusesSchema = z.strictObject({
+  targets: z.array(adminTargetSchema).min(1).max(32),
+});
+const nodeSettingsBodySchema = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('read'), target: adminTargetSchema }),
+  nodeSettingsPayloadSchema
+    .extend({ action: z.literal('write'), target: adminTargetSchema })
+    .strict(),
+]);
+export type NodeSettingsRequest = z.output<typeof nodeSettingsBodySchema>;
+
 // Older clients omit target. New clients identify the connection shown in the form.
 const adminCommand = z.strictObject({ target: adminTargetSchema.optional() });
 
@@ -481,6 +499,32 @@ function routeSpecs(host: RouteHost): RouteSpec[] {
             'The request is incomplete. Select the node again and paste the full setup code from its server logs to claim root access.',
           );
         return jsonResponse(200, await host.rootAdmin(parsed.data));
+      }),
+    },
+    {
+      path: `${ADMIN_PATH}/nodes/status`,
+      methods: ['POST'],
+      fetch: guard(async (request) => {
+        const parsed = nodeStatusesSchema.safeParse(await readJson(request).catch(() => undefined));
+        if (!parsed.success)
+          throw protocolBadRequest(
+            'Could not read the selected nodes. Return to the node list and try again.',
+          );
+        return jsonResponse(200, await host.managedNodeStatuses(parsed.data.targets));
+      }),
+    },
+    {
+      path: `${ADMIN_PATH}/settings`,
+      methods: ['POST'],
+      fetch: guard(async (request) => {
+        const parsed = nodeSettingsBodySchema.safeParse(
+          await readJson(request).catch(() => undefined),
+        );
+        if (!parsed.success)
+          throw protocolBadRequest(
+            'Could not read the node settings request. Select the node again and check the name and numeric limits.',
+          );
+        return jsonResponse(200, await host.nodeSettings(parsed.data));
       }),
     },
   );

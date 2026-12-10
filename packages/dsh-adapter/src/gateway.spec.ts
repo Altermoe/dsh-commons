@@ -757,6 +757,60 @@ describe('CommonsGateway admin', () => {
 });
 
 describe('createAdminGateway', () => {
+  it('accepts only settings for the expected node and keeps upstream credentials out of errors', async () => {
+    const token = 'test-admin-settings-token';
+    const settings = {
+      nodeName: 'Node settings',
+      logMaxSizeMb: 64,
+      logRetentionDays: 30,
+      uploadMaxSizeMb: 16,
+      chatRetentionDays: 60,
+    };
+    const payload = { nodeId: peerKey.nodeId, revision: 0, settings };
+    const server = createServer((req, res) => {
+      if (req.url === '/legacy/v1/admin/settings') {
+        res.writeHead(404).end('not found');
+        return;
+      }
+      if (req.url === '/rejected/v1/admin/settings') {
+        const echoedToken = req.headers['x-dsh-admin-token'];
+        res.writeHead(401).end(
+          JSON.stringify({
+            error: {
+              code: 'UNAUTHENTICATED',
+              message: echoedToken,
+              details: { token: echoedToken },
+            },
+          }),
+        );
+        return;
+      }
+      res.writeHead(200).end(JSON.stringify(payload));
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const endpoint = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const admin = (prefix = '') =>
+      createAdminGateway({ endpoint: endpoint + prefix, name: 'node', auth: 'token', token });
+    try {
+      await expect(admin().readNodeSettings(peerKey.nodeId)).resolves.toEqual(payload);
+      await expect(admin().readNodeSettings(otherKey.nodeId)).rejects.toMatchObject({
+        code: 'AUDIENCE_MISMATCH',
+      });
+      await expect(admin('/legacy').readNodeSettings(peerKey.nodeId)).rejects.toMatchObject({
+        code: 'NOT_FOUND',
+      });
+      await expect(admin('/rejected').readNodeSettings(peerKey.nodeId)).rejects.toMatchObject({
+        code: 'UNAUTHENTICATED',
+        message: expect.not.stringContaining(token),
+        details: undefined,
+      });
+    } finally {
+      await new Promise<void>((resolve, reject) =>
+        server.close((error) => (error ? reject(error) : resolve())),
+      );
+    }
+  });
+
   it('sends each credential only to its own target and rejects redirects', async () => {
     const received: { url?: string; token?: string | string[]; bearer?: string }[] = [];
     const server = createServer((req, res) => {

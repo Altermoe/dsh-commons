@@ -8,6 +8,8 @@ import {
   nodeRootAdminPath,
   nodeRootAdminStatusSchema,
   nodeRootCredentialSchema,
+  nodeSettingsPath,
+  nodeSettingsResponseSchema,
   WELL_KNOWN_PATH,
   type CapabilityManifest,
   type CatalogVerification,
@@ -17,6 +19,8 @@ import {
   type NodeDescriptor,
   type NodeRootAdminClaim,
   type NodeRootAdminStatus,
+  type NodeSettingsPayload,
+  type NodeSettingsResponse,
   type VerifiedCatalogEntry,
 } from '@dsh-commons/protocol';
 import {
@@ -37,6 +41,7 @@ const MAX_STATUS_ERROR_CHARS = 240;
 const DEFAULT_TIMEOUT_MS = 15_000;
 const DESCRIPTOR_MAX_BYTES = 64 * 1024;
 const ROOT_STATUS_MAX_BYTES = 4 * 1024;
+const NODE_SETTINGS_MAX_BYTES = 8 * 1024;
 
 /** One target the plugin can reach. */
 export interface GatewayNode {
@@ -86,6 +91,8 @@ export interface GatewayInvokeInput {
 
 /** Administrative operations against one configured node. */
 export interface AdminGateway {
+  readNodeSettings(nodeId: string): Promise<NodeSettingsResponse>;
+  writeNodeSettings(input: NodeSettingsPayload): Promise<NodeSettingsResponse>;
   listGrants(limit?: number): Promise<unknown[]>;
   createGrant(input: {
     subject: string;
@@ -319,6 +326,43 @@ function rootError(code: ErrorCode): DshError {
   );
 }
 
+function nodeSettingsError(error: unknown): Error {
+  if (error instanceof CommonsPluginError) return error;
+  let code: ErrorCode = error instanceof DshError ? error.code : 'INTERNAL_ERROR';
+  const details = error instanceof DshError ? error.details : undefined;
+  if (code === 'BAD_REQUEST' && isRecord(details)) {
+    if (details['status'] === 404) code = 'NOT_FOUND';
+    if (details['status'] === 401) code = 'UNAUTHENTICATED';
+    if (details['status'] === 403) code = 'FORBIDDEN';
+  }
+  return nodeSettingsFailure(code);
+}
+
+function nodeSettingsFailure(code: ErrorCode): DshError {
+  const messages: Partial<Record<ErrorCode, string>> = {
+    AUDIENCE_MISMATCH:
+      'The node changed. Return to Node Management, verify the address and select the intended node.',
+    BAD_REQUEST:
+      'The node rejected the settings. Check the node name and numeric limits, then try again.',
+    FORBIDDEN:
+      'The node denied access to its settings. Ask its administrator to check the credential and permissions.',
+    NODE_SETTINGS_CONFLICT:
+      'The node settings changed while this form was open. Reload the settings and review the current values before saving.',
+    NOT_FOUND:
+      'The node does not offer settings management. Ask its administrator to upgrade the node service.',
+    PEER_OUTBOUND_DENIED:
+      'Use an HTTPS node address or an address on this computer before sending a root administrator credential.',
+    PEER_UNREACHABLE: 'Could not contact the node. Check its address and try again.',
+    UNAUTHENTICATED:
+      'The node rejected the administrator credential. Ask its administrator to check the credential and try again.',
+  };
+  return new DshError(
+    code,
+    messages[code] ??
+      'Could not manage the node settings. Ask the node administrator to check the service and try again.',
+  );
+}
+
 /** Claim or check root access using only the selected node's address. */
 export function createRootAdminGateway(options: NodeTransportOptions & { endpoint: string }): {
   status(credential?: string): Promise<NodeRootAdminStatus>;
@@ -394,7 +438,12 @@ export function createAdminGateway(options: {
   readonly fetchImpl?: typeof fetch;
 }): AdminGateway {
   const target = { alias: options.name, endpoint: normalizeEndpoint(options.endpoint) };
-  const request = async (method: string, path: string, body?: unknown): Promise<unknown> => {
+  const request = async (
+    method: string,
+    path: string,
+    body?: unknown,
+    maxResponseBytes?: number,
+  ): Promise<unknown> => {
     if (!options.token) {
       throw new CommonsPluginError(
         'COMMONS_PLUGIN_ADMIN_DISABLED',
@@ -412,9 +461,34 @@ export function createAdminGateway(options: {
     return fetchNodeJson(target, options, method, path, {
       headers,
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      ...(maxResponseBytes === undefined ? {} : { cache: 'no-store', maxResponseBytes }),
     });
   };
+  const settings = async (
+    nodeId: string,
+    input?: NodeSettingsPayload,
+  ): Promise<NodeSettingsResponse> => {
+    // An upstream node or reverse proxy can echo secrets in its error body.
+    const response = await request(
+      input === undefined ? 'GET' : 'PUT',
+      nodeSettingsPath,
+      input,
+      NODE_SETTINGS_MAX_BYTES,
+    ).catch((error: unknown) => {
+      throw nodeSettingsError(error);
+    });
+    const parsed = nodeSettingsResponseSchema.safeParse(response);
+    if (!parsed.success)
+      throw new DshError(
+        'PEER_UNREACHABLE',
+        'The node returned unreadable settings. Ask its administrator to check the service version.',
+      );
+    if (parsed.data.nodeId !== nodeId) throw nodeSettingsFailure('AUDIENCE_MISMATCH');
+    return parsed.data;
+  };
   return {
+    readNodeSettings: (nodeId) => settings(nodeId),
+    writeNodeSettings: (input) => settings(input.nodeId, input),
     bootstrapCommunityPackage: async (input) =>
       communityPackageBootstrapResultSchema.parse(
         await request('POST', communityPackageBootstrapPath, input),

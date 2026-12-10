@@ -1,5 +1,6 @@
-import type { CapabilityManifest } from '@dsh-commons/protocol';
+import type { CapabilityManifest, NodeSettings } from '@dsh-commons/protocol';
 import {
+  bigint,
   index,
   integer,
   jsonb,
@@ -138,6 +139,12 @@ export const nodeRootAdmins = pgTable('node_root_admins', {
   nodeId: text('node_id').primaryKey(),
   credentialDigest: text('credential_digest').notNull(),
   claimedAt: timestamp('claimed_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const nodeSettings = pgTable('node_settings', {
+  nodeId: text('node_id').primaryKey(),
+  revision: bigint('revision', { mode: 'number' }).notNull(),
+  settings: jsonb('settings').$type<NodeSettings>().notNull(),
 });
 
 export type ProviderRow = typeof providers.$inferSelect;

@@ -6,6 +6,8 @@ import {
   generateNodeKeyPair,
   nodeRootAdminPath,
   nodeRootSetupCodeSchema,
+  nodeSettingsPath,
+  nodeSettingsResponseSchema,
   sha256Hex,
   type NodeRootAdminClaim,
 } from '@dsh-commons/protocol';
@@ -20,6 +22,32 @@ import {
 import { ADMIN_TOKEN, errorCodeOf, startNode } from './helpers.ts';
 
 const credential = () => `dsh-root-${randomBytes(32).toString('base64url')}`;
+
+const defaultSettings = {
+  nodeName: 'dsh-node',
+  logMaxSizeMb: 0,
+  logRetentionDays: 90,
+  uploadMaxSizeMb: 0,
+  chatRetentionDays: 0,
+};
+const changedSettings = {
+  nodeName: '管理节点',
+  logMaxSizeMb: 5,
+  logRetentionDays: 14,
+  uploadMaxSizeMb: 2,
+  chatRetentionDays: 30,
+};
+
+function settings(node: NodeInstance, credential?: string, body?: unknown) {
+  return fetch(node.baseUrl + nodeSettingsPath, {
+    method: body ? 'PUT' : 'GET',
+    headers: {
+      ...(credential ? { 'x-dsh-admin-token': credential } : {}),
+      ...(body ? { 'content-type': 'application/json' } : {}),
+    },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+}
 
 function status(node: NodeInstance, credential?: string) {
   return fetch(node.baseUrl + nodeRootAdminPath, {
@@ -48,6 +76,7 @@ it('logs setup instructions, claims one administrator atomically, and keeps it a
     DSH_PGLITE_DIR: join(directory.path, 'database'),
     DSH_PUBLIC_BASE_URL: 'https://operator:example-password@node.example.test/?auth=example-token',
     DSH_ROOT_ADMIN_CLAIM_ENABLED: 'true',
+    DSH_NODE_NAME: '   ',
   });
   const logs: string[] = [];
   async function withNode<T>(run: (node: NodeInstance) => Promise<T>): Promise<T> {
@@ -116,6 +145,49 @@ it('logs setup instructions, claims one administrator atomically, and keeps it a
     expect((await grants(node, winner.credential)).status).toBe(200);
     expect((await grants(node, ADMIN_TOKEN)).status).toBe(200);
 
+    const expected = { nodeId: node.nodeId, revision: 0, settings: changedSettings };
+    expect((await settings(node)).status).toBe(401);
+    expect((await settings(node, rejected.credential, expected)).status).toBe(401);
+    const defaults = await settings(node, winner.credential);
+    expect(defaults.headers.get('cache-control')).toBe('no-store');
+    expect(nodeSettingsResponseSchema.parse(await defaults.json())).toEqual({
+      nodeId: node.nodeId,
+      revision: 0,
+      settings: defaultSettings,
+    });
+    const wrongTarget = await settings(node, winner.credential, {
+      ...expected,
+      nodeId: (await generateNodeKeyPair()).nodeId,
+    });
+    expect(wrongTarget.status).toBe(401);
+    expect(await errorCodeOf(wrongTarget)).toBe('AUDIENCE_MISMATCH');
+    const invalidFields = [
+      { chatRetentionDays: -1 },
+      { nodeName: '节点\u0000' },
+      { nodeName: '节点\ud800' },
+    ];
+    for (const update of invalidFields) {
+      const invalid = await settings(node, winner.credential, {
+        ...expected,
+        settings: { ...changedSettings, ...update },
+      });
+      expect(invalid.status).toBe(400);
+      expect(await errorCodeOf(invalid)).toBe('BAD_REQUEST');
+    }
+    const saved = await settings(node, winner.credential, expected);
+    expect(saved.status).toBe(200);
+    const confirmedSettings = { ...expected, revision: 1 };
+    expect(nodeSettingsResponseSchema.parse(await saved.json())).toEqual(confirmedSettings);
+    const retry = await settings(node, winner.credential, expected);
+    expect(retry.status).toBe(200);
+    expect(nodeSettingsResponseSchema.parse(await retry.json())).toEqual(confirmedSettings);
+    const stale = await settings(node, winner.credential, {
+      ...expected,
+      settings: { ...changedSettings, chatRetentionDays: 1 },
+    });
+    expect(stale.status).toBe(409);
+    expect(await errorCodeOf(stale)).toBe('NODE_SETTINGS_CONFLICT');
+
     const rows = await node.app.get(DbService).db.select().from(nodeRootAdmins);
     expect(rows).toEqual([
       {
@@ -136,6 +208,31 @@ it('logs setup instructions, claims one administrator atomically, and keeps it a
     });
     expect((await grants(node, winner.credential)).status).toBe(200);
     expect((await grants(node, setupCode)).status).toBe(401);
+    expect(
+      nodeSettingsResponseSchema.parse(await (await settings(node, ADMIN_TOKEN)).json()),
+    ).toEqual({
+      nodeId: winner.nodeId,
+      revision: 1,
+      settings: changedSettings,
+    });
+    const descriptor = await fetch(node.baseUrl + '/.well-known/dsh-commons');
+    expect(await descriptor.json()).toMatchObject({
+      nodeId: winner.nodeId,
+      name: changedSettings.nodeName,
+    });
+    const competing = [1, 60].map((chatRetentionDays) => ({
+      nodeId: node.nodeId,
+      revision: 1,
+      settings: { ...changedSettings, chatRetentionDays },
+    }));
+    const results = await Promise.all(competing.map((input) => settings(node, ADMIN_TOKEN, input)));
+    expect(results.map((result) => result.status).sort((a, b) => a - b)).toEqual([200, 409]);
+    const winning = results.findIndex((result) => result.ok);
+    const final = { ...competing[winning], revision: 2 };
+    expect(nodeSettingsResponseSchema.parse(await results[winning]!.json())).toEqual(final);
+    expect(
+      nodeSettingsResponseSchema.parse(await (await settings(node, ADMIN_TOKEN)).json()),
+    ).toEqual(final);
   });
 });
 

@@ -16,6 +16,7 @@ import { APP_CONFIG } from '../common/tokens.js';
 import type { AppConfig, S3Config } from '../config/env.js';
 import { DbService } from '../db/db.service.js';
 import { IdentityService } from '../identity/identity.service.js';
+import { NodeSettingsService } from '../identity/node-settings.service.js';
 import { CommunityAuth } from './auth.js';
 import { getRoom, manageRoom, readRoom, visibleMessages, writable } from './resources.js';
 import {
@@ -50,8 +51,12 @@ type Upload = {
   deleting: boolean;
 };
 export type MediaStart = { uploadId: string; name: string; kind: Kind; size: number };
-const mediaTooLarge = () =>
-  new DshError('IM_MEDIA_TOO_LARGE', 'media size exceeds its allowed limit');
+const mediaTooLarge = (maxBytes: number) =>
+  new DshError(
+    'IM_MEDIA_TOO_LARGE',
+    'The file exceeds this node’s upload limit. Choose a smaller file or ask the node administrator to check the upload limit.',
+    { maxBytes },
+  );
 
 export function s3Client(config: S3Config) {
   return new S3Client({
@@ -150,6 +155,7 @@ export class CommunityMedia implements OnModuleDestroy {
     private readonly database: DbService,
     private readonly auth: CommunityAuth,
     private readonly identity: IdentityService,
+    private readonly settings: NodeSettingsService,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {
     if (config.s3) this.client = s3Client(config.s3);
@@ -190,7 +196,6 @@ export class CommunityMedia implements OnModuleDestroy {
       throw new DshError('IM_FEATURE_UNAVAILABLE', 'media storage is not configured');
     return change(this.db, async (tx) => {
       const actor = await this.writer(tx, roomId, token, operatorDigest);
-      if (input.size > this.config.s3!.maxBytes) throw mediaTooLarge();
       const existing = await one<Upload>(
         tx,
         sql`SELECT * FROM community_uploads WHERE id = ${input.uploadId}`,
@@ -213,6 +218,9 @@ export class CommunityMedia implements OnModuleDestroy {
         this.checkExpiry(existing);
         return this.state(existing);
       }
+      const { settings } = await this.settings.read(tx);
+      const limit = this.settings.uploadLimitBytes(settings)!;
+      if (input.size > limit) throw mediaTooLarge(limit);
       const count = await one<{ quantity: string }>(
         tx,
         sql`SELECT count(*) AS quantity FROM community_uploads

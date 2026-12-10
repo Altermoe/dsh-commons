@@ -37,18 +37,19 @@ applies_to: 当前 main
 
 | 错误码 | HTTP | 触发条件 | 调用方建议 |
 | --- | --- | --- | --- |
-| `BAD_REQUEST` | 400 | 信封/请求体未通过 schema 校验 | 修正请求，不重试 |
+| `BAD_REQUEST` | 400 | 信封或请求体未通过 schema 校验，含节点设置字段越界 | 按响应中的字段信息修正请求 |
 | `PROTOCOL_VERSION_UNSUPPORTED` | 400 | `payload.protocolVersion` 不受支持 | 升级或降级协议，不重试 |
 | `UNAUTHENTICATED` | 401 | 管理或 root 领取凭证无效，或本人查询缺少有效的 IAM access token | 核对凭证，领取 root 时从当前节点日志重新复制 |
 | `SIGNATURE_INVALID` | 401 | 签名不匹配、载荷被篡改或 JWS 损坏 | 检查签名私钥与规范化实现，不重试 |
 | `UNKNOWN_ISSUER` | 401 | issuer 未登记为本节点 peer，或 peer 已撤销 | 先完成 peer 登记/恢复信任 |
-| `AUDIENCE_MISMATCH` | 401 | `payload.audience` 或 root 领取请求的 `nodeId` 与目标节点不一致 | 核对所选节点地址和身份 |
+| `AUDIENCE_MISMATCH` | 401 | `payload.audience`、root 领取或节点设置写入的 `nodeId` 与目标节点不一致 | 核对所选节点地址和身份 |
 | `ENVELOPE_EXPIRED` | 401 | 超过 `expiresAt` 且超出时钟容差 | 重新签名并发送 |
 | `ENVELOPE_NOT_YET_VALID` | 401 | `issuedAt` 超前且超出时钟容差 | 校时后重试 |
 | `REPLAY_DETECTED` | 409 | `(issuer, nonce)` 已使用 | 生成新 nonce，勿原样重试 |
 | `FORBIDDEN` | 403 | 通用拒绝（未细分的授权失败） | 检查策略 |
 | `NODE_ROOT_ALREADY_CLAIMED` | 409 | 本节点已登记其他 root 凭证 | 回到领取时的 DSH profile，或联系节点管理员 |
 | `NODE_ROOT_CLAIM_UNAVAILABLE` | 409 | 部署未启用 root 领取或由 IAM 管理 | 请节点管理员核对部署版本及管理认证配置 |
+| `NODE_SETTINGS_CONFLICT` | 409 | 节点设置的修订号已更新 | 重新读取并核对最新设置后再保存 |
 | `NO_GRANT` | 403 | 该 subject 对此能力没有任何 grant | 申请授权 |
 | `GRANT_REVOKED` | 403 | 匹配的 grant 已撤销 | 重新申请授权 |
 | `GRANT_EXPIRED` | 403 | 匹配的 grant 已过期 | 续期 |
