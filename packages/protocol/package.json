@@ -13,6 +13,10 @@
       "types": "./dist/community.d.ts",
       "default": "./dist/community.js"
     },
+    "./node-features": {
+      "types": "./dist/node-features.d.ts",
+      "default": "./dist/node-features.js"
+    },
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"

@@ -194,22 +194,36 @@ describe('verifyCatalogResponse', () => {
 });
 
 describe('nodeDescriptorSchema', () => {
-  it('accepts a descriptor produced by the node', () => {
-    expect(
-      nodeDescriptorSchema.safeParse({
-        protocolVersion: PROTOCOL_VERSION,
-        nodeId: signer.nodeId,
-        name: 'node-a',
-        publicKey: signer.publicKeyJwk,
-        supportedProtocolVersions: [PROTOCOL_VERSION],
-        endpoints: {
-          invocations: 'http://127.0.0.1:1/v1/invocations',
-          catalog: 'http://127.0.0.1:1/v1/catalog/capabilities',
-          wellKnown: 'http://127.0.0.1:1/.well-known/dsh-commons',
-        },
-        generatedAt: '2026-11-16T00:00:00.000Z',
-      }).success,
-    ).toBe(true);
+  const descriptor = {
+    protocolVersion: PROTOCOL_VERSION,
+    nodeId: signer.nodeId,
+    name: 'node-a',
+    publicKey: signer.publicKeyJwk,
+    supportedProtocolVersions: [PROTOCOL_VERSION],
+    endpoints: {
+      invocations: 'http://127.0.0.1:1/v1/invocations',
+      catalog: 'http://127.0.0.1:1/v1/catalog/capabilities',
+      wellKnown: 'http://127.0.0.1:1/.well-known/dsh-commons',
+    },
+    generatedAt: '2026-11-16T00:00:00.000Z',
+  };
+
+  it('accepts legacy descriptors that do not announce their features', () => {
+    expect(nodeDescriptorSchema.parse(descriptor)).toEqual(descriptor);
+  });
+
+  it('keeps the server version and features, including feature IDs from newer releases', () => {
+    const server = {
+      version: '0.1.0-rc.1+build.123',
+      features: ['node.root-admin', 'node.settings', 'node.future-feature'],
+    };
+    expect(nodeDescriptorSchema.parse({ ...descriptor, server }).server).toEqual(server);
+  });
+
+  it('keeps the node identity usable when optional version metadata is malformed', () => {
+    const server = { version: 'latest', features: ['node.settings'] };
+    expect(nodeDescriptorSchema.parse({ ...descriptor, server })).toMatchObject(descriptor);
+    expect(nodeDescriptorSchema.parse({ ...descriptor, server }).server).toBeUndefined();
   });
 });
 

@@ -3,6 +3,7 @@ import type {
   NodeSettingsPayload,
   NodeSettingsResponse,
 } from '@dsh-commons/protocol';
+import type { NodeServerFeature } from '@dsh-commons/protocol/node-features';
 import { getJson, postJson } from './api.js';
 import type { Failure, ManagedNode, Translate } from './types.js';
 
@@ -31,10 +32,14 @@ export async function readManagedNodes() {
 
 export type ManagedNodeTarget = Pick<ManagedNode, 'id' | 'revision'> | { localEndpoint: string };
 
+type NodeFeatureSupport = 'supported' | 'unsupported' | 'unknown';
+
 export interface ManagedNodeStatus {
   target: ManagedNodeTarget;
   administrator?: boolean;
   name?: string;
+  serverVersion?: string;
+  features?: Partial<Record<NodeServerFeature, NodeFeatureSupport>>;
 }
 
 export function findManagedNodeStatus(
@@ -50,11 +55,12 @@ export function findManagedNodeStatus(
   });
 }
 
-export async function readManagedNodeStatuses(targets: ManagedNodeTarget[]) {
+export async function readManagedNodeStatuses(targets: ManagedNodeTarget[], checkFeatures = false) {
   const nodes: ManagedNodeStatus[] = [];
   for (let index = 0; index < targets.length; index += 32) {
     const result = await postJson<{ nodes: ManagedNodeStatus[] } | null>('admin/nodes/status', {
       targets: targets.slice(index, index + 32),
+      ...(checkFeatures ? { checkFeatures } : {}),
     });
     if (
       !Array.isArray(result?.nodes) ||
@@ -62,7 +68,16 @@ export async function readManagedNodeStatuses(targets: ManagedNodeTarget[]) {
         (status) =>
           status?.target &&
           (status.administrator === undefined || typeof status.administrator === 'boolean') &&
-          (status.name === undefined || typeof status.name === 'string'),
+          (status.name === undefined || typeof status.name === 'string') &&
+          (status.serverVersion === undefined || typeof status.serverVersion === 'string') &&
+          (status.features === undefined ||
+            (status.features !== null &&
+              typeof status.features === 'object' &&
+              !Array.isArray(status.features) &&
+              Object.values(status.features).every(
+                (support) =>
+                  support === 'supported' || support === 'unsupported' || support === 'unknown',
+              ))),
       )
     ) {
       throw new Error('The host returned incomplete node status. Reload the node details.');

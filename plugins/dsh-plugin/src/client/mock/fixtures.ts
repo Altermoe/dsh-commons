@@ -628,6 +628,9 @@ export function createMockTransport(
               target,
               administrator: state.rootOwners.get(node.endpoint) === clientId,
               name: state.nodeSettings.get(node.endpoint)?.settings.nodeName ?? node.name,
+              ...(body.checkFeatures === true && {
+                features: { 'node.root-admin': 'supported', 'node.settings': 'supported' },
+              }),
             };
           }),
         });

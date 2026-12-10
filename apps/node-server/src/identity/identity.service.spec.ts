@@ -1,6 +1,11 @@
 import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import {
+  NODE_SERVER_FEATURES,
+  nodeDescriptorSchema,
+  serverVersionAtLeast,
+} from '@dsh-commons/protocol';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { loadConfig } from '../config/env.ts';
 import { IdentityService } from './identity.service.ts';
@@ -92,5 +97,11 @@ describe('IdentityService', () => {
       'https://node-a.example.org/.well-known/dsh-commons',
     );
     expect(descriptor.publicKey).toEqual(service.publicKeyJwk);
+
+    const parsed = nodeDescriptorSchema.parse(descriptor);
+    expect(parsed.server?.features).toEqual(['node.root-admin', 'node.settings']);
+    for (const minimum of Object.values(NODE_SERVER_FEATURES)) {
+      expect(serverVersionAtLeast(parsed.server?.version ?? '', minimum)).toBe(true);
+    }
   });
 });

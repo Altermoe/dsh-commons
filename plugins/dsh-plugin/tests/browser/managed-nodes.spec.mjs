@@ -1,4 +1,6 @@
+import { once } from 'node:events';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { generateNodeKeyPair } from '@dsh-commons/protocol';
@@ -139,6 +141,160 @@ test('shows each node role and saves management settings only for the administer
   } finally {
     await server?.close();
     await Promise.all([...nodes.values()].map((node) => node.close()));
+    await rm(profileDir, { recursive: true, force: true });
+  }
+});
+
+test('disables unsupported node features and detects an upgrade before enabling them', async ({
+  page,
+}) => {
+  const profileDir = await mkdtemp(join(tmpdir(), 'dsh-versioned-node-panel-'));
+  let setupCode;
+  let server;
+  let node;
+  let proxy;
+  try {
+    node = await createNodeApp(
+      testConfig({
+        DSH_ROOT_ADMIN_CLAIM_ENABLED: 'true',
+        DSH_KEY_FILE: join(profileDir, 'node-key.json'),
+        DSH_NODE_NAME: 'Upgradeable node',
+      }),
+      {
+        logger: {
+          log(message) {
+            const candidate = String(message).match(/dsh-setup-[A-Za-z0-9_-]{43}/u)?.[0];
+            if (candidate) setupCode = candidate;
+          },
+          warn() {},
+          error() {},
+        },
+      },
+    );
+    expect(setupCode).toBeTruthy();
+    let advertised;
+    let rootAvailable = false;
+    let rootReachable = false;
+    let settingsAvailable = false;
+    const nodeCalls = [];
+    proxy = createServer(async (request, response) => {
+      const path = request.url;
+      const method = request.method;
+      nodeCalls.push({ path, method });
+      if (path === '/v1/admin/root' && !rootReachable) {
+        response.destroy();
+        return;
+      }
+      if (
+        (path === '/v1/admin/root' && !rootAvailable) ||
+        (path === '/v1/admin/settings' && !settingsAvailable)
+      ) {
+        response.writeHead(404).end();
+        return;
+      }
+      try {
+        const upstream = await fetch(node.baseUrl + path, {
+          method,
+          headers: {
+            ...(request.headers['content-type'] && {
+              'content-type': request.headers['content-type'],
+            }),
+            ...(request.headers['x-dsh-admin-token'] && {
+              'x-dsh-admin-token': request.headers['x-dsh-admin-token'],
+            }),
+          },
+          body:
+            method === 'POST' || method === 'PUT'
+              ? Buffer.concat(await Array.fromAsync(request))
+              : undefined,
+        });
+        response.writeHead(upstream.status, { 'content-type': 'application/json' });
+        if (path === '/.well-known/dsh-commons') {
+          response.end(JSON.stringify({ ...(await upstream.json()), server: advertised }));
+        } else {
+          response.end(Buffer.from(await upstream.arrayBuffer()));
+        }
+      } catch {
+        response.destroy();
+      }
+    });
+    proxy.listen(0, '127.0.0.1');
+    await once(proxy, 'listening');
+
+    const keyFile = join(profileDir, 'host-key.json');
+    await writeFile(keyFile, JSON.stringify(await generateNodeKeyPair()), { mode: 0o600 });
+    server = await serveArtifact({
+      profileDir,
+      config: {
+        identity: { keyFile },
+        node: { alias: 'local', endpoint: `http://127.0.0.1:${proxy.address().port}` },
+        community: { enabled: false },
+      },
+    });
+    await page.goto(server.origin + '/?width=360');
+    const button = (name) => page.getByRole('button', { name, exact: true });
+    const claim = button('Claim root administrator');
+    const save = button('Save settings');
+    const checkAgain = button('Check again');
+    const setupField = page.getByLabel('Setup code', { exact: true });
+    const settingsField = page.getByLabel('Node name', { exact: true });
+    const status = page.getByRole('status').filter({ hasText: /This feature requires/ });
+    const requestedAction = (path) =>
+      server.calls.some(
+        (call) => call.method === 'POST' && call.url === `/api/dsh-commons/${path}`,
+      );
+
+    await button('My profile').click();
+    await page.getByRole('button', { name: /^Manage node/ }).click();
+    await button('Upgradeable node').click();
+    await expect(button('Retry')).toBeVisible();
+    await expect(page.getByText('Could not check node features')).toBeVisible();
+    await expect(claim).toHaveCount(0);
+    expect(requestedAction('admin/root')).toBe(false);
+
+    rootReachable = true;
+    nodeCalls.length = 0;
+    await button('Retry').click();
+    await expect(claim).toBeDisabled();
+    await expect(status).toContainText('requires Commons server 0.1.0 or later');
+    expect(nodeCalls.filter((call) => call.path === '/v1/admin/root')).toEqual([
+      { path: '/v1/admin/root', method: 'GET' },
+    ]);
+    expect(requestedAction('admin/root')).toBe(false);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+
+    advertised = { version: '0.0.9', features: [] };
+    nodeCalls.length = 0;
+    await checkAgain.click();
+    await expect(status).toContainText('0.0.9');
+    await expect(status).toContainText('0.1.0');
+    await expect(claim).toBeDisabled();
+    expect(nodeCalls.some((call) => call.path === '/v1/admin/root')).toBe(false);
+    expect(requestedAction('admin/root')).toBe(false);
+
+    advertised = undefined;
+    rootAvailable = true;
+    await checkAgain.click();
+    await expect(claim).toBeEnabled();
+    await setupField.fill(setupCode);
+    await claim.click();
+    await expect(save).toBeDisabled();
+    await expect(status).toContainText('requires Commons server 0.1.0 or later');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    expect(nodeCalls.filter((call) => call.path === '/v1/admin/settings')).toEqual([
+      { path: '/v1/admin/settings', method: 'GET' },
+    ]);
+    expect(requestedAction('admin/settings')).toBe(false);
+
+    settingsAvailable = true;
+    await checkAgain.click();
+    await expect(settingsField).toHaveValue('Upgradeable node');
+    await expect(save).toBeEnabled();
+    await expect(checkAgain).toHaveCount(0);
+  } finally {
+    await server?.close();
+    if (proxy) await new Promise((resolve) => proxy.close(resolve));
+    await node?.close();
     await rm(profileDir, { recursive: true, force: true });
   }
 });

@@ -1,5 +1,6 @@
 import {
   keyPairFromSeed,
+  nodeDescriptorSchema,
   signCanonical,
   type EnvelopePayload,
   type InvocationEnvelope,
@@ -96,12 +97,12 @@ describe('node surface', () => {
     expect(ready.status).toBe(200);
     expect((await ready.json()) as { database: string }).toMatchObject({ database: 'ok' });
 
-    const descriptor = (await (await fetch(`${node.baseUrl}/.well-known/dsh-commons`)).json()) as {
-      nodeId: string;
-      publicKey: { x: string };
-    };
+    const identityResponse = await fetch(`${node.baseUrl}/.well-known/dsh-commons`);
+    expect(identityResponse.headers.get('cache-control')).toBe('no-store');
+    const descriptor = nodeDescriptorSchema.parse(await identityResponse.json());
     expect(descriptor.nodeId).toBe(node.nodeId);
     expect(descriptor.publicKey.x).toBe(node.identity.publicKeyJwk.x);
+    expect(descriptor.server?.features).toEqual(['node.root-admin', 'node.settings']);
   });
 
   it('exposes a signed public catalog', async () => {

@@ -315,3 +315,9 @@ Chromium 加载重建的插件产物，用两个真实 Nest 节点分别验证�
 在 DSH Web 隔离 profile 中加载重建的客户端，连接 WSL Docker 的独立节点。节点列表显示访客，从部署日志领取 root 后显示管理员，详情标题栏移除插件设置入口。保存节点名称及四项日志和社区参数后，公开描述符读回新名称，节点标识一致。刷新宿主页和重启 Docker 节点后均可读回设置。数据库、Matrix、媒体就绪检查均返回 `ok`，Docker 冒烟脚本通过容器重启回归。 [客户端回归](../../plugins/dsh-plugin/tests/browser/managed-nodes.spec.mjs) · [部署步骤](../guides/community-docker.md#本机启动) · [Docker 冒烟](../../tests/support/community-docker-smoke.ts)
 
 离线回归覆盖跨节点权限隔离、配置令牌和 IAM、两个管理员提交同一修订号、上传上限、日志体积与时长和聊天过期清理。浏览器收到并发冲突时保留草稿，管理员可以重新读取当前设置。 [多节点鉴权](../../tests/e2e/managed-nodes.spec.ts) · [节点设置回归](../../tests/e2e/node-root-admin.spec.ts) · [社区留存和上传](../../tests/integration/community.spec.ts) · [日志审计](../../tests/integration/audit.spec.ts) · [Desktop 验证缺口](gaps.md)
+
+## 32. 2026-12-10 · 节点服务端版本检测
+
+真实 DSH Web 连接 WSL Docker 上尚无运维设置接口的旧节点时，详情显示最低版本 `0.1.0`，保存按钮置灰。页面未发出业务设置请求。用新镜像升级同一个节点后，同一 profile 重新检测能打开管理员表单，节点标识一致。新镜像的数据库、Matrix、媒体就绪检查和容器重启冒烟通过。 [部署步骤](../guides/community-docker.md#本机启动) · [Docker 冒烟](../../tests/support/community-docker-smoke.ts)
+
+离线回归覆盖服务端声明、两个旧接口的只读探测、访客凭证隔离、连接错误后的重试，以及重新检测恢复领取和编辑。 [描述符回归](../../tests/e2e/single-node.spec.ts) · [宿主检测回归](../../tests/e2e/managed-node-compatibility.spec.ts) · [浏览器回归](../../plugins/dsh-plugin/tests/browser/managed-nodes.spec.mjs) · [Desktop 验证缺口](gaps.md)

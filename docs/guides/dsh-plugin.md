@@ -156,6 +156,8 @@ DSH 客户端扩展可用 `sidebarRight.openTab('commons', { params: { target: '
 
 在节点详情以管理员身份修改节点名称、能力调用审计上限、审计留存天数、社区媒体单文件上传上限和聊天记录留存天数，再保存。设置保存在所选节点，客户端可在重新打开详情后读回。 [节点设置契约](../../specs/001-cross-node-invocation/spec.md#9-节点运维设置) · [留存范围与部署默认值](community-docker.md#调整节点运维设置)
 
+节点详情会先检查服务端版本和支持的功能。若领取 root 或节点运维设置置灰，请联系节点管理员按面板显示的最低版本升级服务器，然后重新检查。旧服务器上的已实现功能可通过只读检查继续使用。 [版本声明契约](../../specs/001-cross-node-invocation/spec.md#10-节点服务端版本与功能声明) · [部署升级步骤](community-docker.md#备份升级与恢复)
+
 批量部署也可在 profile 的 `cordis.patch.yml` 覆盖该行。
 
 ```yaml

@@ -110,6 +110,17 @@ export const IM_SHELL_ZH: Record<string, string> = {
   'Add node': '添加节点',
   'Edit node': '编辑节点',
   'Save node': '保存节点',
+  'Node settings': '节点设置',
+  'Could not check node features': '无法检查节点功能',
+  'Check the node address and connection, then retry. If the problem persists, ask the node administrator to verify the service and your credential.':
+    '请检查节点地址和连接后重试。如果问题持续，请联系节点管理员检查服务和你的凭证。',
+  'Check again': '重新检测',
+  'Server {version} · {endpoint}': '服务端 {version} · {endpoint}',
+  'Current server version {current}.': '当前服务端版本为 {current}。',
+  'This feature requires a Commons server build with support from version {minimum}. Ask the node administrator to check the deployment, then check again.':
+    '此功能需要带有对应功能的 Commons 服务端（最低 {minimum}）。请联系节点管理员核对部署后重新检测。',
+  'This feature requires Commons server {minimum} or later. Ask the node administrator to upgrade the server, then check again.':
+    '此功能需要 Commons 服务端 {minimum} 或更高版本。请联系节点管理员升级后重新检测。',
   'Node name': '节点名称',
   'Connection name': '连接名称',
   'Basic information': '基本信息',

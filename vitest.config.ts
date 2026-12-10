@@ -12,6 +12,7 @@ const resolveLocal = (path: string) => fileURLToPath(new URL(path, import.meta.u
  */
 const workspaceAliases = {
   '@dsh-commons/protocol/community': resolveLocal('./packages/protocol/src/community.ts'),
+  '@dsh-commons/protocol/node-features': resolveLocal('./packages/protocol/src/node-features.ts'),
   '@dsh-commons/protocol': resolveLocal('./packages/protocol/src/index.ts'),
   '@dsh-commons/sdk/outbound': resolveLocal('./packages/sdk/src/outbound.ts'),
   '@dsh-commons/sdk': resolveLocal('./packages/sdk/src/index.ts'),

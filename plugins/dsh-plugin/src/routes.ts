@@ -12,6 +12,7 @@ import type { ConnectionLike, PluginContextLike } from '@dsh-commons/dsh-adapter
 import {
   nodeRootSetupCodeSchema,
   nodeSettingsPayloadSchema,
+  type NodeServerFeature,
   type NodeSettingsResponse,
 } from '@dsh-commons/protocol';
 import { z, ZodError } from 'zod';
@@ -54,7 +55,7 @@ export interface RouteHost {
   readonly managedNodes: ManagedNodes;
   saveManagedNode(input: ManagedNodeWrite): Promise<unknown>;
   rootAdmin(input: RootAdminRequest): Promise<unknown>;
-  managedNodeStatuses(targets: ManagedNodeTarget[]): Promise<unknown>;
+  managedNodeStatuses(input: ManagedNodeStatusRequest): Promise<{ nodes: ManagedNodeStatus[] }>;
   nodeSettings(input: NodeSettingsRequest): Promise<NodeSettingsResponse>;
   readonly onboarding: OnboardingStorage;
   onboardingEligible(): Promise<boolean>;
@@ -199,7 +200,18 @@ const adminTargetSchema = z.union([
 export type ManagedNodeTarget = z.output<typeof adminTargetSchema>;
 const nodeStatusesSchema = z.strictObject({
   targets: z.array(adminTargetSchema).min(1).max(32),
+  checkFeatures: z.boolean().optional(),
 });
+export type ManagedNodeStatusRequest = z.output<typeof nodeStatusesSchema>;
+export type NodeFeatureSupport = 'supported' | 'unsupported' | 'unknown';
+export type NodeFeatureStatuses = Partial<Record<NodeServerFeature, NodeFeatureSupport>>;
+export interface ManagedNodeStatus {
+  target: ManagedNodeTarget;
+  name?: string;
+  administrator?: boolean;
+  serverVersion?: string;
+  features?: NodeFeatureStatuses;
+}
 const nodeSettingsBodySchema = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('read'), target: adminTargetSchema }),
   nodeSettingsPayloadSchema
@@ -510,7 +522,7 @@ function routeSpecs(host: RouteHost): RouteSpec[] {
           throw protocolBadRequest(
             'Could not read the selected nodes. Return to the node list and try again.',
           );
-        return jsonResponse(200, await host.managedNodeStatuses(parsed.data.targets));
+        return jsonResponse(200, await host.managedNodeStatuses(parsed.data));
       }),
     },
     {

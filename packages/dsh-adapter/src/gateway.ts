@@ -331,7 +331,7 @@ function nodeSettingsError(error: unknown): Error {
   let code: ErrorCode = error instanceof DshError ? error.code : 'INTERNAL_ERROR';
   const details = error instanceof DshError ? error.details : undefined;
   if (code === 'BAD_REQUEST' && isRecord(details)) {
-    if (details['status'] === 404) code = 'NOT_FOUND';
+    if (details['status'] === 404 || details['status'] === 405) code = 'NOT_FOUND';
     if (details['status'] === 401) code = 'UNAUTHENTICATED';
     if (details['status'] === 403) code = 'FORBIDDEN';
   }
@@ -385,7 +385,11 @@ export function createRootAdminGateway(options: NodeTransportOptions & { endpoin
       // A node or reverse proxy could send the submitted credential back in an error response.
       let code: ErrorCode = error instanceof DshError ? error.code : 'INTERNAL_ERROR';
       const details = error instanceof DshError ? error.details : undefined;
-      if (code === 'BAD_REQUEST' && isRecord(details) && details['status'] === 404)
+      if (
+        code === 'BAD_REQUEST' &&
+        isRecord(details) &&
+        (details['status'] === 404 || details['status'] === 405)
+      )
         code = 'NOT_FOUND';
       throw rootError(code);
     });

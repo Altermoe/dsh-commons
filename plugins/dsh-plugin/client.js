@@ -20302,11 +20302,14 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				return "id" in target ? "id" in candidate && candidate.id === target.id && candidate.revision === target.revision : "localEndpoint" in candidate && candidate.localEndpoint === target.localEndpoint;
 			});
 		}
-		async function readManagedNodeStatuses(targets) {
+		async function readManagedNodeStatuses(targets, checkFeatures = false) {
 			const nodes = [];
 			for (let index = 0; index < targets.length; index += 32) {
-				const result = await postJson("admin/nodes/status", { targets: targets.slice(index, index + 32) });
-				if (!Array.isArray(result?.nodes) || !result.nodes.every((status) => status?.target && (status.administrator === void 0 || typeof status.administrator === "boolean") && (status.name === void 0 || typeof status.name === "string"))) throw new Error("The host returned incomplete node status. Reload the node details.");
+				const result = await postJson("admin/nodes/status", {
+					targets: targets.slice(index, index + 32),
+					...checkFeatures ? { checkFeatures } : {}
+				});
+				if (!Array.isArray(result?.nodes) || !result.nodes.every((status) => status?.target && (status.administrator === void 0 || typeof status.administrator === "boolean") && (status.name === void 0 || typeof status.name === "string") && (status.serverVersion === void 0 || typeof status.serverVersion === "string") && (status.features === void 0 || status.features !== null && typeof status.features === "object" && !Array.isArray(status.features) && Object.values(status.features).every((support) => support === "supported" || support === "unsupported" || support === "unknown")))) throw new Error("The host returned incomplete node status. Reload the node details.");
 				nodes.push(...result.nodes);
 			}
 			return nodes;
@@ -20380,6 +20383,45 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				...failure,
 				message: t(message)
 			};
+		}
+		// ../../packages/protocol/dist/node-features.js
+		const NODE_SERVER_FEATURES = {
+			"node.root-admin": "0.1.0",
+			"node.settings": "0.1.0"
+		};
+		const versionPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
+		function serverVersionAtLeast(current, required) {
+			const version = current.length <= 64 ? versionPattern.exec(current) : null;
+			const minimum = required.length <= 64 ? versionPattern.exec(required) : null;
+			if (!version || !minimum || minimum[4] !== void 0) return false;
+			for (const [index, component] of version.slice(1, 4).entries()) {
+				const difference = BigInt(component) - BigInt(minimum[index + 1]);
+				if (difference !== 0n) return difference > 0n;
+			}
+			return version[4] === void 0;
+		}
+		// src/client/im/node-feature-upgrade.tsx
+		function NodeFeatureUpgrade({ feature, serverVersion, title, action, checking, onCheck }) {
+			const { t } = useImApp();
+			const minimum = NODE_SERVER_FEATURES[feature];
+			const instruction = serverVersion && serverVersionAtLeast(serverVersion, minimum) ? t("This feature requires a Commons server build with support from version {minimum}. Ask the node administrator to check the deployment, then check again.", { minimum }) : t("This feature requires Commons server {minimum} or later. Ask the node administrator to upgrade the server, then check again.", { minimum });
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+				title,
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(InfoNote, {
+					role: "status",
+					children: [serverVersion && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [t("Current server version {current}.", { current: serverVersion }), " "] }), instruction]
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "dshc-im-settings-actions",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+						label: action,
+						disabled: true
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
+						label: t("Check again"),
+						disabled: checking,
+						onClick: onCheck
+					})]
+				})]
+			});
 		}
 		// src/client/im/node-operations.tsx
 		function NodeOperations({ target, onNameChange }) {
@@ -20810,24 +20852,34 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		function NodeDetails({ target, endpoint, name, edit, finishGuide }) {
 			const { t, ui } = useImApp();
-			const [status, load] = useRequest();
+			const [status, load] = useRequest(true);
 			const [confirmedAdmin, setConfirmedAdmin] = (0, react.useState)(false);
 			const [savedName, setSavedName] = (0, react.useState)();
-			const reload = (0, react.useCallback)(() => load(() => readManagedNodeStatuses([target])), [load, target]);
+			const reload = (0, react.useCallback)(() => load(() => readManagedNodeStatuses([target], true)), [load, target]);
 			(0, react.useEffect)(() => {
 				reload();
 			}, [reload]);
 			const active = findManagedNodeStatus(status.data, target);
-			const administrator = confirmedAdmin || active?.administrator === true;
-			const onGranted = (0, react.useCallback)(() => setConfirmedAdmin(true), []);
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsPageShell, {
+			const administrator = active?.administrator ?? confirmedAdmin;
+			const feature = administrator ? "node.settings" : "node.root-admin";
+			const support = active?.features?.[feature];
+			const checking = status.phase === "loading";
+			const waitingForAccess = isInitialRequest(status) || checking && (!active || confirmedAdmin && active.administrator !== true);
+			const onGranted = (0, react.useCallback)(() => {
+				setConfirmedAdmin(true);
+				reload();
+			}, [reload]);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(SettingsPageShell, {
 				title: savedName ?? active?.name ?? name,
-				subtitle: endpoint,
+				subtitle: active?.serverVersion ? t("Server {version} · {endpoint}", {
+					version: active.serverVersion,
+					endpoint
+				}) : endpoint,
 				actions: edit && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
 					label: t("Edit node"),
 					onClick: edit
 				}),
-				children: isInitialRequest(status) ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
+				children: [waitingForAccess ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
 					t,
 					count: 1
 				}) : status.error ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
@@ -20837,19 +20889,34 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						failure: managedNodeFailure(t, status.error),
 						onRetry: () => void reload()
 					})
-				}) : administrator ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(NodeOperations, {
+				}) : support === void 0 || support === "unknown" || active?.administrator === void 0 && !confirmedAdmin ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+					icon: "shield",
+					title: t("Could not check node features"),
+					text: t("Check the node address and connection, then retry. If the problem persists, ask the node administrator to verify the service and your credential."),
+					action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+						label: t("Retry"),
+						onClick: () => void reload()
+					})
+				}) : support === "unsupported" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(NodeFeatureUpgrade, {
+					feature,
+					serverVersion: active?.serverVersion,
+					title: t(administrator ? "Node settings" : "Root administrator"),
+					action: t(administrator ? "Save settings" : "Claim root administrator"),
+					checking,
+					onCheck: () => void reload()
+				}) : administrator ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(NodeOperations, {
 					target,
 					onNameChange: setSavedName
-				}), finishGuide && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RootAdmin, {
+					target,
+					onGranted
+				}), administrator && finishGuide && !waitingForAccess && !status.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 					className: "dshc-im-settings-actions",
 					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
 						label: t("Finish"),
 						onClick: () => ui.exitGuide()
 					})
-				})] }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RootAdmin, {
-					target,
-					onGranted
-				})
+				})]
 			});
 		}
 		function AdminScreen({ route }) {
@@ -23889,6 +23956,14 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Add node": "添加节点",
 			"Edit node": "编辑节点",
 			"Save node": "保存节点",
+			"Node settings": "节点设置",
+			"Could not check node features": "无法检查节点功能",
+			"Check the node address and connection, then retry. If the problem persists, ask the node administrator to verify the service and your credential.": "请检查节点地址和连接后重试。如果问题持续，请联系节点管理员检查服务和你的凭证。",
+			"Check again": "重新检测",
+			"Server {version} · {endpoint}": "服务端 {version} · {endpoint}",
+			"Current server version {current}.": "当前服务端版本为 {current}。",
+			"This feature requires a Commons server build with support from version {minimum}. Ask the node administrator to check the deployment, then check again.": "此功能需要带有对应功能的 Commons 服务端（最低 {minimum}）。请联系节点管理员核对部署后重新检测。",
+			"This feature requires Commons server {minimum} or later. Ask the node administrator to upgrade the server, then check again.": "此功能需要 Commons 服务端 {minimum} 或更高版本。请联系节点管理员升级后重新检测。",
 			"Node name": "节点名称",
 			"Connection name": "连接名称",
 			"Basic information": "基本信息",

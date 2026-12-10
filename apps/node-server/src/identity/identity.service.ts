@@ -1,4 +1,5 @@
 import { readFile, chmod, mkdir, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import {
   ed25519PrivateJwkSchema,
@@ -9,10 +10,16 @@ import {
   type Ed25519PublicJwk,
   type NodeDescriptor,
   type NodeKeyPair,
+  type NodeServerFeature,
 } from '@dsh-commons/protocol';
 import { Inject, Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import type { AppConfig } from '../config/env.js';
 import { APP_CONFIG } from '../common/tokens.js';
+
+const { version: serverVersion } = createRequire(import.meta.url)('../../package.json') as {
+  version: string;
+};
+const serverFeatures = ['node.root-admin', 'node.settings'] satisfies NodeServerFeature[];
 
 interface StoredKeyFile {
   nodeId?: string;
@@ -56,6 +63,7 @@ export class IdentityService implements OnModuleInit {
       name,
       publicKey: this.publicKeyJwk,
       supportedProtocolVersions: ['dsh.envelope/1'],
+      server: { version: serverVersion, features: [...serverFeatures] },
       endpoints: {
         invocations: `${root}/v1/invocations`,
         catalog: `${root}/v1/catalog/capabilities`,

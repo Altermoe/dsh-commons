@@ -9,7 +9,14 @@
  * gateway and the session-scoped enablement state.
  */
 import { readFileSync } from 'node:fs';
-import { DshError, nodeIdFromPublicKey, type NodeRootAdminStatus } from '@dsh-commons/protocol';
+import {
+  DshError,
+  NODE_SERVER_FEATURES,
+  nodeIdFromPublicKey,
+  type NodeDescriptor,
+  type NodeRootAdminStatus,
+  type NodeServerFeature,
+} from '@dsh-commons/protocol';
 import {
   CATALOG_TOOL_NAME,
   capabilityToolName,
@@ -53,7 +60,11 @@ import {
   type AdminRequest,
   type CatalogRequest,
   type InvokeRequest,
+  type ManagedNodeStatus,
+  type ManagedNodeStatusRequest,
   type ManagedNodeTarget,
+  type NodeFeatureStatuses,
+  type NodeFeatureSupport,
   type NodeSettingsRequest,
   type RouteHost,
   type RouteLogger,
@@ -112,6 +123,36 @@ function messageOf(error: unknown): string {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+const nodeFeatures = Object.keys(NODE_SERVER_FEATURES) as NodeServerFeature[];
+
+function advertisedFeatures(advertised: string[]): NodeFeatureStatuses {
+  const features: NodeFeatureStatuses = {};
+  for (const feature of nodeFeatures) {
+    features[feature] = advertised.includes(feature) ? 'supported' : 'unsupported';
+  }
+  return features;
+}
+
+async function probeNodeFeature(read: () => Promise<unknown>): Promise<NodeFeatureSupport> {
+  try {
+    await read();
+    return 'supported';
+  } catch (error) {
+    return error instanceof DshError && error.code === 'NOT_FOUND' ? 'unsupported' : 'unknown';
+  }
+}
+
+function isNodeAdminRejected(error: unknown): boolean {
+  return (
+    error instanceof DshError &&
+    (error.code === 'UNAUTHENTICATED' ||
+      error.code === 'FORBIDDEN' ||
+      (error.code === 'BAD_REQUEST' &&
+        isRecord(error.details) &&
+        (error.details['status'] === 401 || error.details['status'] === 403)))
+  );
 }
 
 /** Wrap a gateway value in the route envelope unless it is one already. */
@@ -649,6 +690,20 @@ class CommonsPluginHost implements RouteHost {
       : { endpoint: this.localAdminEndpoint(target.localEndpoint), nodeId: undefined };
   }
 
+  private async verifiedRootStatus(
+    gateway: ReturnType<typeof createRootAdminGateway>,
+    nodeId: string,
+    credential?: string,
+  ): Promise<NodeRootAdminStatus> {
+    const status = await gateway.status(credential);
+    if (status.nodeId !== nodeId)
+      throw new DshError(
+        'AUDIENCE_MISMATCH',
+        'The node returned a different identity. Select the node again and check its address.',
+      );
+    return status;
+  }
+
   async rootAdmin(input: RootAdminRequest): Promise<NodeRootAdminStatus> {
     const { endpoint, nodeId: expected } = await this.managedNodeTarget(input.target);
     const { nodeId } = await this.verifiedNodeDescriptor(endpoint, expected);
@@ -657,17 +712,14 @@ class CommonsPluginHost implements RouteHost {
       timeoutMs: this.runtime?.config.limits.timeoutMs,
     });
     let credential = await this.managedNodes.rootCredential(endpoint, nodeId);
-    const status = await root.status(credential).catch((error: unknown) => {
-      if (error instanceof DshError && error.code === 'NOT_FOUND') {
-        return { nodeId, state: 'unavailable', administrator: false } as const;
-      }
-      throw error;
-    });
-    if (status.nodeId !== nodeId)
-      throw new DshError(
-        'AUDIENCE_MISMATCH',
-        'The node returned a different identity. Select the node again and check its address.',
-      );
+    const status = await this.verifiedRootStatus(root, nodeId, credential).catch(
+      (error: unknown) => {
+        if (error instanceof DshError && error.code === 'NOT_FOUND') {
+          return { nodeId, state: 'unavailable', administrator: false } as const;
+        }
+        throw error;
+      },
+    );
     if (input.action === 'status' || status.administrator) return status;
     if (status.state === 'claimed')
       throw new DshError(
@@ -698,18 +750,22 @@ class CommonsPluginHost implements RouteHost {
     const token = await this.managedNodes.rootCredential(endpoint, nodeId);
     if (!token) return undefined;
     const timeoutMs = this.runtime?.config.limits.timeoutMs;
-    const status = await createRootAdminGateway({ endpoint, timeoutMs }).status(token);
-    if (status.nodeId !== nodeId)
-      throw new DshError(
-        'AUDIENCE_MISMATCH',
-        'The node returned a different identity. Select the node again and check its address.',
-      );
+    const status = await this.verifiedRootStatus(
+      createRootAdminGateway({ endpoint, timeoutMs }),
+      nodeId,
+      token,
+    );
     return status.administrator
       ? createAdminGateway({ name: 'Root', endpoint, timeoutMs, token, auth: 'token' })
       : undefined;
   }
 
-  private async managementGateway(target: ManagedNodeTarget, endpoint: string, nodeId: string) {
+  private async managementGateway(
+    target: ManagedNodeTarget,
+    endpoint: string,
+    nodeId: string,
+    allowRoot = true,
+  ) {
     let configured: AdminGateway | undefined;
     if ('id' in target) {
       const connection = await this.managedNodes.savedConnection(target.id, target.revision);
@@ -726,6 +782,7 @@ class CommonsPluginHost implements RouteHost {
         if (runtime.config.node?.endpoint === endpoint) configured = runtime.gateway.admin;
       }
     }
+    if (!allowRoot) return { root: false, gateway: configured };
     const root = await this.rootAdminGateway(endpoint, nodeId).catch((error: unknown) => {
       if (!configured || (error instanceof DshError && error.code === 'AUDIENCE_MISMATCH'))
         throw error;
@@ -734,40 +791,80 @@ class CommonsPluginHost implements RouteHost {
     return { root: root !== undefined, gateway: root ?? configured };
   }
 
-  async managedNodeStatuses(targets: ManagedNodeTarget[]) {
-    const nodes = await Promise.all(
-      targets.map(async (target) => {
-        let name: string | undefined;
-        try {
-          const { endpoint, nodeId: expected } = await this.managedNodeTarget(target);
-          const descriptor = await this.verifiedNodeDescriptor(endpoint, expected);
-          name = descriptor.name;
-          const { root, gateway } = await this.managementGateway(
-            target,
-            endpoint,
-            descriptor.nodeId,
-          );
-          // Root status already verified this credential. Older nodes can verify
-          // configured token or IAM credentials through their existing peer API.
-          if (!root && gateway) await gateway.listPeers();
-          return { target, name, administrator: root || gateway !== undefined };
-        } catch (error) {
-          const rejected =
-            error instanceof DshError &&
-            (error.code === 'UNAUTHENTICATED' ||
-              error.code === 'FORBIDDEN' ||
-              (error.code === 'BAD_REQUEST' &&
-                isRecord(error.details) &&
-                (error.details['status'] === 401 || error.details['status'] === 403)));
-          return {
-            target,
-            ...(name === undefined ? {} : { name }),
-            ...(rejected ? { administrator: false } : {}),
-          };
-        }
-      }),
-    );
-    return { nodes };
+  private async managedNodeStatus(
+    target: ManagedNodeTarget,
+    checkFeatures: boolean,
+  ): Promise<ManagedNodeStatus> {
+    let endpoint: string;
+    let descriptor: NodeDescriptor;
+    try {
+      const selected = await this.managedNodeTarget(target);
+      endpoint = selected.endpoint;
+      descriptor = await this.verifiedNodeDescriptor(endpoint, selected.nodeId);
+    } catch {
+      return { target };
+    }
+
+    const { name, nodeId, server } = descriptor;
+    const status: ManagedNodeStatus = { target, name };
+    if (server) status.serverVersion = server.version;
+    let root = false;
+    let gateway: AdminGateway | undefined;
+    try {
+      const access = await this.managementGateway(
+        target,
+        endpoint,
+        nodeId,
+        !server || server.features.includes('node.root-admin'),
+      );
+      // Root status already verified this credential. Older nodes can verify
+      // configured token or IAM credentials through their existing peer API.
+      if (!access.root && access.gateway) await access.gateway.listPeers();
+      ({ root, gateway } = access);
+      status.administrator = root || gateway !== undefined;
+    } catch (error) {
+      if (isNodeAdminRejected(error)) status.administrator = false;
+    }
+
+    if (checkFeatures) {
+      status.features = server
+        ? advertisedFeatures(server.features)
+        : await this.probeLegacyNodeFeatures(endpoint, nodeId, root, gateway);
+    }
+    return status;
+  }
+
+  private async probeLegacyNodeFeatures(
+    endpoint: string,
+    nodeId: string,
+    root: boolean,
+    gateway?: AdminGateway,
+  ): Promise<NodeFeatureStatuses> {
+    const [rootAdmin, settings] = await Promise.all([
+      root
+        ? Promise.resolve<NodeFeatureSupport>('supported')
+        : probeNodeFeature(() =>
+            this.verifiedRootStatus(
+              createRootAdminGateway({
+                endpoint,
+                timeoutMs: this.runtime?.config.limits.timeoutMs,
+              }),
+              nodeId,
+            ),
+          ),
+      gateway
+        ? probeNodeFeature(() => gateway.readNodeSettings(nodeId))
+        : Promise.resolve<NodeFeatureSupport>('unknown'),
+    ]);
+    return { 'node.root-admin': rootAdmin, 'node.settings': settings };
+  }
+
+  async managedNodeStatuses({ targets, checkFeatures = false }: ManagedNodeStatusRequest) {
+    return {
+      nodes: await Promise.all(
+        targets.map((target) => this.managedNodeStatus(target, checkFeatures)),
+      ),
+    };
   }
 
   async nodeSettings(input: NodeSettingsRequest) {

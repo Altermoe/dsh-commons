@@ -15,6 +15,7 @@ import type { Failure, ManagedNode, Translate } from '../types.js';
 import { useImApp } from './context.js';
 import { communitySiteOrigin } from './discovery.js';
 import type { ImRoute } from './nav.js';
+import { NodeFeatureUpgrade } from './node-feature-upgrade.js';
 import { NodeOperations } from './node-operations.js';
 import {
   EmptyState,
@@ -359,24 +360,40 @@ function NodeDetails({
   finishGuide: boolean;
 }): ReactNode {
   const { t, ui } = useImApp();
-  const [status, load] = useRequest<Awaited<ReturnType<typeof readManagedNodeStatuses>>>();
+  const [status, load] = useRequest<Awaited<ReturnType<typeof readManagedNodeStatuses>>>(true);
   const [confirmedAdmin, setConfirmedAdmin] = useState(false);
   const [savedName, setSavedName] = useState<string>();
-  const reload = useCallback(() => load(() => readManagedNodeStatuses([target])), [load, target]);
+  const reload = useCallback(
+    () => load(() => readManagedNodeStatuses([target], true)),
+    [load, target],
+  );
   useEffect(() => {
     void reload();
   }, [reload]);
 
   const active = findManagedNodeStatus(status.data, target);
-  const administrator = confirmedAdmin || active?.administrator === true;
-  const onGranted = useCallback(() => setConfirmedAdmin(true), []);
+  const administrator = active?.administrator ?? confirmedAdmin;
+  const feature = administrator ? 'node.settings' : 'node.root-admin';
+  const support = active?.features?.[feature];
+  const checking = status.phase === 'loading';
+  const waitingForAccess =
+    isInitialRequest(status) ||
+    (checking && (!active || (confirmedAdmin && active.administrator !== true)));
+  const onGranted = useCallback(() => {
+    setConfirmedAdmin(true);
+    void reload();
+  }, [reload]);
   return (
     <SettingsPageShell
       title={savedName ?? active?.name ?? name}
-      subtitle={endpoint}
+      subtitle={
+        active?.serverVersion
+          ? t('Server {version} · {endpoint}', { version: active.serverVersion, endpoint })
+          : endpoint
+      }
       actions={edit && <TextButton label={t('Edit node')} onClick={edit} />}
     >
-      {isInitialRequest(status) ? (
+      {waitingForAccess ? (
         <SkeletonBlocks t={t} count={1} />
       ) : status.error ? (
         <div className="dshc-im-pad">
@@ -386,17 +403,35 @@ function NodeDetails({
             onRetry={() => void reload()}
           />
         </div>
-      ) : administrator ? (
-        <>
-          <NodeOperations target={target} onNameChange={setSavedName} />
-          {finishGuide && (
-            <div className="dshc-im-settings-actions">
-              <PrimaryButton label={t('Finish')} onClick={() => ui.exitGuide()} />
-            </div>
+      ) : support === undefined ||
+        support === 'unknown' ||
+        (active?.administrator === undefined && !confirmedAdmin) ? (
+        <EmptyState
+          icon="shield"
+          title={t('Could not check node features')}
+          text={t(
+            'Check the node address and connection, then retry. If the problem persists, ask the node administrator to verify the service and your credential.',
           )}
-        </>
+          action={<PrimaryButton label={t('Retry')} onClick={() => void reload()} />}
+        />
+      ) : support === 'unsupported' ? (
+        <NodeFeatureUpgrade
+          feature={feature}
+          serverVersion={active?.serverVersion}
+          title={t(administrator ? 'Node settings' : 'Root administrator')}
+          action={t(administrator ? 'Save settings' : 'Claim root administrator')}
+          checking={checking}
+          onCheck={() => void reload()}
+        />
+      ) : administrator ? (
+        <NodeOperations target={target} onNameChange={setSavedName} />
       ) : (
         <RootAdmin target={target} onGranted={onGranted} />
+      )}
+      {administrator && finishGuide && !waitingForAccess && !status.error && (
+        <div className="dshc-im-settings-actions">
+          <PrimaryButton label={t('Finish')} onClick={() => ui.exitGuide()} />
+        </div>
       )}
     </SettingsPageShell>
   );

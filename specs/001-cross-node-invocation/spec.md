@@ -168,3 +168,14 @@ applies_to: dsh.envelope/1
 | `logRetentionDays` | 0–3650 整数，单位天 | 能力调用审计的留存期限，0 表示不限 |
 | `uploadMaxSizeMb` | 0–64 整数，单位 MiB | 新社区媒体上传的单文件上限，最高为部署的字节上限，0 表示使用部署上限 |
 | `chatRetentionDays` | 0–3650 整数，单位天 | 社区消息的留存期限。过期消息定期清理并向 Matrix 排队提交撤回，0 表示不限 |
+
+## 10. 节点服务端版本与功能声明
+
+`/.well-known/dsh-commons` 可包含 `server: { version, features }`。`version` 是节点服务端的语义化版本。`features` 是该实现提供的功能标识列表，读取方忽略不认识的标识。版本和功能声明均独立于信封协议版本。声明功能只表示该节点实现了接口，调用仍受部署配置和凭证授权约束。包含声明的描述符发送 `Cache-Control: no-store`，方便客户端在服务端升级后重新检测。 [描述符 schema](../../packages/protocol/src/catalog.ts)
+
+| 功能标识 | 接口 |
+| --- | --- |
+| `node.root-admin` | 节点 root 管理员领取 |
+| `node.settings` | 节点运维设置 |
+
+若节点提供 `server`，读取方按 `features` 判断是否可以使用相关功能。面板为未声明的功能展示其最低支持版本。旧节点若省略 `server`，读取方可用现有只读接口确认功能是否已实现。只读接口返回 404 或 405 时可判定该接口未提供。鉴权、网络或返回内容异常应保留为未确认状态。 [面板回归](../../plugins/dsh-plugin/tests/browser/managed-nodes.spec.mjs)

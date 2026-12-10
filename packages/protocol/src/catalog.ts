@@ -10,6 +10,7 @@ import {
   scopeSchema,
   type CapabilityManifest,
 } from './manifest.js';
+import { isNodeServerVersion } from './node-features.js';
 import { ed25519PublicJwkSchema, nodeIdSchema, verifyCanonical } from './signing.js';
 import { isSupportedProtocolVersion } from './version.js';
 
@@ -18,12 +19,18 @@ export const CATALOG_PAGE_SIZE = 100;
 export const CATALOG_MAX_ENTRIES = 1_000;
 export const catalogCursorSchema = z.string().regex(/^[a-zA-Z0-9_-]{1,400}$/);
 
+const nodeServerMetadataSchema = z.object({
+  version: z.string().refine(isNodeServerVersion),
+  features: z.array(capabilityIdSchema).max(128),
+});
+
 export const nodeDescriptorSchema = z.object({
   protocolVersion: z.string().min(1),
   nodeId: nodeIdSchema,
   name: z.string().min(1).max(120),
   publicKey: ed25519PublicJwkSchema,
   supportedProtocolVersions: z.array(z.string().min(1)).min(1),
+  server: nodeServerMetadataSchema.optional().catch(undefined),
   endpoints: z.object({
     invocations: z.string().min(1),
     catalog: z.string().min(1),

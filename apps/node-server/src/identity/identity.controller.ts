@@ -1,4 +1,4 @@
-import { Controller, Get, Req } from '@nestjs/common';
+import { Controller, Get, Header, Req } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import type { AppConfig } from '../config/env.js';
@@ -18,6 +18,7 @@ export class IdentityController {
   ) {}
 
   @Get('.well-known/dsh-commons')
+  @Header('Cache-Control', 'no-store')
   async descriptor(@Req() request: Request): Promise<NodeDescriptor> {
     const { settings } = await this.settings.read();
     return this.identity.descriptor(this.baseUrl(request), settings.nodeName);

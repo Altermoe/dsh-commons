@@ -19,11 +19,14 @@ applies_to: 当前 main
 | --- | --- | --- |
 | 信封协议版本 | `dsh.envelope/1` | 唯一被接受的版本；未知版本返回 `PROTOCOL_VERSION_UNSUPPORTED` |
 | Manifest schema 版本 | `dsh.manifest/1` | 见 `packages/protocol` |
+| 节点服务端版本 | `/.well-known/dsh-commons` 的 `server.version` | 来自节点服务端包版本。面板按 `server.features` 和最低支持版本提示升级 |
 | 签名算法 | `EdDSA`（Ed25519） | 固定，不做算法协商 |
 | 规范化 | RFC 8785（JCS） | 签名与验签都基于规范化字节 |
 | 节点标识 | `dsh:` + base64url(SHA-256(JWK 指纹)) | 43 字符 |
 
 向前兼容规则：读取方忽略未知字段；新增字段必须可选；错误码只增不改；删除或改变既有语义视为破坏性变更。
+
+新增受版本约束的面板功能时，在共享功能声明中记录最低支持版本，由实现该接口的服务端在节点描述符里发布对应功能。旧节点已实现的接口可提供只读探测。 [功能版本表](../../packages/protocol/src/node-features.ts) · [功能声明与检测契约](../../specs/001-cross-node-invocation/spec.md#10-节点服务端版本与功能声明) · [节点版本来源](../../apps/node-server/package.json)
 
 ## 2. 错误码表
 
