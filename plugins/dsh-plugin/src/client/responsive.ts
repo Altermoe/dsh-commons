@@ -272,6 +272,12 @@ const SPLIT = `
   .dshc-root .dshc-im-shell[data-section-root] .dshc-im-main{
     display:flex;overflow:hidden;z-index:0;container:dshc-im-main / inline-size;
   }
+  .dshc-root .dshc-im-workspace[data-page-reveal-root] .dshc-im-page--section{
+    animation:none;
+  }
+  .dshc-root .dshc-im-shell[data-section-root=true] .dshc-im-workspace[data-page-enter] .dshc-im-page--main{
+    animation:var(--dshc-im-page-animation);
+  }
   .dshc-root .dshc-im-section-resize{display:block}
   .dshc-root .dshc-im-fab{right:12px;bottom:12px}
   .dshc-root .dshc-im-toasts{bottom:20px}

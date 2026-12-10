@@ -45,6 +45,16 @@ import type { ChipOption } from './primitives.js';
 /** One search tab: the seven message filters plus the combined "All" view. */
 type SearchTab = 'all' | ImSearchFilter;
 
+export interface GlobalSearchView {
+  query: string;
+  tab: SearchTab;
+}
+
+interface GlobalSearchScreenProps extends SearchScreenProps {
+  initialView?: GlobalSearchView;
+  onViewChange?: (view: GlobalSearchView) => void;
+}
+
 /** One group of message hits belonging to the same chat. */
 interface HitGroup {
   chatId: string;
@@ -160,10 +170,20 @@ function senderName(
 }
 
 /** Global search screen. */
-export function SearchScreen(props: SearchScreenProps): ReactNode {
+export function SearchScreen({
+  filter,
+  initialView,
+  onViewChange,
+}: GlobalSearchScreenProps): ReactNode {
   const { t, state, dispatch, ui } = useImApp();
-  const [query, setQuery] = useState('');
-  const [tab, setTab] = useState<SearchTab>(props.filter ?? 'all');
+  const [{ query, tab }, setView] = useState<GlobalSearchView>(
+    () => initialView ?? { query: '', tab: filter ?? 'all' },
+  );
+  const changeView = (view: GlobalSearchView): void => {
+    setView(view);
+    onViewChange?.(view);
+  };
+  const changeQuery = (query: string): void => changeView({ query, tab });
   const trimmed = query.trim();
   const options: ChipOption<SearchTab>[] = [
     { value: 'all', label: t('All') },
@@ -231,7 +251,7 @@ export function SearchScreen(props: SearchScreenProps): ReactNode {
         >
           <SearchField
             value={query}
-            onChange={setQuery}
+            onChange={changeQuery}
             placeholder={t('Search')}
             maxLength={500}
             autoFocus
@@ -241,7 +261,7 @@ export function SearchScreen(props: SearchScreenProps): ReactNode {
             <ChipRadios
               value={tab}
               options={options}
-              onChange={setTab}
+              onChange={(tab) => changeView({ query, tab })}
               label={t('Search filters')}
             />
           </div>
@@ -269,7 +289,7 @@ export function SearchScreen(props: SearchScreenProps): ReactNode {
                     key={entry}
                     type="button"
                     className="dshc-im-row"
-                    onClick={() => setQuery(entry)}
+                    onClick={() => changeQuery(entry)}
                   >
                     <span
                       className="dshc-im-row__tile dshc-im-row__tile--neutral"

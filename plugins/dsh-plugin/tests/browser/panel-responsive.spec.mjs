@@ -354,9 +354,9 @@ test('pointer and keyboard resizing obey the sidebar limits', async ({ page }) =
   await panel.getByRole('button', { name: 'Favorites', exact: true }).click();
   await sidebar.getByRole('button', { name: /^Saved Messages/u }).click();
   await expect(panel.getByRole('textbox', { name: 'Write a message' })).toBeVisible();
-  const mainContent = await main.locator('.dshc-im-screen').boundingBox();
-  expect(mainContent.x).toBeCloseTo(boundary);
-  expect(mainContent.width).toBeCloseTo((await main.boundingBox()).width);
+  const mainContent = main.locator('.dshc-im-screen');
+  await expect.poll(async () => (await mainContent.boundingBox()).x).toBeCloseTo(boundary);
+  expect((await mainContent.boundingBox()).width).toBeCloseTo((await main.boundingBox()).width);
   await separator.hover({ position: { x: 1, y: 5 } });
   await separator.hover({ position: { x: separatorBox.width - 1, y: 5 } });
 

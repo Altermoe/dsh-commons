@@ -289,3 +289,11 @@ Chromium 产物回归在历史响应暂停时采样进群首帧，覆盖冷读�
 在隔离的 DSH Web profile 中打开「我的 → 插件设置」。窗口宽 460 和 1390 CSS px 时，明暗主题下内容区均留出 8 CSS px 顶部间距，首张卡片距标题栏底部 18 CSS px，表单没有横向溢出。修改高级设置的请求超时后，宿主返回保存成功和新的配置修订号。Commons 页和 DSH「插件 → DSH Commons」设置页均读回新值。[插件设置表单](../../plugins/dsh-plugin/src/client/components/plugin-settings.tsx) · [宿主安装步骤](../guides/dsh-plugin.md#1-安装)
 
 Chromium 产物回归逐页检查社区账号和本地账号模式下的设置留白，覆盖键盘切换、折叠字段保存与校验，以及管理令牌单独保存。[设置回归](../../plugins/dsh-plugin/tests/browser/settings.spec.mjs) · [Desktop 验证缺口](gaps.md)
+
+## 28. 2026-12-10 · 导航切换过渡
+
+独立预览在 390 CSS px 验证键盘同级切换和替换淡入 110ms、前进从右侧 10px 入场 160ms、返回从左侧 10px 入场 135ms。连续三次往返时焦点即时更新，返回时恢复列表滚动和原触发项。重复选择当前页和启用减少动态效果时的导航均直接显示终态。1200 CSS px 验证从列表切换详情时只有新详情入场。[浏览器回归](../../plugins/dsh-plugin/tests/browser/panel-navigation.spec.mjs) · [样式实现](../../plugins/dsh-plugin/src/client/im/styles/shell.ts)
+
+会话搜索跳转到命中消息后仍保留草稿，同一会话内回到最新位置保持页面实例。全局搜索进入结果再返回时恢复关键词、筛选和结果按钮焦点。[搜索与草稿回归](../../plugins/dsh-plugin/tests/browser/panel-navigation.spec.mjs) · [导航壳](../../plugins/dsh-plugin/src/client/im/app.tsx)
+
+在 DSH Web 0.2.3-alpha.4 的隔离 profile 中用 Chromium 验证 460 CSS px 右栏。键盘从「聊天」切到「我的」，进入插件设置再返回，记录到相同的方向、时长和焦点。启用减少动态效果后重跑，页面直接显示终态，焦点顺序一致。未捕获的页面错误为零。[宿主安装步骤](../guides/dsh-plugin.md#1-安装) · [Desktop 验证缺口](gaps.md)

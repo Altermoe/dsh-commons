@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties, KeyboardEvent, PointerEvent, ReactNode, Ref } from 'react';
+import type { CSSProperties, KeyboardEvent, PointerEvent, ReactNode } from 'react';
 import { SECTION_NAV_WIDTH } from '../layout.js';
 
 function maximumWidth(panelWidth: number): number {
@@ -8,11 +8,10 @@ function maximumWidth(panelWidth: number): number {
 
 interface SectionNavigationProps {
   label: string;
-  paneRef: Ref<HTMLDivElement>;
   children: ReactNode;
 }
 
-export function SectionNavigation({ label, paneRef, children }: SectionNavigationProps): ReactNode {
+export function SectionNavigation({ label, children }: SectionNavigationProps): ReactNode {
   const paneId = useId();
   const handle = useRef<HTMLDivElement>(null);
   const drag = useRef<{ pointerId: number; x: number; width: number } | null>(null);
@@ -92,7 +91,6 @@ export function SectionNavigation({ label, paneRef, children }: SectionNavigatio
     <div
       className="dshc-im-section-nav"
       id={paneId}
-      ref={paneRef}
       style={{ '--dshc-im-section-width': `${width}px` } as CSSProperties}
     >
       {children}

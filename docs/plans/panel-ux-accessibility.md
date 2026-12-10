@@ -81,6 +81,8 @@ P0 已完成独立预览复验。[对比度实测与键盘回归](../evidence/p1
 
 动效仅使用 `opacity` 和 `transform`，样式沿用 `dshc-im-*` 动画名与现有的减少动态效果规则。业务完成和焦点移动独立于 `animationend`。连续快速前进、返回、切换三次后，应只有最后一页可点击和朗读，状态刷新不会重挂载当前表单。[现有浮层动效](../../plugins/dsh-plugin/src/client/im/styles/shell.ts) · [减少动态效果规则](../../plugins/dsh-plugin/src/client/styles.ts)
 
+导航内容入场与返回位置恢复已通过独立预览回归，DSH Web 右栏已复验动画与焦点。[导航切换验收](../evidence/p1-im-ui.md#28-2026-12-10--导航切换过渡)
+
 ## 测试与完成条件
 
 | 验证层 | 执行方式与通过条件 |

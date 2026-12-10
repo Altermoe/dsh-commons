@@ -419,6 +419,7 @@ export function SearchField({
         placeholder={placeholder}
         aria-label={placeholder}
         autoFocus={autoFocus}
+        data-dshc-im-page-focus={autoFocus || undefined}
         maxLength={maxLength}
         spellCheck={false}
         onChange={(event: ChangeEvent<HTMLInputElement>) => onChange(event.target.value)}

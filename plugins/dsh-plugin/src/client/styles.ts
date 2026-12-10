@@ -76,7 +76,10 @@ const STRUCTURAL_CSS = `
   outline:2px solid var(--dshc-focus);outline-offset:-2px;
 }
 .dshc-root .dshc-u-search .dshc-u-searchinput:focus-visible{outline:none}
-@media (prefers-reduced-motion:reduce){.dshc-root *,.dshc-root *::before,.dshc-root *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}}
+@media (prefers-reduced-motion:reduce){
+  .dshc-root *,.dshc-root *::before,.dshc-root *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}
+  .dshc-root .dshc-im-page{animation-name:none !important}
+}
 `;
 
 /**

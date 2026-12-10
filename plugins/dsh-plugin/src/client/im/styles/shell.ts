@@ -5,9 +5,10 @@
  */
 
 export const SHELL_CSS = `
-.dshc-im-shell,.dshc-im-stage,.dshc-im-workspace,.dshc-im-section-nav,.dshc-im-main{
+.dshc-im-shell,.dshc-im-stage,.dshc-im-workspace,.dshc-im-section-nav,.dshc-im-main,.dshc-im-page{
   position:relative;display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;
 }
+.dshc-im-workspace{overflow-x:clip}
 .dshc-im-shell[data-section-root=false] .dshc-im-section-nav,
 .dshc-im-shell[data-section-root=false] .dshc-im-tabbar,
 .dshc-im-shell[data-section-root=true] .dshc-im-main,
@@ -16,11 +17,11 @@ export const SHELL_CSS = `
   --dshc-im-nav-clearance:74px;
   --dshc-im-fab-clearance:60px;
 }
-.dshc-im-section-nav>.dshc-im-screen>.dshc-im-screen__scroll{
+.dshc-im-page--section>.dshc-im-screen>.dshc-im-screen__scroll{
   padding-bottom:var(--dshc-im-nav-clearance);
   scroll-padding-bottom:var(--dshc-im-nav-clearance);
 }
-.dshc-im-section-nav:has(>.dshc-im-fab)>.dshc-im-screen>.dshc-im-screen__scroll{
+.dshc-im-page--section:has(>.dshc-im-fab)>.dshc-im-screen>.dshc-im-screen__scroll{
   padding-bottom:calc(var(--dshc-im-nav-clearance) + var(--dshc-im-fab-clearance));
   scroll-padding-bottom:calc(var(--dshc-im-nav-clearance) + var(--dshc-im-fab-clearance));
 }
@@ -33,6 +34,28 @@ export const SHELL_CSS = `
 }
 .dshc-im-section-resize:hover,.dshc-im-section-resize:active,.dshc-im-section-resize:focus-visible{
   background:var(--dshc-hover);
+}
+
+/* Only the incoming page animates. Both panes stay mounted for the split layout. */
+.dshc-im-workspace[data-page-enter]{
+  --dshc-im-page-offset:0px;
+  --dshc-im-page-animation:dshc-im-page-enter 110ms ease-out;
+}
+.dshc-im-workspace[data-page-enter=push]{
+  --dshc-im-page-offset:10px;
+  --dshc-im-page-animation:dshc-im-page-enter 160ms ease-out;
+}
+.dshc-im-workspace[data-page-enter=back]{
+  --dshc-im-page-offset:-10px;
+  --dshc-im-page-animation:dshc-im-page-enter 135ms ease-out;
+}
+.dshc-im-shell[data-section-root=true] .dshc-im-workspace[data-page-enter] .dshc-im-page--section,
+.dshc-im-shell[data-section-root=false] .dshc-im-workspace[data-page-enter] .dshc-im-page--main{
+  animation:var(--dshc-im-page-animation);
+}
+@keyframes dshc-im-page-enter{
+  from{opacity:0;transform:translateX(var(--dshc-im-page-offset))}
+  to{opacity:1;transform:translateX(0)}
 }
 
 /* -- Bottom navigation --------------------------------------------------- */

@@ -52,6 +52,15 @@ import { ControlScreen } from './control-screen.js';
 import { InfoScreen } from './info-screen.js';
 import { GovernanceScreen } from './governance-screen.js';
 import { MediaViewer } from './media-viewer.js';
+import {
+  animatePage,
+  pageIdentity,
+  rememberPagePosition,
+  restorePagePosition,
+  type NavigationIntent,
+  type PageEntry,
+  type PagePosition,
+} from './page-transition.js';
 import type {
   ImActionSheetConfig,
   ImAppContextValue,
@@ -64,7 +73,7 @@ import type {
 } from './nav.js';
 import { ImAppContext } from './context.js';
 import { ProfileScreen, UserProfileScreen } from './profile-screen.js';
-import { SearchScreen } from './search-screen.js';
+import { SearchScreen, type GlobalSearchView } from './search-screen.js';
 import { SelectSheet } from './select-field.js';
 import { SettingsPageScreen } from './settings-screen.js';
 import { AdminScreen } from './admin-screen.js';
@@ -113,6 +122,14 @@ interface ToastRow {
 function tabRoute(tab: ImTab): ImRoute {
   return { name: 'tabs', tab };
 }
+
+interface Navigation {
+  stack: ImRoute[];
+  entry: PageEntry | null;
+}
+
+const PAGE_HEADING =
+  ':is(h1,h2,h3,h4,h5,h6,[role="heading"])[tabindex="-1"], .dshc-im-header__identity--action';
 
 const SECTIONS = {
   chats: { screen: ChatsScreen, icon: 'chats', label: 'Chats', prompt: 'Select a chat' },
@@ -299,20 +316,27 @@ export function ImApp({
   useLayoutEffect(() => {
     dispatch({ type: 'snapshot', bootstrap: bootstrap ?? null, me });
   }, [bootstrap, me]);
-  const [stack, setStack] = useState<ImRoute[]>(() => [tabRoute('chats')]);
-  const root = stack[0];
+  const [{ stack, entry }, setNavigation] = useState<Navigation>(() => ({
+    stack: [tabRoute('chats')],
+    entry: null,
+  }));
+  const root = stack[0]!;
   const tab = root?.name === 'tabs' ? root.tab : 'chats';
   const [folderId, setFolderId] = useState('all');
   const [expandedCommunities, setExpandedCommunities] = useState<readonly string[]>([]);
   const [sheet, setSheet] = useState<ImSheetConfig | null>(null);
   const [toasts, setToasts] = useState<ToastRow[]>([]);
   const [media, setMedia] = useState<ImMediaRequest | null>(null);
+  const returnPositions = useRef(new WeakMap<ImRoute, PagePosition>());
+  const searchViews = useRef(new WeakMap<ImRoute, GlobalSearchView>());
   useLayoutEffect(() => {
     setSheet(null);
     setMedia(null);
+    returnPositions.current = new WeakMap();
+    searchViews.current = new WeakMap();
   }, [bootstrap?.me.id]);
   const toastId = useRef(0);
-  const route = stack[stack.length - 1] ?? tabRoute(tab);
+  const route = stack[stack.length - 1]!;
   const notices = useMemo(() => hostNotices(capability), [capability]);
   const [dismissedNotices, setDismissedNotices] = useState<readonly string[]>([]);
   const bannerNotices = notices.filter((notice) => !dismissedNotices.includes(notice.id));
@@ -339,13 +363,10 @@ export function ImApp({
   const section = SECTIONS[tab];
   const SectionScreen = section.screen;
   const contentRef = useRef<HTMLDivElement>(null);
+  const workspaceRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    if (route.name === 'notifications' || route.name === 'control' || route.name === 'governance') {
-      mainRef.current?.querySelector<HTMLElement>('[role="heading"][tabindex="-1"]')?.focus();
-    }
-  }, [route]);
+  const tabbarRef = useRef<HTMLElement>(null);
   const sheetOrigin = useRef<{ route: ImRoute; trigger: HTMLElement | null } | null>(null);
   // Keep the guide open while a real task it launched is on top of the stack.
   const guideEntry = stack.find((entry) => entry.name === 'onboarding');
@@ -359,21 +380,6 @@ export function ImApp({
     return () => onGuideSimulation?.(false);
   }, [onGuideSimulation, simulating]);
   useLocalPreferences(state, bootstrap, simulating);
-  const previousRoute = useRef({ route, guideEntry });
-  useLayoutEffect(() => {
-    const previous = previousRoute.current;
-    previousRoute.current = { route, guideEntry };
-    const leftGuideScreen = previous.route.name === 'onboarding' && route.name !== 'onboarding';
-    const endedGuide = previous.guideEntry !== undefined && guideEntry === undefined;
-    if (!leftGuideScreen && !endedGuide) return;
-    const panel = atRoot ? sectionRef.current : mainRef.current;
-    const heading = panel?.querySelector<HTMLElement>('[role="heading"][tabindex="-1"]');
-    const entry = atRoot
-      ? panel?.querySelector<HTMLElement>('button.dshc-im-guide-focus, .dshc-im-guide-focus button')
-      : undefined;
-    (entry ?? heading ?? contentRef.current)?.focus();
-  }, [atRoot, guideEntry, route]);
-
   const openSheet = useCallback(
     (config: ImSheetConfig, trigger?: HTMLElement) => {
       const content = contentRef.current;
@@ -402,41 +408,107 @@ export function ImApp({
     if (origin.route === route && origin.trigger && content.contains(origin.trigger)) {
       origin.trigger.focus({ preventScroll: true });
     }
-    if (!content.contains(content.ownerDocument.activeElement)) {
+    if (origin.route === route && !content.contains(content.ownerDocument.activeElement)) {
       const panel = atRoot ? sectionRef.current : mainRef.current;
-      const heading = panel?.querySelector<HTMLElement>('[role="heading"][tabindex="-1"]');
+      const heading = panel?.querySelector<HTMLElement>(PAGE_HEADING);
       (heading ?? content).focus({ preventScroll: true });
     }
   }, [atRoot, route, sheet]);
 
+  useLayoutEffect(() => {
+    const workspace = workspaceRef.current;
+    if (entry === null || workspace === null) return;
+    return animatePage(workspace, [sectionRef.current, mainRef.current], entry);
+  }, [entry]);
+
+  const previousEntry = useRef({ entry, guideEntry, route });
+  useLayoutEffect(() => {
+    const previous = previousEntry.current;
+    previousEntry.current = { entry, guideEntry, route };
+    if (entry === null || previous.entry === entry || sheet !== null) return;
+    const panel = atRoot ? sectionRef.current : mainRef.current;
+    if (panel === null) return;
+    if (entry.intent === 'back') {
+      const position = returnPositions.current.get(route);
+      if (position && restorePagePosition(panel, position)) return;
+    }
+    const activeTab = tabbarRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    const closingGuide =
+      previous.route.name === 'onboarding' ||
+      (previous.guideEntry !== undefined && guideEntry === undefined);
+    const guideButton =
+      atRoot && closingGuide
+        ? panel.querySelector<HTMLElement>(
+            'button.dshc-im-guide-focus, .dshc-im-guide-focus button',
+          )
+        : null;
+    const heading = panel.querySelector<HTMLElement>(PAGE_HEADING);
+    const preferred = panel.querySelector<HTMLElement>('[data-dshc-im-page-focus]');
+    const target =
+      (entry.intent === 'reset' ? activeTab : null) ?? guideButton ?? preferred ?? heading ?? panel;
+    if (target !== panel.ownerDocument.activeElement) target.focus({ preventScroll: true });
+  }, [atRoot, entry, guideEntry, route, sheet]);
+
+  const navigate = useCallback(
+    (intent: NavigationIntent, update: (current: ImRoute[]) => ImRoute[]) => {
+      setNavigation((current) => {
+        const next = update(current.stack);
+        if (next === current.stack) return current;
+        const destination = next.at(-1)!;
+        const origin = current.stack.at(-1)!;
+        const samePage = pageIdentity(destination) === pageIdentity(origin);
+        const revealRoot =
+          destination.name === 'tabs' &&
+          origin.name !== 'tabs' &&
+          pageIdentity(current.stack[0]!) === pageIdentity(destination);
+        return { stack: next, entry: samePage ? current.entry : { intent, revealRoot } };
+      });
+    },
+    [],
+  );
+
   // A lookup can finish after the user has backed out of its screen.
   const push = useCallback(
     (next: ImRoute, fromSection = false) => {
-      setStack((current) => {
+      if (previousEntry.current.route !== route) return;
+      const source = fromSection ? root : route;
+      const panel = source.name === 'tabs' ? sectionRef.current : mainRef.current;
+      if (panel && pageIdentity(source) !== pageIdentity(next)) {
+        const active = sheetOrigin.current?.trigger ?? panel.ownerDocument.activeElement;
+        returnPositions.current.set(source, rememberPagePosition(panel, active));
+      }
+      navigate(next.name === 'tabs' ? 'reset' : 'push', (current) => {
         if (current.at(-1) !== route) return current;
         if (next.name === 'tabs') return [next];
-        return fromSection ? [current[0] ?? tabRoute(tab), next] : [...current, next];
+        if (pageIdentity(route) === pageIdentity(next)) return [...current.slice(0, -1), next];
+        return fromSection ? [root, next] : [...current, next];
       });
     },
-    [route, tab],
+    [navigate, root, route],
   );
   const back = useCallback(() => {
-    setStack((current) => (current.length > 1 ? current.slice(0, -1) : current));
-  }, []);
+    navigate('back', (current) => (current.length > 1 ? current.slice(0, -1) : current));
+  }, [navigate]);
   const exitGuide = useCallback<ImUi['exitGuide']>(
     (destination) => {
       if (guideEntry === undefined) return;
-      setStack((current) => {
+      navigate(destination === undefined ? 'back' : 'replace', (current) => {
         if (current.at(-1) !== route) return current;
         const outside = current.slice(0, current.indexOf(guideEntry));
         return destination === undefined ? outside : [...outside, destination];
       });
     },
-    [guideEntry, route],
+    [guideEntry, navigate, route],
   );
-  const reset = useCallback((nextTab: ImTab) => {
-    setStack([tabRoute(nextTab)]);
-  }, []);
+  const reset = useCallback(
+    (nextTab: ImTab) => {
+      navigate('reset', (current) => {
+        const active = current.at(-1);
+        return active?.name === 'tabs' && active.tab === nextTab ? current : [tabRoute(nextTab)];
+      });
+    },
+    [navigate],
+  );
 
   const toast = useCallback((text: string, emoji?: string) => {
     toastId.current += 1;
@@ -459,7 +531,7 @@ export function ImApp({
     (open: ImUi['push']): ImUi => ({
       push: open,
       replace: (next) =>
-        setStack((current) =>
+        navigate('replace', (current) =>
           current.at(-1) === route ? [...current.slice(0, -1), next] : current,
         ),
       back,
@@ -495,7 +567,7 @@ export function ImApp({
       setFolder: setFolderId,
       toggleCommunity,
     }),
-    [back, exitGuide, reset, route, state, t, toast, toggleCommunity, openSheet],
+    [back, exitGuide, navigate, reset, route, state, t, toast, toggleCommunity, openSheet],
   );
   const ui = useMemo(() => makeUi(push), [makeUi, push]);
   const sectionUi = useMemo(() => makeUi((next) => push(next, true)), [makeUi, push]);
@@ -611,7 +683,8 @@ export function ImApp({
           <ChatSearchScreen
             chatId={route.chatId}
             onJump={(messageId) => {
-              setStack((current) => {
+              navigate('replace', (current) => {
+                if (current.at(-1) !== route) return current;
                 const previous = current.at(-2);
                 const replaceChat = previous?.name === 'chat' && previous.chatId === route.chatId;
                 return [
@@ -623,7 +696,14 @@ export function ImApp({
           />
         );
       }
-      return <SearchScreen mode="global" filter={route.filter} />;
+      return (
+        <SearchScreen
+          mode="global"
+          filter={route.filter}
+          initialView={searchViews.current.get(route)}
+          onViewChange={(view) => searchViews.current.set(route, view)}
+        />
+      );
     }
     if (route.name === 'settings')
       return (
@@ -692,18 +772,26 @@ export function ImApp({
                   )}
                 </div>
               ) : null}
-              <div className="dshc-im-workspace">
-                <SectionNavigation label={t('Resize section navigation')} paneRef={sectionRef}>
-                  <ImAppContext.Provider value={{ ...contextValue, ui: sectionUi }}>
-                    <SectionScreen routes={stack} />
-                  </ImAppContext.Provider>
+              <div className="dshc-im-workspace" ref={workspaceRef}>
+                <SectionNavigation label={t('Resize section navigation')}>
+                  <div
+                    className="dshc-im-page dshc-im-page--section"
+                    ref={sectionRef}
+                    tabIndex={-1}
+                  >
+                    <ImAppContext.Provider value={{ ...contextValue, ui: sectionUi }}>
+                      <SectionScreen routes={stack} />
+                    </ImAppContext.Provider>
+                  </div>
                 </SectionNavigation>
-                <div className="dshc-im-main" ref={mainRef}>
-                  {screen}
+                <div className="dshc-im-main">
+                  <div className="dshc-im-page dshc-im-page--main" ref={mainRef} tabIndex={-1}>
+                    {screen}
+                  </div>
                 </div>
               </div>
             </div>
-            <nav className="dshc-im-tabbar" aria-label={t('Main navigation')}>
+            <nav className="dshc-im-tabbar" ref={tabbarRef} aria-label={t('Main navigation')}>
               {(['chats', 'members', 'favorites', 'profile'] as const).map((id) => (
                 <TabItem
                   key={id}

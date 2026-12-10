@@ -370,9 +370,10 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
 .dshc-im-skelrow .dshc-im-skel--body{display:flex;flex:1;flex-direction:column;gap:6px}
 
 
-.dshc-im-shell,.dshc-im-stage,.dshc-im-workspace,.dshc-im-section-nav,.dshc-im-main{
+.dshc-im-shell,.dshc-im-stage,.dshc-im-workspace,.dshc-im-section-nav,.dshc-im-main,.dshc-im-page{
   position:relative;display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;
 }
+.dshc-im-workspace{overflow-x:clip}
 .dshc-im-shell[data-section-root=false] .dshc-im-section-nav,
 .dshc-im-shell[data-section-root=false] .dshc-im-tabbar,
 .dshc-im-shell[data-section-root=true] .dshc-im-main,
@@ -381,11 +382,11 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
   --dshc-im-nav-clearance:74px;
   --dshc-im-fab-clearance:60px;
 }
-.dshc-im-section-nav>.dshc-im-screen>.dshc-im-screen__scroll{
+.dshc-im-page--section>.dshc-im-screen>.dshc-im-screen__scroll{
   padding-bottom:var(--dshc-im-nav-clearance);
   scroll-padding-bottom:var(--dshc-im-nav-clearance);
 }
-.dshc-im-section-nav:has(>.dshc-im-fab)>.dshc-im-screen>.dshc-im-screen__scroll{
+.dshc-im-page--section:has(>.dshc-im-fab)>.dshc-im-screen>.dshc-im-screen__scroll{
   padding-bottom:calc(var(--dshc-im-nav-clearance) + var(--dshc-im-fab-clearance));
   scroll-padding-bottom:calc(var(--dshc-im-nav-clearance) + var(--dshc-im-fab-clearance));
 }
@@ -398,6 +399,28 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
 }
 .dshc-im-section-resize:hover,.dshc-im-section-resize:active,.dshc-im-section-resize:focus-visible{
   background:var(--dshc-hover);
+}
+
+/* Only the incoming page animates. Both panes stay mounted for the split layout. */
+.dshc-im-workspace[data-page-enter]{
+  --dshc-im-page-offset:0px;
+  --dshc-im-page-animation:dshc-im-page-enter 110ms ease-out;
+}
+.dshc-im-workspace[data-page-enter=push]{
+  --dshc-im-page-offset:10px;
+  --dshc-im-page-animation:dshc-im-page-enter 160ms ease-out;
+}
+.dshc-im-workspace[data-page-enter=back]{
+  --dshc-im-page-offset:-10px;
+  --dshc-im-page-animation:dshc-im-page-enter 135ms ease-out;
+}
+.dshc-im-shell[data-section-root=true] .dshc-im-workspace[data-page-enter] .dshc-im-page--section,
+.dshc-im-shell[data-section-root=false] .dshc-im-workspace[data-page-enter] .dshc-im-page--main{
+  animation:var(--dshc-im-page-animation);
+}
+@keyframes dshc-im-page-enter{
+  from{opacity:0;transform:translateX(var(--dshc-im-page-offset))}
+  to{opacity:1;transform:translateX(0)}
 }
 
 /* -- Bottom navigation --------------------------------------------------- */
@@ -2338,6 +2361,12 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
   .dshc-root .dshc-im-shell[data-section-root] .dshc-im-main{
     display:flex;overflow:hidden;z-index:0;container:dshc-im-main / inline-size;
   }
+  .dshc-root .dshc-im-workspace[data-page-reveal-root] .dshc-im-page--section{
+    animation:none;
+  }
+  .dshc-root .dshc-im-shell[data-section-root=true] .dshc-im-workspace[data-page-enter] .dshc-im-page--main{
+    animation:var(--dshc-im-page-animation);
+  }
   .dshc-root .dshc-im-section-resize{display:block}
   .dshc-root .dshc-im-fab{right:12px;bottom:12px}
   .dshc-root .dshc-im-toasts{bottom:20px}
@@ -2447,7 +2476,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
   outline:2px solid var(--dshc-focus);outline-offset:-2px;
 }
 .dshc-root .dshc-u-search .dshc-u-searchinput:focus-visible{outline:none}
-@media (prefers-reduced-motion:reduce){.dshc-root *,.dshc-root *::before,.dshc-root *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}}
+@media (prefers-reduced-motion:reduce){
+  .dshc-root *,.dshc-root *::before,.dshc-root *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}
+  .dshc-root .dshc-im-page{animation-name:none !important}
+}
 `}\n${IM_CSS}\n.dshc-root {
   --un-bg-opacity: 100%;
   --un-border-opacity: 100%;
@@ -3684,6 +3716,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						placeholder,
 						"aria-label": placeholder,
 						autoFocus,
+						"data-dshc-im-page-focus": autoFocus || void 0,
 						maxLength,
 						spellCheck: false,
 						onChange: (event) => onChange(event.target.value)
@@ -4959,6 +4992,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							className: "dshc-im-guide__heading",
 							ref: focus,
 							tabIndex: -1,
+							"data-dshc-im-page-focus": true,
 							children: heading
 						}),
 						guide?.saveWarning ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
@@ -16195,6 +16229,105 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				]
 			});
 		}
+		// src/client/im/page-transition.ts
+		/** Parameters such as a message anchor can change within the same page. */
+		function pageIdentity(route) {
+			const { name } = route;
+			switch (name) {
+				case "tabs": return JSON.stringify([name, route.tab]);
+				case "onboarding": return JSON.stringify([
+					name,
+					route.page,
+					route.step,
+					route.replay
+				]);
+				case "chat":
+				case "info":
+				case "governance":
+				case "operations": return JSON.stringify([name, route.chatId]);
+				case "user": return JSON.stringify([name, route.userId]);
+				case "community":
+				case "community-operations":
+				case "community-invites": return JSON.stringify([name, route.communityId]);
+				case "discovery-address": return JSON.stringify([name, route.mode]);
+				case "discovery-site":
+				case "community-accounts": return JSON.stringify([name, route.origin]);
+				case "community-preview": return JSON.stringify([name, route.previewId]);
+				case "search": return JSON.stringify([
+					name,
+					route.mode,
+					route.chatId
+				]);
+				case "settings": return JSON.stringify([
+					name,
+					route.page,
+					route.page === "edit-profile" && route.origin
+				]);
+				case "create": return JSON.stringify([
+					name,
+					route.kind,
+					route.folderId,
+					route.communityId
+				]);
+				case "package-audit": return JSON.stringify([name, route.packageId]);
+				case "admin": {
+					const selected = typeof route.selected === "object" ? route.selected.id : route.selected;
+					return JSON.stringify([
+						name,
+						route.tab,
+						selected,
+						route.edit
+					]);
+				}
+				default: return name;
+			}
+		}
+		const SCROLL_AREA = ".dshc-im-screen__scroll";
+		const TRIGGER = "button, a[href], input, select, textarea, [role=\"button\"]";
+		function triggerLabel(element) {
+			return element.getAttribute("aria-label") ?? element.textContent?.trim() ?? null;
+		}
+		function rememberPagePosition(page, active) {
+			const trigger = active instanceof HTMLElement && page.contains(active) ? active : null;
+			return {
+				scrollTop: page.querySelector(SCROLL_AREA)?.scrollTop,
+				trigger,
+				label: trigger && triggerLabel(trigger)
+			};
+		}
+		function restorePagePosition(page, { trigger, label, scrollTop }) {
+			const scroll = page.querySelector(SCROLL_AREA);
+			if (scroll !== null && scrollTop !== void 0) scroll.scrollTop = scrollTop;
+			let target = trigger;
+			if (target !== null && !page.contains(target)) {
+				const matches = [...page.querySelectorAll(TRIGGER)].filter((candidate) => candidate.tagName === trigger?.tagName && triggerLabel(candidate) === label);
+				target = label && matches.length === 1 ? matches[0] : null;
+			}
+			target?.focus({ preventScroll: true });
+			return target !== null && target === page.ownerDocument.activeElement;
+		}
+		function animatePage(workspace, pages, { intent, revealRoot }) {
+			workspace.dataset.pageEnter = intent;
+			workspace.toggleAttribute("data-page-reveal-root", revealRoot);
+			const animations = pages.flatMap((page) => page?.getAnimations() ?? []);
+			const clear = () => {
+				delete workspace.dataset.pageEnter;
+				workspace.removeAttribute("data-page-reveal-root");
+			};
+			if (animations.length === 0) {
+				clear();
+				return;
+			}
+			let active = true;
+			Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+				if (active) clear();
+			});
+			return () => {
+				active = false;
+				clear();
+				for (const page of pages) page?.getAnimations();
+			};
+		}
 		// src/client/im/profile-screen.tsx
 		function hasProfileEntry(route) {
 			if (route.name === "settings") return route.page !== "avatar" && route.page !== "passkeys";
@@ -16659,10 +16792,20 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return chat === void 0 ? t("Channel") : chatTitle(chat);
 		}
 		/** Global search screen. */
-		function SearchScreen(props) {
+		function SearchScreen({ filter, initialView, onViewChange }) {
 			const { t, state, dispatch, ui } = useImApp();
-			const [query, setQuery] = (0, react.useState)("");
-			const [tab, setTab] = (0, react.useState)(props.filter ?? "all");
+			const [{ query, tab }, setView] = (0, react.useState)(() => initialView ?? {
+				query: "",
+				tab: filter ?? "all"
+			});
+			const changeView = (view) => {
+				setView(view);
+				onViewChange?.(view);
+			};
+			const changeQuery = (query) => changeView({
+				query,
+				tab
+			});
 			const trimmed = query.trim();
 			const options = [
 				{
@@ -16769,7 +16912,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					},
 					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SearchField, {
 						value: query,
-						onChange: setQuery,
+						onChange: changeQuery,
 						placeholder: t("Search"),
 						maxLength: 500,
 						autoFocus: true,
@@ -16779,7 +16922,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChipRadios, {
 							value: tab,
 							options,
-							onChange: setTab,
+							onChange: (tab) => changeView({
+								query,
+								tab
+							}),
 							label: t("Search filters")
 						})
 					})]
@@ -16803,7 +16949,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						children: state.recentSearches.map((entry) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
 							type: "button",
 							className: "dshc-im-row",
-							onClick: () => setQuery(entry),
+							onClick: () => changeQuery(entry),
 							children: [
 								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 									className: "dshc-im-row__tile dshc-im-row__tile--neutral",
@@ -17560,7 +17706,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return element.tagName === "IFRAME";
 		}
 		__name$14(isFrame, "isFrame");
-		// ../../node_modules/.pnpm/@radix-ui+react-context@1.3_2211895c03e2add7548d8c0179a481cc/node_modules/@radix-ui/react-context/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-context@1.3.0_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-context/dist/index.mjs
 		var __defProp$13 = Object.defineProperty;
 		var __name$13 = (target, value) => __defProp$13(target, "name", {
 			value,
@@ -17661,7 +17807,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return createScope;
 		}
 		__name$13(composeContextScopes, "composeContextScopes");
-		// ../../node_modules/.pnpm/@radix-ui+react-compose-ref_e97e486cb199e6c04488e16201cd16d0/node_modules/@radix-ui/react-compose-refs/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-compose-refs@1.1.5_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-compose-refs/dist/index.mjs
 		var __defProp$12 = Object.defineProperty;
 		var __name$12 = (target, value) => __defProp$12(target, "name", {
 			value,
@@ -17820,9 +17966,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return `${ownerName} failed to slot onto its \`Slottable\`. Expected \`Slottable\` to receive a single React element child.`;
 		}, "createSlottableError");
 		var use = react[" use ".trim().toString()];
-		// ../../node_modules/.pnpm/@radix-ui+react-use-layout-_83f8d67cce53386f4fdd95a0254460e1/node_modules/@radix-ui/react-use-layout-effect/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-use-layout-effect@1.1.4_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-layout-effect/dist/index.mjs
 		var useLayoutEffect2 = globalThis?.document ? react.useLayoutEffect : () => {};
-		// ../../node_modules/.pnpm/@radix-ui+react-collection@_29ff9f1d1dc2d646c02cf72aa2caa6cf/node_modules/@radix-ui/react-collection/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-collection@1.2.0_@types+react-dom@18.3.7_@types+react@18.3.31__@types+r_29ff9f1d1dc2d646c02cf72aa2caa6cf/node_modules/@radix-ui/react-collection/dist/index.mjs
 		var __defProp$10 = Object.defineProperty;
 		var __name$10 = (target, value) => __defProp$10(target, "name", {
 			value,
@@ -18447,7 +18593,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		function flushSync(callback) {
 			callback();
 		}
-		// ../../node_modules/.pnpm/@radix-ui+react-primitive@2_287b08646cf222d74794c4d70561c54c/node_modules/@radix-ui/react-primitive/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-primitive@2.2.0_@types+react-dom@18.3.7_@types+react@18.3.31__@types+re_287b08646cf222d74794c4d70561c54c/node_modules/@radix-ui/react-primitive/dist/index.mjs
 		var __defProp$8 = Object.defineProperty;
 		var __name$8 = (target, value) => __defProp$8(target, "name", {
 			value,
@@ -18492,7 +18638,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			if (target) flushSync(() => target.dispatchEvent(event));
 		}
 		__name$8(dispatchDiscreteCustomEvent, "dispatchDiscreteCustomEvent");
-		// ../../node_modules/.pnpm/@radix-ui+react-use-callbac_24c4463968c5a65a23a6ff4bb9996d67/node_modules/@radix-ui/react-use-callback-ref/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-use-callback-ref@1.1.5_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-callback-ref/dist/index.mjs
 		var __defProp$7 = Object.defineProperty;
 		var __name$7 = (target, value) => __defProp$7(target, "name", {
 			value,
@@ -18510,7 +18656,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return react.useMemo(() => ((...args) => callbackRef.current?.(...args)), []);
 		}
 		__name$7(useCallbackRef, "useCallbackRef");
-		// ../../node_modules/.pnpm/@radix-ui+react-use-effect-_987dc4decfe54dafa62408eb2094f451/node_modules/@radix-ui/react-use-effect-event/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-use-effect-event@0.0.5_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-effect-event/dist/index.mjs
 		var __defProp$6 = Object.defineProperty;
 		var __name$6 = (target, value) => __defProp$6(target, "name", {
 			value,
@@ -18532,7 +18678,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return react.useMemo(() => ((...args) => ref.current?.(...args)), []);
 		}
 		__name$6(useEffectEvent, "useEffectEvent");
-		// ../../node_modules/.pnpm/@radix-ui+react-use-control_e93dd07605cb61f6a240135d675c66de/node_modules/@radix-ui/react-use-controllable-state/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-use-controllable-state@1.3.0_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-controllable-state/dist/index.mjs
 		var __defProp$5 = Object.defineProperty;
 		var __name$5 = (target, value) => __defProp$5(target, "name", {
 			value,
@@ -18633,7 +18779,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return [state, dispatch];
 		}
 		__name$5(useControllableStateReducer, "useControllableStateReducer");
-		// ../../node_modules/.pnpm/@radix-ui+react-direction@1_3db843da7b635719151272e382ca609d/node_modules/@radix-ui/react-direction/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-direction@1.2.0_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-direction/dist/index.mjs
 		var __defProp$4 = Object.defineProperty;
 		var __name$4 = (target, value) => __defProp$4(target, "name", {
 			value,
@@ -18649,7 +18795,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return localDir || globalDir || Direction$1.LTR;
 		}
 		__name$4(useDirection, "useDirection");
-		// ../../node_modules/.pnpm/@radix-ui+react-use-is-hydr_037b0b4199f8e5ce693b7d4752f58950/node_modules/@radix-ui/react-use-is-hydrated/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-use-is-hydrated@0.1.3_@types+react@18.3.31_react@18.3.1/node_modules/@radix-ui/react-use-is-hydrated/dist/index.mjs
 		var __defProp$3 = Object.defineProperty;
 		var __name$3 = (target, value) => __defProp$3(target, "name", {
 			value,
@@ -18677,7 +18823,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		}
 		__name$3(useIsHydratedModern, "useIsHydratedModern");
 		var useIsHydrated2 = typeof useReactSyncExternalStore === "function" ? useIsHydratedModern : useIsHydrated;
-		// ../../node_modules/.pnpm/@radix-ui+react-roving-focu_92b11a6196ada4ce7bdd3831b1470c07/node_modules/@radix-ui/react-roving-focus/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-roving-focus@1.2.1_@types+react-dom@18.3.7_@types+react@18.3.31__@types_92b11a6196ada4ce7bdd3831b1470c07/node_modules/@radix-ui/react-roving-focus/dist/index.mjs
 		var __defProp$2 = Object.defineProperty;
 		var __name$2 = (target, value) => __defProp$2(target, "name", {
 			value,
@@ -18884,7 +19030,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return array.map((_, index) => array[(startIndex + index) % array.length]);
 		}
 		__name$2(wrapArray, "wrapArray");
-		// ../../node_modules/.pnpm/@radix-ui+react-presence@1._fae32a37301141d15ee78232699c545a/node_modules/@radix-ui/react-presence/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-presence@1.1.11_@types+react-dom@18.3.7_@types+react@18.3.31__@types+re_fae32a37301141d15ee78232699c545a/node_modules/@radix-ui/react-presence/dist/index.mjs
 		var __defProp$1 = Object.defineProperty;
 		var __name$1 = (target, value) => __defProp$1(target, "name", {
 			value,
@@ -19025,7 +19171,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return element.props.ref || element.ref;
 		}
 		__name$1(getElementRef, "getElementRef");
-		// ../../node_modules/.pnpm/@radix-ui+react-tabs@1.2.1__e7076d5563f1bab17bddd1ae6d6afc8d/node_modules/@radix-ui/react-tabs/dist/index.mjs
+		// ../../node_modules/.pnpm/@radix-ui+react-tabs@1.2.1_@types+react-dom@18.3.7_@types+react@18.3.31__@types+react@1_e7076d5563f1bab17bddd1ae6d6afc8d/node_modules/@radix-ui/react-tabs/dist/index.mjs
 		var __defProp = Object.defineProperty;
 		var __name = (target, value) => __defProp(target, "name", {
 			value,
@@ -21302,7 +21448,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		function maximumWidth(panelWidth) {
 			return Math.max(SECTION_NAV_WIDTH.min, Math.min(panelWidth / 2, SECTION_NAV_WIDTH.max));
 		}
-		function SectionNavigation({ label, paneRef, children }) {
+		function SectionNavigation({ label, children }) {
 			const paneId = (0, react.useId)();
 			const handle = (0, react.useRef)(null);
 			const drag = (0, react.useRef)(null);
@@ -21373,7 +21519,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 				className: "dshc-im-section-nav",
 				id: paneId,
-				ref: paneRef,
 				style: { "--dshc-im-section-width": `${width}px` },
 				children: [children, /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 					ref: handle,
@@ -21723,6 +21868,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				tab
 			};
 		}
+		const PAGE_HEADING = ":is(h1,h2,h3,h4,h5,h6,[role=\"heading\"])[tabindex=\"-1\"], .dshc-im-header__identity--action";
 		const SECTIONS = {
 			chats: {
 				screen: ChatsScreen,
@@ -21886,7 +22032,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					me
 				});
 			}, [bootstrap, me]);
-			const [stack, setStack] = (0, react.useState)(() => [tabRoute("chats")]);
+			const [{ stack, entry }, setNavigation] = (0, react.useState)(() => ({
+				stack: [tabRoute("chats")],
+				entry: null
+			}));
 			const root = stack[0];
 			const tab = root?.name === "tabs" ? root.tab : "chats";
 			const [folderId, setFolderId] = (0, react.useState)("all");
@@ -21894,12 +22043,16 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const [sheet, setSheet] = (0, react.useState)(null);
 			const [toasts, setToasts] = (0, react.useState)([]);
 			const [media, setMedia] = (0, react.useState)(null);
+			const returnPositions = (0, react.useRef)(/* @__PURE__ */ new WeakMap());
+			const searchViews = (0, react.useRef)(/* @__PURE__ */ new WeakMap());
 			(0, react.useLayoutEffect)(() => {
 				setSheet(null);
 				setMedia(null);
+				returnPositions.current = /* @__PURE__ */ new WeakMap();
+				searchViews.current = /* @__PURE__ */ new WeakMap();
 			}, [bootstrap?.me.id]);
 			const toastId = (0, react.useRef)(0);
-			const route = stack[stack.length - 1] ?? tabRoute(tab);
+			const route = stack[stack.length - 1];
 			const notices = (0, react.useMemo)(() => hostNotices(capability), [capability]);
 			const [dismissedNotices, setDismissedNotices] = (0, react.useState)([]);
 			const bannerNotices = notices.filter((notice) => !dismissedNotices.includes(notice.id));
@@ -21921,11 +22074,10 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const section = SECTIONS[tab];
 			const SectionScreen = section.screen;
 			const contentRef = (0, react.useRef)(null);
+			const workspaceRef = (0, react.useRef)(null);
 			const sectionRef = (0, react.useRef)(null);
 			const mainRef = (0, react.useRef)(null);
-			(0, react.useLayoutEffect)(() => {
-				if (route.name === "notifications" || route.name === "control" || route.name === "governance") mainRef.current?.querySelector("[role=\"heading\"][tabindex=\"-1\"]")?.focus();
-			}, [route]);
+			const tabbarRef = (0, react.useRef)(null);
 			const sheetOrigin = (0, react.useRef)(null);
 			const guideEntry = stack.find((entry) => entry.name === "onboarding");
 			const guideMode = guideEntry && (guideEntry.replay ? "replay" : "initial");
@@ -21937,27 +22089,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				return () => onGuideSimulation?.(false);
 			}, [onGuideSimulation, simulating]);
 			useLocalPreferences(state, bootstrap, simulating);
-			const previousRoute = (0, react.useRef)({
-				route,
-				guideEntry
-			});
-			(0, react.useLayoutEffect)(() => {
-				const previous = previousRoute.current;
-				previousRoute.current = {
-					route,
-					guideEntry
-				};
-				const leftGuideScreen = previous.route.name === "onboarding" && route.name !== "onboarding";
-				const endedGuide = previous.guideEntry !== void 0 && guideEntry === void 0;
-				if (!leftGuideScreen && !endedGuide) return;
-				const panel = atRoot ? sectionRef.current : mainRef.current;
-				const heading = panel?.querySelector("[role=\"heading\"][tabindex=\"-1\"]");
-				((atRoot ? panel?.querySelector("button.dshc-im-guide-focus, .dshc-im-guide-focus button") : void 0) ?? heading ?? contentRef.current)?.focus();
-			}, [
-				atRoot,
-				guideEntry,
-				route
-			]);
 			const openSheet = (0, react.useCallback)((config, trigger) => {
 				const content = contentRef.current;
 				const active = trigger ?? content?.ownerDocument.activeElement;
@@ -21981,33 +22112,107 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				const { activeElement, body } = content.ownerDocument;
 				if (activeElement !== body && !content.parentElement?.contains(activeElement)) return;
 				if (origin.route === route && origin.trigger && content.contains(origin.trigger)) origin.trigger.focus({ preventScroll: true });
-				if (!content.contains(content.ownerDocument.activeElement)) ((atRoot ? sectionRef.current : mainRef.current)?.querySelector("[role=\"heading\"][tabindex=\"-1\"]") ?? content).focus({ preventScroll: true });
+				if (origin.route === route && !content.contains(content.ownerDocument.activeElement)) ((atRoot ? sectionRef.current : mainRef.current)?.querySelector(PAGE_HEADING) ?? content).focus({ preventScroll: true });
 			}, [
 				atRoot,
 				route,
 				sheet
 			]);
+			(0, react.useLayoutEffect)(() => {
+				const workspace = workspaceRef.current;
+				if (entry === null || workspace === null) return;
+				return animatePage(workspace, [sectionRef.current, mainRef.current], entry);
+			}, [entry]);
+			const previousEntry = (0, react.useRef)({
+				entry,
+				guideEntry,
+				route
+			});
+			(0, react.useLayoutEffect)(() => {
+				const previous = previousEntry.current;
+				previousEntry.current = {
+					entry,
+					guideEntry,
+					route
+				};
+				if (entry === null || previous.entry === entry || sheet !== null) return;
+				const panel = atRoot ? sectionRef.current : mainRef.current;
+				if (panel === null) return;
+				if (entry.intent === "back") {
+					const position = returnPositions.current.get(route);
+					if (position && restorePagePosition(panel, position)) return;
+				}
+				const activeTab = tabbarRef.current?.querySelector("[aria-current=\"page\"]");
+				const closingGuide = previous.route.name === "onboarding" || previous.guideEntry !== void 0 && guideEntry === void 0;
+				const guideButton = atRoot && closingGuide ? panel.querySelector("button.dshc-im-guide-focus, .dshc-im-guide-focus button") : null;
+				const heading = panel.querySelector(PAGE_HEADING);
+				const preferred = panel.querySelector("[data-dshc-im-page-focus]");
+				const target = (entry.intent === "reset" ? activeTab : null) ?? guideButton ?? preferred ?? heading ?? panel;
+				if (target !== panel.ownerDocument.activeElement) target.focus({ preventScroll: true });
+			}, [
+				atRoot,
+				entry,
+				guideEntry,
+				route,
+				sheet
+			]);
+			const navigate = (0, react.useCallback)((intent, update) => {
+				setNavigation((current) => {
+					const next = update(current.stack);
+					if (next === current.stack) return current;
+					const destination = next.at(-1);
+					const origin = current.stack.at(-1);
+					const samePage = pageIdentity(destination) === pageIdentity(origin);
+					const revealRoot = destination.name === "tabs" && origin.name !== "tabs" && pageIdentity(current.stack[0]) === pageIdentity(destination);
+					return {
+						stack: next,
+						entry: samePage ? current.entry : {
+							intent,
+							revealRoot
+						}
+					};
+				});
+			}, []);
 			const push = (0, react.useCallback)((next, fromSection = false) => {
-				setStack((current) => {
+				if (previousEntry.current.route !== route) return;
+				const source = fromSection ? root : route;
+				const panel = source.name === "tabs" ? sectionRef.current : mainRef.current;
+				if (panel && pageIdentity(source) !== pageIdentity(next)) {
+					const active = sheetOrigin.current?.trigger ?? panel.ownerDocument.activeElement;
+					returnPositions.current.set(source, rememberPagePosition(panel, active));
+				}
+				navigate(next.name === "tabs" ? "reset" : "push", (current) => {
 					if (current.at(-1) !== route) return current;
 					if (next.name === "tabs") return [next];
-					return fromSection ? [current[0] ?? tabRoute(tab), next] : [...current, next];
+					if (pageIdentity(route) === pageIdentity(next)) return [...current.slice(0, -1), next];
+					return fromSection ? [root, next] : [...current, next];
 				});
-			}, [route, tab]);
+			}, [
+				navigate,
+				root,
+				route
+			]);
 			const back = (0, react.useCallback)(() => {
-				setStack((current) => current.length > 1 ? current.slice(0, -1) : current);
-			}, []);
+				navigate("back", (current) => current.length > 1 ? current.slice(0, -1) : current);
+			}, [navigate]);
 			const exitGuide = (0, react.useCallback)((destination) => {
 				if (guideEntry === void 0) return;
-				setStack((current) => {
+				navigate(destination === void 0 ? "back" : "replace", (current) => {
 					if (current.at(-1) !== route) return current;
 					const outside = current.slice(0, current.indexOf(guideEntry));
 					return destination === void 0 ? outside : [...outside, destination];
 				});
-			}, [guideEntry, route]);
+			}, [
+				guideEntry,
+				navigate,
+				route
+			]);
 			const reset = (0, react.useCallback)((nextTab) => {
-				setStack([tabRoute(nextTab)]);
-			}, []);
+				navigate("reset", (current) => {
+					const active = current.at(-1);
+					return active?.name === "tabs" && active.tab === nextTab ? current : [tabRoute(nextTab)];
+				});
+			}, [navigate]);
 			const toast = (0, react.useCallback)((text, emoji) => {
 				toastId.current += 1;
 				const id = toastId.current;
@@ -22025,7 +22230,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			}, []);
 			const makeUi = (0, react.useCallback)((open) => ({
 				push: open,
-				replace: (next) => setStack((current) => current.at(-1) === route ? [...current.slice(0, -1), next] : current),
+				replace: (next) => navigate("replace", (current) => current.at(-1) === route ? [...current.slice(0, -1), next] : current),
 				back,
 				exitGuide,
 				reset,
@@ -22071,6 +22276,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			}), [
 				back,
 				exitGuide,
+				navigate,
 				reset,
 				route,
 				state,
@@ -22181,7 +22387,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					if (route.mode === "chat" && route.chatId !== void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChatSearchScreen, {
 						chatId: route.chatId,
 						onJump: (messageId) => {
-							setStack((current) => {
+							navigate("replace", (current) => {
+								if (current.at(-1) !== route) return current;
 								const previous = current.at(-2);
 								const replaceChat = previous?.name === "chat" && previous.chatId === route.chatId;
 								return [...current.slice(0, replaceChat ? -2 : -1), {
@@ -22194,7 +22401,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					});
 					return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SearchScreen, {
 						mode: "global",
-						filter: route.filter
+						filter: route.filter,
+						initialView: searchViews.current.get(route),
+						onViewChange: (view) => searchViews.current.set(route, view)
 					});
 				}
 				if (route.name === "settings") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsPageScreen, {
@@ -22257,24 +22466,34 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 										})]
 									}) : null, /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 										className: "dshc-im-workspace",
+										ref: workspaceRef,
 										children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SectionNavigation, {
 											label: t("Resize section navigation"),
-											paneRef: sectionRef,
-											children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ImAppContext.Provider, {
-												value: {
-													...contextValue,
-													ui: sectionUi
-												},
-												children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SectionScreen, { routes: stack })
+											children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+												className: "dshc-im-page dshc-im-page--section",
+												ref: sectionRef,
+												tabIndex: -1,
+												children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ImAppContext.Provider, {
+													value: {
+														...contextValue,
+														ui: sectionUi
+													},
+													children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SectionScreen, { routes: stack })
+												})
 											})
 										}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 											className: "dshc-im-main",
-											ref: mainRef,
-											children: screen
+											children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+												className: "dshc-im-page dshc-im-page--main",
+												ref: mainRef,
+												tabIndex: -1,
+												children: screen
+											})
 										})]
 									})]
 								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("nav", {
 									className: "dshc-im-tabbar",
+									ref: tabbarRef,
 									"aria-label": t("Main navigation"),
 									children: [
 										"chats",

@@ -27,7 +27,7 @@ export function GuideScreen({
   return (
     <Screen header={<ScreenHeader title={title} onBack={onBack} />}>
       <div className="dshc-im-guide">
-        <h2 className="dshc-im-guide__heading" ref={focus} tabIndex={-1}>
+        <h2 className="dshc-im-guide__heading" ref={focus} tabIndex={-1} data-dshc-im-page-focus>
           {heading}
         </h2>
         {guide?.saveWarning ? (
