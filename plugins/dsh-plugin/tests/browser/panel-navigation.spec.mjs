@@ -110,7 +110,7 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
   });
 }
 
-test('only the incoming detail animates when switching rooms in the split panel', async ({
+test('only the incoming detail animates when switching rooms or going back in the split panel', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1800, height: 960 });
@@ -144,6 +144,11 @@ test('only the incoming detail animates when switching rooms in the split panel'
   await back.press('Enter');
   await expect(announcements).toBeFocused();
   await expect(announcements).not.toHaveAttribute('aria-current', 'page');
+  await expectEntries(page, [
+    ['detail', forward],
+    ['detail', forward],
+    ['detail', backward],
+  ]);
 });
 
 test('a search jump fades into the same room, keeping the hit and the draft', async ({ page }) => {

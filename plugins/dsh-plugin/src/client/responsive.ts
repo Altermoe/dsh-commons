@@ -277,7 +277,7 @@ const SPLIT = `
   .dshc-root .dshc-im-shell[data-section-root] .dshc-im-main{
     display:flex;overflow:hidden;z-index:0;container:dshc-im-main / inline-size;
   }
-  .dshc-root .dshc-im-workspace[data-page-reveal-root] .dshc-im-page--section{
+  .dshc-root .dshc-im-shell[data-section-root=true] .dshc-im-workspace[data-page-reveal-root] .dshc-im-page--section{
     animation:none;
   }
   .dshc-root .dshc-im-shell[data-section-root=true] .dshc-im-workspace[data-page-enter] .dshc-im-page--main{
