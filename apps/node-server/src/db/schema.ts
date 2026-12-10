@@ -134,6 +134,12 @@ export const seenNonces = pgTable(
   ],
 );
 
+export const nodeRootAdmins = pgTable('node_root_admins', {
+  nodeId: text('node_id').primaryKey(),
+  credentialDigest: text('credential_digest').notNull(),
+  claimedAt: timestamp('claimed_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type ProviderRow = typeof providers.$inferSelect;
 export type CapabilityRow = typeof capabilities.$inferSelect;
 export type PeerRow = typeof peers.$inferSelect;

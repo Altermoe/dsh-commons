@@ -303,3 +303,9 @@ Chromium 产物回归逐页检查社区账号和本地账号模式下的设置�
 在隔离的 DSH Web profile 中安装重建后的插件，连接本机 PGlite 社区站点。从聊天列表打开社区，核对成员目录、邀请、频道运营及创建频道时的社区预选，编辑资料时选中当前社区的站点。切换一个会话的静音后返回再进入，保存值仍在。将本社区两个各有一条未读的会话全部标为已读，另一社区的一条未读保留。[控制面板实现](../../plugins/dsh-plugin/src/client/im/community-screen.tsx) · [宿主安装步骤](../guides/dsh-plugin.md#1-安装)
 
 Chromium 离线回归覆盖快捷入口权限、两列与单行排列、键盘返回焦点、退出确认，以及批量已读和静音的作用范围。[浏览器回归](../../plugins/dsh-plugin/tests/browser/community-dashboard.spec.mjs) · [Desktop 验证缺口](gaps.md)
+
+## 30. 2026-12-10 · 节点 root 管理员领取
+
+Chromium 加载重建的插件产物，用两个真实 Nest 节点分别验证保存连接和领取。仅填名称与地址即可添加节点。粘贴另一个节点的凭证会收到操作提示，改用所选节点的凭证后显示管理员状态。改名与刷新后仍能读回状态，切换到另一个节点会显示自己的领取页面。预览 59 项、首次引导 6 项通过。 [节点管理回归](../../plugins/dsh-plugin/tests/browser/managed-nodes.spec.mjs) · [引导回归](../../plugins/dsh-plugin/tests/browser/onboarding.spec.mjs) · [Desktop 验证缺口](gaps.md)
+
+在真实 DSH Web 的隔离 profile 中链接重建后的插件，通过右栏添加 WSL Docker 上的独立节点。检查领取页及旧页签的移除，从实际容器日志复制凭证并领取。刷新宿主页后重新打开该节点，面板读回 root 管理员状态。 [安装步骤](../guides/dsh-plugin.md#1-安装) · [部署日志指引](../guides/community-docker.md#领取节点-root-管理员)

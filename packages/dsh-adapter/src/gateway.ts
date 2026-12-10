@@ -2,16 +2,27 @@ import {
   capabilityManifestSchema,
   DshError,
   isErrorCode,
+  nodeDescriptorSchema,
+  nodeIdFromPublicKey,
+  nodeRootAdminClaimSchema,
+  nodeRootAdminPath,
+  nodeRootAdminStatusSchema,
+  nodeRootCredentialSchema,
+  WELL_KNOWN_PATH,
   type CapabilityManifest,
   type CatalogVerification,
   type Ed25519PublicJwk,
+  type ErrorCode,
   type JsonValue,
   type NodeDescriptor,
+  type NodeRootAdminClaim,
+  type NodeRootAdminStatus,
   type VerifiedCatalogEntry,
 } from '@dsh-commons/protocol';
 import {
   communityPackageBootstrapPath,
   communityPackageBootstrapResultSchema,
+  isCommunityOrigin,
   type communityPackageBootstrapSchema,
 } from '@dsh-commons/protocol/community';
 import { DshClient, type InvokeResult } from '@dsh-commons/sdk';
@@ -24,6 +35,8 @@ import type { CatalogSnapshot } from './render.js';
 const ADMIN_TOKEN_HEADER = 'x-dsh-admin-token';
 const MAX_STATUS_ERROR_CHARS = 240;
 const DEFAULT_TIMEOUT_MS = 15_000;
+const DESCRIPTOR_MAX_BYTES = 64 * 1024;
+const ROOT_STATUS_MAX_BYTES = 4 * 1024;
 
 /** One target the plugin can reach. */
 export interface GatewayNode {
@@ -148,7 +161,12 @@ async function fetchNodeJson(
   transport: Pick<GatewayOptions, 'fetchImpl' | 'timeoutMs'>,
   method: string,
   path: string,
-  init: { headers?: Record<string, string>; body?: string } = {},
+  init: {
+    headers?: Record<string, string>;
+    body?: string;
+    cache?: 'no-store';
+    maxResponseBytes?: number;
+  } = {},
 ): Promise<unknown> {
   const url = `${node.endpoint}${path}`;
   let response: Response;
@@ -158,6 +176,7 @@ async function fetchNodeJson(
       method,
       redirect: 'error',
       ...(init.body === undefined ? {} : { body: init.body }),
+      ...(init.cache === undefined ? {} : { cache: init.cache }),
       headers: { accept: 'application/json', ...init.headers },
       signal: AbortSignal.timeout(transport.timeoutMs ?? DEFAULT_TIMEOUT_MS),
     });
@@ -167,7 +186,7 @@ async function fetchNodeJson(
 
   let text: string;
   try {
-    text = await response.text();
+    text = await readNodeText(response, init.maxResponseBytes);
   } catch {
     throw new DshError('PEER_UNREACHABLE', `node "${node.alias}" did not return a body`);
   }
@@ -186,6 +205,25 @@ async function fetchNodeJson(
   return body;
 }
 
+async function readNodeText(response: Response, maxBytes?: number): Promise<string> {
+  if (maxBytes === undefined) return response.text();
+  if (response.body === null) return '';
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return Buffer.concat(chunks, size).toString('utf8');
+      size += value.length;
+      if (size > maxBytes) throw new Error('Node response is too large');
+      chunks.push(value);
+    }
+  } finally {
+    await reader.cancel().catch(() => undefined);
+  }
+}
+
 function httpFailure(alias: string, status: number, body: unknown): DshError {
   const errorRecord = isRecord(body) && isRecord(body['error']) ? body['error'] : undefined;
   const code = errorRecord?.['code'];
@@ -198,6 +236,152 @@ function httpFailure(alias: string, status: number, body: unknown): DshError {
     return new DshError(code, message, details);
   }
   return new DshError(status >= 500 ? 'INTERNAL_ERROR' : 'BAD_REQUEST', message, { status });
+}
+
+function nodeEndpoint(endpoint: string): URL {
+  const url = URL.parse(endpoint);
+  if (
+    !url ||
+    !['http:', 'https:'].includes(url.protocol) ||
+    url.username ||
+    url.password ||
+    /[?#\\]/.test(endpoint)
+  ) {
+    throw new DshError('BAD_REQUEST', 'Enter the node’s HTTP or HTTPS address and try again.');
+  }
+  return url;
+}
+
+function requireSecureRootEndpoint(url: URL): void {
+  if (!isCommunityOrigin(url.origin)) {
+    throw new DshError(
+      'PEER_OUTBOUND_DENIED',
+      'Use an HTTPS node address or an address on this computer before sending a root administrator credential.',
+    );
+  }
+}
+
+type NodeTransportOptions = Pick<GatewayOptions, 'fetchImpl' | 'timeoutMs'>;
+
+/** Read the public identity of a node before saving it in the DSH profile. */
+export async function getNodeDescriptor(
+  endpoint: string,
+  options: NodeTransportOptions = {},
+): Promise<NodeDescriptor> {
+  const target = {
+    alias: 'selected node',
+    endpoint: normalizeEndpoint(nodeEndpoint(endpoint).href),
+  };
+  const unavailable = () =>
+    new DshError(
+      'PEER_UNREACHABLE',
+      'Could not read the node identity. Check the address and ask the node operator whether it is running.',
+    );
+  const response = await fetchNodeJson(target, options, 'GET', WELL_KNOWN_PATH, {
+    cache: 'no-store',
+    maxResponseBytes: DESCRIPTOR_MAX_BYTES,
+  }).catch(() => {
+    throw unavailable();
+  });
+  const descriptor = nodeDescriptorSchema.safeParse(response);
+  if (!descriptor.success) throw unavailable();
+  if (nodeIdFromPublicKey(descriptor.data.publicKey) !== descriptor.data.nodeId) {
+    throw new DshError(
+      'CATALOG_SIGNATURE_INVALID',
+      'The address returned an inconsistent node identity. Ask the node operator to check its address and signing key.',
+    );
+  }
+  return descriptor.data;
+}
+
+function rootError(code: ErrorCode): DshError {
+  const messages: Partial<Record<ErrorCode, string>> = {
+    AUDIENCE_MISMATCH:
+      'The address is serving a different node. Verify the address in Node Management and select the intended node.',
+    BAD_REQUEST:
+      'The setup credential could not be read. Copy the complete credential and try again.',
+    FORBIDDEN:
+      'The node denied the request. Ask its operator to check the root administrator setup.',
+    NODE_ROOT_ALREADY_CLAIMED:
+      'This node already has a root administrator. Ask its operator who manages this node.',
+    NODE_ROOT_CLAIM_UNAVAILABLE:
+      'Root administrator setup is unavailable. Ask the node operator to check its configuration.',
+    NOT_FOUND:
+      'This node does not offer root administrator setup. Ask its operator to update the node service.',
+    PEER_UNREACHABLE: 'Could not contact the node. Check the node address and try again.',
+    UNAUTHENTICATED:
+      'The setup credential was rejected. Copy the current credential from the node container log and try again.',
+  };
+  return new DshError(
+    code,
+    messages[code] ??
+      'Could not check root administrator access. Ask the node operator to check the service and try again.',
+  );
+}
+
+/** Claim or check root access using only the selected node's address. */
+export function createRootAdminGateway(options: NodeTransportOptions & { endpoint: string }): {
+  status(credential?: string): Promise<NodeRootAdminStatus>;
+  claim(input: NodeRootAdminClaim): Promise<NodeRootAdminStatus>;
+} {
+  const url = nodeEndpoint(options.endpoint);
+  const target = { alias: 'selected node', endpoint: normalizeEndpoint(url.href) };
+  const request = async (
+    method: 'GET' | 'POST',
+    headers: Record<string, string>,
+    body?: string,
+  ): Promise<NodeRootAdminStatus> => {
+    if (body !== undefined || headers[ADMIN_TOKEN_HEADER]) requireSecureRootEndpoint(url);
+    const response = await fetchNodeJson(target, options, method, nodeRootAdminPath, {
+      headers,
+      body,
+      cache: 'no-store',
+      maxResponseBytes: ROOT_STATUS_MAX_BYTES,
+    }).catch((error: unknown) => {
+      // A node or reverse proxy could send the submitted credential back in an error response.
+      let code: ErrorCode = error instanceof DshError ? error.code : 'INTERNAL_ERROR';
+      const details = error instanceof DshError ? error.details : undefined;
+      if (code === 'BAD_REQUEST' && isRecord(details) && details['status'] === 404)
+        code = 'NOT_FOUND';
+      throw rootError(code);
+    });
+    const status = nodeRootAdminStatusSchema.safeParse(response);
+    if (!status.success)
+      throw new DshError(
+        'PEER_UNREACHABLE',
+        'The node returned an unreadable root administrator status. Ask the node operator to check the service.',
+      );
+    return status.data;
+  };
+  return {
+    status: async (credential) => {
+      if (credential !== undefined && !nodeRootCredentialSchema.safeParse(credential).success) {
+        throw new DshError(
+          'BAD_REQUEST',
+          'The saved root credential could not be read. Ask the DSH profile administrator to check credential storage.',
+        );
+      }
+      const status = await request(
+        'GET',
+        credential === undefined ? {} : { [ADMIN_TOKEN_HEADER]: credential },
+      );
+      if (credential === undefined && status.administrator) throw rootError('PEER_UNREACHABLE');
+      return status;
+    },
+    claim: async (input) => {
+      const claim = nodeRootAdminClaimSchema.safeParse(input);
+      if (!claim.success) throw rootError('BAD_REQUEST');
+      const status = await request(
+        'POST',
+        { 'content-type': 'application/json' },
+        JSON.stringify(claim.data),
+      );
+      if (status.nodeId !== claim.data.nodeId) throw rootError('AUDIENCE_MISMATCH');
+      if (status.state !== 'claimed' || !status.administrator)
+        throw rootError('NODE_ROOT_CLAIM_UNAVAILABLE');
+      return status;
+    },
+  };
 }
 
 /** Create an admin client scoped to a single endpoint and its own credential. */
@@ -216,6 +400,9 @@ export function createAdminGateway(options: {
         'COMMONS_PLUGIN_ADMIN_DISABLED',
         'Configure an admin credential for this node before managing it.',
       );
+    }
+    if (options.auth === 'token' && nodeRootCredentialSchema.safeParse(options.token).success) {
+      requireSecureRootEndpoint(nodeEndpoint(options.endpoint));
     }
     const headers: Record<string, string> =
       options.auth === 'iam'

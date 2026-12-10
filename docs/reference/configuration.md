@@ -8,7 +8,7 @@ verified: 2026-11-23
 applies_to: 当前 main
 generated_by: scripts/gen-config-reference.mjs
 source: apps/node-server/src/config/env.ts
-source_sha256: c7a5018740f2f01d34b26be38408e4f326afc6f6dfc2c366aedbc51a038f54da
+source_sha256: cdaabf0a6f2aa0b7d8057484a9a91202a4ea70cc3f629673e57c71760af60ee3
 ---
 
 # 环境变量参考
@@ -19,7 +19,7 @@ source_sha256: c7a5018740f2f01d34b26be38408e4f326afc6f6dfc2c366aedbc51a038f54da
 
 `loadConfig(env)` 是唯一配置入口：解析失败抛 `ConfigError` 并拒绝启动，不做部分降级。进程启动时会从工作目录向上查找并加载最近的 `.env`，已存在的环境变量优先。
 
-## 1. 变量（共 40 个）
+## 1. 变量（共 41 个）
 
 | 变量 | 类型 | 默认 | 约束 | 说明 |
 | --- | --- | --- | --- | --- |
@@ -35,6 +35,7 @@ source_sha256: c7a5018740f2f01d34b26be38408e4f326afc6f6dfc2c366aedbc51a038f54da
 | `DSH_PGLITE_DIR` | string | — | 非空 | PGlite 数据目录；省略时使用进程内内存库 |
 | `DSH_AUTO_MIGRATE` | boolean | true | — | 启动时自动应用未执行的迁移（布尔字符串，如 true/false）；生产建议单独跑 pnpm db:migrate |
 | `DSH_ADMIN_TOKEN` | string | `dev-admin-token` | 长度 ≥ 8 | 运维接口 token（x-dsh-admin-token）；production 禁止默认值 |
+| `DSH_ROOT_ADMIN_CLAIM_ENABLED` | boolean | false | — | 允许通过节点日志中的一次性凭证领取 root 管理权限；启用 IAM 时无效 |
 | `DSH_IAM_ISSUER` | URL | — | — | IAM access token 的签发方 HTTPS URL |
 | `DSH_IAM_AUDIENCE` | string | — | 长度 1–256 | IAM access token 的节点 audience |
 | `DSH_IAM_JWKS` | string | — | 长度 ≤ 65536 | IAM 签发方的公开 JWKS，JSON 字符串 |

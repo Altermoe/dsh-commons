@@ -75,7 +75,7 @@ export function GuideDiagram({ kind }: { kind: 'discovery' | 'chat' | 'hosting' 
   const captions = {
     discovery: 'An index recommends a community. Join a group in that community to chat.',
     chat: 'Send a message in Seedling Lounge. Sprout, the practice helper, replies in the same group.',
-    hosting: 'The package owner manages communities. The node administrator manages trusted nodes.',
+    hosting: 'The package owner manages communities. The root administrator manages the node.',
   } as const;
   return (
     <figure className="dshc-im-guide__diagram">

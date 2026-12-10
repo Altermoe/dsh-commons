@@ -1,15 +1,22 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, mkdtempDisposable, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { apply } from '@dsh-commons/dsh-plugin';
-import { generateNodeKeyPair, signCanonical } from '@dsh-commons/protocol';
+import {
+  generateNodeKeyPair,
+  nodeRootCredentialSchema,
+  nodeRootSetupCodeSchema,
+  signCanonical,
+} from '@dsh-commons/protocol';
 import { expect, it } from 'vitest';
 import type { ManagedNode } from '../../plugins/dsh-plugin/src/managed-nodes.ts';
 import { FakeCredentialStore, FakeDsh } from '../../plugins/dsh-plugin/src/testing/fake-dsh.ts';
+import { createNodeApp, testConfig } from '../../apps/node-server/src/testing/node-harness.ts';
 import { ADMIN_TOKEN, startNode, type TestNode } from './helpers.ts';
 
 const adminPath = '/api/dsh-commons/admin';
 const nodesPath = adminPath + '/nodes';
+const rootPath = adminPath + '/root';
 
 it('manages two nodes using their own credentials across edits and Host reloads', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'dsh-managed-nodes-'));
@@ -116,5 +123,105 @@ it('manages two nodes using their own credentials across edits and Host reloads'
     host.dispose();
     await Promise.all(nodes.map((node) => node.close()));
     await rm(directory, { recursive: true, force: true });
+  }
+});
+
+it('adds nodes without permissions and saves the first root claim in the claiming DSH profile', async () => {
+  await using directory = await mkdtempDisposable(join(tmpdir(), 'dsh-root-profile-'));
+  const credentials = new FakeCredentialStore();
+  let owner = new FakeDsh({ profileDir: directory.path, credentials });
+  const other = new FakeDsh({ profileDir: join(directory.path, 'other'), credentials: false });
+  const unavailable = await startNode();
+  const logs: string[] = [];
+  const keyFile = join(directory.path, 'node.json');
+  const node = await createNodeApp(
+    testConfig({ DSH_KEY_FILE: keyFile, DSH_ROOT_ADMIN_CLAIM_ENABLED: 'true' }),
+    {
+      logger: {
+        log: (value: unknown) => logs.push(String(value)),
+        error: () => {},
+        warn: () => {},
+      },
+    },
+  );
+  const config = { community: { enabled: false } };
+  const save = (host: FakeDsh, endpoint: string) =>
+    host.callJson<ManagedNode>(nodesPath, { method: 'POST', body: { name: 'My node', endpoint } });
+  const root = (host: FakeDsh, node: ManagedNode, setupCode?: string) =>
+    host.callJson(rootPath, {
+      method: 'POST',
+      body: {
+        action: setupCode === undefined ? 'status' : 'claim',
+        target: { id: node.id, revision: node.revision },
+        ...(setupCode === undefined ? {} : { setupCode }),
+      },
+    });
+
+  try {
+    await Promise.all([apply(owner.ctx, config), apply(other.ctx, config)]);
+    const { body: added, status } = await save(owner, node.baseUrl);
+    expect(status).toBe(200);
+    expect(added.nodeId).toBe(node.nodeId);
+    expect(credentials.values.size).toBe(0);
+    const { body: otherNode } = await save(other, node.baseUrl);
+    const { body: unsupportedNode } = await save(owner, unavailable.baseUrl);
+    expect(await root(owner, unsupportedNode)).toMatchObject({
+      status: 200,
+      body: { state: 'unavailable', administrator: false },
+    });
+    const available = { nodeId: node.nodeId, state: 'available', administrator: false };
+    expect(await root(owner, added)).toEqual({ status: 200, body: available });
+    const setupCode = nodeRootSetupCodeSchema.parse(
+      logs
+        .find((log) => log.includes('领取凭证'))
+        ?.split('\n')
+        .at(-1),
+    );
+    expect(await root(other, otherNode, setupCode)).toMatchObject({
+      status: 503,
+      body: { error: { code: 'COMMONS_PLUGIN_CREDENTIALS_UNAVAILABLE' } },
+    });
+    expect(await root(owner, added)).toEqual({ status: 200, body: available });
+    const claimed = { nodeId: node.nodeId, state: 'claimed', administrator: true };
+    expect(await root(owner, added, setupCode)).toEqual({ status: 200, body: claimed });
+    expect(await root(other, otherNode)).toEqual({
+      status: 200,
+      body: { ...claimed, administrator: false },
+    });
+    expect(await root(other, otherNode, setupCode)).toMatchObject({
+      status: 409,
+      body: { error: { code: 'NODE_ROOT_ALREADY_CLAIMED' } },
+    });
+    const [credential] = [...credentials.values.values()];
+    expect(nodeRootCredentialSchema.safeParse(credential).success).toBe(true);
+    const registry = await readFile(join(directory.path, 'dsh-commons-managed-nodes.json'), 'utf8');
+    expect(registry).not.toContain(setupCode);
+    expect(registry).not.toContain(credential);
+
+    owner.dispose();
+    owner = new FakeDsh({ profileDir: directory.path, credentials });
+    await apply(owner.ctx, {
+      ...config,
+      identity: { keyFile },
+      node: { endpoint: node.baseUrl },
+      admin: { enabled: true },
+    });
+    expect(await root(owner, added)).toEqual({ status: 200, body: claimed });
+    expect(
+      await owner.callJson(rootPath, {
+        method: 'POST',
+        body: { action: 'status', target: { localEndpoint: node.baseUrl } },
+      }),
+    ).toEqual({ status: 200, body: claimed });
+    expect(
+      await owner.callJson(adminPath, {
+        method: 'POST',
+        body: { action: 'grants.list', target: { id: added.id, revision: added.revision } },
+      }),
+    ).toEqual({ status: 200, body: { grants: [] } });
+  } finally {
+    owner.dispose();
+    other.dispose();
+    await Promise.all([node.close(), unavailable.close()]);
   }
 });

@@ -103,22 +103,16 @@ export const IM_SHELL_ZH: Record<string, string> = {
   'Connect this Commons installation to another node before running a capability.':
     '连接到其他 Commons 节点后，即可运行对方提供的能力。',
   'Manage node': '节点管理',
-  'Choose a node to manage access, trust and publishing':
-    '选择节点，管理访问授权、信任节点和能力发布',
+  'Add a node or claim administrator access': '添加节点或领取管理员权限',
   'Select a node': '选择节点',
   'Add node': '添加节点',
   'Edit node': '编辑节点',
   'Save node': '保存节点',
   'Node name': '节点名称',
-  'Authentication method': '认证方式',
   'IAM access token': 'IAM 访问令牌',
   'No nodes have been added yet.': '尚未添加节点。',
   'This node list is read-only. Ask the DSH administrator to enable storage for node connections and credentials.':
     '节点列表只读。要添加或编辑节点，请联系 DSH 管理员，为当前配置启用节点和凭证存储。',
-  'Leave the token blank to keep the saved credential.': '留空可继续使用此节点已保存的令牌。',
-  'Enter an IAM access token with dsh.admin permission for this node.':
-    '填写此节点签发、具有 dsh.admin 权限的 IAM 访问令牌。',
-  'Enter the token issued by the administrator of this node.': '填写此节点的管理员提供的管理令牌。',
   'No local node is configured': '尚未配置本机节点',
   'Open plugin settings and enter the local node address.': '打开插件设置，填写本机节点地址。',
   'Node saved.': '节点已保存。',
@@ -145,14 +139,35 @@ export const IM_SHELL_ZH: Record<string, string> = {
     '此地址已添加。请返回列表，选择已有节点进行编辑。',
   'Enter a credential issued for this node and authentication method.':
     '请填写与此节点和认证方式对应的令牌。',
-  'Some node details are invalid. Check the name, HTTP or HTTPS address, authentication method and token before saving again.':
-    '节点资料无效。请核对名称、HTTP 或 HTTPS 地址、认证方式和令牌，再次保存。',
-  'Node management is turned off': '节点管理尚未开启',
-  'Ask the node administrator to enable management for this DSH profile.':
-    '请联系节点管理员，为当前 DSH 配置启用节点管理。',
-  'An admin token is required': '节点管理需要令牌',
-  'Ask the node administrator for the token.': '请向节点管理员获取令牌。',
-  'Set admin token': '设置管理令牌',
+  'Some node details are invalid. Check the name and HTTP or HTTPS address before saving again.':
+    '节点资料无效。请核对节点名称和 HTTP 或 HTTPS 地址，再次保存。',
+  'Root administrator': 'root 管理员',
+  'Claim root administrator': '领取 root 管理员',
+  'Setup code': '领取凭证',
+  'Paste the full line beginning with dsh-setup-.': '粘贴以 dsh-setup- 开头的整行。',
+  'Claiming…': '正在领取…',
+  'If you run this node, open its Docker container logs. Copy the root setup code and paste it below.':
+    '如果此节点由你部署，请打开它的 Docker 容器日志，复制领取凭证并粘贴到下方。',
+  'You are the root administrator': '你已成为 root 管理员',
+  'This DSH profile has full administrator access to this node.':
+    '当前 DSH 配置已获得此节点的完整管理权限。',
+  'Root access has already been claimed': '此节点的 root 管理员权限已被领取',
+  'Open this node in the DSH profile that claimed access, or ask the person who runs the node to help you regain access.':
+    '请用领取权限时的 DSH 配置打开此节点，或联系节点部署者协助恢复访问。',
+  'Root access is unavailable': '此节点暂时无法领取 root 管理员权限',
+  'Ask the person who runs this node to check whether it supports claiming root access and whether setup is enabled.':
+    '请联系节点部署者，确认此节点的版本支持领取 root 管理员权限，并检查部署配置。',
+  'Could not check administrator access': '无法确认管理员权限',
+  'DSH could not read or save root access. Ask the DSH administrator to check credential storage, then try again.':
+    'DSH 无法读取或保存 root 管理员凭证。请联系 DSH 管理员检查凭证存储，再重试。',
+  'Root access requires a secure connection. Update the node address to HTTPS, or use a loopback address if the node runs on this computer.':
+    '领取 root 管理员权限需要安全连接。请在节点地址中使用 HTTPS。如果节点与 DSH 同机运行，也可使用 127.0.0.1 这样的本机地址。',
+  'This address now points to a different node. Ask the person who runs it to confirm the correct address, then reopen the node from the list.':
+    '此地址现在指向另一个节点。请联系节点部署者核对正确的地址，再从列表重新打开节点。',
+  'That setup code was rejected. Copy the current code from this node’s Docker logs and paste it again.':
+    '节点拒绝了领取凭证。请从此节点的 Docker 容器日志中复制当前凭证，再粘贴重试。',
+  'DSH could not confirm administrator access. Check the node status and try again.':
+    'DSH 无法确认管理员权限。请返回节点列表重新打开此节点，再检查领取结果。',
   'Set the token for the local node': '设置本机节点的管理令牌',
   Retry: '重试',
   'Request failed: {message}': '请求失败：{message}',

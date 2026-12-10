@@ -55,7 +55,7 @@ P0 已完成独立预览复验。[对比度实测与键盘回归](../evidence/p1
 
 | 落地流程 | 具体行为与回归用例 |
 | --- | --- |
-| 插件设置与节点管理 | 两个入口共用字段规则。超时等数字显示单位和 schema 范围。在高级设置填入越界值后保存，焦点回到该字段。只读 profile 显示原因。遇修订冲突保留普通输入，让用户选择重新读取。增删 peer 后焦点落到新增行或相邻行。[设置表单](../../plugins/dsh-plugin/src/client/components/plugin-settings.tsx) · [配置约束](../../packages/dsh-adapter/src/config.ts) · [管理表单](../../plugins/dsh-plugin/src/client/components/admin.tsx) |
+| 插件设置与节点管理 | 两个入口共用字段规则。超时等数字显示单位和 schema 范围。在高级设置填入越界值后保存，焦点回到该字段。只读 profile 显示原因。遇修订冲突保留普通输入，让用户选择重新读取。增删 peer 后焦点落到新增行或相邻行。[设置表单](../../plugins/dsh-plugin/src/client/components/plugin-settings.tsx) · [配置约束](../../packages/dsh-adapter/src/config.ts) · [节点表单](../../plugins/dsh-plugin/src/client/im/admin-screen.tsx) |
 | 运行能力 | 原生字段和 JSON 两种输入模式各自保留本次编辑。隐藏字段退出校验。输入 `{` 后提交，焦点回到 JSON 输入框，读出“JSON 格式有误，请检查括号和引号”。修正后可直接重试。远端拒绝、离线与本地格式错误分别给出下一步。[调用表单](../../plugins/dsh-plugin/src/client/components/invoke.tsx) |
 | 发现、加入、创建与运营 | 域名、邀请链接和索引使用各自的格式说明。输入无效邀请时在字段旁说明需要 HTTPS。创建页标明必填名称和长度，将页头提交按钮关联到原生表单，单行 Enter 和点击走同一提交路径，多行可换行。权限不足、命令处理中、写入成功但回读失败分别提供原因和操作，最后一种复用现有的重新读取逻辑。[发现表单](../../plugins/dsh-plugin/src/client/im/discovery-screen.tsx) · [创建表单](../../plugins/dsh-plugin/src/client/im/create-screen.tsx) · [运营页](../../plugins/dsh-plugin/src/client/im/ops/screen.tsx) · [回执与回读](../../plugins/dsh-plugin/src/client/im/use-commands.ts) |
 | 消息编辑器与设备验证 | 编辑器的中文输入法选词、Shift+Enter 换行、Enter 发送分别验证。发送失败保留草稿，上传与重试反馈关联到编辑区。站点设备页用原生标签说明短码和恢复码用途，核对后将焦点引到确认操作，成功时说明如何返回 DSH。[编辑器](../../plugins/dsh-plugin/src/client/im/composer.tsx) · [站点设备表单](../../apps/node-server/src/community/browser.ts) |

@@ -59,7 +59,7 @@ export function CapabilityLinks({ current }: { current?: ImRoute['name'] }): Rea
     );
   }
   const configured = capability.status.data?.configured === true;
-  const adminAvailable = configured || capability.admin?.enabled === true;
+  const adminAvailable = capability.status.data !== null;
   const controlAvailable = capability.status.data?.control?.version === 1;
   if (!adminAvailable && !controlAvailable) return null;
   return (
@@ -91,7 +91,7 @@ export function CapabilityLinks({ current }: { current?: ImRoute['name'] }): Rea
           icon="shield"
           tone="idle"
           title={t('Manage node')}
-          subtitle={t('Choose a node to manage access, trust and publishing')}
+          subtitle={t('Add a node or claim administrator access')}
           current={current === 'admin'}
           chevron
           onClick={() => ui.push({ name: 'admin' })}

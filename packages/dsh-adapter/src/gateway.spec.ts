@@ -10,7 +10,13 @@ import {
 } from '@dsh-commons/protocol';
 import { describe, expect, it } from 'vitest';
 import { CommonsPluginError, isCommonsPluginError } from './errors.js';
-import { CommonsGateway, createAdminGateway, type GatewayOptions } from './gateway.js';
+import {
+  CommonsGateway,
+  createAdminGateway,
+  createRootAdminGateway,
+  getNodeDescriptor,
+  type GatewayOptions,
+} from './gateway.js';
 
 const identity = await keyPairFromSeed(new Uint8Array(32).fill(9));
 const peerKey = await keyPairFromSeed(new Uint8Array(32).fill(10));
@@ -795,6 +801,141 @@ describe('createAdminGateway', () => {
         server.close((error) => (error ? reject(error) : resolve())),
       );
     }
+  });
+});
+
+describe('root administrator transport', () => {
+  const claim = {
+    nodeId: peerKey.nodeId,
+    setupCode: `dsh-setup-${'a'.repeat(43)}`,
+    credential: `dsh-root-${'b'.repeat(43)}`,
+  };
+  const available = { nodeId: peerKey.nodeId, state: 'available', administrator: false };
+  const claimed = { nodeId: peerKey.nodeId, state: 'claimed', administrator: true };
+
+  it('reads the descriptor and claims root access on the selected endpoint without following redirects', async () => {
+    const received: { url?: string; method?: string; token?: string | string[]; body: string }[] =
+      [];
+    const server = createServer(async (req, res) => {
+      let body = '';
+      for await (const chunk of req) body += String(chunk);
+      received.push({
+        url: req.url,
+        method: req.method,
+        token: req.headers['x-dsh-admin-token'],
+        body,
+      });
+      if (req.url === '/other/v1/admin/root') {
+        res.writeHead(307, { location: '/real/v1/admin/root' }).end();
+        return;
+      }
+      const value =
+        req.url === '/real/.well-known/dsh-commons'
+          ? descriptorFor(peerKey, 'Node')
+          : req.method === 'POST' || req.headers['x-dsh-admin-token'] === claim.credential
+            ? claimed
+            : available;
+      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(value));
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    try {
+      const endpoint = `${base}/real/`;
+      const gateway = createRootAdminGateway({ endpoint });
+      await expect(getNodeDescriptor(endpoint)).resolves.toEqual(descriptorFor(peerKey, 'Node'));
+      await expect(gateway.status()).resolves.toEqual(available);
+      await expect(gateway.claim(claim)).resolves.toEqual(claimed);
+      await expect(gateway.status(claim.credential)).resolves.toEqual(claimed);
+      await expect(
+        createRootAdminGateway({ endpoint: `${base}/other` }).claim(claim),
+      ).rejects.toMatchObject({ code: 'PEER_UNREACHABLE' });
+      expect(received).toEqual([
+        { url: '/real/.well-known/dsh-commons', method: 'GET', token: undefined, body: '' },
+        { url: '/real/v1/admin/root', method: 'GET', token: undefined, body: '' },
+        {
+          url: '/real/v1/admin/root',
+          method: 'POST',
+          token: undefined,
+          body: JSON.stringify(claim),
+        },
+        { url: '/real/v1/admin/root', method: 'GET', token: claim.credential, body: '' },
+        {
+          url: '/other/v1/admin/root',
+          method: 'POST',
+          token: undefined,
+          body: JSON.stringify(claim),
+        },
+      ]);
+    } finally {
+      await new Promise<void>((resolve, reject) =>
+        server.close((error) => (error ? reject(error) : resolve())),
+      );
+    }
+  });
+
+  it('rejects credentialed requests over non-loopback HTTP', async () => {
+    const endpoint = 'http://localhost.example';
+    const requests: (string | URL | Request)[] = [];
+    const fetchImpl = (async (input: string | URL | Request) => {
+      requests.push(input);
+      return json(available);
+    }) as typeof fetch;
+    const gateway = createRootAdminGateway({ endpoint, fetchImpl });
+    await expect(gateway.status()).resolves.toEqual(available);
+    await expect(gateway.status(claim.credential)).rejects.toMatchObject({
+      code: 'PEER_OUTBOUND_DENIED',
+    });
+    await expect(gateway.claim(claim)).rejects.toMatchObject({ code: 'PEER_OUTBOUND_DENIED' });
+    const admin = createAdminGateway({
+      endpoint,
+      name: 'Test',
+      auth: 'token',
+      token: claim.credential,
+      fetchImpl,
+    });
+    await expect(admin.listPeers()).rejects.toMatchObject({ code: 'PEER_OUTBOUND_DENIED' });
+    expect(requests).toEqual([`${endpoint}/v1/admin/root`]);
+  });
+
+  it('validates node identity and keeps upstream error text out of responses', async () => {
+    const endpoint = 'https://node.example';
+    const fetchReturning = (response: Response) => (async () => response) as typeof fetch;
+    await expect(
+      getNodeDescriptor(endpoint, {
+        fetchImpl: fetchReturning(
+          json({ ...descriptorFor(peerKey, 'Node'), nodeId: otherKey.nodeId }),
+        ),
+      }),
+    ).rejects.toMatchObject({ code: 'CATALOG_SIGNATURE_INVALID' });
+    const gateway = (response: Response) =>
+      createRootAdminGateway({ endpoint, fetchImpl: fetchReturning(response) });
+    await expect(
+      gateway(json({ ...claimed, nodeId: otherKey.nodeId })).claim(claim),
+    ).rejects.toMatchObject({ code: 'AUDIENCE_MISMATCH' });
+    await expect(gateway(json(available)).claim(claim)).rejects.toMatchObject({
+      code: 'NODE_ROOT_CLAIM_UNAVAILABLE',
+    });
+    await expect(gateway(json(claimed)).status()).rejects.toMatchObject({
+      code: 'PEER_UNREACHABLE',
+    });
+    await expect(
+      gateway(json({ ...available, administrator: true })).status(claim.credential),
+    ).rejects.toMatchObject({ code: 'PEER_UNREACHABLE' });
+    await expect(gateway(new Response('No route', { status: 404 })).status()).rejects.toMatchObject(
+      {
+        code: 'NOT_FOUND',
+      },
+    );
+    await expect(
+      gateway(json({ ...available, extra: 'a'.repeat(4096) })).status(),
+    ).rejects.toMatchObject({ code: 'PEER_UNREACHABLE' });
+    const rejected = await gateway(
+      json({ error: { code: 'UNAUTHENTICATED', message: claim.setupCode, details: claim } }, 401),
+    )
+      .claim(claim)
+      .catch((error: unknown) => error);
+    expect(rejected).toMatchObject({ code: 'UNAUTHENTICATED', details: undefined });
+    expect(String(rejected)).not.toContain(claim.setupCode);
   });
 });
 

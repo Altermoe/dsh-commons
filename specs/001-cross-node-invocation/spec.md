@@ -149,3 +149,10 @@ applies_to: dsh.envelope/1
 3. 错误码只增不改；删除或改语义视为破坏性变更。
 4. 目录条目签名算法固定 `EdDSA`（Ed25519）；算法协商留待 P1。
 5. 启用社区服务的节点可在 `/.well-known/dsh-commons` 的 `endpoints` 中增加可选的 `community` 目录地址。社区身份和资源访问使用独立契约。[社区服务接口](../002-community-service/spec.md)
+
+## 8. 节点 root 管理员领取
+
+- `GET /v1/admin/root` 返回 `{nodeId,state,administrator}`。`state` 为 `available`、`claimed` 或 `unavailable`。只有请求的 `x-dsh-admin-token` 是本节点已登记的 root 凭证时，`administrator` 才为 `true`。
+- `POST /v1/admin/root` 接受 `{nodeId,setupCode,credential}`，成功后返回当前状态。部署日志提供 `dsh-setup-` 开头的领取凭证，客户端生成并事先保存 `dsh-root-` 开头的管理凭证。两种前缀都跟随 32 字节的无填充 base64url 编码。远端客户端通过 HTTPS 传输凭证，本地回环可用 HTTP。
+- 节点只登记首个有效领取提交的管理凭证摘要。原提交可用相同凭证重试。其他客户端无法用同一领取凭证覆盖管理员。节点管理接口接受已登记的凭证，既有令牌和 IAM 按部署配置鉴权。启用 IAM 的节点返回 `unavailable`。
+- `NODE_ROOT_ALREADY_CLAIMED` 表示已登记其他 root 凭证。`NODE_ROOT_CLAIM_UNAVAILABLE` 表示部署不提供领取。`UNAUTHENTICATED` 表示领取凭证无效。`AUDIENCE_MISMATCH` 表示请求指定了其他节点。 [HTTP 回归](../../tests/e2e/node-root-admin.spec.ts)

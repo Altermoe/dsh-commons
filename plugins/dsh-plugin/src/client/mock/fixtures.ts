@@ -11,15 +11,11 @@
  * @module
  */
 import type {
-  AdminPayload,
-  AuditRecord,
   CatalogEntry,
   DroppedEntry,
-  GrantRecord,
   ManagedNode,
   Manifest,
   NodeHealth,
-  PeerRecord,
   StatusPayload,
   ToolEntry,
   Transport,
@@ -226,11 +222,8 @@ export interface MockState {
   sourceResponse?: MockSourceResponse;
   clock: () => number;
   tools: ToolEntry[];
-  grants: GrantRecord[];
-  peers: PeerRecord[];
-  audits: AuditRecord[];
   managedNodes: Map<string, ManagedNode[]>;
-  managedData: Map<string, Pick<MockState, 'grants' | 'peers' | 'audits'>>;
+  rootOwners: Map<string, string>;
   secretConfigured: boolean;
   invokes: number;
 }
@@ -248,80 +241,8 @@ export function initialState(clock: () => number = Date.now): MockState {
         title: 'Echo',
       },
     ],
-    grants: [
-      {
-        grantId: 'grant-8f21',
-        subject: 'node:local-a',
-        capabilityId: 'echo.echo',
-        scopes: ['echo.read'],
-        issuedAt: ago(1_440),
-        expiresAt: ago(-10_080),
-      },
-      {
-        grantId: 'grant-3c07',
-        subject: 'node:local-a',
-        capabilityId: 'text.summarize',
-        scopes: ['text.read'],
-        issuedAt: ago(2_880),
-        revokedAt: ago(600),
-      },
-    ],
-    peers: [
-      {
-        nodeId: 'dsh:b7f3…91ac',
-        name: 'Research cluster',
-        endpoint: 'https://node-b.internal:8443',
-        trustLevel: 'pinned',
-        createdAt: ago(20_160),
-      },
-      {
-        nodeId: 'dsh:0e42…cc18',
-        name: 'Archive (cold)',
-        endpoint: 'https://archive.internal:8443',
-        trustLevel: 'pinned',
-        createdAt: ago(43_200),
-      },
-    ],
-    audits: [
-      {
-        requestId: 'req-7d19',
-        capabilityId: 'echo.echo',
-        capabilityVersion: '1.0.0',
-        outcome: 'succeeded',
-        decision: 'allow',
-        durationMs: 42,
-        createdAt: ago(3),
-      },
-      {
-        requestId: 'req-2a55',
-        capabilityId: 'echo.secret',
-        capabilityVersion: '1.0.0',
-        outcome: 'denied',
-        decision: 'no_grant',
-        durationMs: 11,
-        createdAt: ago(8),
-      },
-      {
-        requestId: 'req-bb02',
-        capabilityId: 'text.summarize',
-        capabilityVersion: '1.0.0',
-        outcome: 'succeeded',
-        decision: 'allow',
-        durationMs: 318,
-        createdAt: ago(26),
-      },
-      {
-        requestId: 'req-91fe',
-        capabilityId: 'kg.search',
-        capabilityVersion: '1.0.0',
-        outcome: 'timeout',
-        decision: 'allow',
-        durationMs: 15_000,
-        createdAt: ago(74),
-      },
-    ],
     managedNodes: new Map(),
-    managedData: new Map(),
+    rootOwners: new Map(),
     secretConfigured: true,
     invokes: 0,
   };
@@ -618,18 +539,6 @@ export function createMockTransport(
             },
           });
         }
-        state.audits = [
-          {
-            requestId: `req-preview-${state.invokes}`,
-            capabilityId,
-            capabilityVersion: field(body, 'version', '1.0.0'),
-            outcome: capabilityId === 'echo.secret' ? 'denied' : 'succeeded',
-            decision: capabilityId === 'echo.secret' ? 'no_grant' : 'allow',
-            durationMs: 42,
-            createdAt: new Date().toISOString(),
-          },
-          ...state.audits,
-        ];
         if (capabilityId === 'echo.secret') {
           return reply({
             result: {
@@ -672,8 +581,6 @@ export function createMockTransport(
         });
       }
       case 'admin/nodes': {
-        if (scenario === 'unconfigured')
-          return fail('NOT_FOUND', 'Administration is disabled.', 404);
         const nodes = state.managedNodes.get(clientId) ?? [];
         if (init?.method !== 'POST') return reply({ nodes, writable: true });
         const previous = nodes.find((node) => node.id === body.id);
@@ -685,13 +592,6 @@ export function createMockTransport(
           );
         }
         const endpoint = field(body, 'endpoint').replace(/\/+$/, '');
-        const auth = body.auth === 'iam' ? 'iam' : 'token';
-        if (
-          (!previous || previous.endpoint !== endpoint || previous.auth !== auth) &&
-          !body.token
-        ) {
-          return fail('BAD_REQUEST', 'Enter the credential for this node.');
-        }
         if (nodes.some((node) => node.id !== previous?.id && node.endpoint === endpoint)) {
           return fail('BAD_REQUEST', 'This address is already in the list. Edit the saved node.');
         }
@@ -700,60 +600,47 @@ export function createMockTransport(
           revision: crypto.randomUUID(),
           name: field(body, 'name'),
           endpoint,
-          auth,
+          auth: previous?.auth ?? 'token',
         };
         state.managedNodes.set(
           clientId,
           previous ? nodes.map((entry) => (entry.id === node.id ? node : entry)) : [...nodes, node],
         );
-        if (!state.managedData.has(endpoint))
-          state.managedData.set(endpoint, { grants: [], peers: [], audits: [] });
         return reply(node);
       }
-      case 'admin': {
-        let data: Pick<MockState, 'grants' | 'peers' | 'audits'> = state;
+      case 'admin/root': {
         const target = body.target as
           | Pick<ManagedNode, 'id' | 'revision'>
           | { localEndpoint: string }
           | undefined;
-        if (target && 'localEndpoint' in target && target.localEndpoint !== NODES[0]?.endpoint) {
-          return fail('COMMONS_PLUGIN_SETTINGS_CONFLICT', 'Select the local node again.', 409);
+        const node =
+          target && 'id' in target
+            ? state.managedNodes
+                .get(clientId)
+                ?.find((entry) => entry.id === target.id && entry.revision === target.revision)
+            : NODES.find((entry) => entry.local && entry.endpoint === target?.localEndpoint);
+        if (!node?.endpoint)
+          return fail('COMMONS_PLUGIN_SETTINGS_CONFLICT', 'Select the node again.', 409);
+        const nodeId = 'dsh:' + ('id' in node ? node.id : 'local').padEnd(43, '_');
+        const owner = state.rootOwners.get(node.endpoint);
+        if (body.action === 'claim' && owner !== clientId) {
+          if (owner)
+            return fail(
+              'NODE_ROOT_ALREADY_CLAIMED',
+              'This node already has a root administrator.',
+              409,
+            );
+          if (body.setupCode !== 'dsh-setup-' + 'A'.repeat(43)) {
+            return fail('UNAUTHENTICATED', 'Copy the current setup code and try again.', 401);
+          }
+          state.rootOwners.set(node.endpoint, clientId);
+          return reply({ nodeId, state: 'claimed', administrator: true });
         }
-        if (target && 'id' in target) {
-          const node = state.managedNodes.get(clientId)?.find((entry) => entry.id === target.id);
-          if (!node || node.revision !== target.revision)
-            return fail('COMMONS_PLUGIN_SETTINGS_CONFLICT', 'Select the node again.', 409);
-          const saved = state.managedData.get(node.endpoint);
-          if (!saved) return fail('COMMONS_PLUGIN_UNKNOWN_NODE', 'Select a saved node.', 404);
-          data = saved;
-        }
-        const action = field(body, 'action');
-        if (action === 'grants.list') return reply({ grants: data.grants } satisfies AdminPayload);
-        if (action === 'peers.list') return reply({ peers: data.peers } satisfies AdminPayload);
-        if (action === 'audit.list') {
-          return reply({ invocations: data.audits } satisfies AdminPayload);
-        }
-        if (action === 'grants.create') {
-          const grant: GrantRecord = {
-            grantId: `grant-preview-${data.grants.length + 1}`,
-            subject: field(body, 'subject'),
-            capabilityId: field(body, 'capabilityId'),
-            scopes: Array.isArray(body.scopes) ? body.scopes.map(String) : [],
-            issuedAt: new Date().toISOString(),
-          };
-          data.grants = [grant, ...data.grants];
-          return reply({ grant } satisfies AdminPayload);
-        }
-        if (action === 'grants.revoke') {
-          const id = field(body, 'grantId');
-          const grant = data.grants.find((item) => item.grantId === id);
-          if (grant === undefined) return fail('GRANT_NOT_FOUND', 'Unknown grant', 404);
-          data.grants = data.grants.map((item) =>
-            item.grantId === id ? { ...item, revokedAt: new Date().toISOString() } : item,
-          );
-          return reply({ grant: data.grants.find((item) => item.grantId === id) });
-        }
-        return fail('BAD_REQUEST', `Unknown admin action: ${action}`);
+        return reply({
+          nodeId,
+          state: owner ? 'claimed' : 'available',
+          administrator: owner === clientId,
+        });
       }
       default:
         return fail('NOT_FOUND', `No mock route for ${path}`, 404);

@@ -1,5 +1,5 @@
 import type { AddressInfo } from 'node:net';
-import type { INestApplication } from '@nestjs/common';
+import type { INestApplication, NestApplicationOptions } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from '../app.module.js';
@@ -18,6 +18,7 @@ export interface NodeInstance {
 
 export interface CreateNodeOptions {
   listen?: boolean;
+  logger?: NestApplicationOptions['logger'];
   /** Fixed port for local orchestration scripts; tests use an ephemeral port. */
   port?: number;
   /** An empty PGlite data directory archive for an independent in-memory database. */
@@ -34,7 +35,7 @@ export async function createNodeApp(
 ): Promise<NodeInstance> {
   const app = await NestFactory.create<NestExpressApplication>(
     AppModule.forRoot(config, options.pgliteTemplate),
-    { logger: false, abortOnError: true },
+    { logger: options.logger ?? false, abortOnError: true },
   );
   configureHttp(app, config);
   await app.init();

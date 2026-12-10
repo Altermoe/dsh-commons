@@ -45,7 +45,7 @@ export function pageIdentity(route: ImRoute): string {
       return JSON.stringify([name, route.packageId]);
     case 'admin': {
       const selected = typeof route.selected === 'object' ? route.selected.id : route.selected;
-      return JSON.stringify([name, route.tab, selected, route.edit]);
+      return JSON.stringify([name, selected, route.edit]);
     }
     default:
       return name;

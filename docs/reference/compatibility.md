@@ -39,14 +39,16 @@ applies_to: 当前 main
 | --- | --- | --- | --- |
 | `BAD_REQUEST` | 400 | 信封/请求体未通过 schema 校验 | 修正请求，不重试 |
 | `PROTOCOL_VERSION_UNSUPPORTED` | 400 | `payload.protocolVersion` 不受支持 | 升级或降级协议，不重试 |
-| `UNAUTHENTICATED` | 401 | 管理凭证缺失、无效或过期，或本人查询缺少有效的 IAM access token | 修正凭证 |
+| `UNAUTHENTICATED` | 401 | 管理或 root 领取凭证无效，或本人查询缺少有效的 IAM access token | 核对凭证，领取 root 时从当前节点日志重新复制 |
 | `SIGNATURE_INVALID` | 401 | 签名不匹配、载荷被篡改或 JWS 损坏 | 检查签名私钥与规范化实现，不重试 |
 | `UNKNOWN_ISSUER` | 401 | issuer 未登记为本节点 peer，或 peer 已撤销 | 先完成 peer 登记/恢复信任 |
-| `AUDIENCE_MISMATCH` | 401 | `payload.audience` 不是本节点 | 修正目标地址 |
+| `AUDIENCE_MISMATCH` | 401 | `payload.audience` 或 root 领取请求的 `nodeId` 与目标节点不一致 | 核对所选节点地址和身份 |
 | `ENVELOPE_EXPIRED` | 401 | 超过 `expiresAt` 且超出时钟容差 | 重新签名并发送 |
 | `ENVELOPE_NOT_YET_VALID` | 401 | `issuedAt` 超前且超出时钟容差 | 校时后重试 |
 | `REPLAY_DETECTED` | 409 | `(issuer, nonce)` 已使用 | 生成新 nonce，勿原样重试 |
 | `FORBIDDEN` | 403 | 通用拒绝（未细分的授权失败） | 检查策略 |
+| `NODE_ROOT_ALREADY_CLAIMED` | 409 | 本节点已登记其他 root 凭证 | 回到领取时的 DSH profile，或联系节点管理员 |
+| `NODE_ROOT_CLAIM_UNAVAILABLE` | 409 | 部署未启用 root 领取或由 IAM 管理 | 请节点管理员核对部署版本及管理认证配置 |
 | `NO_GRANT` | 403 | 该 subject 对此能力没有任何 grant | 申请授权 |
 | `GRANT_REVOKED` | 403 | 匹配的 grant 已撤销 | 重新申请授权 |
 | `GRANT_EXPIRED` | 403 | 匹配的 grant 已过期 | 续期 |
@@ -98,7 +100,7 @@ applies_to: 当前 main
 
 AI 控制句柄复用本表的错误码。确认卡保存前检查 profile 修订号，返回 `COMMONS_PLUGIN_SETTINGS_CONFLICT` 时应读回设置并重新准备操作。相同操作 ID 已绑定不同输入或另一个入口时返回 `IDEMPOTENCY_CONFLICT`。本机 IPC 认证失败返回 `UNAUTHENTICATED`，请在 DSH 所属的系统用户下使用当前 profile。 [控制与审计](../../plugins/dsh-plugin/src/control.ts) · [本机 IPC](../../plugins/dsh-plugin/src/control-ipc.ts)
 
-添加或编辑节点时，地址重复、缺少所需的新凭证或字段无效会返回 `BAD_REQUEST`。请核对地址与认证方式，重复的地址可在原记录中编辑。目标节点会用 `UNAUTHENTICATED` 或 `FORBIDDEN` 拒绝无效或权限不足的凭证，可向该节点管理员确认令牌或 IAM 权限后再保存。[注册表测试](../../plugins/dsh-plugin/src/managed-nodes.spec.ts) · [双节点鉴权回归](../../tests/e2e/managed-nodes.spec.ts)
+添加节点时，地址重复或字段无效会返回 `BAD_REQUEST`。已有旧版管理连接保留原认证方式。通过旧接口更换地址或认证方式时，目标节点会用 `UNAUTHENTICATED` 或 `FORBIDDEN` 拒绝无效或权限不足的凭证，可请节点管理员确认令牌或 IAM 权限。 [注册表测试](../../plugins/dsh-plugin/src/managed-nodes.spec.ts) · [双节点鉴权回归](../../tests/e2e/managed-nodes.spec.ts)
 
 `POST /api/dsh-commons/onboarding` 沿用协议错误码。动作或检查点无效时返回 `BAD_REQUEST`（400）。Host 无 profile 存储时返回 `IM_FEATURE_UNAVAILABLE`（409）。进度文件读取或写入失败时返回 `IM_BACKEND_UNAVAILABLE`（503）。面板会保留本次进度，并提示下次打开可能需要重新开始。[Host 路由回归](../../tests/e2e/first-run-onboarding.spec.ts) · [浏览器回归](../../plugins/dsh-plugin/tests/browser/onboarding.spec.mjs)
 

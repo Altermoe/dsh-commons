@@ -92,6 +92,10 @@ export const envSchema = z
       .min(8)
       .default('dev-admin-token')
       .describe('运维接口 token（x-dsh-admin-token）；production 禁止默认值'),
+    DSH_ROOT_ADMIN_CLAIM_ENABLED: z
+      .stringbool()
+      .default(false)
+      .describe('允许通过节点日志中的一次性凭证领取 root 管理权限；启用 IAM 时无效'),
     DSH_IAM_ISSUER: z
       .url({ protocol: /^https$/ })
       .optional()
@@ -331,6 +335,7 @@ export interface AppConfig {
   keyFile: string;
   inlinePrivateKeyJwk?: string;
   adminToken: string;
+  rootAdminClaimEnabled: boolean;
   iam?: { issuer: string; audience: string; jwks: z.infer<typeof publicJwks> };
   clockSkewMs: number;
   envelopeTtlSeconds: number;
@@ -399,6 +404,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       ? {}
       : { inlinePrivateKeyJwk: value.DSH_PRIVATE_KEY_JWK }),
     adminToken: value.DSH_ADMIN_TOKEN,
+    rootAdminClaimEnabled: value.DSH_ROOT_ADMIN_CLAIM_ENABLED,
     ...(value.DSH_IAM_ISSUER && value.DSH_IAM_AUDIENCE && value.DSH_IAM_JWKS
       ? {
           iam: {

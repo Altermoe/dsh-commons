@@ -78,3 +78,13 @@ WSL 内用临时设置运行 `init` 和 `config --services`，Compose 列出节�
 在 WSL Ubuntu 24.04.5 的原生 Docker Engine 29.1.3 和 Compose 2.40.3 中用社区部署脚本重建镜像，启动隔离项目。节点、PostgreSQL、Synapse 和 RustFS 就绪。社区就绪接口的 `database`、`matrix`、`media` 均为 `ok`。 [部署脚本](../../deploy/community.mjs) · [开包契约](../../specs/002-community-service/spec.md)
 
 执行社区 Docker 冒烟脚本并开启 `--restart`。管理员 API 与部署 CLI 使用同一个键、标题和所属人，返回同一服务包 ID。匿名请求收到 401。邀请竞争、慢速模式、真实 Synapse 发信、设备撤销和私有媒体读写通过。容器重启后重新核对节点身份、会话、房间映射、审计、媒体及三项就绪状态。 [Docker 冒烟脚本](../../tests/support/community-docker-smoke.ts) · [HTTP 回归](../../tests/integration/community.spec.ts)
+
+## 2026-12-10 · 节点 root 管理员领取
+
+在 WSL2 Ubuntu 的原生 Docker Engine 29.7.2 上用新编译的运行产物启动独立项目。节点容器日志显示中文领取位置与凭证。并发提交分别收到 200 与 409，胜出一方可凭登记的凭证读管理接口。节点重启后权限仍有效且日志未再次输出领取凭证。离线用例还覆盖目标不匹配、IAM 优先、凭证摘要落库以及 DSH profile 隔离。 [HTTP 回归](../../tests/e2e/node-root-admin.spec.ts) · [DSH Host 回归](../../tests/e2e/managed-nodes.spec.ts)
+
+用同一镜像运行隔离的完整社区栈。`/v1/community/ready` 在冒烟前后均报告 `database`、`matrix`、`media` 为 `ok`。社区冒烟脚本开启 `--restart`，覆盖邀请与慢速模式、Synapse 频道和用户、WebAuthn 设备撤销、私有 S3 媒体读写，以及重启后的节点身份、会话、映射和审计。 [部署脚本](../../deploy/community.mjs) · [Docker 冒烟脚本](../../tests/support/community-docker-smoke.ts)
+
+本机常用社区节点用部署脚本和本地 pnpm 缓存重建镜像。构建继续按锁文件安装依赖，并在镜像中编译服务端。重新部署后，三项就绪检查与 `--restart` 冒烟通过。重启后该节点仍可首次领取，容器日志包含领取位置和凭证。 [镜像构建](../../deploy/Community.Dockerfile) · [部署步骤](../guides/community-docker.md#本机启动)
+
+`pnpm test:coverage --maxWorkers=2` 的 666 项用例通过，整仓行覆盖率为 90.51%。 [CI 配置](../../.github/workflows/ci.yml) · [覆盖率配置](../../vitest.config.ts)

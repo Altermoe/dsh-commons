@@ -99,7 +99,7 @@ export type ImRoute =
   | { name: 'invoke' }
   | {
       name: 'admin';
-      tab?: 'peers';
+      guideEndpoint?: string;
       selected?: 'local' | ManagedNode;
       writable?: boolean;
       edit?: true;

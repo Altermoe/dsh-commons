@@ -89,8 +89,8 @@ export const GUIDE_ZH: Record<string, string> = {
     '想加入别人办的社区，可以直接去聊天。想用自己的电脑提供社区服务，可以从这里开始。',
   'Members connect to a site address. A Commons node on your computer runs the site. A service package groups the communities and rooms managed by one account.':
     '成员通过站点地址访问社区。电脑上的 Commons 节点为站点提供服务。同一个账号管理的一组社区和房间放在一个服务包里。',
-  'The package owner manages communities. The node administrator manages trusted nodes.':
-    '服务包所属人管理社区。节点管理员管理信任节点。',
+  'The package owner manages communities. The root administrator manages the node.':
+    '服务包所属人管理社区。root 管理员管理节点。',
   'Walk through a demo': '查看开站演示',
   'Work on my computer': '在我的电脑上操作',
   'Hosting demo': '开站演示',
@@ -115,7 +115,6 @@ export const GUIDE_ZH: Record<string, string> = {
   'Package operations verified': '服务包运营权限已验证',
   'The owner verifies a passkey on the community site. The package then offers an operations audit and community creation.':
     '所属人在社区站点用通行密钥验证身份后，可以打开服务包的运营审计，或用这个包新建社区。',
-  'Read succeeded · 0 trusted nodes': '读取成功 · 0 个信任节点',
   'The node uses its own admin credential. A community operator verifies separately on the site.':
     '节点管理使用专用凭证。社区运营权限需要在站点单独验证。',
   'Use a computer you manage that runs both DSH and the community services. When it is off, members cannot reach the site.':
@@ -186,29 +185,7 @@ export const GUIDE_ZH: Record<string, string> = {
   'The Host has not found this package for the current site account.':
     'Host 未在当前站内账号下读到此包。',
   'Change the site address': '修改站点地址',
-  'The signing key proves that you manage this node. Put the path to the file in Node signing key file. Keep the file itself in a private directory on the computer running DSH.':
-    '签名密钥用来证明你管理这个节点。请把文件路径填入「节点签名密钥文件」。密钥文件保存在 DSH 所在电脑的私密目录。',
-  'Copy the signing key to a new private file': '复制签名密钥到新的私密文件',
-  'Run these lines in the same terminal from the project folder. Verify the directory permissions command succeeded before copying the key. The last line prints the full file path.':
-    '在同一个项目终端逐行运行。先确认私密目录设置成功，再复制密钥。最后一行显示密钥文件的完整路径。',
-  'In Plugin settings, enter the site address and the full key path. Under Advanced settings, enable node administration. For the default deployment choose Admin token and keep the credential name DSH_COMMONS_ADMIN_TOKEN. Then save the settings.':
-    '在「插件设置」填写站点地址与完整密钥路径，在「高级设置」勾选「启用节点管理」。默认部署选「管理令牌」，沿用凭证名 DSH_COMMONS_ADMIN_TOKEN，再保存设置。',
-  'A credential name identifies where this profile stores the token.':
-    '凭证名是当前配置存放令牌的位置名称。',
-  'After settings reload, expand Admin token. Privately open .data/community/compose.env in a local editor and copy the value after DSH_ADMIN_TOKEN=. Paste it into New admin token and choose Save token.':
-    '设置重载后展开「管理令牌」。用本地编辑器私下打开 .data/community/compose.env，只复制 DSH_ADMIN_TOKEN 等号右边的值。填入「新管理令牌」，再点「保存令牌」。',
-  'Example credential name and token': '凭证名与令牌示例',
-  'If the node uses IAM': '使用 IAM 的站点',
-  'Select IAM for admin authentication and save the settings. In the same token form, save a short-lived token issued by your administrator with dsh.admin permission.':
-    '管理身份验证方式选 IAM 并保存设置。用同一个只写表单保存管理员签发的、具有 dsh.admin 权限的短期令牌。',
-  'After Token configured appears, go to My profile → Commons → Manage node → Local node → Trusted nodes. The Host must successfully read the list, even if the list is empty.':
-    '看到「令牌已设置」后，打开「我的 → Commons → 节点管理 → 本机节点 → 信任节点」。Host 成功读到列表即通过，空列表也算成功。',
-  'The configured local node differs from the guide’s site address. Check the address before reading Trusted nodes.':
-    '已配置的本机节点地址与向导中的站点地址不同。请先核对地址，再读取信任节点。',
-  'Refresh node and credential status': '刷新节点与凭证状态',
-  'If the settings or credential store is read-only, ask the administrator of this DSH installation. Disable node administration to close the local controls. Remove token clears the value stored in this profile. The issuer handles revocation and rotation.':
-    '设置或凭证存储只读时，请联系这台 DSH 的管理者。关闭节点管理会关闭本机入口。「移除令牌」会清除本配置中保存的值。需要撤销或轮换令牌时，由签发方处理。',
-  'Node administration verified': '节点管理已验证',
-  'The node rejected this credential. Save a valid admin token and retry Trusted nodes.':
-    '节点拒绝了当前凭证。请保存有效的管理令牌，再重试「信任节点」。',
+  'In Node management, choose the node at this address or add it. Follow the instructions in the node panel to claim root administrator access.':
+    '打开「节点管理」，选择此地址的节点或添加该节点。按节点面板中的提示领取 root 管理员权限。',
+  'Open node management': '打开节点管理',
 };

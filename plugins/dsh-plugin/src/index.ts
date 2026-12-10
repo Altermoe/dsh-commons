@@ -9,17 +9,19 @@
  * gateway and the session-scoped enablement state.
  */
 import { readFileSync } from 'node:fs';
-import { DshError, nodeIdFromPublicKey } from '@dsh-commons/protocol';
+import { DshError, nodeIdFromPublicKey, type NodeRootAdminStatus } from '@dsh-commons/protocol';
 import {
   CATALOG_TOOL_NAME,
   capabilityToolName,
   CommonsGateway,
   CommonsPluginError,
   createAdminGateway,
+  createRootAdminGateway,
   createCapabilityTool,
   createCatalogTool,
   dshCommonsConfigSchema,
   EnablementStore,
+  getNodeDescriptor,
   loadIdentity,
   parseCommunityPluginConfig,
   parseCapabilityRef,
@@ -53,6 +55,7 @@ import {
   type InvokeRequest,
   type RouteHost,
   type RouteLogger,
+  type RootAdminRequest,
   type SecretsWriteRequest,
   type ToolsRequest,
 } from './routes.js';
@@ -598,9 +601,16 @@ class CommonsPluginHost implements RouteHost {
 
   async saveManagedNode(input: ManagedNodeWrite) {
     return this.managedNodes.save(input, async (connection) => {
+      const timeoutMs = this.runtime?.config.limits.timeoutMs;
+      const nodeId =
+        !connection.token || connection.nodeId
+          ? await this.verifyNodeIdentity(connection.endpoint, connection.nodeId)
+          : undefined;
+      if (!connection.token) return nodeId;
       const admin = createAdminGateway({
         ...connection,
-        timeoutMs: this.runtime?.config.limits.timeoutMs,
+        token: connection.token,
+        timeoutMs,
       });
       try {
         await admin.listPeers();
@@ -614,26 +624,128 @@ class CommonsPluginHost implements RouteHost {
             : 'Could not verify administration. Check the node address and ask its administrator whether the management API is available.';
         throw new DshError(code, message);
       }
+      return nodeId;
     });
   }
 
-  private async adminFor(input: AdminRequest): Promise<AdminGateway> {
-    if (input.target && 'id' in input.target) {
-      const connection = await this.managedNodes.connection(input.target.id, input.target.revision);
-      return createAdminGateway({
-        ...connection,
-        timeoutMs: this.runtime?.config.limits.timeoutMs,
-      });
+  private async verifyNodeIdentity(endpoint: string, expected?: string): Promise<string> {
+    const { nodeId } = await getNodeDescriptor(endpoint, {
+      timeoutMs: this.runtime?.config.limits.timeoutMs,
+    });
+    if (expected && expected !== nodeId) {
+      throw new DshError(
+        'AUDIENCE_MISMATCH',
+        'The connection now points to a different node. Ask the node administrator to confirm its address and identity.',
+      );
     }
-    const runtime = this.requireRuntime();
-    if (input.target && input.target.localEndpoint !== runtime.config.node?.endpoint) {
+    return nodeId;
+  }
+
+  async rootAdmin(input: RootAdminRequest): Promise<NodeRootAdminStatus> {
+    const target = input.target;
+    const node =
+      'id' in target
+        ? await this.managedNodes.target(target.id, target.revision)
+        : { endpoint: this.localAdminEndpoint(target.localEndpoint), nodeId: undefined };
+    const { endpoint } = node;
+    const nodeId = await this.verifyNodeIdentity(endpoint, node.nodeId);
+    const root = createRootAdminGateway({
+      endpoint,
+      timeoutMs: this.runtime?.config.limits.timeoutMs,
+    });
+    let credential = await this.managedNodes.rootCredential(endpoint, nodeId);
+    const status = await root.status(credential).catch((error: unknown) => {
+      if (error instanceof DshError && error.code === 'NOT_FOUND') {
+        return { nodeId, state: 'unavailable', administrator: false } as const;
+      }
+      throw error;
+    });
+    if (status.nodeId !== nodeId)
+      throw new DshError(
+        'AUDIENCE_MISMATCH',
+        'The node returned a different identity. Select the node again and check its address.',
+      );
+    if (input.action === 'status' || status.administrator) return status;
+    if (status.state === 'claimed')
+      throw new DshError(
+        'NODE_ROOT_ALREADY_CLAIMED',
+        'Root is already claimed. Open the DSH profile that claimed it or contact the node administrator.',
+      );
+    if (status.state === 'unavailable')
+      throw new DshError(
+        'NODE_ROOT_CLAIM_UNAVAILABLE',
+        'Root setup is unavailable. Ask the node administrator to check the node version and root setup configuration.',
+      );
+    credential ??= await this.managedNodes.rootCredential(endpoint, nodeId, true);
+    return root.claim({ nodeId, setupCode: input.setupCode, credential });
+  }
+
+  private localAdminEndpoint(expected?: string): string {
+    const endpoint = this.requireRuntime().config.node?.endpoint;
+    if (!endpoint || (expected !== undefined && expected !== endpoint)) {
       throw new CommonsPluginError(
         'COMMONS_PLUGIN_SETTINGS_CONFLICT',
         'The local node address changed. Return to the node list and select it again.',
       );
     }
+    return endpoint;
+  }
+
+  private async rootAdminGateway(endpoint: string, nodeId: string) {
+    const token = await this.managedNodes.rootCredential(endpoint, nodeId);
+    if (!token) return undefined;
+    const timeoutMs = this.runtime?.config.limits.timeoutMs;
+    const status = await createRootAdminGateway({ endpoint, timeoutMs }).status(token);
+    return status.nodeId === nodeId && status.administrator
+      ? createAdminGateway({ name: 'Root', endpoint, timeoutMs, token, auth: 'token' })
+      : undefined;
+  }
+
+  private async adminFor(input: AdminRequest): Promise<AdminGateway> {
+    if (input.target && 'id' in input.target) {
+      const { id, revision } = input.target;
+      const node = await this.managedNodes.target(id, revision);
+      const connection = await this.managedNodes.savedConnection(id, revision);
+      const nodeId = await this.verifyNodeIdentity(node.endpoint, node.nodeId).catch(
+        (error: unknown) => {
+          if (node.nodeId || !connection) throw error;
+          return undefined;
+        },
+      );
+      const root = nodeId
+        ? await this.rootAdminGateway(node.endpoint, nodeId).catch((error: unknown) => {
+            if (!connection) throw error;
+            return undefined;
+          })
+        : undefined;
+      if (root) return root;
+      if (connection) {
+        return createAdminGateway({
+          ...connection,
+          timeoutMs: this.runtime?.config.limits.timeoutMs,
+        });
+      }
+      throw new CommonsPluginError(
+        'COMMONS_PLUGIN_CREDENTIALS_UNAVAILABLE',
+        'This profile has no management credential for the node. Open Node Management to claim root access or ask the node administrator for access.',
+      );
+    }
+    const runtime = this.requireRuntime();
+    if (input.target) this.localAdminEndpoint(input.target.localEndpoint);
     await this.refreshAdminToken(runtime);
-    const admin = runtime.gateway.admin;
+    const legacy = runtime.gateway.admin;
+    const endpoint = runtime.config.node?.endpoint;
+    const nodeId = endpoint
+      ? await this.verifyNodeIdentity(endpoint).catch(() => undefined)
+      : undefined;
+    const root =
+      endpoint && nodeId
+        ? await this.rootAdminGateway(endpoint, nodeId).catch((error: unknown) => {
+            if (!legacy) throw error;
+            return undefined;
+          })
+        : undefined;
+    const admin = root ?? legacy;
     if (admin === undefined) throw this.adminUnavailableError(runtime, input.action);
     return admin;
   }

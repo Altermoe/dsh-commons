@@ -139,8 +139,8 @@ function HostingDemo({ step, next }: { step: HostingStep; next?: () => void }): 
     ),
     admin: (
       <>
-        <strong>{t('Trusted nodes')}</strong>
-        <p>{t('Read succeeded · 0 trusted nodes')}</p>
+        <strong>{t('Root administrator')}</strong>
+        <p>{t('This DSH profile has full administrator access to this node.')}</p>
         <p>
           {t(
             'The node uses its own admin credential. A community operator verifies separately on the site.',
@@ -513,38 +513,15 @@ function PackageOrOperations({
   );
 }
 
-const windowsKeyCommands = [
-  '$commonsKeyDir = New-Item -ItemType Directory (Join-Path $env:LOCALAPPDATA ("DSH-Commons-key-" + [guid]::NewGuid()))',
-  'icacls $commonsKeyDir.FullName /inheritance:r /grant:r "$([System.Security.Principal.WindowsIdentity]::GetCurrent().Name):(OI)(CI)F"',
-  'node deploy/community.mjs cp node:/data/node-key.json (Join-Path $commonsKeyDir.FullName "node-key.json")',
-  'Join-Path $commonsKeyDir.FullName "node-key.json"',
-];
-const posixKeyCommands = [
-  'commonsKeyDir=$(mktemp -d "$HOME/dsh-commons-key.XXXXXX")',
-  'node deploy/community.mjs cp node:/data/node-key.json "$commonsKeyDir/node-key.json"',
-  'chmod 600 "$commonsKeyDir/node-key.json"',
-  'printf "%s\\n" "$commonsKeyDir/node-key.json"',
-];
-
 function AdminSetup({
   guide,
-  platform,
   backToReady,
 }: {
   guide: GuideSession;
-  platform: Platform;
   backToReady: () => void;
 }): ReactNode {
-  const { t, ui, capability } = useImApp();
+  const { t, ui } = useImApp();
   const site = communitySiteOrigin(guide.hosting.address);
-  const endpoint = communitySiteOrigin(capability.status.data?.node?.endpoint ?? '');
-  const canRead =
-    capability.status.phase === 'ready' &&
-    site !== null &&
-    site === endpoint &&
-    capability.admin?.enabled === true &&
-    capability.admin.tokenConfigured === true;
-  const commands = platform === 'windows' ? windowsKeyCommands : posixKeyCommands;
   return (
     <>
       <p>
@@ -553,78 +530,14 @@ function AdminSetup({
       <TextButton label={t('Change the site address')} onClick={backToReady} />
       <p>
         {t(
-          'The signing key proves that you manage this node. Put the path to the file in Node signing key file. Keep the file itself in a private directory on the computer running DSH.',
+          'In Node management, choose the node at this address or add it. Follow the instructions in the node panel to claim root administrator access.',
         )}
       </p>
-      <details className="dshc-im-guide__details">
-        <summary>{t('Copy the signing key to a new private file')}</summary>
-        <p>
-          {t(
-            'Run these lines in the same terminal from the project folder. Verify the directory permissions command succeeded before copying the key. The last line prints the full file path.',
-          )}
-        </p>
-        {commands.map((command) => (
-          <CommandLine key={command} command={command} />
-        ))}
-      </details>
-      <p>
-        {t(
-          'In Plugin settings, enter the site address and the full key path. Under Advanced settings, enable node administration. For the default deployment choose Admin token and keep the credential name DSH_COMMONS_ADMIN_TOKEN. Then save the settings.',
-        )}
-      </p>
-      <p>{t('A credential name identifies where this profile stores the token.')}</p>
-      <p>
-        {t(
-          'After settings reload, expand Admin token. Privately open .data/community/compose.env in a local editor and copy the value after DSH_ADMIN_TOKEN=. Paste it into New admin token and choose Save token.',
-        )}
-      </p>
-      <details className="dshc-im-guide__details">
-        <summary>{t('Example credential name and token')}</summary>
-        <p>
-          {t('Admin credential name')} · <code>DSH_COMMONS_ADMIN_TOKEN</code>
-        </p>
-        <p>
-          {t('New admin token')} · <code>sample-token-for-the-guide</code>
-        </p>
-      </details>
-      <details className="dshc-im-guide__details">
-        <summary>{t('If the node uses IAM')}</summary>
-        <p>
-          {t(
-            'Select IAM for admin authentication and save the settings. In the same token form, save a short-lived token issued by your administrator with dsh.admin permission.',
-          )}
-        </p>
-      </details>
-      <TextButton
-        label={t('Plugin settings')}
-        onClick={() => ui.push({ name: 'settings', page: 'plugin' })}
-      />
-      <p>
-        {t(
-          'After Token configured appears, go to My profile → Commons → Manage node → Local node → Trusted nodes. The Host must successfully read the list, even if the list is empty.',
-        )}
-      </p>
-      {capability.status.data?.node && site !== endpoint ? (
-        <p role="status">
-          {t(
-            'The configured local node differs from the guide’s site address. Check the address before reading Trusted nodes.',
-          )}
-        </p>
-      ) : null}
-      <TextButton
-        label={t('Refresh node and credential status')}
-        onClick={() => capability.refresh()}
-      />
       <PrimaryButton
-        label={t('Trusted nodes')}
-        disabled={!canRead}
-        onClick={() => ui.push({ name: 'admin', tab: 'peers' })}
+        label={t('Open node management')}
+        disabled={site === null}
+        onClick={() => site && ui.push({ name: 'admin', guideEndpoint: site })}
       />
-      <p className="dshc-im-guide__note">
-        {t(
-          'If the settings or credential store is read-only, ask the administrator of this DSH installation. Disable node administration to close the local controls. Remove token clears the value stored in this profile. The issuer handles revocation and rotation.',
-        )}
-      </p>
     </>
   );
 }
@@ -657,8 +570,7 @@ export function HostingScreen({
   else if (step === 'prepare')
     body = <Prepare next={next} platform={platform} setPlatform={setPlatform} />;
   else if (step === 'ready') body = <Readiness guide={guide} next={next} />;
-  else if (step === 'admin')
-    body = <AdminSetup guide={guide} platform={platform} backToReady={() => goto('ready')} />;
+  else if (step === 'admin') body = <AdminSetup guide={guide} backToReady={() => goto('ready')} />;
   else
     body = (
       <PackageOrOperations

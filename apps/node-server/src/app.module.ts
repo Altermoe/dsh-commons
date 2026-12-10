@@ -13,6 +13,7 @@ import { ImModule } from './im/im.module.js';
 import { InvocationsModule } from './invocations/invocations.module.js';
 import { PeersModule } from './peers/peers.module.js';
 import { ProvidersModule } from './providers/providers.module.js';
+import { NodeRootAdminModule } from './root-admin/root-admin.module.js';
 
 @Module({})
 export class AppModule {
@@ -25,6 +26,7 @@ export class AppModule {
         AppConfigModule.forRoot(config),
         DbModule.forRoot(pgliteTemplate),
         IdentityModule,
+        NodeRootAdminModule,
         ProvidersModule,
         CatalogModule,
         GrantsModule,

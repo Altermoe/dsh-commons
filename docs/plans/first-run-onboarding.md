@@ -59,12 +59,10 @@ applies_to: DSH Commons 插件的首次使用体验，覆盖 Web 与 Desktop
 
 所属人在「我的 → 账号」选对应站点，点「验证运营权限」，用通行密钥再次确认。成功后，到这个包打开「运营审计」或选择它新建社区。想请人帮忙时才展开委派小课，用示例账号演示怎样选择包、核对对方的站内账号、委派七天运营权限，以及从哪里撤回。成员聊天可以保持普通成员身份。[账号页与服务包委派](../../plugins/dsh-plugin/src/client/im/community-accounts.tsx) · [社区权限](../../specs/002-community-service/spec.md)
 
-### 5. 在插件配置并验证节点管理员
+### 5. 在插件领取节点 root 管理员
 
-1. 在「我的 → 插件设置」填写「本机节点地址」。旁边解释「签名密钥文件用来证明这是你管理的节点，表单里填文件的位置」。默认部署把该节点的密钥保存在容器的 `/data/node-key.json`。向导按系统演示如何用部署工具的 `cp` 操作取到 **DSH 所在电脑**上仅本人可读的目录，选新的目标文件，再把完整路径填到「节点签名密钥文件」。[部署工具](../../deploy/community.mjs) · [密钥所在的卷](../../deploy/community.compose.yml)
-2. 展开「高级设置」，勾选「启用节点管理」。默认自建站的「管理身份验证方式」选「管理令牌」，「管理令牌的凭证名」可保留默认 `DSH_COMMONS_ADMIN_TOKEN`，再点「保存设置」。在字段旁写明「凭证名是存放这把钥匙的位置名称」。[插件设置表单](../../plugins/dsh-plugin/src/client/components/plugin-settings.tsx)
-3. 设置重载后展开单独的「管理令牌」。对默认的自建部署，告诉本人如何在本机私下查看 `.data/community/compose.env`，只将 `DSH_ADMIN_TOKEN` 等号右侧的值填入「新管理令牌」，点「保存令牌」。使用统一身份认证的站点另给 IAM 分支，选择 IAM 并使用管理员签发的带 `dsh.admin` 权限的短期令牌。真实令牌只进入插件已有的只写表单，教程可用固定样例演示两栏的区别。[令牌来源](../../deploy/community.mjs) · [插件认证配置](../guides/dsh-plugin.md#2-配置)
-4. 看到「令牌已设置」后，进入「我的 → Commons → 节点管理 → 信任节点」。本次受保护的读取（`peers.list`）成功才显示「节点管理已验证」，空列表也算成功。令牌无效时引导重新保存，设置或凭证服务只读时提示联系这台 DSH 的管理者。收尾说明「关闭节点管理」会关闭本机入口，「移除令牌」会移除本配置中保存的值，需要撤销或轮换令牌时由节点管理员在签发端处理。[管理读取与凭证表单](../../plugins/dsh-plugin/src/client/components/admin.tsx) · [节点权限检查](../../apps/node-server/src/common/admin-token.guard.ts)
+1. 向导打开「节点管理」。选择与部署地址一致的节点，首次使用可以点「添加节点」，用向导预填的地址保存连接。 [向导入口](../../plugins/dsh-plugin/src/client/onboarding/hosting.tsx)
+2. 从该节点的 Docker 日志复制完整凭证，在节点详情填写「领取凭证」并点击「领取 root 管理员」。面板确认当前 DSH profile 已拥有目标节点的 root 权限后，显示「完成」。 [领取表单](../../plugins/dsh-plugin/src/client/im/admin-screen.tsx) · [Docker 日志指引](../guides/community-docker.md#领取节点-root-管理员)
 
 ## 首轮还教什么
 

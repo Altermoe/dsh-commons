@@ -34,6 +34,18 @@ Windows PowerShell 可使用 `curl.exe`。预期就绪响应如下。
 
 `/health` 检查进程，`/ready` 检查节点数据库，`/v1/community/ready` 检查社区数据库、AS 双向连通和媒体桶。外部依赖中断时，已经获得授权的能力调用可继续运行。通过 `DSH_COMMUNITY_ENABLED=false` 可单独部署能力节点。[独立性回归](../../tests/e2e/community-independence.spec.ts)
 
+## 领取节点 root 管理员
+
+启动节点后，在部署终端查看节点日志。
+
+```sh
+node deploy/community.mjs logs node
+```
+
+找到「等待领取 root 管理员」，复制下一段指引中以 `dsh-setup-` 开头的完整凭证。打开 Commons 的「我的 → 节点管理」，添加并选中日志里对应的节点。把凭证粘贴到「领取凭证」，点击「领取 root 管理员」。日志中的领取凭证只能登记一份 root 管理凭证，成功领取后旧日志里的凭证无法再次授予权限。请将包含领取凭证的日志留在部署人员可访问的范围内。 [领取服务](../../apps/node-server/src/root-admin/root-admin.service.ts) · [插件面板](dsh-plugin.md#2-配置)
+
+没有领取提示时，确认节点是否已被领取或使用外部 IAM，并检查 `DSH_ROOT_ADMIN_CLAIM_ENABLED`。Docker 部署默认启用。已领取后，在原 DSH profile 中使用权限。原 profile 的凭证不可用时，部署人员可继续使用部署设置中的 `DSH_ADMIN_TOKEN` 管理节点。 [环境变量](../reference/configuration.md) · [管理鉴权](../../apps/node-server/src/common/admin-token.guard.ts)
+
 ## 开包并验证
 
 客户端调用 `POST /v1/community/auth/device`，以 `{"mode":"create","label":"我的 DSH"}` 开始开户。在返回的 `verificationUri` 打开站点页面，输入 `userCode`，填写显示名并登记 Passkey。客户端用 `deviceCode` 请求 `POST /v1/community/auth/token`，回包包含 `accountId` 和站内会话凭证。

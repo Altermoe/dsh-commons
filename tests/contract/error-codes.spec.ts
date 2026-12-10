@@ -50,6 +50,8 @@ describe('error code contract', () => {
         'IM_SOURCE_VERSION_UNSUPPORTED',
         'INTERNAL_ERROR',
         'INVOCATION_RATE_LIMITED',
+        'NODE_ROOT_ALREADY_CLAIMED',
+        'NODE_ROOT_CLAIM_UNAVAILABLE',
         'NOT_FOUND',
         'NO_GRANT',
         'PEER_TRUST_INSUFFICIENT',

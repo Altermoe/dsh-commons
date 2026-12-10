@@ -9,6 +9,7 @@
  */
 import { errorResponse, normalizePluginError } from '@dsh-commons/dsh-adapter';
 import type { ConnectionLike, PluginContextLike } from '@dsh-commons/dsh-adapter';
+import { nodeRootSetupCodeSchema } from '@dsh-commons/protocol';
 import { z, ZodError } from 'zod';
 import type { CommunityBridge } from './community/bridge.js';
 import type { CommonsControl } from './control.js';
@@ -48,6 +49,7 @@ export interface RouteHost {
   readonly settings: PluginSettings;
   readonly managedNodes: ManagedNodes;
   saveManagedNode(input: ManagedNodeWrite): Promise<unknown>;
+  rootAdmin(input: RootAdminRequest): Promise<unknown>;
   readonly onboarding: OnboardingStorage;
   onboardingEligible(): Promise<boolean>;
   diagnostics(): object;
@@ -184,15 +186,22 @@ export const invokeBodySchema = z
   .strict();
 export type InvokeRequest = z.output<typeof invokeBodySchema>;
 
+const adminTargetSchema = z.union([
+  z.strictObject({ id: z.uuid(), revision: z.uuid() }),
+  z.strictObject({ localEndpoint: endpointSchema }),
+]);
 // Older clients omit target. New clients identify the connection shown in the form.
-const adminCommand = z.strictObject({
-  target: z
-    .union([
-      z.strictObject({ id: z.uuid(), revision: z.uuid() }),
-      z.strictObject({ localEndpoint: endpointSchema }),
-    ])
-    .optional(),
-});
+const adminCommand = z.strictObject({ target: adminTargetSchema.optional() });
+
+export const rootAdminBodySchema = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('status'), target: adminTargetSchema }),
+  z.strictObject({
+    action: z.literal('claim'),
+    target: adminTargetSchema,
+    setupCode: z.string().trim().pipe(nodeRootSetupCodeSchema),
+  }),
+]);
+export type RootAdminRequest = z.output<typeof rootAdminBodySchema>;
 
 export const adminBodySchema = z.discriminatedUnion('action', [
   adminCommand.extend({ action: z.literal('grants.list'), limit: limitSchema }),
@@ -449,30 +458,42 @@ function routeSpecs(host: RouteHost): RouteSpec[] {
     );
   }
 
-  // The admin surface is registered only when the operator opted in; without a
-  // token the route still exists and explains how to configure one.
+  specs.push(
+    {
+      path: `${ADMIN_PATH}/nodes`,
+      methods: ['GET', 'POST'],
+      fetch: guard(async (request) =>
+        jsonResponse(
+          200,
+          request.method === 'GET'
+            ? await host.managedNodes.list()
+            : await host.saveManagedNode(managedNodeWriteSchema.parse(await readJson(request))),
+        ),
+      ),
+    },
+    {
+      path: `${ADMIN_PATH}/root`,
+      methods: ['POST'],
+      fetch: guard(async (request) => {
+        const parsed = rootAdminBodySchema.safeParse(await readJson(request));
+        if (!parsed.success)
+          throw protocolBadRequest(
+            'The request is incomplete. Select the node again and paste the full setup code from its server logs to claim root access.',
+          );
+        return jsonResponse(200, await host.rootAdmin(parsed.data));
+      }),
+    },
+  );
+
+  // Existing administrative operations still require a profile operator to opt in.
   if (host.adminEnabled()) {
-    specs.push(
-      {
-        path: `${ADMIN_PATH}/nodes`,
-        methods: ['GET', 'POST'],
-        fetch: guard(async (request) =>
-          jsonResponse(
-            200,
-            request.method === 'GET'
-              ? await host.managedNodes.list()
-              : await host.saveManagedNode(managedNodeWriteSchema.parse(await readJson(request))),
-          ),
-        ),
-      },
-      {
-        path: ADMIN_PATH,
-        methods: ['POST'],
-        fetch: guard(async (request) =>
-          jsonResponse(200, await host.admin(adminBodySchema.parse(await readJson(request)))),
-        ),
-      },
-    );
+    specs.push({
+      path: ADMIN_PATH,
+      methods: ['POST'],
+      fetch: guard(async (request) =>
+        jsonResponse(200, await host.admin(adminBodySchema.parse(await readJson(request)))),
+      ),
+    });
   }
   return specs;
 }

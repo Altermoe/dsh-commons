@@ -792,7 +792,6 @@ button.dshc-im-row:disabled{opacity:.55;cursor:default}
 .dshc-im-commons-fields[hidden]{display:none}
 .dshc-im-commons-check{display:flex;align-items:center;gap:6px;padding-bottom:8px;cursor:pointer}
 .dshc-im-commons-check>input{accent-color:var(--dshc-im-accent)}
-.dshc-im-commons-tabs .dshc-im-chips{flex-wrap:wrap;padding:0}
 .dshc-im-channelhero{
   display:flex;flex:none;flex-direction:column;align-items:center;gap:6px;
   padding:18px 16px 10px;text-align:center;
@@ -5084,7 +5083,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("figcaption", { children: t({
 					discovery: "An index recommends a community. Join a group in that community to chat.",
 					chat: "Send a message in Seedling Lounge. Sprout, the practice helper, replies in the same group.",
-					hosting: "The package owner manages communities. The node administrator manages trusted nodes."
+					hosting: "The package owner manages communities. The root administrator manages the node."
 				}[kind]) })]
 			});
 		}
@@ -5200,8 +5199,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(DelegationLesson, {})
 				] }),
 				admin: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: t("Trusted nodes") }),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Read succeeded · 0 trusted nodes") }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: t("Root administrator") }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("This DSH profile has full administrator access to this node.") }),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("The node uses its own admin credential. A community operator verifies separately on the site.") })
 				] })
 			};
@@ -5496,24 +5495,9 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				})
 			] });
 		}
-		const windowsKeyCommands = [
-			"$commonsKeyDir = New-Item -ItemType Directory (Join-Path $env:LOCALAPPDATA (\"DSH-Commons-key-\" + [guid]::NewGuid()))",
-			"icacls $commonsKeyDir.FullName /inheritance:r /grant:r \"$([System.Security.Principal.WindowsIdentity]::GetCurrent().Name):(OI)(CI)F\"",
-			"node deploy/community.mjs cp node:/data/node-key.json (Join-Path $commonsKeyDir.FullName \"node-key.json\")",
-			"Join-Path $commonsKeyDir.FullName \"node-key.json\""
-		];
-		const posixKeyCommands = [
-			"commonsKeyDir=$(mktemp -d \"$HOME/dsh-commons-key.XXXXXX\")",
-			"node deploy/community.mjs cp node:/data/node-key.json \"$commonsKeyDir/node-key.json\"",
-			"chmod 600 \"$commonsKeyDir/node-key.json\"",
-			"printf \"%s\\n\" \"$commonsKeyDir/node-key.json\""
-		];
-		function AdminSetup({ guide, platform, backToReady }) {
-			const { t, ui, capability } = useImApp();
+		function AdminSetup({ guide, backToReady }) {
+			const { t, ui } = useImApp();
 			const site = communitySiteOrigin(guide.hosting.address);
-			const endpoint = communitySiteOrigin(capability.status.data?.node?.endpoint ?? "");
-			const canRead = capability.status.phase === "ready" && site !== null && site === endpoint && capability.admin?.enabled === true && capability.admin.tokenConfigured === true;
-			const commands = platform === "windows" ? windowsKeyCommands : posixKeyCommands;
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
 				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("p", { children: [
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: t("Local node address") }),
@@ -5524,65 +5508,14 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					label: t("Change the site address"),
 					onClick: backToReady
 				}),
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("The signing key proves that you manage this node. Put the path to the file in Node signing key file. Keep the file itself in a private directory on the computer running DSH.") }),
-				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("details", {
-					className: "dshc-im-guide__details",
-					children: [
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("summary", { children: t("Copy the signing key to a new private file") }),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Run these lines in the same terminal from the project folder. Verify the directory permissions command succeeded before copying the key. The last line prints the full file path.") }),
-						commands.map((command) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(CommandLine, { command }, command))
-					]
-				}),
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("In Plugin settings, enter the site address and the full key path. Under Advanced settings, enable node administration. For the default deployment choose Admin token and keep the credential name DSH_COMMONS_ADMIN_TOKEN. Then save the settings.") }),
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("A credential name identifies where this profile stores the token.") }),
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("After settings reload, expand Admin token. Privately open .data/community/compose.env in a local editor and copy the value after DSH_ADMIN_TOKEN=. Paste it into New admin token and choose Save token.") }),
-				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("details", {
-					className: "dshc-im-guide__details",
-					children: [
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("summary", { children: t("Example credential name and token") }),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("p", { children: [
-							t("Admin credential name"),
-							" · ",
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("code", { children: "DSH_COMMONS_ADMIN_TOKEN" })
-						] }),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("p", { children: [
-							t("New admin token"),
-							" · ",
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("code", { children: "sample-token-for-the-guide" })
-						] })
-					]
-				}),
-				/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("details", {
-					className: "dshc-im-guide__details",
-					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("summary", { children: t("If the node uses IAM") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Select IAM for admin authentication and save the settings. In the same token form, save a short-lived token issued by your administrator with dsh.admin permission.") })]
-				}),
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-					label: t("Plugin settings"),
-					onClick: () => ui.push({
-						name: "settings",
-						page: "plugin"
-					})
-				}),
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("After Token configured appears, go to My profile → Commons → Manage node → Local node → Trusted nodes. The Host must successfully read the list, even if the list is empty.") }),
-				capability.status.data?.node && site !== endpoint ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-					role: "status",
-					children: t("The configured local node differs from the guide’s site address. Check the address before reading Trusted nodes.")
-				}) : null,
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-					label: t("Refresh node and credential status"),
-					onClick: () => capability.refresh()
-				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("In Node management, choose the node at this address or add it. Follow the instructions in the node panel to claim root administrator access.") }),
 				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
-					label: t("Trusted nodes"),
-					disabled: !canRead,
-					onClick: () => ui.push({
+					label: t("Open node management"),
+					disabled: site === null,
+					onClick: () => site && ui.push({
 						name: "admin",
-						tab: "peers"
+						guideEndpoint: site
 					})
-				}),
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
-					className: "dshc-im-guide__note",
-					children: t("If the settings or credential store is read-only, ask the administrator of this DSH installation. Disable node administration to close the local controls. Remove token clears the value stored in this profile. The issuer handles revocation and rotation.")
 				})
 			] });
 		}
@@ -5622,7 +5555,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			});
 			else if (step === "admin") body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminSetup, {
 				guide,
-				platform,
 				backToReady: () => goto("ready")
 			});
 			else body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PackageOrOperations, {
@@ -7127,7 +7059,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				})
 			});
 			const configured = capability.status.data?.configured === true;
-			const adminAvailable = configured || capability.admin?.enabled === true;
+			const adminAvailable = capability.status.data !== null;
 			const controlAvailable = capability.status.data?.control?.version === 1;
 			if (!adminAvailable && !controlAvailable) return null;
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
@@ -7154,7 +7086,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						icon: "shield",
 						tone: "idle",
 						title: t("Manage node"),
-						subtitle: t("Choose a node to manage access, trust and publishing"),
+						subtitle: t("Add a node or claim administrator access"),
 						current: current === "admin",
 						chevron: true,
 						onClick: () => ui.push({ name: "admin" })
@@ -16444,7 +16376,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					const selected = typeof route.selected === "object" ? route.selected.id : route.selected;
 					return JSON.stringify([
 						name,
-						route.tab,
 						selected,
 						route.edit
 					]);
@@ -20363,6 +20294,21 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			if (!Array.isArray(result?.nodes) || !result.nodes.every(validManagedNode) || typeof result.writable !== "boolean") throw new Error("The host returned an incomplete node list. Reload the list.");
 			return result;
 		}
+		async function requestRootAdmin(target, setupCode) {
+			const result = await postJson("admin/root", {
+				target,
+				...setupCode === void 0 ? { action: "status" } : {
+					action: "claim",
+					setupCode
+				}
+			});
+			if (typeof result?.nodeId !== "string" || ![
+				"available",
+				"claimed",
+				"unavailable"
+			].includes(result.state) || typeof result.administrator !== "boolean" || setupCode !== void 0 && result.administrator !== true) throw new Error("DSH could not confirm administrator access. Check the node status and try again.");
+			return result;
+		}
 		const NODE_ERRORS = {
 			UNAUTHENTICATED: "The node rejected the credential. Ask its administrator to check the token and authentication method. IAM tokens need dsh.admin permission.",
 			SCOPE_INSUFFICIENT: "This credential lacks node management permission. Ask the node administrator for an admin token or an IAM token with dsh.admin permission.",
@@ -20375,7 +20321,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		function managedNodeFailure(t, failure, editing = false) {
 			if (editing && failure.code === "BAD_REQUEST" && typeof failure.details === "object" && failure.details !== null && "issues" in failure.details && Array.isArray(failure.details.issues)) return {
 				...failure,
-				message: t("Some node details are invalid. Check the name, HTTP or HTTPS address, authentication method and token before saving again.")
+				message: t("Some node details are invalid. Check the name and HTTP or HTTPS address before saving again.")
 			};
 			const message = NODE_ERRORS[failure.code] ?? (failure.status === 401 ? NODE_ERRORS.UNAUTHENTICATED : failure.status === 403 ? NODE_ERRORS.SCOPE_INSUFFICIENT : void 0) ?? failure.message;
 			return {
@@ -20383,485 +20329,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				message: t(message)
 			};
 		}
-		// src/client/components/admin.tsx
-		/**
-		* Node administration screens. The Host's admin route owns the node link and
-		* its credentials.
-		* @module
-		*/
-		/** Action forms; `build` turns the shared form object into the admin request body. */
-		const ADMIN_FORMS = {
-			"grants.create": {
-				title: "Grant access",
-				fields: [
-					["subject", "Who gets access (identity ID)"],
-					["capabilityId", "Capability ID"],
-					["scopes", "Allowed permissions (comma separated)"],
-					["expiresAt", "Expires at (ISO 8601, optional)"]
-				],
-				build: (state) => ({
-					subject: state.subject ?? "",
-					capabilityId: state.capabilityId ?? "",
-					scopes: String(state.scopes ?? "").split(",").map((part) => part.trim()).filter((part) => part !== ""),
-					...state.expiresAt ? { expiresAt: state.expiresAt } : {}
-				})
-			},
-			"peers.upsert": {
-				title: "Save trusted node",
-				fields: [
-					["nodeId", "Node ID"],
-					["name", "Name"],
-					["endpoint", "Node address (URL)"],
-					[
-						"publicKeyJwk",
-						"Node public key (JWK JSON)",
-						true
-					],
-					["trustLevel", "Allow this node to"]
-				],
-				build: (state) => ({
-					nodeId: state.nodeId ?? "",
-					name: state.name ?? "",
-					endpoint: state.endpoint ?? "",
-					publicKeyJwk: JSON.parse(String(state.publicKeyJwk ?? "")),
-					trustLevel: state.trustLevel === "invoke" ? "invoke" : "catalog"
-				})
-			},
-			"catalog.publish": {
-				title: "Publish capability",
-				fields: [[
-					"manifest",
-					"Capability manifest (JSON)",
-					true
-				]],
-				build: (state) => ({ manifest: JSON.parse(state.manifest ?? "") })
-			},
-			"catalog.retire": {
-				title: "Retire capability",
-				fields: [["capabilityId", "Capability ID"], ["version", "Version"]],
-				build: (state) => ({
-					capabilityId: state.capabilityId ?? "",
-					version: state.version ?? ""
-				})
-			},
-			"im.publish": {
-				title: "Publish catalog to a chat",
-				fields: [["channelId", "Destination chat ID"], ["peerNodeId", "Receiving node ID"]],
-				build: (state) => ({
-					channelId: state.channelId ?? "",
-					peerNodeId: state.peerNodeId ?? ""
-				})
-			}
-		};
-		const PUBLISH_ACTIONS = [
-			"catalog.publish",
-			"catalog.retire",
-			"im.publish"
-		];
-		/** Which list a successful mutation refreshes. */
-		const ADMIN_RELOAD = {
-			"grants.create": "grants",
-			"grants.revoke": "grants",
-			"peers.upsert": "peers",
-			"peers.revoke": "peers"
-		};
-		/** One data-driven admin form for the guided write actions. */
-		function AdminForm({ t, action, busy, submit }) {
-			const spec = ADMIN_FORMS[action];
-			const [formState, setFormState] = (0, react.useState)({});
-			const bind = (name) => (value) => {
-				setFormState((current) => ({
-					...current,
-					[name]: value
-				}));
-			};
-			const onSubmit = (event) => {
-				event.preventDefault();
-				let body;
-				try {
-					body = spec.build(formState);
-				} catch {
-					submit("invalid", invalidJson(t));
-					return;
-				}
-				submit(action, body);
-			};
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("form", {
-				onSubmit,
-				children: [spec.fields.map(([name, label, multiline]) => name === "trustLevel" ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(NativeSelectField, {
-					label: t(label),
-					value: formState[name] ?? "catalog",
-					onChange: bind(name),
-					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("option", {
-						value: "catalog",
-						children: t("Read the catalog")
-					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("option", {
-						value: "invoke",
-						children: t("Read the catalog and run capabilities")
-					})]
-				}, name) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
-					label: t(label),
-					value: formState[name] ?? "",
-					multiline,
-					onChange: bind(name)
-				}, name)), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-					className: "dshc-im-pad",
-					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
-						type: "submit",
-						label: t(spec.title),
-						disabled: busy
-					})
-				})]
-			});
-		}
-		/** Publishing controls for the existing catalog and IM operations. */
-		function PublishForm({ t, busy, submit }) {
-			const [action, setAction] = (0, react.useState)("catalog.publish");
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(NativeSelectField, {
-				label: t("Publishing action"),
-				value: action,
-				onChange: (value) => {
-					const next = PUBLISH_ACTIONS.find((id) => id === value);
-					if (next !== void 0) setAction(next);
-				},
-				children: PUBLISH_ACTIONS.map((id) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("option", {
-					value: id,
-					children: t(ADMIN_FORMS[id].title)
-				}, id))
-			}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminForm, {
-				t,
-				action,
-				busy,
-				submit
-			}, action)] });
-		}
-		/** One loaded admin list; rows come from the caller so each shape stays explicit. */
-		function AdminList({ t, state, emptyText, rows, reload }) {
-			if (isInitialRequest(state)) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, { t }) });
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [state.data && (rows.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: emptyText }) }) : rows), state.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
-				t,
-				failure: managedNodeFailure(t, state.error),
-				onRetry: reload
-			}) })] });
-		}
-		/**
-		* Administration: grants, peers, audit, and publishing. Every request goes
-		* through the Host's admin route, which owns the token and the node link.
-		*/
-		function AdminSection({ t, initialTab = "grants", target, openToken, finishGuide }) {
-			const [tab, setTab] = (0, react.useState)(initialTab);
-			const [busy, setBusy] = (0, react.useState)(false);
-			const [failure, setFailure] = (0, react.useState)(null);
-			const [response, setResponse] = (0, react.useState)(null);
-			const localEndpoint = "localEndpoint" in target ? target.localEndpoint : void 0;
-			const id = "id" in target ? target.id : void 0;
-			const revision = "revision" in target ? target.revision : void 0;
-			const scope = JSON.stringify([
-				localEndpoint,
-				id,
-				revision
-			]);
-			const [grants, runGrants] = useRequest(true, scope);
-			const [peers, runPeers] = useRequest(true, scope);
-			const [audit, runAudit] = useRequest(true, scope);
-			const requestAdmin = (0, react.useCallback)((action, body = {}) => postJson("admin", {
-				action,
-				...body,
-				target: localEndpoint === void 0 ? {
-					id,
-					revision
-				} : { localEndpoint }
-			}), [
-				id,
-				revision,
-				localEndpoint
-			]);
-			const reloadGrants = (0, react.useCallback)(() => runGrants(() => requestAdmin("grants.list")), [requestAdmin, runGrants]);
-			const reloadPeers = (0, react.useCallback)(() => runPeers(() => requestAdmin("peers.list")), [requestAdmin, runPeers]);
-			const reloadAudit = (0, react.useCallback)(() => runAudit(() => requestAdmin("audit.list")), [requestAdmin, runAudit]);
-			(0, react.useLayoutEffect)(() => {
-				if (tab === "grants") reloadGrants();
-				else if (tab === "peers") reloadPeers();
-				else if (tab === "audit") reloadAudit();
-			}, [
-				tab,
-				reloadGrants,
-				reloadPeers,
-				reloadAudit
-			]);
-			(0, react.useEffect)(() => {
-				if (tab !== "peers") return;
-				const refresh = () => {
-					if (document.visibilityState === "visible") reloadPeers();
-				};
-				window.addEventListener(SETTINGS_CHANGED, refresh);
-				document.addEventListener("visibilitychange", refresh);
-				return () => {
-					window.removeEventListener(SETTINGS_CHANGED, refresh);
-					document.removeEventListener("visibilitychange", refresh);
-				};
-			}, [tab, reloadPeers]);
-			const submit = async (action, body) => {
-				if (busy) return;
-				setResponse(null);
-				if (action === "invalid") {
-					setFailure(body);
-					return;
-				}
-				setBusy(true);
-				setFailure(null);
-				try {
-					const data = await requestAdmin(action, body);
-					setResponse(data);
-					const reload = ADMIN_RELOAD[action];
-					if (reload === "grants") await reloadGrants();
-					else if (reload === "peers") await reloadPeers();
-					else if (reload === "audit") await reloadAudit();
-				} catch (error) {
-					setFailure(failureOf(error));
-				} finally {
-					setBusy(false);
-				}
-			};
-			const descriptions = {
-				grants: "Choose which identities can run a capability on this node.",
-				peers: "Review which nodes you trust and what they can do.",
-				audit: "Review recent requests and whether they were allowed.",
-				publishing: "Publish or retire a capability, or share the catalog with an IM chat."
-			};
-			let body;
-			if (tab === "grants") {
-				const rows = (grants.data?.grants ?? []).map((grant, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-						title: grant.capabilityId ?? t("Unknown capability"),
-						right: grant.revokedAt ? t("Revoked") : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-							tone: "danger",
-							label: t("Revoke"),
-							disabled: busy || grant.grantId === void 0,
-							onClick: () => void submit("grants.revoke", { grantId: grant.grantId })
-						})
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
-						label: t("Granted to"),
-						value: grant.subject ?? t("Not set")
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
-						label: t("Expires"),
-						value: grant.expiresAt ?? t("No expiration")
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(SettingsDisclosure, {
-						title: t("Technical details"),
-						children: [
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
-								label: t("Grant ID"),
-								value: grant.grantId
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
-								label: t("Permissions"),
-								value: grant.scopes?.join(", ")
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
-								label: t("Granted at"),
-								value: grant.issuedAt
-							})
-						]
-					})
-				] }, grant.grantId ?? `grant-${index}`));
-				body = /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminList, {
-					t,
-					state: grants,
-					emptyText: t("No access grants yet."),
-					rows,
-					reload: reloadGrants
-				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsDisclosure, {
-					title: t("New access grant"),
-					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminForm, {
-						t,
-						action: "grants.create",
-						busy,
-						submit: (a, b) => void submit(a, b)
-					})
-				}) })] });
-			} else if (tab === "peers") {
-				const verified = Array.isArray(peers.data?.peers);
-				const denied = peers.error?.status === 401 || peers.error?.status === 403;
-				const rows = (peers.data?.peers ?? []).map((peer, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-						title: peer.name ?? peer.nodeId ?? t("Unknown node"),
-						right: peer.revokedAt ? t("Revoked") : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
-							tone: "danger",
-							label: t("Revoke trust"),
-							disabled: busy || peer.nodeId === void 0,
-							onClick: () => void submit("peers.revoke", { nodeId: peer.nodeId })
-						})
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
-						label: t("Node address"),
-						value: peer.endpoint
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(SettingsDisclosure, {
-						title: t("Technical details"),
-						children: [
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
-								label: t("Node ID"),
-								value: peer.nodeId
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
-								label: t("Trust level"),
-								value: peer.trustLevel === "catalog" ? t("Read the catalog") : peer.trustLevel === "invoke" ? t("Read the catalog and run capabilities") : peer.trustLevel
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
-								label: t("Added at"),
-								value: peer.createdAt
-							})
-						]
-					})
-				] }, peer.nodeId ?? `peer-${index}`));
-				body = /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
-					verified && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, {
-							role: "status",
-							children: t("Node administration verified")
-						}),
-						finishGuide && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-							title: t("Finish"),
-							icon: "check",
-							onClick: finishGuide
-						}),
-						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-							title: t("Refresh"),
-							icon: "refresh",
-							onClick: () => void reloadPeers()
-						})
-					] }),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminList, {
-						t,
-						state: peers,
-						emptyText: t("No trusted nodes yet."),
-						rows,
-						reload: reloadPeers
-					}),
-					denied && openToken && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("The node rejected this credential. Save a valid admin token and retry Trusted nodes.") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
-						title: t("Set admin token"),
-						icon: "key",
-						chevron: true,
-						onClick: openToken
-					})] }),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsDisclosure, {
-						title: t("Add or update a trusted node"),
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminForm, {
-							t,
-							action: "peers.upsert",
-							busy,
-							submit: (a, b) => void submit(a, b)
-						})
-					}) })
-				] });
-			} else if (tab === "audit") {
-				const rows = (audit.data?.invocations ?? []).map((record, index) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, { title: record.capabilityId ?? t("Unknown capability") }),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
-						label: t("Result"),
-						value: record.outcome === void 0 ? t("Not set") : t(record.outcome)
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
-						label: t("Time"),
-						value: record.createdAt
-					}),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(SettingsDisclosure, {
-						title: t("Technical details"),
-						children: [
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
-								label: t("Version"),
-								value: record.capabilityVersion
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
-								label: t("Request ID"),
-								value: record.requestId
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
-								label: t("Decision"),
-								value: record.decision
-							}),
-							record.durationMs === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(StatLine, {
-								label: t("Duration"),
-								value: t("{duration} ms", { duration: record.durationMs })
-							})
-						]
-					})
-				] }, record.requestId ?? `audit-${index}`));
-				body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminList, {
-					t,
-					state: audit,
-					emptyText: t("No requests recorded yet."),
-					rows,
-					reload: reloadAudit
-				});
-			} else body = /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PublishForm, {
-				t,
-				busy,
-				submit: (a, b) => void submit(a, b)
-			});
-			let responseLine;
-			if (response !== null) {
-				if (response.peer) responseLine = t("Peer saved: {nodeId}", { nodeId: String(response.peer.nodeId ?? "?") });
-				else if (response.grant) responseLine = t("Grant saved: {grantId}", { grantId: String(response.grant.grantId ?? "?") });
-				else if (response.capability) responseLine = t("Capability {id}@{version}: {status}", {
-					id: String(response.capability.id ?? "?"),
-					version: String(response.capability.version ?? "?"),
-					status: String(response.capability.status ?? "?")
-				});
-				else responseLine = t("Request completed.");
-			}
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-					className: "dshc-im-pad dshc-im-commons-tabs",
-					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ChipTabs, {
-						label: t("Node management sections"),
-						value: tab,
-						options: [
-							{
-								value: "grants",
-								label: t("Access grants")
-							},
-							{
-								value: "peers",
-								label: t("Trusted nodes")
-							},
-							{
-								value: "audit",
-								label: t("Call history")
-							},
-							{
-								value: "publishing",
-								label: t("Publishing")
-							}
-						],
-						onChange: (next) => {
-							setTab(next);
-							setFailure(null);
-							setResponse(null);
-						}
-					})
-				}),
-				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t(descriptions[tab]) }),
-				busy ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
-					t,
-					count: 2
-				}) : null,
-				failure === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
-					t,
-					failure: managedNodeFailure(t, failure)
-				}) }),
-				body,
-				responseLine === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, {
-					role: "status",
-					children: responseLine
-				})
-			] });
-		}
 		// src/client/im/admin-screen.tsx
-		function NodeList() {
+		function NodeList({ guideEndpoint }) {
 			const { t, ui, capability } = useImApp();
 			const local = capability.status.data?.node;
 			const [list, run] = useRequest(true);
@@ -20880,7 +20349,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							chevron: true,
 							onClick: () => ui.push({
 								name: "admin",
-								selected: "local"
+								selected: "local",
+								guideEndpoint
 							})
 						}),
 						list.data?.nodes.map((node) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ListRow, {
@@ -20891,7 +20361,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 							onClick: () => ui.push({
 								name: "admin",
 								selected: node,
-								writable: list.data?.writable
+								writable: list.data?.writable,
+								guideEndpoint
 							})
 						}, node.id)),
 						isInitialRequest(list) ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonFeed, {
@@ -20911,39 +20382,42 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 					chevron: true,
 					onClick: () => ui.push({
 						name: "admin",
-						edit: true
+						edit: true,
+						guideEndpoint
 					})
 				}) }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("This node list is read-only. Ask the DSH administrator to enable storage for node connections and credentials.") }))]
 			});
 		}
-		function NodeEditor({ node }) {
+		function NodeEditor({ node, guideEndpoint }) {
 			const { t, ui } = useImApp();
-			const [endpoint, setEndpoint] = (0, react.useState)(node?.endpoint ?? "");
-			const [auth, setAuth] = (0, react.useState)(node?.auth ?? "token");
 			const [saving, save] = useRequest();
-			const tokenRequired = !node || node.endpoint !== endpoint.trim() || node.auth !== auth;
 			const submit = async (event) => {
 				event.preventDefault();
 				if (saving.phase === "loading") return;
 				const data = new FormData(event.currentTarget);
-				const token = data.get("token");
 				const name = data.get("name");
-				if (await save(async () => {
+				const endpoint = data.get("endpoint");
+				const result = await save(async () => {
 					const result = await postJson("admin/nodes", {
 						...node && {
 							id: node.id,
 							revision: node.revision
 						},
 						name: typeof name === "string" ? name.trim() : "",
-						endpoint: endpoint.trim(),
-						auth,
-						...typeof token === "string" && token ? { token } : {}
+						endpoint: typeof endpoint === "string" ? endpoint.trim() : "",
+						...node && { auth: node.auth }
 					});
 					if (!validManagedNode(result)) throw new Error("The host did not confirm the save. Return to the node list and check the connection before trying again.");
 					return result;
-				})) {
+				});
+				if (result) {
 					ui.toast(t("Node saved."));
-					ui.back();
+					ui.replace({
+						name: "admin",
+						selected: result,
+						writable: true,
+						guideEndpoint
+					});
 				}
 			};
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsPageShell, {
@@ -20954,46 +20428,21 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 						className: "dshc-im-commons-fields",
 						disabled: saving.phase === "loading",
 						children: [
-							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [
-								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
-									label: t("Node name"),
-									name: "name",
-									maxLength: 120,
-									defaultValue: node?.name,
-									required: true
-								}),
-								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
-									label: t("Node address"),
-									name: "endpoint",
-									type: "url",
-									maxLength: 2048,
-									placeholder: "https://node.example.org",
-									required: true,
-									value: endpoint,
-									onChange: setEndpoint
-								}),
-								/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(NativeSelectField, {
-									label: t("Authentication method"),
-									value: auth,
-									onChange: (value) => setAuth(value === "iam" ? "iam" : "token"),
-									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("option", {
-										value: "token",
-										children: t("Admin token")
-									}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("option", {
-										value: "iam",
-										children: t("IAM access token")
-									})]
-								}),
-								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
-									label: t("Admin token"),
-									type: "password",
-									name: "token",
-									maxLength: 4096,
-									autoComplete: "off",
-									required: tokenRequired,
-									hint: t(!tokenRequired ? "Leave the token blank to keep the saved credential." : auth === "iam" ? "Enter an IAM access token with dsh.admin permission for this node." : "Enter the token issued by the administrator of this node.")
-								}, JSON.stringify([endpoint, auth]))
-							] }),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								label: t("Node name"),
+								name: "name",
+								maxLength: 120,
+								defaultValue: node?.name,
+								required: true
+							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								label: t("Node address"),
+								name: "endpoint",
+								type: "url",
+								maxLength: 2048,
+								placeholder: "https://node.example.org",
+								required: true,
+								defaultValue: node?.endpoint ?? guideEndpoint
+							})] }),
 							saving.error && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 								className: "dshc-im-pad",
 								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ErrorBlock, {
@@ -21014,60 +20463,136 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				})
 			});
 		}
-		function AdminScreen({ route }) {
-			const { t, ui, capability } = useImApp();
-			const { admin } = capability;
-			if (admin?.enabled !== true) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsPageShell, {
-				title: t("Manage node"),
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
-					icon: "shield",
-					title: t("Node management is turned off"),
-					text: t("Ask the node administrator to enable management for this DSH profile.")
+		const claimedHelp = "Open this node in the DSH profile that claimed access, or ask the person who runs the node to help you regain access.";
+		const unavailableHelp = "Ask the person who runs this node to check whether it supports claiming root access and whether setup is enabled.";
+		function rootAdminMessage(t, failure, claiming = false) {
+			if (failure.code === "PEER_OUTBOUND_DENIED") return t("Root access requires a secure connection. Update the node address to HTTPS, or use a loopback address if the node runs on this computer.");
+			if (failure.code === "NODE_ROOT_ALREADY_CLAIMED") return t(claimedHelp);
+			if (failure.code === "NODE_ROOT_CLAIM_UNAVAILABLE") return t(unavailableHelp);
+			if (failure.code === "COMMONS_PLUGIN_CREDENTIALS_UNAVAILABLE") return t("DSH could not read or save root access. Ask the DSH administrator to check credential storage, then try again.");
+			if (failure.code === "AUDIENCE_MISMATCH") return t("This address now points to a different node. Ask the person who runs it to confirm the correct address, then reopen the node from the list.");
+			if (claiming && (failure.status === 401 || failure.code === "BAD_REQUEST")) return t("That setup code was rejected. Copy the current code from this node’s Docker logs and paste it again.");
+			return managedNodeFailure(t, failure).message;
+		}
+		function RootAdmin({ target, finishGuide }) {
+			const { t, ui } = useImApp();
+			const [status, loadStatus] = useRequest(true);
+			const [claim, runClaim] = useRequest();
+			const reload = (0, react.useCallback)(() => loadStatus(() => requestRootAdmin(target)), [loadStatus, target]);
+			(0, react.useEffect)(() => {
+				reload();
+			}, [reload]);
+			const submit = async (event) => {
+				event.preventDefault();
+				if (claim.phase === "loading") return;
+				const form = event.currentTarget;
+				const value = new FormData(form).get("setupCode");
+				if (typeof value !== "string") return;
+				form.reset();
+				await runClaim(() => requestRootAdmin(target, value.trim()));
+			};
+			if (isInitialRequest(status)) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
+				t,
+				count: 1
+			});
+			if (status.error) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+				icon: "shield",
+				title: t("Could not check administrator access"),
+				text: rootAdminMessage(t, status.error),
+				action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+					label: t("Retry"),
+					onClick: () => void reload()
 				})
 			});
-			const selected = route.selected ?? (route.tab === "peers" ? "local" : void 0);
+			if (claim.data?.administrator || status.data?.administrator) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+				icon: "check",
+				title: t("You are the root administrator"),
+				text: t("This DSH profile has full administrator access to this node."),
+				action: finishGuide ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+					label: t("Finish"),
+					onClick: () => ui.exitGuide()
+				}) : void 0
+			});
+			if (status.data?.state === "claimed") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+				icon: "shield",
+				title: t("Root access has already been claimed"),
+				text: t(claimedHelp)
+			});
+			if (status.data?.state !== "available") return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+				icon: "shield",
+				title: t("Root access is unavailable"),
+				text: t(unavailableHelp)
+			});
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
+				title: t("Root administrator"),
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, { children: t("If you run this node, open its Docker container logs. Copy the root setup code and paste it below.") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("form", {
+					onSubmit: (event) => void submit(event),
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("fieldset", {
+						className: "dshc-im-commons-fields",
+						disabled: claim.phase === "loading",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextField, {
+								label: t("Setup code"),
+								name: "setupCode",
+								type: "password",
+								autoComplete: "off",
+								maxLength: 4096,
+								hint: t("Paste the full line beginning with dsh-setup-."),
+								required: true
+							}),
+							claim.error ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(InfoNote, {
+								role: "alert",
+								children: rootAdminMessage(t, claim.error, true)
+							}) : null,
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+								className: "dshc-im-settings-actions",
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
+									type: "submit",
+									label: t(claim.phase === "loading" ? "Claiming…" : "Claim root administrator")
+								})
+							})
+						]
+					})
+				})]
+			});
+		}
+		function AdminScreen({ route }) {
+			const { t, ui, capability } = useImApp();
+			const { selected, guideEndpoint } = route;
 			const remote = selected === "local" ? void 0 : selected;
-			if (route.edit) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(NodeEditor, { node: remote }, remote?.id ?? "new");
-			if (selected === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(NodeList, {});
 			const local = capability.status.data?.node;
-			const target = remote ?? (local?.endpoint ? { localEndpoint: local.endpoint } : void 0);
+			const endpoint = remote?.endpoint ?? local?.endpoint;
+			const target = (0, react.useMemo)(() => remote ? {
+				id: remote.id,
+				revision: remote.revision
+			} : endpoint ? { localEndpoint: endpoint } : void 0, [endpoint, remote]);
+			if (route.edit) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(NodeEditor, {
+				node: remote,
+				guideEndpoint
+			}, remote?.id ?? "new");
+			if (selected === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(NodeList, { guideEndpoint });
 			const edit = selected === "local" ? () => ui.push({
 				name: "settings",
 				page: "plugin"
 			}) : route.writable ? () => ui.replace({
-				name: "admin",
-				edit: true,
-				selected
+				...route,
+				edit: true
 			}) : void 0;
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SettingsPageShell, {
 				title: remote?.name ?? t("Local node"),
-				subtitle: remote?.endpoint ?? local?.endpoint,
+				subtitle: endpoint,
 				actions: edit && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(TextButton, {
 					label: t(selected === "local" ? "Plugin settings" : "Edit node"),
 					onClick: edit
 				}),
-				children: !target ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
+				children: !endpoint || !target ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
 					icon: "devices",
 					title: t("No local node is configured"),
 					text: t("Open plugin settings and enter the local node address.")
-				}) : selected === "local" && admin.tokenConfigured !== true ? capability.status.data?.healthPending ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(SkeletonBlocks, {
-					t,
-					count: 1
-				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(EmptyState, {
-					icon: "key",
-					title: t("An admin token is required"),
-					text: t("Ask the node administrator for the token."),
-					action: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PrimaryButton, {
-						label: t("Set admin token"),
-						onClick: () => ui.push({ name: "secrets" })
-					})
-				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(AdminSection, {
-					t,
+				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(RootAdmin, {
 					target,
-					initialTab: route.tab,
-					openToken: selected === "local" ? () => ui.push({ name: "secrets" }) : void 0,
-					finishGuide: route.tab === "peers" ? () => ui.exitGuide() : void 0
-				}, JSON.stringify(remote ? [remote.id, remote.revision] : [local?.endpoint, local?.nodeId]))
+					finishGuide: guideEndpoint !== void 0 && communitySiteOrigin(endpoint) === guideEndpoint
+				}, JSON.stringify(remote ? [remote.id, remote.revision] : [endpoint, local?.nodeId]))
 			});
 		}
 		// src/client/im/ops/screen.tsx
@@ -24065,19 +23590,15 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"No remote nodes available": "没有可用的远程节点",
 			"Connect this Commons installation to another node before running a capability.": "连接到其他 Commons 节点后，即可运行对方提供的能力。",
 			"Manage node": "节点管理",
-			"Choose a node to manage access, trust and publishing": "选择节点，管理访问授权、信任节点和能力发布",
+			"Add a node or claim administrator access": "添加节点或领取管理员权限",
 			"Select a node": "选择节点",
 			"Add node": "添加节点",
 			"Edit node": "编辑节点",
 			"Save node": "保存节点",
 			"Node name": "节点名称",
-			"Authentication method": "认证方式",
 			"IAM access token": "IAM 访问令牌",
 			"No nodes have been added yet.": "尚未添加节点。",
 			"This node list is read-only. Ask the DSH administrator to enable storage for node connections and credentials.": "节点列表只读。要添加或编辑节点，请联系 DSH 管理员，为当前配置启用节点和凭证存储。",
-			"Leave the token blank to keep the saved credential.": "留空可继续使用此节点已保存的令牌。",
-			"Enter an IAM access token with dsh.admin permission for this node.": "填写此节点签发、具有 dsh.admin 权限的 IAM 访问令牌。",
-			"Enter the token issued by the administrator of this node.": "填写此节点的管理员提供的管理令牌。",
 			"No local node is configured": "尚未配置本机节点",
 			"Open plugin settings and enter the local node address.": "打开插件设置，填写本机节点地址。",
 			"Node saved.": "节点已保存。",
@@ -24093,12 +23614,25 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Could not reach this node. Check its address and ask the node administrator to verify connectivity from DSH.": "无法连接此节点。请核对地址，并请该节点的管理员检查 DSH 宿主到节点的网络连接。",
 			"This address is already saved. Edit the existing node.": "此地址已添加。请返回列表，选择已有节点进行编辑。",
 			"Enter a credential issued for this node and authentication method.": "请填写与此节点和认证方式对应的令牌。",
-			"Some node details are invalid. Check the name, HTTP or HTTPS address, authentication method and token before saving again.": "节点资料无效。请核对名称、HTTP 或 HTTPS 地址、认证方式和令牌，再次保存。",
-			"Node management is turned off": "节点管理尚未开启",
-			"Ask the node administrator to enable management for this DSH profile.": "请联系节点管理员，为当前 DSH 配置启用节点管理。",
-			"An admin token is required": "节点管理需要令牌",
-			"Ask the node administrator for the token.": "请向节点管理员获取令牌。",
-			"Set admin token": "设置管理令牌",
+			"Some node details are invalid. Check the name and HTTP or HTTPS address before saving again.": "节点资料无效。请核对节点名称和 HTTP 或 HTTPS 地址，再次保存。",
+			"Root administrator": "root 管理员",
+			"Claim root administrator": "领取 root 管理员",
+			"Setup code": "领取凭证",
+			"Paste the full line beginning with dsh-setup-.": "粘贴以 dsh-setup- 开头的整行。",
+			"Claiming…": "正在领取…",
+			"If you run this node, open its Docker container logs. Copy the root setup code and paste it below.": "如果此节点由你部署，请打开它的 Docker 容器日志，复制领取凭证并粘贴到下方。",
+			"You are the root administrator": "你已成为 root 管理员",
+			"This DSH profile has full administrator access to this node.": "当前 DSH 配置已获得此节点的完整管理权限。",
+			"Root access has already been claimed": "此节点的 root 管理员权限已被领取",
+			"Open this node in the DSH profile that claimed access, or ask the person who runs the node to help you regain access.": "请用领取权限时的 DSH 配置打开此节点，或联系节点部署者协助恢复访问。",
+			"Root access is unavailable": "此节点暂时无法领取 root 管理员权限",
+			"Ask the person who runs this node to check whether it supports claiming root access and whether setup is enabled.": "请联系节点部署者，确认此节点的版本支持领取 root 管理员权限，并检查部署配置。",
+			"Could not check administrator access": "无法确认管理员权限",
+			"DSH could not read or save root access. Ask the DSH administrator to check credential storage, then try again.": "DSH 无法读取或保存 root 管理员凭证。请联系 DSH 管理员检查凭证存储，再重试。",
+			"Root access requires a secure connection. Update the node address to HTTPS, or use a loopback address if the node runs on this computer.": "领取 root 管理员权限需要安全连接。请在节点地址中使用 HTTPS。如果节点与 DSH 同机运行，也可使用 127.0.0.1 这样的本机地址。",
+			"This address now points to a different node. Ask the person who runs it to confirm the correct address, then reopen the node from the list.": "此地址现在指向另一个节点。请联系节点部署者核对正确的地址，再从列表重新打开节点。",
+			"That setup code was rejected. Copy the current code from this node’s Docker logs and paste it again.": "节点拒绝了领取凭证。请从此节点的 Docker 容器日志中复制当前凭证，再粘贴重试。",
+			"DSH could not confirm administrator access. Check the node status and try again.": "DSH 无法确认管理员权限。请返回节点列表重新打开此节点，再检查领取结果。",
 			"Set the token for the local node": "设置本机节点的管理令牌",
 			Retry: "重试",
 			"Request failed: {message}": "请求失败：{message}",
@@ -24187,7 +23721,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Posting to {group} · Visible to group members": "发送到 {group} · 群成员可见",
 			"To join a community someone else runs, go to Chats. To serve your own community from your computer, start here.": "想加入别人办的社区，可以直接去聊天。想用自己的电脑提供社区服务，可以从这里开始。",
 			"Members connect to a site address. A Commons node on your computer runs the site. A service package groups the communities and rooms managed by one account.": "成员通过站点地址访问社区。电脑上的 Commons 节点为站点提供服务。同一个账号管理的一组社区和房间放在一个服务包里。",
-			"The package owner manages communities. The node administrator manages trusted nodes.": "服务包所属人管理社区。节点管理员管理信任节点。",
+			"The package owner manages communities. The root administrator manages the node.": "服务包所属人管理社区。root 管理员管理节点。",
 			"Walk through a demo": "查看开站演示",
 			"Work on my computer": "在我的电脑上操作",
 			"Hosting demo": "开站演示",
@@ -24209,7 +23743,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"A new package can be empty. Create communities and rooms after verifying operations.": "新服务包可以是空的。验证运营权限后，就可以用它创建社区和房间。",
 			"Package operations verified": "服务包运营权限已验证",
 			"The owner verifies a passkey on the community site. The package then offers an operations audit and community creation.": "所属人在社区站点用通行密钥验证身份后，可以打开服务包的运营审计，或用这个包新建社区。",
-			"Read succeeded · 0 trusted nodes": "读取成功 · 0 个信任节点",
 			"The node uses its own admin credential. A community operator verifies separately on the site.": "节点管理使用专用凭证。社区运营权限需要在站点单独验证。",
 			"Use a computer you manage that runs both DSH and the community services. When it is off, members cannot reach the site.": "在你管理的同一台电脑上运行 DSH 和社区服务。电脑关机时，成员连不上站点。",
 			"Operating system": "操作系统",
@@ -24259,21 +23792,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Read back by the Host for this site and account": "Host 已按当前站点和账号回读",
 			"The Host has not found this package for the current site account.": "Host 未在当前站内账号下读到此包。",
 			"Change the site address": "修改站点地址",
-			"The signing key proves that you manage this node. Put the path to the file in Node signing key file. Keep the file itself in a private directory on the computer running DSH.": "签名密钥用来证明你管理这个节点。请把文件路径填入「节点签名密钥文件」。密钥文件保存在 DSH 所在电脑的私密目录。",
-			"Copy the signing key to a new private file": "复制签名密钥到新的私密文件",
-			"Run these lines in the same terminal from the project folder. Verify the directory permissions command succeeded before copying the key. The last line prints the full file path.": "在同一个项目终端逐行运行。先确认私密目录设置成功，再复制密钥。最后一行显示密钥文件的完整路径。",
-			"In Plugin settings, enter the site address and the full key path. Under Advanced settings, enable node administration. For the default deployment choose Admin token and keep the credential name DSH_COMMONS_ADMIN_TOKEN. Then save the settings.": "在「插件设置」填写站点地址与完整密钥路径，在「高级设置」勾选「启用节点管理」。默认部署选「管理令牌」，沿用凭证名 DSH_COMMONS_ADMIN_TOKEN，再保存设置。",
-			"A credential name identifies where this profile stores the token.": "凭证名是当前配置存放令牌的位置名称。",
-			"After settings reload, expand Admin token. Privately open .data/community/compose.env in a local editor and copy the value after DSH_ADMIN_TOKEN=. Paste it into New admin token and choose Save token.": "设置重载后展开「管理令牌」。用本地编辑器私下打开 .data/community/compose.env，只复制 DSH_ADMIN_TOKEN 等号右边的值。填入「新管理令牌」，再点「保存令牌」。",
-			"Example credential name and token": "凭证名与令牌示例",
-			"If the node uses IAM": "使用 IAM 的站点",
-			"Select IAM for admin authentication and save the settings. In the same token form, save a short-lived token issued by your administrator with dsh.admin permission.": "管理身份验证方式选 IAM 并保存设置。用同一个只写表单保存管理员签发的、具有 dsh.admin 权限的短期令牌。",
-			"After Token configured appears, go to My profile → Commons → Manage node → Local node → Trusted nodes. The Host must successfully read the list, even if the list is empty.": "看到「令牌已设置」后，打开「我的 → Commons → 节点管理 → 本机节点 → 信任节点」。Host 成功读到列表即通过，空列表也算成功。",
-			"The configured local node differs from the guide’s site address. Check the address before reading Trusted nodes.": "已配置的本机节点地址与向导中的站点地址不同。请先核对地址，再读取信任节点。",
-			"Refresh node and credential status": "刷新节点与凭证状态",
-			"If the settings or credential store is read-only, ask the administrator of this DSH installation. Disable node administration to close the local controls. Remove token clears the value stored in this profile. The issuer handles revocation and rotation.": "设置或凭证存储只读时，请联系这台 DSH 的管理者。关闭节点管理会关闭本机入口。「移除令牌」会清除本配置中保存的值。需要撤销或轮换令牌时，由签发方处理。",
-			"Node administration verified": "节点管理已验证",
-			"The node rejected this credential. Save a valid admin token and retry Trusted nodes.": "节点拒绝了当前凭证。请保存有效的管理令牌，再重试「信任节点」。"
+			"In Node management, choose the node at this address or add it. Follow the instructions in the node panel to claim root administrator access.": "打开「节点管理」，选择此地址的节点或添加该节点。按节点面板中的提示领取 root 管理员权限。",
+			"Open node management": "打开节点管理"
 		};
 		/** Panel + community-IM Chinese dictionary. */
 		const ZH = {
@@ -24386,7 +23906,6 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			Grants: "授权",
 			Peers: "节点",
 			Audit: "审计",
-			Publishing: "发布",
 			"No grants returned.": "没有授权记录。",
 			"No peers returned.": "没有节点记录。",
 			"No audit records returned.": "没有审计记录。",
@@ -24394,16 +23913,13 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			Subject: "主体",
 			"Capability id": "能力 id",
 			"Scopes (comma separated)": "范围（逗号分隔）",
-			"Expires at (ISO 8601, optional)": "过期时间（ISO 8601，可选）",
 			Revoke: "撤销",
 			"Upsert peer": "写入节点",
 			"Node id": "节点 id",
 			Name: "名称",
 			Endpoint: "端点",
 			"Public key JWK (JSON)": "公钥 JWK（JSON）",
-			"Trust level": "信任级别",
 			"Publish manifest (JSON)": "发布 manifest（JSON）",
-			"Retire capability": "下架能力",
 			"IM publish": "IM 发布",
 			"Channel id": "频道 id",
 			"Peer node id": "peer 节点 id",
@@ -24411,58 +23927,12 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			Action: "操作",
 			"JSON body": "JSON 请求体",
 			Run: "执行",
-			"Request completed.": "请求完成。",
-			"Node management sections": "节点管理分类",
-			"Access grants": "访问授权",
-			"Trusted nodes": "信任节点",
-			"Call history": "调用记录",
-			"Choose which identities can run a capability on this node.": "控制哪些身份可以调用此节点的能力。",
-			"Review which nodes you trust and what they can do.": "查看此节点信任的其他节点及其权限。",
-			"Review recent requests and whether they were allowed.": "查看近期请求及其执行结果。",
-			"Publish or retire a capability, or share the catalog with an IM chat.": "发布、下架能力，或将能力目录分享至 IM 会话。",
-			"New access grant": "新建授权",
-			"Grant access": "确认授权",
-			"Who gets access (identity ID)": "授权对象（身份 ID）",
-			"Capability ID": "能力 ID",
-			"Allowed permissions (comma separated)": "允许的权限（逗号分隔）",
-			"Granted to": "授权给",
-			Expires: "到期时间",
-			"No expiration": "不过期",
-			"Grant ID": "授权 ID",
-			"Granted at": "授权时间",
-			"Unknown capability": "未知能力",
-			"No access grants yet.": "还没有访问授权。",
 			Revoked: "已撤销",
-			"Unknown node": "未知节点",
-			"No trusted nodes yet.": "还没有信任节点。",
-			"Add or update a trusted node": "添加或更新信任节点",
-			"Save trusted node": "保存信任节点",
-			"Revoke trust": "撤销信任",
 			"Node ID": "节点 ID",
 			"Node address": "节点地址",
-			"Node address (URL)": "节点地址（URL）",
-			"Node public key (JWK JSON)": "节点公钥（JWK JSON）",
-			"Allow this node to": "允许该节点",
-			"Read the catalog": "读取能力目录",
-			"Read the catalog and run capabilities": "读取目录并调用能力",
-			"Added at": "添加时间",
-			"No requests recorded yet.": "还没有请求记录。",
-			Permissions: "权限",
-			Result: "结果",
-			Time: "时间",
-			Decision: "授权判定",
 			succeeded: "成功",
 			denied: "已拒绝",
 			failed: "失败",
-			"Publishing action": "要执行的操作",
-			"Publish capability": "发布能力",
-			"Capability manifest (JSON)": "能力清单（JSON）",
-			"Publish catalog to a chat": "将能力目录发布到会话",
-			"Destination chat ID": "目标会话 ID",
-			"Receiving node ID": "接收节点 ID",
-			"Peer saved: {nodeId}": "已保存节点：{nodeId}",
-			"Grant saved: {grantId}": "已保存授权：{grantId}",
-			"Capability {id}@{version}: {status}": "能力 {id}@{version}：{status}",
 			"Admin token": "管理令牌",
 			"Token configured": "令牌已设置",
 			"Token missing": "尚未设置令牌",

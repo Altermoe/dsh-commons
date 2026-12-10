@@ -3,11 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DshError } from '@dsh-commons/protocol';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  ManagedNodes,
-  managedNodeWriteSchema,
-  type ManagedNodeConnection,
-} from './managed-nodes.js';
+import { ManagedNodes, managedNodeWriteSchema } from './managed-nodes.js';
 import { FakeCredentialStore } from './testing/fake-dsh.js';
 
 const first = {
@@ -22,7 +18,7 @@ const second = {
   auth: 'iam',
   token: 'credential-B',
 } as const;
-const verify = async (_connection: ManagedNodeConnection) => {};
+const verify = async () => {};
 
 describe('managed node storage', () => {
   let dir: string;
@@ -60,7 +56,7 @@ describe('managed node storage', () => {
 
   it('requires explicit credentials for a different destination or auth method and verifies them before committing', async () => {
     const a = await registry.save(first, verify);
-    const probe = vi.fn(async (target: ManagedNodeConnection) => {
+    const probe = vi.fn<Parameters<ManagedNodes['save']>[1]>(async (target) => {
       if (target.token !== second.token)
         throw new DshError('UNAUTHENTICATED', 'Request a valid token.');
     });
@@ -106,17 +102,24 @@ describe('managed node storage', () => {
     expect(store.values.size).toBe(0);
   });
 
-  it('requires writable profile and credential storage and a credential for new nodes', async () => {
-    for (const noStorage of [
-      new ManagedNodes({}, () => store),
-      new ManagedNodes({ dir }, () => undefined),
-    ]) {
-      expect(await noStorage.list()).toEqual({ nodes: [], writable: false });
-      await expect(noStorage.save(first, verify)).rejects.toThrow();
-    }
-    await expect(registry.save({ ...first, token: undefined }, verify)).rejects.toMatchObject({
-      code: 'BAD_REQUEST',
+  it('saves a verified connection without a management credential or credential store', async () => {
+    const noDirectory = new ManagedNodes({}, () => store);
+    expect(await noDirectory.list()).toEqual({ nodes: [], writable: false });
+    await expect(noDirectory.save(first, verify)).rejects.toThrow();
+    const noCredentials = new ManagedNodes({ dir }, () => undefined);
+    await expect(noCredentials.save(first, verify)).rejects.toMatchObject({
+      code: 'COMMONS_PLUGIN_CREDENTIALS_UNAVAILABLE',
     });
+    const nodeId = `dsh:${'a'.repeat(43)}`;
+    const saved = await noCredentials.save({ ...first, token: undefined }, async () => nodeId);
+    expect(await noCredentials.list()).toEqual({ nodes: [saved], writable: true });
+    expect(saved).toMatchObject({ nodeId, endpoint: first.endpoint });
+    await expect(noCredentials.rootCredential(first.endpoint, nodeId, true)).rejects.toMatchObject({
+      code: 'COMMONS_PLUGIN_CREDENTIALS_UNAVAILABLE',
+    });
+  });
+
+  it('rejects invalid node addresses and authentication methods', () => {
     for (const endpoint of [
       'file:///tmp',
       'https://user:secret@example.test',

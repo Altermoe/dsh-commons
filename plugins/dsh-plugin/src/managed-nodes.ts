@@ -1,8 +1,8 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join } from 'node:path';
 import { CommonsPluginError, type CredentialStoreLike } from '@dsh-commons/dsh-adapter';
-import { DshError, sha256Hex } from '@dsh-commons/protocol';
+import { DshError, nodeIdSchema, nodeRootCredentialSchema, sha256Hex } from '@dsh-commons/protocol';
 import { z } from 'zod';
 
 const endpoint = z
@@ -21,11 +21,16 @@ const nodeSchema = z.strictObject({
   name: z.string().trim().min(1).max(120),
   endpoint,
   auth: z.enum(['token', 'iam']),
+  nodeId: nodeIdSchema.optional(),
 });
 const registrySchema = z.strictObject({ version: z.literal(1), nodes: z.array(nodeSchema) });
 export const managedNodeWriteSchema = nodeSchema
+  .omit({ nodeId: true })
   .partial({ id: true, revision: true })
-  .extend({ token: z.string().trim().min(1).max(4096).optional() })
+  .extend({
+    auth: nodeSchema.shape.auth.default('token'),
+    token: z.string().trim().min(1).max(4096).optional(),
+  })
   .refine((node) => (node.id === undefined) === (node.revision === undefined), {
     message: 'Reload the node list and edit the current version of this node.',
   });
@@ -34,9 +39,11 @@ export type ManagedNodeWrite = z.output<typeof managedNodeWriteSchema>;
 export type ManagedNodeConnection = Pick<ManagedNode, 'name' | 'endpoint' | 'auth'> & {
   token: string;
 };
+type NodeToVerify = Omit<ManagedNodeConnection, 'token'> & { token?: string; nodeId?: string };
 
 // DSH may briefly have two live plugin instances for the same profile during reload.
 const pendingWrites = new Map<string, Promise<ManagedNode>>();
+const pendingRootWrites = new Map<string, Promise<string>>();
 
 function credentialKey(file: string, revision: string): string {
   return `DSH_COMMONS_MANAGED_NODE_${sha256Hex(file + revision).toUpperCase()}`;
@@ -84,30 +91,35 @@ export class ManagedNodes {
 
   async list(): Promise<{ nodes: ManagedNode[]; writable: boolean }> {
     if (!this.file) return { nodes: [], writable: false };
-    const nodes = await this.read(this.file);
-    const store = this.credentials();
-    const info = await store
-      ?.describe(credentialKey(this.file, nodes[0]?.revision ?? 'NEW'))
-      .catch(() => null);
-    return { nodes, writable: info?.writable === true };
+    return { nodes: await this.read(this.file), writable: true };
+  }
+
+  async target(id: string, revision: string): Promise<ManagedNode> {
+    if (!this.file) throw storageError();
+    return findNode(await this.read(this.file), id, revision);
   }
 
   async connection(id: string, revision: string): Promise<ManagedNodeConnection> {
+    const connection = await this.savedConnection(id, revision);
+    if (!connection) throw credentialError();
+    return connection;
+  }
+
+  async savedConnection(id: string, revision: string): Promise<ManagedNodeConnection | undefined> {
     if (!this.file) throw storageError();
-    const node = findNode(await this.read(this.file), id, revision);
+    const node = await this.target(id, revision);
     const token = await this.tokenFor(this.file, node);
-    return { name: node.name, endpoint: node.endpoint, auth: node.auth, token };
+    return token ? { name: node.name, endpoint: node.endpoint, auth: node.auth, token } : undefined;
   }
 
   async save(
     input: ManagedNodeWrite,
-    verify: (connection: ManagedNodeConnection) => Promise<void>,
+    verify: (connection: NodeToVerify) => Promise<string | void>,
   ): Promise<ManagedNode> {
     const change = managedNodeWriteSchema.parse(input);
     const file = this.file;
     if (!file) throw storageError();
     const store = this.credentials();
-    if (!store) throw credentialError();
     const previous = pendingWrites.get(file);
     const result = (previous?.catch(() => undefined) ?? Promise.resolve()).then(async () => {
       const nodes = await this.read(file);
@@ -115,21 +127,35 @@ export class ManagedNodes {
       if (nodes.some((node) => node.id !== existing?.id && node.endpoint === change.endpoint))
         throw new DshError('BAD_REQUEST', 'This address is already saved. Edit the existing node.');
       let token = change.token;
-      if (!token) {
-        if (!existing || change.endpoint !== existing.endpoint || change.auth !== existing.auth)
+      if (!token && existing) {
+        if (change.endpoint === existing.endpoint && change.auth === existing.auth) {
+          token = await this.tokenFor(file, existing);
+          if (!token && !existing.nodeId) throw credentialError();
+        } else if (!existing.nodeId) {
           throw new DshError(
             'BAD_REQUEST',
             'Enter a credential issued for this node and authentication method.',
           );
-        token = await this.tokenFor(file, existing);
+        }
       }
       const connection = { name: change.name, endpoint: change.endpoint, auth: change.auth };
-      await verify({ ...connection, token });
-      const next = { ...connection, id: existing?.id ?? randomUUID(), revision: randomUUID() };
+      if (token && !store) throw credentialError();
+      const pinned = existing?.endpoint === change.endpoint ? existing.nodeId : undefined;
+      const nodeId = await verify({
+        ...connection,
+        ...(token ? { token } : {}),
+        ...(pinned ? { nodeId: pinned } : {}),
+      });
+      const next = {
+        ...connection,
+        id: existing?.id ?? randomUUID(),
+        revision: randomUUID(),
+        ...(nodeId ? { nodeId } : {}),
+      };
       const key = credentialKey(file, next.revision);
       // A unique credential per revision keeps the previous endpoint/token pair usable until rename commits.
       try {
-        await store.set(key, token);
+        if (token) await store!.set(key, token);
       } catch {
         throw credentialError();
       }
@@ -145,13 +171,13 @@ export class ManagedNodes {
         });
         await rename(temp, file);
       } catch {
-        await store.unset(key).catch(() => undefined);
+        if (token) await store?.unset(key).catch(() => undefined);
         throw storageError();
       } finally {
         await unlink(temp).catch(() => undefined);
       }
       if (existing)
-        await store.unset(credentialKey(file, existing.revision)).catch(() => undefined);
+        await store?.unset(credentialKey(file, existing.revision)).catch(() => undefined);
       return next;
     });
     pendingWrites.set(file, result);
@@ -159,6 +185,44 @@ export class ManagedNodes {
       return await result;
     } finally {
       if (pendingWrites.get(file) === result) pendingWrites.delete(file);
+    }
+  }
+
+  async rootCredential(endpoint: string, nodeId: string, create: true): Promise<string>;
+  async rootCredential(endpoint: string, nodeId: string): Promise<string | undefined>;
+  async rootCredential(
+    endpoint: string,
+    nodeId: string,
+    create = false,
+  ): Promise<string | undefined> {
+    const store = this.credentials();
+    if (!this.file || !store) {
+      if (create) throw credentialError();
+      return undefined;
+    }
+    const address = new URL(endpoint).href.replace(/\/+$/, '');
+    const key = `DSH_COMMONS_NODE_ROOT_${sha256Hex(JSON.stringify([this.file, address, nodeId])).toUpperCase()}`;
+    const read = async () =>
+      nodeRootCredentialSchema.safeParse((await store.resolve(key))?.value).data;
+    try {
+      const pending = pendingRootWrites.get(key);
+      if (pending) return await pending;
+      if (!create) return await read();
+      const writing = read().then(async (existing) => {
+        if (existing) return existing;
+        const credential = `dsh-root-${randomBytes(32).toString('base64url')}`;
+        await store.set(key, credential);
+        if ((await read()) !== credential) throw credentialError();
+        return credential;
+      });
+      pendingRootWrites.set(key, writing);
+      try {
+        return await writing;
+      } finally {
+        pendingRootWrites.delete(key);
+      }
+    } catch {
+      throw credentialError();
     }
   }
 
@@ -172,11 +236,10 @@ export class ManagedNodes {
     }
   }
 
-  private async tokenFor(file: string, node: ManagedNode): Promise<string> {
+  private async tokenFor(file: string, node: ManagedNode): Promise<string | undefined> {
     const result = await this.credentials()
       ?.resolve(credentialKey(file, node.revision))
       .catch(() => null);
-    if (!result?.value) throw credentialError();
-    return result.value;
+    return result?.value || undefined;
   }
 }

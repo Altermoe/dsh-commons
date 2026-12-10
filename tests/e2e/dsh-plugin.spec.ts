@@ -715,11 +715,12 @@ describe('session-scoped capability tools', () => {
 });
 
 describe('admin routes', () => {
-  it('is not registered when admin mode is off', async () => {
+  it('keeps connection and root setup routes available when legacy admin mode is off', async () => {
     const host = await applyPlugin({ config: pluginConfig() });
     try {
       expect(host.hasRoute(ADMIN_PATH)).toBe(false);
-      expect(host.hasRoute(ADMIN_PATH + '/nodes')).toBe(false);
+      expect(host.hasRoute(ADMIN_PATH + '/nodes')).toBe(true);
+      expect(host.hasRoute(ADMIN_PATH + '/root')).toBe(true);
       const response = await host.callJson<ErrorBody>(ADMIN_PATH, {
         method: 'POST',
         body: { action: 'grants.list' },
@@ -1113,7 +1114,8 @@ describe('tolerant startup', () => {
       expect(host.hasRoute(INVOKE_PATH)).toBe(true);
       expect(host.hasRoute(SECRETS_PATH)).toBe(true);
       expect(host.hasRoute(ADMIN_PATH)).toBe(false);
-      expect(host.hasRoute(ADMIN_PATH + '/nodes')).toBe(false);
+      expect(host.hasRoute(ADMIN_PATH + '/nodes')).toBe(true);
+      expect(host.hasRoute(ADMIN_PATH + '/root')).toBe(true);
 
       const requests: [string, Record<string, unknown>][] = [
         [CATALOG_PATH, { action: 'local' }],

@@ -1,7 +1,7 @@
 /**
  * Capability-channel screens: read-only channel post, enable action, channel
  * hero/info page and the padded wrappers around the pre-existing capability
- * sections (tools/invoke/admin).
+ * sections (tools and invoke).
  * @module
  */
 
@@ -39,7 +39,6 @@ export const CAPABILITY_CSS = `
 .dshc-im-commons-fields[hidden]{display:none}
 .dshc-im-commons-check{display:flex;align-items:center;gap:6px;padding-bottom:8px;cursor:pointer}
 .dshc-im-commons-check>input{accent-color:var(--dshc-im-accent)}
-.dshc-im-commons-tabs .dshc-im-chips{flex-wrap:wrap;padding:0}
 .dshc-im-channelhero{
   display:flex;flex:none;flex-direction:column;align-items:center;gap:6px;
   padding:18px 16px 10px;text-align:center;
