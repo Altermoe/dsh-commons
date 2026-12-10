@@ -191,7 +191,7 @@ function closingBrace(css: string, openIndex: number): number {
  * selector and must not be read as one. The artifact keeps the CSS as
  * interpolated template literals, so breakpoint numbers are not literals there;
  * the source-level values are pinned by `responsive.spec.ts`. Here the shape
- * matters: density and split queries, each scoped to the panel root.
+ * matters: density, split and community shortcut queries, each scoped to the panel root.
  */
 function containerBlocks(css: string): ContainerBlock[] {
   const blocks: ContainerBlock[] = [];
@@ -587,7 +587,7 @@ describe('DSH Commons client stylesheet contract', () => {
     expect(source).toMatch(/container\s*:[^;]{1,160}?\/\s*inline-size/);
     const css = source.replace(/\/\*[\s\S]*?\*\//g, '');
     const blocks = containerBlocks(css);
-    expect(blocks).toHaveLength(7);
+    expect(blocks).toHaveLength(8);
     const maxBands = blocks.filter((block) => block.header.includes('(max-width:'));
     const minBands = blocks.filter((block) => block.header.includes('(min-width:'));
     expect(maxBands).toHaveLength(2);
@@ -605,6 +605,14 @@ describe('DSH Commons client stylesheet contract', () => {
       const query = blocks.find((block) => block.header.startsWith(`@container ${pane} `));
       expect(query?.selectors.length).toBeGreaterThan(0);
     }
+    expect(source).toContain('container:dshc-community / inline-size');
+    const community = blocks.find((block) =>
+      block.header.startsWith('@container dshc-community (inline-size < '),
+    );
+    expect(community?.selectors).toEqual([
+      '.dshc-root .dshc-im-community-panel .dshc-im-quick:has(>.dshc-im-quick__btn:nth-child(3))',
+      '.dshc-root .dshc-im-community-panel .dshc-im-quick__btn:nth-child(3):last-child',
+    ]);
     const selectors = blocks.flatMap((block) => block.selectors);
     expect(selectors.length).toBeGreaterThan(40);
     for (const block of [...maxBands, ...minBands])

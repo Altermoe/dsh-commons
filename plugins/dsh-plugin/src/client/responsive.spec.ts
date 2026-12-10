@@ -7,7 +7,11 @@
  * host page, so every selector of every band block is checked.
  */
 import { describe, expect, it } from 'vitest';
-import { PANEL_BREAKPOINTS, SPLIT_LAYOUT_BREAKPOINT } from './layout.js';
+import {
+  COMMUNITY_SHORTCUT_ROW_WIDTH,
+  PANEL_BREAKPOINTS,
+  SPLIT_LAYOUT_BREAKPOINT,
+} from './layout.js';
 import { PANEL_CONTAINER_NAME, RESPONSIVE_CSS } from './responsive.js';
 import { PANEL_CSS } from './styles.js';
 import { UNO_CSS } from './uno.generated.js';
@@ -80,6 +84,7 @@ const SPLIT_HEADERS = [
   `@container dshc-im-section (inline-size < ${PANEL_BREAKPOINTS.regular}px){`,
   `@container dshc-im-main (inline-size < ${PANEL_BREAKPOINTS.regular}px){`,
 ] as const;
+const COMMUNITY_HEADER = `@container dshc-community (inline-size < ${COMMUNITY_SHORTCUT_ROW_WIDTH}px){`;
 
 /**
  * The layer as parsed: comments carry no selector, so they are removed before
@@ -101,7 +106,11 @@ describe('RESPONSIVE_CSS', () => {
       expect(RESPONSIVE_CSS).toContain(query);
     }
     const blocks = containerBlocks(PARSED_CSS);
-    expect(blocks.map((block) => block.header)).toEqual([...EXPECTED_HEADERS, ...SPLIT_HEADERS]);
+    expect(blocks.map((block) => block.header)).toEqual([
+      ...EXPECTED_HEADERS,
+      ...SPLIT_HEADERS,
+      COMMUNITY_HEADER,
+    ]);
   });
 
   it('orders compact before mini so the narrower band wins the cascade', () => {
@@ -118,7 +127,7 @@ describe('RESPONSIVE_CSS', () => {
 
   it('scopes every selector to the panel root', () => {
     const blocks = containerBlocks(PARSED_CSS);
-    expect(blocks).toHaveLength(EXPECTED_HEADERS.length + SPLIT_HEADERS.length);
+    expect(blocks).toHaveLength(EXPECTED_HEADERS.length + SPLIT_HEADERS.length + 1);
     for (const block of blocks.slice(0, EXPECTED_HEADERS.length)) {
       expect(block.selectors.length).toBeGreaterThan(10);
     }
