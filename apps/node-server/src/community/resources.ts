@@ -103,8 +103,22 @@ export async function getSpace(tx: Queryable, spaceId: string, actor?: string) {
   return space;
 }
 
-export async function manageSpace(tx: Queryable, space: Space, actor: string) {
-  if (!(await canManageSpace(tx, space, actor))) throw forbidden();
+export function hasRootSpaceAccess(
+  space: Pick<Space, 'package_state' | 'member_state'>,
+  rootOperator: boolean,
+) {
+  return rootOperator && space.package_state === 'active' && space.member_state === 'active';
+}
+
+export async function manageSpace(
+  tx: Queryable,
+  space: Space,
+  actor: string,
+  rootOperator = false,
+) {
+  if (!hasRootSpaceAccess(space, rootOperator) && !(await canManageSpace(tx, space, actor))) {
+    throw forbidden();
+  }
 }
 
 export async function canManageSpace(

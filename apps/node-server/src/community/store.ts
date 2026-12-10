@@ -4,7 +4,7 @@ import { sql, type SQL } from 'drizzle-orm';
 import type { z } from 'zod';
 import type { Database } from '../db/db.service.js';
 
-export type Queryable = Pick<Database, 'execute'>;
+export type Queryable = Pick<Database, 'execute' | 'select'>;
 
 export async function rows<T>(db: Queryable, statement: SQL): Promise<T[]> {
   const result = await db.execute(statement);

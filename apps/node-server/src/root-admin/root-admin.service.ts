@@ -11,7 +11,7 @@ import { Inject, Injectable, Logger, type OnApplicationBootstrap } from '@nestjs
 import { eq } from 'drizzle-orm';
 import { APP_CONFIG } from '../common/tokens.js';
 import type { AppConfig } from '../config/env.js';
-import { DbService } from '../db/db.service.js';
+import { DbService, type Database } from '../db/db.service.js';
 import { nodeRootAdmins } from '../db/schema.js';
 import { IdentityService } from '../identity/identity.service.js';
 
@@ -54,9 +54,9 @@ export class NodeRootAdminService implements OnApplicationBootstrap {
     };
   }
 
-  async authorizes(credential: string): Promise<boolean> {
+  async authorizes(credential: string, db?: Pick<Database, 'select'>): Promise<boolean> {
     if (!this.enabled || !nodeRootCredentialSchema.safeParse(credential).success) return false;
-    const digest = await this.claimedDigest();
+    const digest = await this.claimedDigest(db);
     return digest !== undefined && matches(sha256Hex(credential), digest);
   }
 
@@ -108,8 +108,10 @@ export class NodeRootAdminService implements OnApplicationBootstrap {
     return `dsh-setup-${proof}`;
   }
 
-  private async claimedDigest(): Promise<string | undefined> {
-    const [record] = await this.database.db
+  private async claimedDigest(
+    db: Pick<Database, 'select'> = this.database.db,
+  ): Promise<string | undefined> {
+    const [record] = await db
       .select({ digest: nodeRootAdmins.credentialDigest })
       .from(nodeRootAdmins)
       .where(eq(nodeRootAdmins.nodeId, this.identity.nodeId));

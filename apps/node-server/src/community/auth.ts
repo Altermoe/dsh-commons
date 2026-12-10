@@ -13,6 +13,7 @@ import {
 import { sql } from 'drizzle-orm';
 import { APP_CONFIG } from '../common/tokens.js';
 import type { AppConfig } from '../config/env.js';
+import { NodeRootAdminService } from '../root-admin/root-admin.service.js';
 import { DbService } from '../db/db.service.js';
 import { IdentityService } from '../identity/identity.service.js';
 import {
@@ -34,6 +35,10 @@ export type Session = {
   id: string;
   account_id: string;
   access_until: Date;
+};
+export type CommunityOperatorCredentials = {
+  operatorDigest?: string;
+  rootCredential?: string;
 };
 type Device = {
   digest: string;
@@ -76,6 +81,7 @@ export class CommunityAuth {
     private readonly database: DbService,
     private readonly identity: IdentityService,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
+    private readonly rootAdmin: NodeRootAdminService,
   ) {}
 
   private get db() {
@@ -143,6 +149,10 @@ export class CommunityAuth {
       ))
     )
       throw stepUp();
+  }
+
+  rootOperator(db: Queryable, credential?: string) {
+    return credential ? this.rootAdmin.authorizes(credential, db) : false;
   }
 
   async start(mode: DeviceMode, label: string, accessToken?: string, operatorToken?: string) {

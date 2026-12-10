@@ -12,6 +12,7 @@ import * as wire from './wire.js';
 
 export type Site = Awaited<ReturnType<CommunitySites['verify']>>;
 export type VerifiedSession = { site: Site; session: wire.AccountSession };
+export type RootCredentialLookup = (origin: string, nodeId: string) => Promise<string | undefined>;
 type Handoff = z.infer<typeof wire.device> & {
   nodeId: string;
   mode: wire.DeviceMode;
@@ -28,6 +29,7 @@ export class CommunitySites {
   constructor(
     readonly network: CommunityNetwork,
     readonly storage: CommunityStorage,
+    private readonly rootCredential?: RootCredentialLookup,
   ) {}
 
   async verify(origin: string, allowAlias = false) {
@@ -40,7 +42,13 @@ export class CommunitySites {
       descriptor.nodeId !== nodeIdFromPublicKey(descriptor.publicKey)
     )
       throw new DshError('IM_COMMUNITY_UNVERIFIED', 'Invalid community node description');
-    return { origin, nodeId: descriptor.nodeId, publicKey: descriptor.publicKey, directory };
+    return {
+      origin,
+      nodeId: descriptor.nodeId,
+      publicKey: descriptor.publicKey,
+      directory,
+      rootOperator: descriptor.server?.features.includes('community.root-operator') === true,
+    };
   }
 
   assertPin(site: Site, stored?: StoredSite) {
@@ -114,7 +122,7 @@ export class CommunitySites {
   }
 
   async readSnapshot(auth: VerifiedSession) {
-    const snapshot = await this.call(auth.site, '/me', wire.snapshot, { auth });
+    const snapshot = await this.call(auth.site, '/me', wire.snapshot, { auth, rootOperator: true });
     if (
       snapshot.account.id !== auth.session.accountId ||
       snapshot.sessionId !== auth.session.sessionId
@@ -264,14 +272,24 @@ export class CommunitySites {
       data?: unknown;
       auth?: VerifiedSession;
       key?: string;
+      rootOperator?: boolean;
     } = {},
   ) {
     const body = options.data === undefined ? undefined : Buffer.from(JSON.stringify(options.data));
+    const headers = options.auth ? this.headers(options.auth) : undefined;
+    const root =
+      options.rootOperator &&
+      site.rootOperator &&
+      options.auth?.site === site &&
+      headers?.['x-dsh-operator-token']
+        ? await this.rootCredential?.(site.origin, site.nodeId).catch(() => undefined)
+        : undefined;
     const response = await this.network.request(address(`${site.origin}/v1/community${path}`), {
       method: options.method,
       body,
       headers: {
-        ...(options.auth ? this.headers(options.auth) : {}),
+        ...headers,
+        ...(root ? { 'x-dsh-admin-token': root } : {}),
         ...(body ? { 'content-type': 'application/json' } : {}),
         ...(options.key ? { 'idempotency-key': options.key } : {}),
       },

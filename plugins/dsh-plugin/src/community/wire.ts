@@ -54,6 +54,7 @@ export const space = z.object({
   packageState,
   memberCount: count.optional(),
   canManage: z.boolean().optional(),
+  canManageRooms: z.boolean().optional(),
 });
 export const attachment = z.object({
   id,

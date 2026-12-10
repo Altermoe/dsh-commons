@@ -5085,7 +5085,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("figcaption", { children: t({
 					discovery: "An index recommends a community. Join a group in that community to chat.",
 					chat: "Send a message in Seedling Lounge. Sprout, the practice helper, replies in the same group.",
-					hosting: "The package owner manages communities. The root administrator manages the node."
+					hosting: "The package owner manages the service package. The root administrator manages the node."
 				}[kind]) })]
 			});
 		}
@@ -5203,7 +5203,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 				admin: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: t("Root administrator") }),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("This DSH profile has full administrator access to this node.") }),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("The node uses its own admin credential. A community operator verifies separately on the site.") })
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("Root administrators can manage communities they have joined after verifying with a passkey on the site.") })
 				] })
 			};
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
@@ -20797,7 +20797,8 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 		const NODE_SERVER_FEATURES = {
 			"node.root-admin": "0.1.0",
 			"node.settings": "0.1.0",
-			"community.operator-grants": "0.1.0"
+			"community.operator-grants": "0.1.0",
+			"community.root-operator": "0.1.0"
 		};
 		const versionPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
 		function serverVersionAtLeast(current, required) {
@@ -21464,7 +21465,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			const currentCommunity = communityForChat(state, chat.id);
 			const currentId = currentCommunity?.id ?? "";
 			const targetId = destination ?? currentId;
-			const canMove = currentCommunity === void 0 || (chat.site ? currentCommunity.canManage : currentCommunity.canAddChats);
+			const canMove = currentCommunity === void 0 || (chat.site ? currentCommunity.canManageRooms ?? currentCommunity.canManage : currentCommunity.canAddChats);
 			const destinations = state.communities.filter((entry) => entry.canAddChats && (!chat.site || entry.site === chat.site));
 			const editable = title.trim() !== "" && (title.trim() !== chat.title || description.trim() !== (chat.description ?? "") || kind !== chat.kind || color !== chat.color);
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Section, {
@@ -24586,7 +24587,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"Posting to {group} · Visible to group members": "发送到 {group} · 群成员可见",
 			"To join a community someone else runs, go to Chats. To serve your own community from your computer, start here.": "想加入别人办的社区，可以直接去聊天。想用自己的电脑提供社区服务，可以从这里开始。",
 			"Members connect to a site address. A Commons node on your computer runs the site. A service package groups the communities and rooms managed by one account.": "成员通过站点地址访问社区。电脑上的 Commons 节点为站点提供服务。同一个账号管理的一组社区和房间放在一个服务包里。",
-			"The package owner manages communities. The root administrator manages the node.": "服务包所属人管理社区。root 管理员管理节点。",
+			"The package owner manages the service package. The root administrator manages the node.": "服务包所属人管理服务包。root 管理员管理节点。",
 			"Walk through a demo": "查看开站演示",
 			"Work on my computer": "在我的电脑上操作",
 			"Hosting demo": "开站演示",
@@ -24608,7 +24609,7 @@ button.dshc-im-person:hover{background:var(--dsw-alias-interactive-bg-hover)}
 			"A new package can be empty. Create communities and rooms after verifying operations.": "新服务包可以是空的。验证运营权限后，就可以用它创建社区和房间。",
 			"Package operations verified": "服务包运营权限已验证",
 			"The owner verifies a passkey on the community site. The package then offers an operations audit and community creation.": "所属人在社区站点用通行密钥验证身份后，可以打开服务包的运营审计，或用这个包新建社区。",
-			"The node uses its own admin credential. A community operator verifies separately on the site.": "节点管理使用专用凭证。社区运营权限需要在站点单独验证。",
+			"Root administrators can manage communities they have joined after verifying with a passkey on the site.": "root 管理员在站点用通行密钥验证后，可以管理已加入的社区。",
 			"Use a computer you manage that runs both DSH and the community services. When it is off, members cannot reach the site.": "在你管理的同一台电脑上运行 DSH 和社区服务。电脑关机时，成员连不上站点。",
 			"Operating system": "操作系统",
 			"Node.js runs the deployment commands. Docker runs the background services.": "Node.js 用来执行部署命令，Docker 用来运行后台服务。",

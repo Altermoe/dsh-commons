@@ -96,3 +96,7 @@ WSL 内用临时设置运行 `init` 和 `config --services`，Compose 列出节�
 HTTP 回归还覆盖访客拒绝、同一服务包内的社区隔离、离开后重加及角色降级、无效成员、暂停的服务包和并发重试。 [HTTP 回归](../../tests/integration/community.spec.ts) · [授权契约](../../specs/002-community-service/spec.md#节点管理员授予社区运营权限)
 
 用同一镜像更新本机 `localhost:18090`，确认节点身份、已领取 root 状态及原有社区仍可读回，数据库、Matrix 和媒体均为 `ok`。 [升级步骤](../guides/community-docker.md#备份升级与恢复)
+
+## 2026-12-10 · root 管理员自动取得社区运营权限
+
+用 WSL Ubuntu 原生 Docker Engine 和本地 pnpm 缓存，经部署脚本重建镜像并重新部署到隔离项目。`/v1/community/ready` 的数据库、Matrix 和媒体在重启前后均为 `ok`，Docker 冒烟脚本的 `--restart` 回归通过。使用实际领取的 root 凭证与 Passkey 运营凭证为已加入的社区签发邀请，容器重启后仍可读回该权限与邀请。普通成员角色保留，房间管理仍单独鉴权。仅带 root 凭证或改用部署管理令牌的请求均被拒绝。 [Docker 冒烟脚本](../../tests/support/community-docker-smoke.ts) · [HTTP 回归](../../tests/integration/community.spec.ts) · [权限契约](../../specs/002-community-service/spec.md#root-管理员的社区运营权限)

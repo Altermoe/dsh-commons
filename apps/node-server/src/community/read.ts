@@ -6,7 +6,7 @@ import { sql } from 'drizzle-orm';
 import { fileTypeFromBuffer } from 'file-type';
 import { DbService } from '../db/db.service.js';
 import { IdentityService } from '../identity/identity.service.js';
-import { CommunityAuth, type Session } from './auth.js';
+import { CommunityAuth, type CommunityOperatorCredentials, type Session } from './auth.js';
 import { CommunityMedia } from './media.js';
 import {
   canManageSpace,
@@ -15,6 +15,7 @@ import {
   getRoom,
   getSpace,
   getVisibleMessages,
+  hasRootSpaceAccess,
   hasScope,
   manageRoom,
   packagesActive,
@@ -136,7 +137,10 @@ export class CommunityRead {
     };
   }
 
-  async snapshot(token?: string, operatorDigest?: string) {
+  async snapshot(
+    token: string | undefined,
+    { operatorDigest, rootCredential }: CommunityOperatorCredentials,
+  ) {
     return this.read(token, async (tx, session) => {
       const actor = session.account_id;
       const profile = await one<Profile>(
@@ -153,7 +157,8 @@ export class CommunityRead {
         }
       }
       const packages = await this.listPackages(tx, actor, {});
-      const communities = await this.listSpaces(tx, actor, {}, operatorValid);
+      const rootOperator = operatorValid && (await this.auth.rootOperator(tx, rootCredential));
+      const communities = await this.listSpaces(tx, actor, {}, operatorValid, rootOperator);
       const rooms = await this.listRooms(tx, actor, {}, operatorValid);
       return {
         version: COMMUNITY_VERSION,
@@ -269,14 +274,25 @@ export class CommunityRead {
     );
   }
 
-  async spaces(page: Page, token?: string, operatorDigest?: string) {
+  async spaces(
+    page: Page,
+    token: string | undefined,
+    { operatorDigest, rootCredential }: CommunityOperatorCredentials,
+  ) {
     return this.read(token, async (tx, session) => {
       if (operatorDigest) await this.auth.operator(tx, session, operatorDigest);
-      return this.listSpaces(tx, session.account_id, page, !!operatorDigest);
+      const rootOperator = !!operatorDigest && (await this.auth.rootOperator(tx, rootCredential));
+      return this.listSpaces(tx, session.account_id, page, !!operatorDigest, rootOperator);
     });
   }
 
-  private async listSpaces(tx: Queryable, actor: string, page: Page, operator: boolean) {
+  private async listSpaces(
+    tx: Queryable,
+    actor: string,
+    page: Page,
+    operator: boolean,
+    rootOperator: boolean,
+  ) {
     const scope = 'communities';
     const pos = this.position(scope, actor, page.cursor);
     const result = await rows<Space & { member_count: string }>(
@@ -298,21 +314,26 @@ export class CommunityRead {
       (row) => row,
     );
     const items = await Promise.all(
-      resultPage.items.map(async (row) => ({
-        id: row.id,
-        packageId: row.package_id,
-        title: row.title,
-        slug: row.slug,
-        color: row.color,
-        description: row.description,
-        role: row.role,
-        version: row.version,
-        listed: row.listed,
-        joinPolicy: row.join_policy,
-        packageState: row.package_state,
-        memberCount: Number(row.member_count),
-        canManage: operator && (await canManageSpace(tx, row, actor)),
-      })),
+      resultPage.items.map(async (row) => {
+        const canManageByRole = operator && (await canManageSpace(tx, row, actor));
+        const canManageByRoot = hasRootSpaceAccess(row, rootOperator);
+        return {
+          id: row.id,
+          packageId: row.package_id,
+          title: row.title,
+          slug: row.slug,
+          color: row.color,
+          description: row.description,
+          role: row.role,
+          version: row.version,
+          listed: row.listed,
+          joinPolicy: row.join_policy,
+          packageState: row.package_state,
+          memberCount: Number(row.member_count),
+          canManage: canManageByRole || canManageByRoot,
+          ...(canManageByRoot ? { canManageRooms: canManageByRole } : {}),
+        };
+      }),
     );
     return { items, next: resultPage.next };
   }

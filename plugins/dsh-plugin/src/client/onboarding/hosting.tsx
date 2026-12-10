@@ -143,7 +143,7 @@ function HostingDemo({ step, next }: { step: HostingStep; next?: () => void }): 
         <p>{t('This DSH profile has full administrator access to this node.')}</p>
         <p>
           {t(
-            'The node uses its own admin credential. A community operator verifies separately on the site.',
+            'Root administrators can manage communities they have joined after verifying with a passkey on the site.',
           )}
         </p>
       </>

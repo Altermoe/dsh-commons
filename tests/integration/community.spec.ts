@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, beforeAll, afterAll, it } from 'vitest';
 import {
   generateNodeKeyPair,
+  nodeRootAdminPath,
+  nodeRootSetupCodeSchema,
   nodeSettingsPath,
   nodeSettingsResponseSchema,
   type NodeSettings,
@@ -56,6 +58,7 @@ describe('community service over HTTP', () => {
   let node: NodeInstance;
   let backend: Awaited<ReturnType<typeof communityBackends>>;
   let publicClient: SiteClient;
+  let setupCode: string;
   const client = () => new SiteClient(node.baseUrl, origin);
 
   async function open(name: string, operator = false) {
@@ -79,7 +82,19 @@ describe('community service over HTTP', () => {
         DSH_S3_BUCKET: 'media-fixture',
         DSH_S3_ACCESS_KEY_ID: s3Access,
         DSH_S3_SECRET_ACCESS_KEY: s3Secret,
+        DSH_ROOT_ADMIN_CLAIM_ENABLED: 'true',
       }),
+      {
+        logger: {
+          log(message: unknown) {
+            if (String(message).includes('等待领取 root 管理员')) {
+              setupCode = nodeRootSetupCodeSchema.parse(String(message).split('\n').at(-1));
+            }
+          },
+          error: () => {},
+          warn: () => {},
+        },
+      },
     );
     publicClient = client();
   });
@@ -301,6 +316,152 @@ describe('community service over HTTP', () => {
       status: 409,
       body: { error: { code: 'IM_CONFLICT' } },
     });
+  });
+
+  it('automatically authorizes the claimed root credential only for joined active communities', async () => {
+    const [owner, member] = await Promise.all([
+      open('Root permissions package owner', true),
+      open('Root permissions member'),
+    ]);
+    const credential = `dsh-root-${inviteCode()}`;
+    const claimed = await publicClient.request(nodeRootAdminPath, {
+      method: 'POST',
+      body: { nodeId: node.nodeId, setupCode, credential },
+    });
+    expect(claimed).toMatchObject({ status: 200, body: { administrator: true } });
+    expect((await publicClient.good('/.well-known/dsh-commons')).server.features).toContain(
+      'community.root-operator',
+    );
+
+    const packageId = await node.app
+      .get(CommunityDirectory)
+      .bootstrap('root-operator', 'Root permissions', owner.account.accountId);
+    const communityId = await owner.site.run({
+      action: 'im.community.create',
+      packageId,
+      slug: 'root-permissions',
+      title: 'Root permissions',
+    });
+    await owner.site.run({
+      action: 'im.community.policy',
+      communityId,
+      listed: false,
+      joinPolicy: 'open',
+      expectedVersion: 1,
+    });
+    const invites = `${api}/communities/${communityId}/invites`;
+    const request = async (
+      path: string,
+      {
+        admin = credential,
+        site = member.site,
+        body,
+        key = randomUUID(),
+      }: { admin?: string; site?: SiteClient; body?: unknown; key?: string } = {},
+    ) => {
+      const headers = new Headers({ 'x-dsh-admin-token': admin });
+      if (body !== undefined) {
+        headers.set('content-type', 'application/json');
+        headers.set('idempotency-key', key);
+      }
+      const res = await site.raw(path, {
+        headers,
+        method: body === undefined ? 'GET' : 'POST',
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      return { status: res.status, body: await res.json() };
+    };
+
+    expect(await request(invites, { site: publicClient })).toMatchObject({
+      status: 401,
+      body: { error: { code: 'IM_COMMUNITY_SIGN_IN_REQUIRED' } },
+    });
+    await member.site.run({ action: 'im.community.join', communityId });
+    expect(await request(invites)).toMatchObject({
+      status: 403,
+      body: { error: { code: 'IM_OPERATOR_REQUIRED' } },
+    });
+    await member.site.login(member.key, 'operate', label);
+    expect(await request(`${api}/me`)).toMatchObject({
+      status: 200,
+      body: {
+        operatorValid: true,
+        packages: { items: [] },
+        communities: {
+          items: [{ id: communityId, canManage: true, canManageRooms: false, role: 'member' }],
+        },
+      },
+    });
+    expect(await request(`${api}/communities?limit=1`)).toMatchObject({
+      status: 200,
+      body: { items: [{ id: communityId, canManage: true, canManageRooms: false }] },
+    });
+    expect((await member.site.me()).communities.items).toMatchObject([
+      { id: communityId, canManage: false, role: 'member' },
+    ]);
+
+    const key = randomUUID();
+    const issue = {
+      action: 'im.community.invite',
+      communityId,
+      digest: digest(inviteCode()),
+      maxUses: 1,
+      expiresAt: expiry(),
+    };
+    const commands = `${api}/commands`;
+    for (const admin of ['test-admin-token', `dsh-root-${inviteCode()}`]) {
+      expect(await request(commands, { admin, body: issue, key })).toMatchObject({
+        status: 403,
+        body: { error: { code: 'IM_FORBIDDEN' } },
+      });
+    }
+    const created = await request(commands, { body: issue, key });
+    expect(created).toMatchObject({ status: 200, body: { ok: true, id: expect.any(String) } });
+    expect(await request(commands, { body: issue, key })).toEqual(created);
+    expect(await request(`${api}/operations/${key}`)).toEqual(created);
+    expect((await member.site.request(`${api}/operations/${key}`)).status).toBe(403);
+    expect(await request(invites)).toMatchObject({
+      status: 200,
+      body: { items: [{ id: created.body.id, remaining: 1 }] },
+    });
+    for (const body of [
+      { action: 'im.community.role', communityId, userId: member.account.accountId, role: 'admin' },
+      { action: 'im.package.state', packageId, state: 'paused', expectedVersion: 1 },
+      {
+        action: 'im.channel.create',
+        packageId,
+        communityId,
+        title: 'Root room',
+        kind: 'group',
+        isPublic: false,
+      },
+    ]) {
+      expect(await request(commands, { body })).toMatchObject({
+        status: 403,
+        body: { error: { code: 'IM_FORBIDDEN' } },
+      });
+    }
+
+    await owner.site.run({
+      action: 'im.package.state',
+      packageId,
+      state: 'paused',
+      expectedVersion: 1,
+    });
+    expect((await request(invites)).status).toBe(403);
+    expect(await request(`${api}/communities`)).toMatchObject({
+      status: 200,
+      body: { items: [{ id: communityId, canManage: false }] },
+    });
+    await owner.site.run({
+      action: 'im.package.state',
+      packageId,
+      state: 'active',
+      expectedVersion: 2,
+    });
+    await member.site.run({ action: 'im.community.leave', communityId });
+    expect((await request(invites)).status).toBe(403);
+    expect((await request(`${api}/operations/${key}`)).status).toBe(403);
   });
 
   it('uses one-time, origin-bound passkey challenges, refresh rotation, step-up and device recovery', async () => {

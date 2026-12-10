@@ -305,6 +305,7 @@ export class CommunityProjection {
       const id = this.newRef(auth, 'space', space.id, { kind: 'community', title: space.title });
       this.joined.set(JSON.stringify([site.origin, site.nodeId, space.id]), id);
       const canManage = snapshot.operatorValid && space.canManage === true;
+      const canManageRooms = snapshot.operatorValid && (space.canManageRooms ?? canManage);
       const item = {
         id,
         site: site.origin,
@@ -316,8 +317,9 @@ export class CommunityProjection {
         ownerId: space.role === 'owner' ? this.me : '',
         chatIds: [],
         isMember: true,
-        canAddChats: canManage && space.packageState === 'active',
+        canAddChats: canManageRooms && space.packageState === 'active',
         canManage,
+        ...(space.canManageRooms === undefined ? {} : { canManageRooms }),
         listed: space.listed,
         joinPolicy: space.joinPolicy,
         version: space.version,
@@ -451,7 +453,7 @@ export class CommunityProjection {
         auth.site,
         `/${resource}?cursor=${encodeURIComponent(next)}`,
         wire.page(schema),
-        { auth },
+        { auth, rootOperator: resource === 'communities' },
       );
       items.push(...after.items);
       if (after.next === next) break;

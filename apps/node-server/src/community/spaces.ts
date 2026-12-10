@@ -10,7 +10,7 @@ import { APP_CONFIG } from '../common/tokens.js';
 import type { AppConfig } from '../config/env.js';
 import { DbService } from '../db/db.service.js';
 import { IdentityService } from '../identity/identity.service.js';
-import { CommunityAuth } from './auth.js';
+import { CommunityAuth, type CommunityOperatorCredentials } from './auth.js';
 import {
   active,
   audit,
@@ -163,13 +163,18 @@ export function spaceIsPersonal(command: SpaceCommand) {
   );
 }
 
-export async function authorizeSpace(tx: Queryable, actor: string, command: SpaceCommand) {
+export async function authorizeSpace(
+  tx: Queryable,
+  actor: string,
+  command: SpaceCommand,
+  rootOperator = false,
+) {
   if (command.action === 'im.community.create') {
     if (!(await hasScope(tx, command.packageId, actor, 'create'))) throw forbidden();
     return getPackage(tx, command.packageId);
   }
   const space = await getSpace(tx, command.communityId, actor);
-  if (!spaceIsPersonal(command)) await manageSpace(tx, space, actor);
+  if (!spaceIsPersonal(command)) await manageSpace(tx, space, actor, rootOperator);
   if (space.member_state === 'banned' && spaceIsPersonal(command)) throw missing();
   return space;
 }
@@ -179,6 +184,7 @@ export async function applySpace(
   actor: string,
   command: SpaceCommand,
   operationId: string,
+  rootOperator: boolean,
 ) {
   if (command.action === 'im.community.create') {
     const pack = await getPackage(tx, command.packageId);
@@ -210,7 +216,7 @@ export async function applySpace(
     await removeSpaceMember(tx, space, actor, 'left');
     return space.id;
   }
-  await manageSpace(tx, space, actor);
+  await manageSpace(tx, space, actor, rootOperator);
   let resultId = space.id;
   switch (command.action) {
     case 'im.community.policy':
@@ -431,13 +437,19 @@ export class CommunityDirectory {
     return this.signed(site);
   }
 
-  async invites(spaceId: string, sessionToken?: string, operatorDigest?: string, after?: string) {
+  async invites(
+    spaceId: string,
+    sessionToken: string | undefined,
+    credentials: CommunityOperatorCredentials,
+    after?: string,
+  ) {
     return this.database.db.transaction(
       async (tx) => {
         const session = await this.auth.session(tx, sessionToken);
-        await this.auth.operator(tx, session, operatorDigest);
+        await this.auth.operator(tx, session, credentials.operatorDigest);
         const space = await getSpace(tx, spaceId, session.account_id);
-        await manageSpace(tx, space, session.account_id);
+        const rootOperator = await this.auth.rootOperator(tx, credentials.rootCredential);
+        await manageSpace(tx, space, session.account_id, rootOperator);
         const page = await rows<Invite>(
           tx,
           sql`SELECT * FROM community_invites

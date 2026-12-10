@@ -82,7 +82,9 @@ function RoomDetails({ chat }: { chat: ImChat }): ReactNode {
   const targetId = destination ?? currentId;
   const canMove =
     currentCommunity === undefined ||
-    (chat.site ? currentCommunity.canManage : currentCommunity.canAddChats);
+    (chat.site
+      ? (currentCommunity.canManageRooms ?? currentCommunity.canManage)
+      : currentCommunity.canAddChats);
   const destinations = state.communities.filter(
     (entry) => entry.canAddChats && (!chat.site || entry.site === chat.site),
   );

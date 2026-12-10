@@ -89,8 +89,8 @@ export const GUIDE_ZH: Record<string, string> = {
     '想加入别人办的社区，可以直接去聊天。想用自己的电脑提供社区服务，可以从这里开始。',
   'Members connect to a site address. A Commons node on your computer runs the site. A service package groups the communities and rooms managed by one account.':
     '成员通过站点地址访问社区。电脑上的 Commons 节点为站点提供服务。同一个账号管理的一组社区和房间放在一个服务包里。',
-  'The package owner manages communities. The root administrator manages the node.':
-    '服务包所属人管理社区。root 管理员管理节点。',
+  'The package owner manages the service package. The root administrator manages the node.':
+    '服务包所属人管理服务包。root 管理员管理节点。',
   'Walk through a demo': '查看开站演示',
   'Work on my computer': '在我的电脑上操作',
   'Hosting demo': '开站演示',
@@ -115,8 +115,8 @@ export const GUIDE_ZH: Record<string, string> = {
   'Package operations verified': '服务包运营权限已验证',
   'The owner verifies a passkey on the community site. The package then offers an operations audit and community creation.':
     '所属人在社区站点用通行密钥验证身份后，可以打开服务包的运营审计，或用这个包新建社区。',
-  'The node uses its own admin credential. A community operator verifies separately on the site.':
-    '节点管理使用专用凭证。社区运营权限需要在站点单独验证。',
+  'Root administrators can manage communities they have joined after verifying with a passkey on the site.':
+    'root 管理员在站点用通行密钥验证后，可以管理已加入的社区。',
   'Use a computer you manage that runs both DSH and the community services. When it is off, members cannot reach the site.':
     '在你管理的同一台电脑上运行 DSH 和社区服务。电脑关机时，成员连不上站点。',
   'Operating system': '操作系统',

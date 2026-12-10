@@ -225,6 +225,9 @@ test('the demo stays local and the live guide resumes at the manually checked st
   await keyboard(page, 'Next demo step');
   await keyboard(page, 'Next demo step');
   await expect(page.getByText('Root administrator', { exact: true })).toBeVisible();
+  await expect(
+    page.getByText('Root administrators can manage communities they have joined', { exact: false }),
+  ).toBeVisible();
   await expect(page.getByText('You are the root administrator', { exact: true })).toHaveCount(0);
   await keyboard(page, 'Work on my computer');
   await expect(page.getByText('docker compose version', { exact: true })).toBeVisible();

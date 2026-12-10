@@ -55,6 +55,12 @@ applies_to: dsh.community/1
 
 列表搜索不区分大小写，沿用同一搜索词与上页的 `next` 继续读取。社区列表只包含启用的服务包里的社区。写入时再次确认成员资格和服务包状态。授权限于所选社区，并且随成员退出或被降为普通成员失效。成员通过所属站的 Passkey 运营验证后可管理该社区的发现策略与邀请。会话创建和房间操作继续校验自身的资源权限。 [查找与授权实现](../../apps/node-server/src/community/operator-grants.controller.ts) · [权限回归](../../tests/integration/community.spec.ts)
 
+## root 管理员的社区运营权限
+
+声明 `community.root-operator` 的节点在验证站内 Bearer 和 Passkey 运营凭证后，接受 `X-DSH-Admin-Token` 中本节点已领取的 root 凭证。每次请求都重查 root 凭证、当前社区成员资格和服务包状态。符合条件的成员可管理发现策略、邀请和普通成员。社区角色、服务包和房间操作继续使用各自的授权规则。无效 root 凭证、部署管理令牌和 IAM 凭证均按原有社区权限处理。 [权限判定](../../apps/node-server/src/community/resources.ts) · [HTTP 回归](../../tests/integration/community.spec.ts)
+
+额外凭证用于 `GET /v1/community/me`、`/v1/community/communities`、`/v1/community/communities/{id}/invites`、相关社区命令及其回执读取。通过 root 自动获得权限时，社区摘要的 `canManage` 为 `true`，并附带 `canManageRooms` 表示原有社区权限是否允许挂载和移出房间。房间自身的运营权限仍逐次校验。 [读模型](../../apps/node-server/src/community/read.ts) · [命令与回执](../../apps/node-server/src/community/operations.ts)
+
 ## 频道临时头像治理
 
 声明 `features.governance` 的节点提供频道治理。以下路径以 `/v1/community` 开头。成员访问每个接口时都须有站内会话、已确认的频道成员资格，频道所属社区还须有有效的社区成员资格。读取头像、规则、候选图片和回执均使用这一边界。房间摘要可附 `avatarVersion` 和 `hasAvatar`。[频道治理服务](../../apps/node-server/src/community/governance.ts) · [HTTP 回归](../../tests/integration/community-governance.spec.ts)

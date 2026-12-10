@@ -3,6 +3,7 @@ export const NODE_SERVER_FEATURES = {
   'node.root-admin': '0.1.0',
   'node.settings': '0.1.0',
   'community.operator-grants': '0.1.0',
+  'community.root-operator': '0.1.0',
 } as const;
 
 export type NodeServerFeature = keyof typeof NODE_SERVER_FEATURES;

@@ -3,7 +3,7 @@ import type { CommunityCommand, CommunityReceipt } from '@dsh-commons/protocol/c
 import { Injectable } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { DbService } from '../db/db.service.js';
-import { CommunityAuth, type Session } from './auth.js';
+import { CommunityAuth, type CommunityOperatorCredentials, type Session } from './auth.js';
 import { audit, forRoom, getRoom, type AuditTarget } from './resources.js';
 import {
   applyRoom,
@@ -49,8 +49,8 @@ export class CommunityOperations {
   async submit(
     command: CommunityCommand,
     operationId: string,
-    accessToken?: string,
-    operatorDigest?: string,
+    accessToken: string | undefined,
+    credentials: CommunityOperatorCredentials,
   ) {
     return change(this.database.db, async (tx) => {
       const session = await this.auth.session(tx, accessToken);
@@ -60,14 +60,14 @@ export class CommunityOperations {
       if (existing && existing.fingerprint !== fingerprint) {
         throw conflict('operation ID was already used for different input');
       }
-      await this.authorize(tx, session, command, operatorDigest, !!existing);
+      const rootOperator = await this.authorize(tx, session, command, credentials, !!existing);
       if (existing) return this.receipt(existing);
-      const result = await this.apply(tx, actor, operationId, command);
+      const result = await this.apply(tx, actor, operationId, command, rootOperator);
       const state = result.work ? 'pending' : 'succeeded';
       await tx.execute(sql`
         INSERT INTO community_operations
           (id, actor_id, session_id, operator_digest, fingerprint, command, queue_key, context, result_id, state)
-        VALUES (${operationId}, ${actor}, ${session.id}, ${operatorDigest ?? null}, ${fingerprint},
+        VALUES (${operationId}, ${actor}, ${session.id}, ${credentials.operatorDigest ?? null}, ${fingerprint},
           ${JSON.stringify(command)}::jsonb ${result.work ? sql`` : sql`- 'digest' - 'inviteDigest'`},
           ${result.work?.roomId ?? null}, ${JSON.stringify(result.work ?? null)}::jsonb, ${result.id}, ${state})
       `);
@@ -89,6 +89,7 @@ export class CommunityOperations {
     actor: string,
     operationId: string,
     command: CommunityCommand,
+    rootOperator: boolean,
   ): Promise<{ id: string; work?: Work; target?: AuditTarget }> {
     if (command.action === 'im.channel.create') return reserveRoom(tx, actor, command);
     if ('chatId' in command) {
@@ -97,16 +98,16 @@ export class CommunityOperations {
       return { ...result, ...(roomNeedsOperator(command) && { target: forRoom(room) }) };
     }
     if (command.action === 'im.community.create' || 'communityId' in command) {
-      return { id: await applySpace(tx, actor, command, operationId) };
+      return { id: await applySpace(tx, actor, command, operationId, rootOperator) };
     }
     return { id: await applyPackage(tx, actor, command, operationId) };
   }
 
-  async authorize(
+  private async authorize(
     tx: Queryable,
     session: Session,
     command: CommunityCommand,
-    operatorDigest?: string | null,
+    { operatorDigest, rootCredential }: CommunityOperatorCredentials,
     replay = true,
   ) {
     const actor = session.account_id;
@@ -131,21 +132,33 @@ export class CommunityOperations {
         );
       }
     } else if (command.action === 'im.community.create' || 'communityId' in command) {
-      if (!spaceIsPersonal(command)) await this.auth.operator(tx, session, operatorDigest);
-      await authorizeSpace(tx, actor, command);
+      const personal = spaceIsPersonal(command);
+      if (!personal) await this.auth.operator(tx, session, operatorDigest);
+      const rootOperator =
+        !personal &&
+        command.action !== 'im.community.create' &&
+        command.action !== 'im.community.role' &&
+        (await this.auth.rootOperator(tx, rootCredential));
+      await authorizeSpace(tx, actor, command, rootOperator);
+      return rootOperator;
     } else {
       await this.auth.operator(tx, session, operatorDigest);
       await authorizePackage(tx, actor, command);
     }
+    return false;
   }
 
-  async find(operationId: string, accessToken?: string, operatorDigest?: string) {
+  async find(
+    operationId: string,
+    accessToken: string | undefined,
+    credentials: CommunityOperatorCredentials,
+  ) {
     return this.database.db.transaction(
       async (tx) => {
         const session = await this.auth.session(tx, accessToken);
         const operation = await this.get(tx, session.account_id, operationId);
         if (!operation) throw missing();
-        await this.authorize(tx, session, operation.command, operatorDigest);
+        await this.authorize(tx, session, operation.command, credentials);
         return this.receipt(operation);
       },
       { isolationLevel: 'repeatable read', accessMode: 'read only' },

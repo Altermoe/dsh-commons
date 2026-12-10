@@ -14,7 +14,7 @@ import { governanceRequest } from './governance.js';
 import { address, CommunityNetwork, responseJson, siteOrigin } from './network.js';
 import { DEFAULT_SETTINGS } from './preferences.js';
 import { CommunityProjection, SAVED } from './projection.js';
-import { CommunitySites, type VerifiedSession } from './sites.js';
+import { CommunitySites, type RootCredentialLookup, type VerifiedSession } from './sites.js';
 import {
   CommunityStorage,
   MAX_FAVORITES,
@@ -58,6 +58,13 @@ const favoriteChange = z.object({
 });
 const success = (id?: string) => ({ ok: true as const, id });
 const uploadLimit = 512 * 1024;
+const communityOperatorActions = new Set([
+  'im.community.policy',
+  'im.community.invite',
+  'im.community.revoke-invite',
+  'im.community.ban',
+  'im.community.remove',
+]);
 
 function seedOperationId(id: string, stage: string) {
   const hash = sha256Hex(JSON.stringify(['community.seed', id, stage]));
@@ -91,9 +98,14 @@ export class CommunityBridge {
     config: CommunityPluginConfig,
     profile: unknown,
     credentials: () => CredentialStoreLike | undefined,
+    rootCredential?: RootCredentialLookup,
   ) {
     this.storage = new CommunityStorage(profile, credentials);
-    this.sites = new CommunitySites(new CommunityNetwork(config.allowPrivateOrigins), this.storage);
+    this.sites = new CommunitySites(
+      new CommunityNetwork(config.allowPrivateOrigins),
+      this.storage,
+      rootCredential,
+    );
     this.discovery = new CommunityDiscovery(this.sites, config.recommendedSources);
     this.projection = new CommunityProjection(this.sites);
   }
@@ -540,7 +552,7 @@ export class CommunityBridge {
         auth.site,
         `/communities/${entry.id}/invites${after ? `?after=${after}` : ''}`,
         wire.invites,
-        { auth },
+        { auth, rootOperator: true },
       );
       return { ...success(), data: invites };
     }
@@ -720,6 +732,7 @@ export class CommunityBridge {
       auth,
       data: command,
       key: operationId,
+      rootOperator: communityOperatorActions.has(command.action),
     });
     return this.result(auth, operation, receipt, messageRef);
   }
@@ -849,7 +862,7 @@ export class CommunityBridge {
         auth.site,
         `/operations/${operationId}`,
         wire.receiptSchema,
-        { auth },
+        { auth, rootOperator: communityOperatorActions.has(operation.action) },
       );
       return this.result(auth, operation, result);
     });

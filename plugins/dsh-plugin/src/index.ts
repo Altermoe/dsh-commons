@@ -251,7 +251,12 @@ class CommonsPluginHost implements RouteHost {
     try {
       const community = parseCommunityPluginConfig(rawConfig);
       if (community.enabled) {
-        this.community = new CommunityBridge(community, profile, () => this.credentials());
+        this.community = new CommunityBridge(
+          community,
+          profile,
+          () => this.credentials(),
+          (origin, nodeId) => this.managedNodes.rootCredential(origin, nodeId),
+        );
       }
     } catch (error) {
       this.communityError =

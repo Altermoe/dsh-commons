@@ -334,4 +334,8 @@ Chromium 加载重建的插件产物并连接真实 Nest 测试节点。在节�
 
 真实 DSH Web 的隔离 profile 加载该产物，连接 WSL Docker 节点并领取 root。搜索并授权一位在册成员后，面板显示已获授权。该成员通过 Passkey 运营验证后可在所选社区创建邀请，另一个社区的同一动作返回 403。 [操作指南](../guides/dsh-plugin.md#2-配置) · [Docker 验收](p1-community-backend.md#2026-12-10--按成员授予社区运营权限) · [Desktop 验证缺口](gaps.md)
 
+## 35. 2026-12-10 · root 管理员自动取得社区运营权限
+
+真实 DSH Web 的隔离 profile 加载重建的插件产物，连接隔离 Docker 节点并通过节点管理面板领取 root。以已加入社区的普通成员账号登录，邀请接口在完成 Passkey 运营验证前返回 403。验证后，Host 摘要显示可运营社区，服务包创建与房间挂载权限均未授予。Host 创建、重试并列出该邀请。用同一站内账号在另一设备会话验证运营权限时，仍按该账号的普通成员权限判定。 [Host 回归](../../tests/e2e/community-host.spec.ts) · [Docker 验收](p1-community-backend.md#2026-12-10--root-管理员自动取得社区运营权限)
+
 Vitest 的 684 项用例通过，行覆盖率为 90.63%。浏览器首次跑完 62 项预览用例时，既有的批量已读用例超时，单独重跑两次均通过。6 项首次引导用例通过。 [覆盖率配置](../../vitest.config.ts) · [批量已读回归](../../plugins/dsh-plugin/tests/browser/community-dashboard.spec.mjs)

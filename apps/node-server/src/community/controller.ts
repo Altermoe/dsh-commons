@@ -28,6 +28,7 @@ import {
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { AdminTokenGuard } from '../common/admin-token.guard.js';
+import { ADMIN_TOKEN_HEADER } from '../common/tokens.js';
 import { CommunityAuth } from './auth.js';
 import { PART_BYTES, CommunityMedia } from './media.js';
 import { CommunityOperations } from './operations.js';
@@ -49,6 +50,10 @@ export const operator = (req: Request) => {
   const raw = operatorToken(req);
   return raw && sha256Hex(raw);
 };
+const communityOperator = (req: Request) => ({
+  operatorDigest: operator(req),
+  rootCredential: req.get(ADMIN_TOKEN_HEADER),
+});
 const startDevice = z.strictObject({
   mode: z.enum(['create', 'existing', 'operate', 'add-passkey', 'recover']),
   label: communityNameSchema,
@@ -100,7 +105,7 @@ export class CommunityController {
     return this.directory.invites(
       parse(uuid, id),
       token(req),
-      operator(req),
+      communityOperator(req),
       parse(uuid.optional(), after),
     );
   }
@@ -186,7 +191,7 @@ export class CommunityController {
 
   @Get('me')
   me(@Req() req: Request) {
-    return this.read.snapshot(token(req), operator(req));
+    return this.read.snapshot(token(req), communityOperator(req));
   }
 
   @Get('me/members')
@@ -233,7 +238,7 @@ export class CommunityController {
 
   @Get('communities')
   spaces(@Query() query: unknown, @Req() req: Request) {
-    return this.read.spaces(parse(pageSchema, query), token(req), operator(req));
+    return this.read.spaces(parse(pageSchema, query), token(req), communityOperator(req));
   }
 
   @Get('rooms')
@@ -302,7 +307,7 @@ export class CommunityController {
       parse(communityCommandSchema, body),
       parse(uuid, req.get('idempotency-key')),
       token(req),
-      operator(req),
+      communityOperator(req),
     );
     res.status('state' in result ? 202 : 200);
     return result;
@@ -314,7 +319,7 @@ export class CommunityController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const result = await this.operations.find(parse(uuid, id), token(req), operator(req));
+    const result = await this.operations.find(parse(uuid, id), token(req), communityOperator(req));
     res.status('state' in result ? 202 : 200);
     return result;
   }

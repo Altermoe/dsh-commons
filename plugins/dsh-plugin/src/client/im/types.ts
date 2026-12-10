@@ -238,6 +238,7 @@ export interface ImCommunity {
   canAddChats: boolean;
   version?: number;
   canManage?: boolean;
+  canManageRooms?: boolean;
   publicUrl?: string;
   listed?: boolean;
   joinPolicy?: 'open' | 'invite';

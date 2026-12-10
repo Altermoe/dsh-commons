@@ -34,7 +34,7 @@ R4 的落点：文档里每条"已实现"都要有证据指针；拿不出证据
 | DSH Web / Desktop 的面板对比度、强制颜色与读屏任务走查 | 独立预览已覆盖明暗配色、键盘和模拟强制颜色。DSH Web 实测明暗主题的底栏及邀请页按钮。图形 Desktop、宿主可写设置、讲述人或 NVDA 的复验待执行 | [P0 复验](p1-im-ui.md#13-面板-p0-交互复验) · [预览与插件产物对照](p1-im-ui.md#15-2026-11-27--预览与插件产物对照) · [实施与验收](../plans/panel-ux-accessibility.md) |
 | 图形 DSH Desktop 的导航过渡与系统减少动态效果 | 独立预览和 DSH Web 已通过键盘切换、焦点及减少动态效果回归，原生窗口和系统偏好复验待补 | [导航切换验收](p1-im-ui.md#28-2026-12-10--导航切换过渡) |
 | 图形 DSH Desktop 的社区控制面板 | DSH Web 已使用隔离站点验收。原生窗口需用已加入两个社区、可管理其中一个的账号复验快捷入口布局、逐会话静音和批量已读 | [社区控制面板验收](p1-im-ui.md#29-2026-12-10--社区控制面板) |
-| 图形 DSH Desktop 的社区运营授权 | DSH Web 已连接隔离 Docker 节点完成领取 root、搜索成员与授权；原生窗口待复验 | [社区运营授权验收](p1-im-ui.md#34-2026-12-10--社区运营授权) |
+| 图形 DSH Desktop 的社区运营授权 | DSH Web 已连接隔离 Docker 节点验证 root 自动授权和按成员授权，原生窗口待复验 | [root 自动授权验收](p1-im-ui.md#35-2026-12-10--root-管理员自动取得社区运营权限) · [按成员授权验收](p1-im-ui.md#34-2026-12-10--社区运营授权) |
 | 预览页点击后在真实编辑器窗口打开并定位光标（WSL → Windows IDE） | 无头环境无法观察 GUI；只验证到 `launch-ide` 的 spawn 参数与 `CODE_EDITOR` 解析 | [p0-verification.md](p0-verification.md) §10 |
 | DSH Desktop 社区面板与 Synapse 联合首发验收 | 运行中的 DSH Web 已接本机 Docker Synapse/PostgreSQL 社区栈并可读写（2026-12-07）。Desktop 图形客户端与生产环境的同一套联测待跑 | [真实 DSH Web 切换](p1-dsh-cli.md#2026-12-07-真实-dsh-web-切换到本机-docker-社区栈) · [服务包验收](../plans/p1-service-package.md) |
 | 真实 DSH 账号的浏览器通行密钥与运营验证 | 隔离 DSH Web 与真实社区栈已用虚拟通行密钥完成登录、运营验证和写入。用实际账号从浏览器登记设备通行密钥并完成同一流程待补 | [AI 控制验收](p1-dsh-cli.md#2026-12-09--统一-ai-控制句柄) |

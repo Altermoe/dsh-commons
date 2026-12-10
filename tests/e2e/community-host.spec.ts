@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer, request as upstreamRequest } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -67,9 +67,22 @@ function pngPortrait(pixel = 0) {
 }
 
 async function edge() {
-  const state = { backend: '', index: '', drop: false, offline: false, leaked: false };
+  const state = {
+    backend: '',
+    index: '',
+    drop: false,
+    offline: false,
+    leaked: false,
+    communityRootRequests: new Set<string>(),
+  };
   const server = createServer((req, res) => {
     if (state.offline) return res.destroy();
+    if (
+      req.url?.startsWith('/v1/community') &&
+      req.headers['x-dsh-admin-token']?.toString().startsWith('dsh-root-')
+    ) {
+      state.communityRootRequests.add(req.url);
+    }
     if (req.url?.startsWith('/index')) {
       state.leaked ||= req.headers.authorization !== undefined;
       res.setHeader('content-type', 'application/json');
@@ -344,7 +357,7 @@ it('completes the control handle community handoffs and retries sample creation 
   }
 });
 
-it('grants community management through the selected node and an active member search', async () => {
+it('inherits root community management and can separately grant it to an active member', async () => {
   const [endpoint, matrix] = await Promise.all([edge(), communityBackends()]);
   const profileDir = await mkdtemp(join(tmpdir(), 'dsh-community-operator-'));
   const host = new FakeDsh({ profileDir });
@@ -352,6 +365,7 @@ it('grants community management through the selected node and an active member s
   try {
     const { origin } = endpoint;
     node = await startNode({
+      DSH_ROOT_ADMIN_CLAIM_ENABLED: 'true',
       DSH_COMMUNITY_ENABLED: 'true',
       DSH_PUBLIC_BASE_URL: origin,
       DSH_COMMUNITY_MATRIX_URL: matrix.url,
@@ -368,8 +382,10 @@ it('grants community management through the selected node and an active member s
     const member = new SiteClient(origin);
     const ownerKey = new VirtualPasskey();
     const memberKey = new VirtualPasskey();
-    const { accountId: ownerId } = await owner.login(ownerKey, 'create', 'DSH', 'Host owner');
-    const { accountId: memberId } = await member.login(memberKey, 'create', 'DSH', 'Host member');
+    const [{ accountId: ownerId }, { accountId: memberId }] = await Promise.all([
+      owner.login(ownerKey, 'create', 'DSH', 'Host owner'),
+      member.login(memberKey, 'create', 'DSH', 'Host member'),
+    ]);
     const packageId = await node.app
       .get(CommunityDirectory)
       .bootstrap('operator-grants', 'Test package', ownerId);
@@ -389,7 +405,7 @@ it('grants community management through the selected node and an active member s
     });
     await member.run({ action: 'im.community.join', communityId });
 
-    await apply(host.ctx, { community: { enabled: false } });
+    await apply(host.ctx, { community: { enabled: true, allowPrivateOrigins: [origin] } });
     const add = (body: object) =>
       host.callJson<ManagedNode>(ROOT + '/admin/nodes', { method: 'POST', body });
     const initial = await add({ name: 'Observatory node', endpoint: origin });
@@ -405,6 +421,62 @@ it('grants community management through the selected node and an active member s
     });
     const saved = await add({ ...initial.body, token: ADMIN_TOKEN, nodeId: undefined });
     expect(saved.status).toBe(200);
+    const setupCode = `dsh-setup-${createHmac(
+      'sha256',
+      Buffer.from(node.identity.privateKeyJwk.d, 'base64url'),
+    )
+      .update('dsh:node-root-admin:setup:v1')
+      .digest('base64url')}`;
+    expect(
+      await host.callJson(ROOT + '/admin/root', {
+        method: 'POST',
+        body: {
+          action: 'claim',
+          target: { id: saved.body.id, revision: saved.body.revision },
+          setupCode,
+        },
+      }),
+    ).toEqual({
+      status: 200,
+      body: { nodeId: node.nodeId, state: 'claimed', administrator: true },
+    });
+    await approve(host, member, memberKey, 'existing');
+    const before = (await view(host)).communities[0]!;
+    expect(before).toMatchObject({ title: 'Observatory', canManage: false, canAddChats: false });
+    const listInvites = () =>
+      command(host, { action: 'im.community.list-invites', communityId: before.id });
+    expect((await listInvites()).status).toBe(403);
+    expect(endpoint.state.communityRootRequests.size).toBe(0);
+    await approve(host, member, memberKey, 'operate');
+    const after = await view(host);
+    expect(after.communities).toMatchObject([
+      { id: before.id, canManage: true, canManageRooms: false, canAddChats: false },
+    ]);
+    expect(after.permissions!.createPackages).toEqual([]);
+    const inviteKey = randomUUID();
+    const invite = await good<{ id: string; data: { url: string } }>(
+      command(
+        host,
+        {
+          action: 'im.community.invite',
+          communityId: before.id,
+          maxUses: 1,
+          expiresAt: new Date(Date.now() + 60_000).toISOString(),
+        },
+        inviteKey,
+      ),
+    );
+    expect(await good(operation(host, inviteKey))).toEqual(invite);
+    expect(await good(listInvites())).toMatchObject({ data: { items: [{ id: invite.id }] } });
+    expect(endpoint.state.communityRootRequests).toEqual(
+      new Set([
+        '/v1/community/me',
+        '/v1/community/commands',
+        `/v1/community/operations/${inviteKey}`,
+        `/v1/community/communities/${communityId}/invites`,
+      ]),
+    );
+
     expect(
       await operators<CommunityAdminSpaces>(saved.body, { action: 'spaces', q: 'OBSERVATORY' }),
     ).toEqual({ status: 200, body: { items: [{ title: 'Observatory', id: communityId }] } });
