@@ -2,6 +2,9 @@
   "name": "@dsh-commons/dsh-plugin",
   "version": "0.0.0",
   "private": true,
+  "engines": {
+    "dsh": "^0.3.0-rc.1"
+  },
   "description": "A native DSH panel for Commons communities, session tools, and trusted cross-node capabilities.",
   "bin": {
     "commons-control": "./lib/cli/control.js"

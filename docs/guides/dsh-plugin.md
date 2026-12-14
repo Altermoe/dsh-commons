@@ -5,7 +5,7 @@ status: current
 audience: [user, operator, agent]
 owner: cyrene
 verified: 2026-12-08
-applies_to: DSH 0.2.2-rc.5 CLI、DSH Desktop 0.2.2-rc.3 随附的 Web 宿主
+applies_to: DSH 0.3.0-rc.1
 ---
 
 # DSH Commons 插件
@@ -96,7 +96,7 @@ pnpm --filter @dsh-commons/dsh-plugin preview
 
 前置：
 
-- DSH 0.2.2-rc.5（PowerShell CLI 验收版本，见 [兼容性说明](../reference/compatibility.md#5-dsh-插件集成)）；
+- 最低支持 DSH `0.3.0-rc.1`；历史实机验收见[兼容性说明](../reference/compatibility.md#5-dsh-插件集成)；
 - 本仓库已 `pnpm install && pnpm build`；
 - 只使用社区时，安装即可。能力调用需要 Commons 节点身份，可用 `pnpm node:keygen` 生成，或复用已运行节点的密钥文件。[身份配置](../../packages/dsh-adapter/src/config.ts)
 

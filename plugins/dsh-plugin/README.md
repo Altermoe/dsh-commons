@@ -4,4 +4,4 @@ Native DSH bundle with a right-side panel for community discovery, group messagi
 
 Installation, configuration, the route contract and known limitations live in the repository guide [`docs/guides/dsh-plugin.md`](../../docs/guides/dsh-plugin.md).
 
-Requires DSH `0.2.2-rc.2` and a built checkout (`pnpm install && pnpm build`).
+Requires DSH `0.3.0-rc.1` or a compatible 0.3 release and a built checkout (`pnpm install && pnpm build`).
